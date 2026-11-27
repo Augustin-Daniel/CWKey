@@ -30,6 +30,7 @@ namespace HfSunSdr.Dsp
         internal long LastActiveTick;
         internal long LastTextTick;
         internal int Chars;
+        internal readonly StringBuilder Word = new();
         /// <summary>Caratteri decodificati da quando il segnale è stato trovato.</summary>
         public int CharCount => Chars;
     }
@@ -51,6 +52,8 @@ namespace HfSunSdr.Dsp
 
         /// <summary>Centro del flusso IQ in Hz (DDS della radio); serve per la frequenza reale dei segnali.</summary>
         public long CenterHz { get; set; }
+        /// <summary>Spettro rovesciato (I e Q scambiati dalla radio): le frequenze si leggono a specchio.</summary>
+        public bool Mirror { get; set; }
         /// <summary>Soglia di rilevamento: potenza media della riga (0,4 s) sopra il rumore locale, in dB.</summary>
         public double DetectDb { get; set; } = 8;
         /// <summary>Numero massimo di segnali seguiti insieme.</summary>
@@ -60,6 +63,11 @@ namespace HfSunSdr.Dsp
         /// <summary>Parte della banda ai bordi da ignorare (filtro anti-alias), in frazione della banda.</summary>
         public double EdgeFraction { get; set; } = 0.04;
 
+        /// <summary>
+        /// Un rapporto «599» o «5NN» appena decodificato su un canale: nei pile-up in split è chi ha appena avuto
+        /// il collegamento con la spedizione, quindi lì sta ascoltando il DX (thread dell'audio).
+        /// </summary>
+        public event Action<SkimmerChannel, string>? Report599;
         /// <summary>Testo decodificato su un canale (thread dell'audio).</summary>
         public event Action<SkimmerChannel, string>? Text;
         public event Action<SkimmerChannel>? ChannelAdded;
@@ -272,7 +280,7 @@ namespace HfSunSdr.Dsp
         {
             int n = FftSize;
             ch.Bin = k;
-            ch.OffsetHz = (k < n / 2 ? k : k - n) * BinHz;
+            ch.OffsetHz = (k < n / 2 ? k : k - n) * BinHz * (Mirror ? -1 : 1);
             ch.FrequencyHz = CenterHz + (long)Math.Round(ch.OffsetHz);
         }
 
@@ -296,6 +304,9 @@ namespace HfSunSdr.Dsp
             }
         }
 
+        /// <summary>599, 5NN e le forme abbreviate usate nei pile-up (5NNN, 59N, 5N9, ENN con la E di un 5 mal letto no).</summary>
+        public static bool Is599(string w) => w is "599" or "5NN" or "5NNN" or "59N" or "5N9" or "5995" or "TU599" or "TU5NN";
+
         private void OnText(SkimmerChannel ch, string t)
         {
             lock (ch.Buffer)
@@ -304,6 +315,14 @@ namespace HfSunSdr.Dsp
                 if (ch.Buffer.Length > 120) ch.Buffer.Remove(0, ch.Buffer.Length - 120);
             }
             if (t != " ") { ch.Chars++; ch.LastTextTick = _tick; ch.LastTextUtc = DateTime.UtcNow; }
+            // parola finita: è un rapporto 599?
+            if (t == " ")
+            {
+                string w = ch.Word.ToString();
+                ch.Word.Clear();
+                if (Is599(w)) { try { Report599?.Invoke(ch, w); } catch { } }
+            }
+            else if (ch.Word.Length < 12) ch.Word.Append(t);
             try { Text?.Invoke(ch, t); } catch { }
         }
     }

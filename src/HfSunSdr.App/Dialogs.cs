@@ -1,0 +1,158 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// Scheda delle macro ispirata a IP-TRX-CTRL (UI/KeyerWindows.cs), Copyright (C) 2026 Costantino Cerrotta IC8TEM
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using HfSunSdr.Settings;
+
+namespace HfSunSdr.App
+{
+    /// <summary>
+    /// Scheda MACRO: i messaggi dei tasti F1–F8 (nome sul tasto e testo) e i dati che le macro usano
+    /// ({MYCALL}, {NAME}, {RST}). Si salva da sola mentre si scrive.
+    /// </summary>
+    public sealed class MacroEditor : UserControl
+    {
+        public event Action? Changed;
+
+        public MacroEditor(AppSettings s)
+        {
+            var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            TextBox Box(string? text, double width = double.NaN, string watermark = "")
+            {
+                var t = new TextBox { Text = text, Watermark = watermark, FontFamily = mono, Padding = new Thickness(4, 1), MinHeight = 22, FontSize = 12, Margin = new Thickness(0, 1, 4, 1) };
+                if (!double.IsNaN(width)) t.Width = width;
+                return t;
+            }
+            var my = Box(s.MyCall, 90, "IZ0JNY");
+            var name = Box(s.Name, 80, "nome");
+            var rst = Box(s.Rst, 50, "599");
+            my.TextChanged += (_, _) => { s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
+            name.TextChanged += (_, _) => { s.Name = (name.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
+            rst.TextChanged += (_, _) => { s.Rst = (rst.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
+            var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 4) };
+            TextBlock L(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Foreground = Brushes.Gray, Margin = new Thickness(0, 0, 4, 0) };
+            head.Children.AddRange(new Control[] { L("{MYCALL}"), my, L("{NAME}"), name, L("{RST}"), rst });
+
+            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("24,82,*") };
+            for (int i = 0; i < 8; i++)
+            {
+                int idx = i;
+                g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                var l = new TextBlock { Text = $"F{i + 1}", VerticalAlignment = VerticalAlignment.Center, FontSize = 11 };
+                var n = Box(s.Macros[i].Name);
+                var t = Box(s.Macros[i].Text);
+                n.TextChanged += (_, _) => { s.Macros[idx].Name = (n.Text ?? "").Trim(); Changed?.Invoke(); };
+                t.TextChanged += (_, _) => { s.Macros[idx].Text = (t.Text ?? "").ToUpperInvariant(); Changed?.Invoke(); };
+                Grid.SetRow(l, i); Grid.SetRow(n, i); Grid.SetRow(t, i);
+                Grid.SetColumn(n, 1); Grid.SetColumn(t, 2);
+                g.Children.Add(l); g.Children.Add(n); g.Children.Add(t);
+            }
+            var help = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap, FontSize = 10, Foreground = Brushes.Gray, Margin = new Thickness(0, 4, 0, 0),
+                Text = "{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo · {NAME} il mio nome. " +
+                       "|SK| |KN| |AR| |BT| abbreviazioni unite; > e < cambiano la velocità di 5 WPM (keyer di ExpertSDR3)."
+            };
+            var root = new StackPanel();
+            root.Children.AddRange(new Control[] { head, g, help });
+            Content = new ScrollViewer { Content = root };
+        }
+    }
+
+    /// <summary>Impostazioni: collegamento TCI, decodificatore, skimmer, dati dell'operatore.</summary>
+    public sealed class SettingsWindow : Window
+    {
+        public SettingsWindow(AppSettings s)
+        {
+            Title = "Impostazioni";
+            Width = 420; SizeToContent = SizeToContent.Height;
+            FontSize = 12;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("170,*"), Margin = new Thickness(12) };
+            int row = 0;
+            T Add<T>(string label, T c) where T : Control
+            {
+                g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                var l = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 3, 8, 3) };
+                Grid.SetRow(l, row); Grid.SetRow(c, row); Grid.SetColumn(c, 1);
+                c.Margin = new Thickness(0, 2);
+                g.Children.Add(l); g.Children.Add(c);
+                row++;
+                return c;
+            }
+            void Head(string text)
+            {
+                g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                var h = new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, row == 0 ? 0 : 10, 0, 2), Foreground = Brushes.LightSkyBlue };
+                Grid.SetRow(h, row); Grid.SetColumnSpan(h, 2);
+                g.Children.Add(h);
+                row++;
+            }
+            NumericUpDown Num(double v, double min, double max, double inc, string fmt = "0") =>
+                new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt };
+
+            Head("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)");
+            var host = Add("Indirizzo", new TextBox { Text = s.TciHost });
+            var port = Add("Porta", Num(s.TciPort, 1, 65535, 1));
+            var rx = Add("Ricevitore (TRX)", Num(s.Receiver, 0, 3, 1));
+
+            Head("Operatore");
+            var my = Add("Il mio nominativo", new TextBox { Text = s.MyCall });
+            var name = Add("Il mio nome", new TextBox { Text = s.Name });
+            var rst = Add("Rapporto {RST}", new TextBox { Text = s.Rst });
+            var nr = Add("Numero {NR}", Num(s.Nr, 1, 99999, 1));
+
+            Head("Decodificatore");
+            var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
+            var track = Add("Aggancio automatico", new CheckBox { IsChecked = s.AutoTrack, Content = "segue il segnale vicino al pitch" });
+            var thr = Add("Soglia (0,25–0,75)", Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
+            var wpm = Add("Velocità RX fissa", Num(s.FixedRxWpm, 0, 60, 1));
+            ToolTip.SetTip(wpm, "0 = automatica");
+            var inten = Add("Intensità cascata", new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
+
+            Head("Skimmer (flusso IQ)");
+            var iq = Add("Larghezza di banda", new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
+            var det = Add("Soglia di rilevamento (dB)", Num(s.SkimmerDetectDb, 4, 20, 1));
+            var mir = Add("Spettro rovesciato", new CheckBox { IsChecked = s.SkimmerMirror, Content = "scambia I e Q" });
+            var spotOn = Add("Spot ai programmi di log", new CheckBox { IsChecked = s.SpotServerOn, Content = "server Telnet su localhost" });
+            var spotPort = Add("Porta Telnet", Num(s.SpotServerPort, 1, 65535, 1));
+
+            var ok = new Button { Content = "Salva", IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
+            var cancel = new Button { Content = "Annulla", IsCancel = true };
+            ok.Click += (_, _) =>
+            {
+                s.TciHost = (host.Text ?? "127.0.0.1").Trim();
+                s.TciPort = (int)(port.Value ?? 40001);
+                s.Receiver = (int)(rx.Value ?? 0);
+                s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant();
+                s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
+                s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
+                s.Nr = (int)(nr.Value ?? 1);
+                s.PitchHz = (double)(pitch.Value ?? 600);
+                s.AutoTrack = track.IsChecked == true;
+                s.Threshold = (double)(thr.Value ?? 0.45m);
+                s.FixedRxWpm = (int)(wpm.Value ?? 0);
+                s.Intensity = inten.Value;
+                s.IqRate = iq.SelectedIndex switch { 0 => 48000, 2 => 192000, _ => 96000 };
+                s.SkimmerDetectDb = (double)(det.Value ?? 8);
+                s.SkimmerMirror = mir.IsChecked == true;
+                s.SpotServerOn = spotOn.IsChecked == true;
+                s.SpotServerPort = (int)(spotPort.Value ?? 7300);
+                Close(true);
+            };
+            cancel.Click += (_, _) => Close(false);
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(12, 0, 12, 12) };
+            buttons.Children.Add(ok); buttons.Children.Add(cancel);
+            var root = new StackPanel();
+            root.Children.Add(g); root.Children.Add(buttons);
+            Content = new ScrollViewer { Content = root, MaxHeight = 700 };
+        }
+    }
+}

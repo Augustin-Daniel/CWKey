@@ -54,6 +54,8 @@ namespace HfSunSdr.Tci
         public event Action? StateChanged;
         /// <summary>Audio ricevuto: campioni mono -1..1, quanti, frequenza di campionamento.</summary>
         public event Action<float[], int, int>? RxAudio;
+        /// <summary>Flusso IQ del ricevitore: campioni I/Q alternati, coppie, frequenza di campionamento, centro (DDS) in Hz.</summary>
+        public event Action<float[], int, int, long>? IqData;
         /// <summary>Carattere appena trasmesso dal keyer della radio (CW_MON), sincrono con l'aria.</summary>
         public event Action<string>? CwMonitor;
         /// <summary>La coda delle macro CW si è svuotata: sta partendo l'ultimo carattere (CW_MACROS_EMPTY).</summary>
@@ -74,9 +76,15 @@ namespace HfSunSdr.Tci
         /// <summary>Modo in minuscolo come lo manda ExpertSDR3 (cw, usb, lsb…).</summary>
         public string Modulation { get; private set; } = "";
         public bool Trx { get; private set; }
+        public bool Split { get; private set; }
         public int CwMacrosSpeed { get; private set; }
         public int CwKeyerSpeed { get; private set; }
         public int AudioRate { get; private set; }
+        /// <summary>Centro del panorama (DDS) del ricevitore: è il centro del flusso IQ.</summary>
+        public long DdsHz { get; private set; }
+        /// <summary>Frequenza di campionamento chiesta per il flusso IQ dello skimmer (0 = spento).</summary>
+        public int IqWanted { get; set; }
+        public int IqRate { get; private set; }
         public int RxFilterLo { get; private set; }
         public int RxFilterHi { get; private set; }
         public bool RxFilterKnown { get; private set; }
@@ -219,11 +227,20 @@ namespace HfSunSdr.Tci
                         return true;
                     }
                     return false;
+                case "dds":
+                    if (a.Length >= 2 && Rx(a[0]) && TryLong(a[1], out long dds)) { DdsHz = dds; return true; }
+                    return false;
+                case "iq_samplerate":
+                    if (a.Length >= 1 && TryInt(a[0], out int iqr)) { IqRate = iqr; return true; }
+                    return false;
                 case "modulation":
                     if (a.Length >= 2 && Rx(a[0])) { Modulation = a[1].ToLowerInvariant(); return true; }
                     return false;
                 case "trx":
                     if (a.Length >= 2 && Rx(a[0])) { Trx = IsTrue(a[1]); return true; }
+                    return false;
+                case "split_enable":
+                    if (a.Length >= 2 && Rx(a[0])) { Split = IsTrue(a[1]); return true; }
                     return false;
                 case "cw_macros_speed":
                     if (a.Length >= 1 && TryInt(a[^1], out int ms) && ms > 0) { CwMacrosSpeed = ms; return true; }
@@ -261,6 +278,7 @@ namespace HfSunSdr.Tci
         {
             await SendAsync("rx_sensors_enable:true,200;");
             if (AudioWanted) await StartAudioAsync();
+            if (IqWanted > 0) await StartIqAsync(IqWanted);
             Changed();
         }
 
@@ -272,6 +290,17 @@ namespace HfSunSdr.Tci
             await SendAsync($"audio_start:{I(_receiver)};");
             Write($"TCI audio di ricezione avviato (chiesti {RequestedAudioRate} Hz mono float32)");
         }
+
+        /// <summary>Flusso IQ per lo skimmer: 48, 96 o 192 kHz (IQ_SAMPLERATE, IQ_START).</summary>
+        public async Task StartIqAsync(int rate)
+        {
+            IqWanted = rate;
+            await SendAsync($"iq_samplerate:{I(rate)};");
+            await SendAsync($"iq_start:{I(_receiver)};");
+            Write($"TCI flusso IQ avviato (chiesti {rate} Hz)");
+        }
+
+        public Task<bool> StopIqAsync() { IqWanted = 0; return SendAsync($"iq_stop:{I(_receiver)};"); }
 
         public Task<bool> StopAudioAsync() => SendAsync($"audio_stop:{I(_receiver)};");
 
@@ -292,6 +321,9 @@ namespace HfSunSdr.Tci
         }
 
         public Task<bool> SetFreqAAsync(long hz) { FreqA = hz; return SendAsync($"vfo:{I(_receiver)},0,{I(hz)};"); }
+        /// <summary>VFO B: la frequenza di trasmissione in split.</summary>
+        public Task<bool> SetFreqBAsync(long hz) { FreqB = hz; return SendAsync($"vfo:{I(_receiver)},1,{I(hz)};"); }
+        public Task<bool> SetSplitAsync(bool on) => SendAsync($"split_enable:{I(_receiver)},{(on ? "true" : "false")};");
 
         /// <summary>Velocità del keyer delle macro (1…60 WPM, CW_MACROS_SPEED).</summary>
         public Task<bool> SetCwMacrosSpeedAsync(int wpm)
@@ -353,8 +385,9 @@ namespace HfSunSdr.Tci
             if (len < 64) return;
             uint receiver = U(d, 0), rate = U(d, 4), format = U(d, 8), type = U(d, 24), channels = U(d, 28);
             if (receiver != _receiver) return;
-            if (type != 1) return;   // solo RX_AUDIO_STREAM
             if (rate == 0) rate = 48000;
+            if (type == 0) { OnIq(d, len, rate, format); return; }
+            if (type != 1) return;   // RX_AUDIO_STREAM
             if (channels != 1 && channels != 2) channels = 2;
             int bps = Bytes(format);
             if (bps == 0) return;
@@ -365,6 +398,33 @@ namespace HfSunSdr.Tci
                 mono[i] = ReadSample(d, 64 + i * (int)channels * bps, format);   // canale sinistro
             if (AudioRate != rate) { AudioRate = (int)rate; }
             try { RxAudio?.Invoke(mono, frames, (int)rate); } catch { }
+        }
+
+        private float[] _iqBuf = Array.Empty<float>();
+
+        /// <summary>IQ_STREAM: coppie I/Q (due canali) nel formato dell'intestazione.</summary>
+        private void OnIq(byte[] d, int len, uint rate, uint format)
+        {
+            if (IqData == null) return;
+            int bps = Bytes(format);
+            if (bps == 0) return;
+            int pairs = (len - 64) / (bps * 2);
+            if (pairs <= 0) return;
+            if (_iqBuf.Length < pairs * 2) _iqBuf = new float[pairs * 2];
+            if (format == 3) Buffer.BlockCopy(d, 64, _iqBuf, 0, pairs * 8);
+            else for (int i = 0; i < pairs * 2; i++) _iqBuf[i] = ReadSample(d, 64 + i * bps, format);
+            if (IqRate != rate) IqRate = (int)rate;
+            try { IqData?.Invoke(_iqBuf, pairs, (int)rate, DdsHz); } catch { }
+        }
+
+        /// <summary>Costruisce un blocco IQ_STREAM float32 (simulatore e test).</summary>
+        public static byte[] BuildIqBlock(int receiver, int rate, ReadOnlySpan<float> iq, uint count = 0)
+        {
+            var d = new byte[64 + iq.Length * 4];
+            void H(int idx, uint v) => BitConverter.TryWriteBytes(d.AsSpan(idx * 4), v);
+            H(0, (uint)receiver); H(1, (uint)rate); H(2, 3); H(5, (uint)iq.Length); H(6, 0); H(7, 2); H(8, count);
+            System.Runtime.InteropServices.MemoryMarshal.AsBytes(iq).CopyTo(d.AsSpan(64));
+            return d;
         }
 
         private static float ReadSample(byte[] d, int o, uint format) => format switch

@@ -1,0 +1,18 @@
+HF-Sun-SDR — componenti e codice di terzi
+
+1. IP-TRX-CTRL
+   https://github.com/ic8tem/IP-TRX-CTRL
+   Copyright (C) 2026 Costantino Cerrotta IC8TEM
+   Licenza: GNU Affero General Public License v3.0 o successiva
+   Parti riprese e adattate: collegamento TCI (Rig/TciLink.cs), decodificatore CW e spettro
+   (Audio/Cw.cs), cambio di frequenza di campionamento (Audio/TciAudio.cs), tavolozza della cascata
+   (UI/Waterfall.cs), macro CW e variabili (Core/AppSettings.cs, UI/KeyerWindows.cs).
+   Ogni file derivato lo indica nell'intestazione.
+
+2. Specifica TCI (Transceiver Control Interface) 2.1
+   https://github.com/ExpertSDR3/TCI — Copyright (c) 2021 Expert Electronics, licenza MIT.
+   Usata come riferimento per i comandi e il formato dei flussi; nessun codice copiato.
+
+3. Avalonia UI 11.2 — https://avaloniaui.net — licenza MIT.
+
+4. .NET 8 — https://dot.net — licenza MIT.

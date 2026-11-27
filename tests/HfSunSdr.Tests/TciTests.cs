@@ -95,3 +95,71 @@ namespace HfSunSdr.Tests
         }
     }
 }
+
+namespace HfSunSdr.Tests
+{
+    public class TciIqTests
+    {
+        [Fact]
+        public async System.Threading.Tasks.Task Skimmer_over_tci_iq_stream()
+        {
+            int port = 41000 + System.Random.Shared.Next(400);
+            using var sim = new HfSunSdr.Tci.TciSimulator(port) { SnrDb = 12 };
+            sim.Start();
+            using var client = new HfSunSdr.Tci.TciClient("127.0.0.1", port) { AudioWanted = false, IqWanted = 48000 };
+            HfSunSdr.Dsp.Skimmer? sk = null;
+            client.IqData += (iq, pairs, rate, center) =>
+            {
+                sk ??= new HfSunSdr.Dsp.Skimmer(rate);
+                if (sk.CenterHz != center) sk.SetCenter(center);
+                sk.Process(iq, pairs);
+            };
+            client.Start();
+            var until = System.DateTime.UtcNow.AddSeconds(14);
+            while (System.DateTime.UtcNow < until && !(sk?.Channels.Exists(c => c.Text.Contains("DL1XYZ")) ?? false)) await System.Threading.Tasks.Task.Delay(200);
+            Assert.NotNull(sk);
+            var ch = sk!.Channels.Find(c => c.Text.Contains("DL1XYZ"));
+            Assert.NotNull(ch);
+            Assert.InRange(ch!.FrequencyHz, 7_025_000 - 6200 - 50, 7_025_000 - 6200 + 50);
+            Assert.Contains("iq_start:0", sim.Received);
+        }
+    }
+}
+
+namespace HfSunSdr.Tests
+{
+    public class SpotServerTests
+    {
+        [Fact]
+        public void Formats_cluster_line()
+        {
+            string l = HfSunSdr.Spots.SpotServer.Format("IZ0JNY", 7025040, "IK0ABC", 24, 22, true, new System.DateTime(2026, 11, 27, 18, 52, 0));
+            Assert.StartsWith("DX de IZ0JNY-#:   7025.0  IK0ABC ", l);
+            Assert.Contains(" CW  24 dB 22 WPM CQ", l);
+            Assert.EndsWith(" 1852Z", l);
+            Assert.Equal(75, l.Length);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task Logger_receives_spot_once()
+        {
+            int port = 47300 + System.Random.Shared.Next(500);
+            using var srv = new HfSunSdr.Spots.SpotServer(port, "IZ0JNY");
+            srv.Start();
+            using var c = new System.Net.Sockets.TcpClient();
+            await c.ConnectAsync("127.0.0.1", port);
+            var s = c.GetStream();
+            var buf = new byte[4096];
+            await s.ReadAsync(buf);
+            await s.WriteAsync(System.Text.Encoding.ASCII.GetBytes("IZ0JNY\r\n"));
+            await System.Threading.Tasks.Task.Delay(300);
+            await s.ReadAsync(buf);
+            Assert.True(srv.Spot(7025000, "IK0ABC", 20, 25, true));
+            Assert.False(srv.Spot(7025100, "IK0ABC", 20, 25, true));   // doppione
+            int n = await s.ReadAsync(buf);
+            string got = System.Text.Encoding.ASCII.GetString(buf, 0, n);
+            Assert.StartsWith("DX de IZ0JNY-#:", got);
+            Assert.Contains("IK0ABC", got);
+        }
+    }
+}

@@ -35,6 +35,13 @@ namespace HfSunSdr.Tci
         public double Wpm { get; set; } = 20;
         public double PitchHz { get; set; } = 620;
         public double SnrDb { get; set; } = 15;
+        /// <summary>Stazioni del flusso IQ (scostamento dal centro in Hz, WPM, testo) per provare lo skimmer.</summary>
+        public List<(double offsetHz, double wpm, string text)> IqStations { get; } = new()
+        {
+            (-14000, 18, "CQ CQ DE IK0ABC IK0ABC K"), (-6200, 26, "CQ TEST DL1XYZ DL1XYZ"), (-1500, 32, "TEST OH2BH OH2BH"),
+            (2300, 14, "CQ DE I0JX I0JX K"), (8000, 22, "UA3AAA 5NN 001"), (8150, 28, "CQ DE EA4ZZ EA4ZZ K"), (15500, 38, "CQ TEST F5XX F5XX"),
+            (9300, 27, "DL1XYZ DL1XYZ R TU 5NN"), (10400, 25, "IZ0ABC IZ0ABC TU 599 599"),
+        };
         /// <summary>Comandi ricevuti dai client, nell'ordine.</summary>
         public IEnumerable<string> Received => _received;
         public event Action<string>? CommandReceived;
@@ -94,13 +101,16 @@ namespace HfSunSdr.Tci
             await Send("receive_only:false;");
             await Send("trx_count:2;");
             await Send("modulations_list:AM,SAM,DSB,LSB,USB,CW,NFM,DIGL,DIGU,WFM,DRM;");
+            await Send($"dds:0,{F(Frequency)};");
             await Send($"vfo:0,0,{F(Frequency)};");
             await Send($"modulation:0,{Modulation};");
             await Send("cw_macros_speed:22;");
             await Send("rx_filter_band:0,-250,250;");
             await Send("ready;");
 
-            bool audio = false;
+            bool audio = false, iq = false;
+            int iqRate = 48000;
+            var iqCts = new CancellationTokenSource();
             int rate = SampleRate;
             var audioCts = new CancellationTokenSource();
             var txQueue = new ConcurrentQueue<string>();
@@ -134,6 +144,16 @@ namespace HfSunSdr.Tci
                                     audio = true;
                                     _ = Task.Run(() => AudioLoopAsync(SendBin, () => rate, audioCts.Token));
                                 }
+                                break;
+                            case "iq_samplerate":
+                                if (int.TryParse(arg, out int iqr) && iqr is 48000 or 96000 or 192000) iqRate = iqr;
+                                await Send($"iq_samplerate:{F(iqRate)};");
+                                break;
+                            case "iq_start":
+                                if (!iq) { iq = true; int r2 = iqRate; _ = Task.Run(() => IqLoopAsync(SendBin, r2, iqCts.Token)); }
+                                break;
+                            case "iq_stop":
+                                iq = false; iqCts.Cancel(); iqCts = new CancellationTokenSource();
                                 break;
                             case "audio_stop":
                                 audio = false; audioCts.Cancel(); audioCts = new CancellationTokenSource();
@@ -171,6 +191,32 @@ namespace HfSunSdr.Tci
             }
             catch { }
             audioCts.Cancel();
+            iqCts.Cancel();
+        }
+
+        private async Task IqLoopAsync(Func<byte[], Task> send, int rate, CancellationToken ct)
+        {
+            var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _cts.Token).Token;
+            // 20 s di segnale ripetuti
+            var iq = new float[rate * 20 * 2];
+            int seed = 1;
+            foreach (var (off, wpm, text) in IqStations)
+                new MorseSynth { SampleRate = rate, Wpm = wpm, Amplitude = 0.05, Seed = seed++, Jitter = 0.04 }
+                    .AddToIq(iq, text + " " + text + " " + text, off, 300 * seed);
+            MorseSynth.AddNoise(iq, rate, 0.05, SnrDb);
+            int block = rate / 50, pos = 0;
+            uint count = 0;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            long sent = 0;
+            while (!linked.IsCancellationRequested)
+            {
+                if (pos + block > iq.Length / 2) pos = 0;
+                try { await send(TciClient.BuildIqBlock(0, rate, iq.AsSpan(2 * pos, 2 * block), count++)); } catch { break; }
+                pos += block;
+                sent += block;
+                long ahead = sent * 1000 / rate - sw.ElapsedMilliseconds;
+                if (ahead > 0) { try { await Task.Delay((int)ahead, linked); } catch { break; } }
+            }
         }
 
         private async Task AudioLoopAsync(Func<byte[], Task> send, Func<int> rate, CancellationToken ct)

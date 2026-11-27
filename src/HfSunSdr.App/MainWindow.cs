@@ -1,0 +1,520 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using HfSunSdr.Morse;
+using HfSunSdr.Settings;
+
+namespace HfSunSdr.App
+{
+    /// <summary>Riga dell'elenco dello skimmer.</summary>
+    public sealed class SkimmerRow : INotifyPropertyChanged
+    {
+        public int Id { get; init; }
+        public long FrequencyHz { get; set; }
+        private string _freq = "", _call = "", _wpm = "", _text = "", _m1 = "", _m2 = "";
+        /// <summary>«▶1» se qui è stato decodificato l'ultimo 599.</summary>
+        public string Mark1 { get => _m1; set => Set(ref _m1, value, nameof(Mark1)); }
+        /// <summary>«▶2» se qui è stato decodificato il penultimo 599.</summary>
+        public string Mark2 { get => _m2; set => Set(ref _m2, value, nameof(Mark2)); }
+        public string Freq { get => _freq; set => Set(ref _freq, value, nameof(Freq)); }
+        public string Call { get => _call; set => Set(ref _call, value, nameof(Call)); }
+        public string Wpm { get => _wpm; set => Set(ref _wpm, value, nameof(Wpm)); }
+        public string Text { get => _text; set => Set(ref _text, value, nameof(Text)); }
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void Set(ref string f, string v, string n)
+        {
+            if (f == v) return;
+            f = v;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
+        }
+    }
+
+    /// <summary>
+    /// Finestra principale, piccola: stato della radio, cascata e testo decodificato (oppure l'elenco dello
+    /// skimmer), tasti F1–F8 delle macro, riga per scrivere e trasmettere.
+    /// </summary>
+    public sealed class MainWindow : Window
+    {
+        private readonly AppSettings _s;
+        private readonly Engine _engine;
+        private readonly MiniWaterfall _wf = new() { Height = 54 };
+        private readonly TextBox _rx, _tx, _call;
+        private readonly NumericUpDown _txWpm;
+        private readonly TextBlock _status, _rxInfo, _echo;
+        private readonly Border _dot;
+        private readonly ProgressBar _level;
+        private readonly ToggleButton _tabDecode, _tabSkim, _tabMacro, _pin, _spots;
+        private readonly Panel _decodePanel, _skimPanel;
+        private readonly Control _macroPanel;
+        private readonly BandStrip _strip = new() { Height = 64 };
+        private readonly List<(long hz, string call, DateTime utc)> _reports = new();
+        private readonly Button[] _macroButtons = new Button[8];
+        private readonly ObservableCollection<SkimmerRow> _rows = new();
+        private readonly Dictionary<int, SkimmerRow> _rowById = new();
+        private readonly Dictionary<int, string> _spotted = new();
+        private readonly StringBuilder _rxText = new();
+        private readonly StringBuilder _echoText = new();
+        private int _ticks;
+        private int _sentWpm = -1;
+
+        private static readonly FontFamily Mono = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+
+        public MainWindow(AppSettings s)
+        {
+            _s = s;
+            _engine = new Engine(s);
+            Title = "HF Sun CW";
+            Width = s.WinW; Height = s.WinH;
+            MinWidth = 400; MinHeight = 300;
+            FontSize = 12;
+            Topmost = s.Topmost;
+            // sfondo regolabile in trasparenza: si appoggia sopra ExpertSDR3 e sotto si vedono cascata e segnali
+            TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent, WindowTransparencyLevel.None };
+            Background = Brushes.Transparent;
+            Styles.Add(new Avalonia.Styling.Style(x => x.OfType<ListBoxItem>())
+            {
+                Setters = { new Avalonia.Styling.Setter(PaddingProperty, new Thickness(4, 1)), new Avalonia.Styling.Setter(MinHeightProperty, 0.0) }
+            });
+            if (!double.IsNaN(s.WinX) && !double.IsNaN(s.WinY)) { WindowStartupLocation = WindowStartupLocation.Manual; Position = new PixelPoint((int)s.WinX, (int)s.WinY); }
+
+            // ---- riga di stato
+            _dot = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = Brushes.Gray, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            _status = new TextBlock { Text = "TCI non collegato", VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
+            _rxInfo = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, Foreground = Brushes.LightGreen, Margin = new Thickness(6, 0) };
+            _tabDecode = Seg("Decodifica", true);
+            _tabSkim = Seg("Skimmer", false);
+            _tabMacro = Seg("Macro", false);
+            _tabDecode.Click += (_, _) => ShowTab(0);
+            _tabSkim.Click += (_, _) => ShowTab(1);
+            _tabMacro.Click += (_, _) => ShowTab(2);
+            _pin = new ToggleButton { Content = "📌", IsChecked = s.Topmost, Padding = new Thickness(5, 1), FontSize = 11 };
+            ToolTip.SetTip(_pin, "Sempre in primo piano");
+            _pin.Click += (_, _) => { Topmost = _s.Topmost = _pin.IsChecked == true; };
+            _opacity = new Button { Content = "◐", Padding = new Thickness(6, 1), FontSize = 12 };
+            _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
+            _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
+            var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
+            ToolTip.SetTip(gear, "Impostazioni");
+            gear.Click += async (_, _) =>
+            {
+                var old = (_s.TciHost, _s.TciPort, _s.Receiver);
+                if (await new SettingsWindow(_s).ShowDialog<bool>(this))
+                {
+                    ApplySettings();
+                    if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
+                    _engine.StartSpotServer();
+                    _s.Save();
+                }
+            };
+            var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
+            var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
+            right.Children.AddRange(new Control[] { _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, gear });
+            DockPanel.SetDock(right, Dock.Right);
+            top.Children.Add(right);
+            var left = new DockPanel { ClipToBounds = true };
+            DockPanel.SetDock(_dot, Dock.Left);
+            DockPanel.SetDock(_rxInfo, Dock.Right);
+            left.Children.AddRange(new Control[] { _dot, _rxInfo, _status });
+            top.Children.Add(left);
+
+            // ---- decodifica
+            _rx = new TextBox
+            {
+                IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = Mono, FontSize = 15, AcceptsReturn = true,
+                Background = Brushes.Transparent, Padding = new Thickness(6, 4), BorderThickness = new Thickness(0),
+            };
+            ScrollViewer.SetVerticalScrollBarVisibility(_rx, ScrollBarVisibility.Auto);
+            _level = new ProgressBar { Height = 3, MinHeight = 3, Minimum = 0, Maximum = 1, Margin = new Thickness(0, 1, 0, 0) };
+            _wf.PitchHz = s.PitchHz;
+            _wf.Intensity = s.Intensity;
+            _wf.FrequencyClicked += hz =>
+            {
+                _s.PitchHz = Math.Clamp(hz, 200, 1500);
+                _engine.Receiver.SetPitch(_s.PitchHz);
+                _wf.PitchHz = _s.PitchHz;
+            };
+            ToolTip.SetTip(_wf, "Clic su un segnale per decodificarlo");
+            var clear = new Button { Content = "Pulisci", Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), Opacity = 0.7 };
+            clear.Click += (_, _) => { _rxText.Clear(); _rx.Text = ""; };
+            var dp = new DockPanel();
+            DockPanel.SetDock(_wf, Dock.Top);
+            DockPanel.SetDock(_level, Dock.Top);
+            dp.Children.Add(_wf);
+            dp.Children.Add(_level);
+            var rxGrid = new Grid();
+            rxGrid.Children.Add(_rx);
+            rxGrid.Children.Add(clear);
+            dp.Children.Add(rxGrid);
+            _decodePanel = dp;
+
+            // ---- skimmer
+            var list = new ListBox { ItemsSource = _rows, FontFamily = Mono, FontSize = 12, Background = Brushes.Transparent };
+            list.ItemTemplate = new FuncDataTemplate<SkimmerRow>((r, _) =>
+            {
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("20,70,76,24,*") };
+                g.Children.Add(Cell("Mark1", 0, BandStrip.LastBrush));
+                g.Children.Add(Cell("Mark2", 0, BandStrip.PrevBrush));
+                g.Children.Add(Cell("Freq", 1, Brushes.LightSkyBlue));
+                g.Children.Add(Cell("Call", 2, Brushes.Gold));
+                g.Children.Add(Cell("Wpm", 3, Brushes.Gray));
+                g.Children.Add(Cell("Text", 4, Brushes.White));
+                return g;
+            });
+            list.DoubleTapped += async (_, _) =>
+            {
+                if (list.SelectedItem is SkimmerRow r && _engine.Tci != null && r.FrequencyHz > 0)
+                {
+                    await _engine.Tci.SetFreqAAsync(r.FrequencyHz);
+                    if (!string.IsNullOrEmpty(r.Call)) _call!.Text = r.Call;
+                }
+            };
+            ToolTip.SetTip(list, "Doppio clic: la radio va sul segnale");
+            _spots = new ToggleButton { Content = "Spot su ExpertSDR", IsChecked = s.SkimmerSpots, FontSize = 10, Padding = new Thickness(6, 1) };
+            _spots.Click += (_, _) => _s.SkimmerSpots = _spots.IsChecked == true;
+            var skimInfo = new TextBlock { Name = "skimInfo", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
+            var skBar = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
+            DockPanel.SetDock(_spots, Dock.Right);
+            skBar.Children.Add(_spots);
+            skBar.Children.Add(skimInfo);
+            var sp = new DockPanel { IsVisible = false };
+            DockPanel.SetDock(skBar, Dock.Top);
+            DockPanel.SetDock(_strip, Dock.Top);
+            sp.Children.Add(skBar);
+            sp.Children.Add(_strip);
+            ToolTip.SetTip(_strip, "Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom");
+            _strip.LeftClicked += async hz => { if (_engine.Tci != null) await _engine.Tci.SetFreqAAsync(hz); };
+            _strip.RightClicked += async hz =>
+            {
+                if (_engine.Tci == null) return;
+                await _engine.Tci.SetFreqBAsync(hz);
+                if (!_engine.Tci.Split) await _engine.Tci.SetSplitAsync(true);
+            };
+            sp.Children.Add(list);
+            _skimPanel = sp;
+            _skimInfo = skimInfo;
+
+            // ---- trasmissione
+            var macros = new UniformGrid { Columns = 4, Rows = 2, Margin = new Thickness(0, 3, 0, 0) };
+            for (int i = 0; i < 8; i++)
+            {
+                int idx = i;
+                var b = new Button { Padding = new Thickness(4, 1), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Left };
+                b.Click += (_, _) => SendMacro(idx);
+                _macroButtons[i] = b;
+                macros.Children.Add(b);
+            }
+            _tx = new TextBox { Watermark = "Testo da trasmettere (Invio)", FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
+            _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
+            ToolTip.SetTip(_txWpm, "Velocità di trasmissione in WPM (rotella o frecce su e giù)");
+            _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
+            _call = new TextBox { Watermark = "Nominativo", Text = s.Call, Width = 86, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _call.TextChanged += (_, _) => _s.Call = (_call.Text ?? "").Trim().ToUpperInvariant();
+            var stop = new Button { Content = "Stop", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(150, 40, 40)) };
+            ToolTip.SetTip(stop, "Ferma la trasmissione (Esc)");
+            stop.Click += async (_, _) => { if (_engine.Tci != null) await _engine.Tci.StopCwAsync(); };
+            var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
+            var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
+            var wpmLabel = new TextBlock { Text = "WPM", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
+            txRight.Children.AddRange(new Control[] { _call, _txWpm, wpmLabel, stop });
+            DockPanel.SetDock(txRight, Dock.Right);
+            txRow.Children.Add(txRight);
+            txRow.Children.Add(_tx);
+            _echo = new TextBlock { FontFamily = Mono, FontSize = 11, Foreground = Brushes.Orange, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(2, 2, 0, 0), Text = " " };
+
+            var bottom = new StackPanel { Margin = new Thickness(6, 0, 6, 6) };
+            bottom.Children.AddRange(new Control[] { macros, txRow, _echo });
+
+            var editor = new MacroEditor(_s) { IsVisible = false };
+            editor.Changed += () => { RefreshMacros(); _dirty = true; };
+            _macroPanel = editor;
+            var center = new Grid { Margin = new Thickness(6, 0) };
+            center.Children.Add(_decodePanel);
+            center.Children.Add(_skimPanel);
+            center.Children.Add(_macroPanel);
+
+            var root = new DockPanel { Background = _rootBrush };
+            DockPanel.SetDock(top, Dock.Top);
+            DockPanel.SetDock(bottom, Dock.Bottom);
+            root.Children.Add(top);
+            root.Children.Add(bottom);
+            root.Children.Add(center);
+            Content = root;
+
+            _opacityValue = s.BackgroundOpacity;
+            ApplyOpacity();
+            RefreshMacros();
+            KeyDown += OnKey;
+            AddHandler(KeyDownEvent, OnKeyTunnel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+
+            var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (_, _) => Tick());
+            timer.Start();
+            _engine.Connect();
+            _engine.StartSpotServer();
+            if (_s.SkimmerOn) ShowTab(1);
+            Closing += (_, _) =>
+            {
+                _s.WinX = Position.X; _s.WinY = Position.Y; _s.WinW = Width; _s.WinH = Height;
+                _s.Save();
+                _engine.Dispose();
+            };
+        }
+
+        private readonly TextBlock _skimInfo;
+        private readonly Button _opacity;
+        private double _opacityValue;
+
+        // clic: 100 → 85 → 70 → … → 25 % e di nuovo 100 %; rotella del mouse: passi del 5 %
+        private void StepOpacity(double delta, bool wrap)
+        {
+            double v = Math.Round(_opacityValue + delta, 2);
+            if (v < 0.15) v = wrap ? 1 : 0.15;
+            _opacityValue = Math.Clamp(v, 0.15, 1);
+            ApplyOpacity();
+        }
+        private readonly SolidColorBrush _rootBrush = new(Color.FromRgb(10, 14, 20));
+
+        private void ApplyOpacity()
+        {
+            _s.BackgroundOpacity = _opacityValue;
+            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), 10, 14, 20);
+            _wf.BitmapOpacity = Math.Max(0.35, _opacityValue);
+            ToolTip.SetTip(_opacity, $"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)");
+        }
+
+        private static ToggleButton Seg(string text, bool on) => new() { Content = text, IsChecked = on, Padding = new Thickness(7, 1), FontSize = 11 };
+
+        private static TextBlock Cell(string path, int col, IBrush brush)
+        {
+            var t = new TextBlock { Foreground = brush, TextTrimming = TextTrimming.CharacterEllipsis, [!TextBlock.TextProperty] = new Binding(path) };
+            Grid.SetColumn(t, col);
+            return t;
+        }
+
+        private void ShowTab(int tab)
+        {
+            _tabDecode.IsChecked = tab == 0;
+            _tabSkim.IsChecked = tab == 1;
+            _tabMacro.IsChecked = tab == 2;
+            _decodePanel.IsVisible = tab == 0;
+            _skimPanel.IsVisible = tab == 1;
+            _macroPanel.IsVisible = tab == 2;
+            // lo skimmer resta acceso anche nella scheda delle macro; si spegne tornando alla decodifica
+            if (tab != 2)
+            {
+                bool skim = tab == 1;
+                _s.SkimmerOn = skim;
+                if (_engine.SkimmerOn != skim) _engine.SetSkimmer(skim);
+            }
+        }
+
+        private bool _dirty;
+
+        private void ApplySettings()
+        {
+            var rx = _engine.Receiver;
+            rx.AutoTrack = _s.AutoTrack;
+            rx.SetWidth(_s.FilterHz);
+            rx.SetPitch(_s.PitchHz);
+            rx.Decoder.ThresholdFactor = _s.Threshold;
+            rx.Decoder.FixedWpm = _s.FixedRxWpm;
+            _wf.PitchHz = _s.PitchHz;
+            _wf.Intensity = _s.Intensity;
+            if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; }
+            RefreshMacros();
+        }
+
+        private void RefreshMacros()
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                var m = _s.Macros[i];
+                _macroButtons[i].Content = $"F{i + 1} {m.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase)}";
+                ToolTip.SetTip(_macroButtons[i], string.IsNullOrWhiteSpace(m.Text) ? "(vuota)" : m.Text);
+            }
+        }
+
+        // F1–F8 ed Esc funzionano anche con il cursore nella casella di testo
+        private void OnKeyTunnel(object? sender, KeyEventArgs e)
+        {
+            if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(e.Key - Key.F1); e.Handled = true; }
+            else if (e.Key == Key.Escape) { _ = _engine.Tci?.StopCwAsync(); e.Handled = true; }
+        }
+
+        private void OnKey(object? sender, KeyEventArgs e) { }
+
+        private void SendMacro(int i)
+        {
+            var m = _s.Macros[i];
+            if (string.IsNullOrWhiteSpace(m.Text)) return;
+            SendText(_s.Expand(m.Text));
+            if (m.Text.Contains("{NR}", StringComparison.OrdinalIgnoreCase)) _s.Nr++;
+        }
+
+        private async void SendText(string text)
+        {
+            var t = _engine.Tci;
+            text = text.Trim();
+            if (t == null || text.Length == 0) return;
+            if (!t.Ready) { Log("Radio non collegata: niente trasmissione"); return; }
+            if (_sentWpm != _s.TxWpm || t.CwMacrosSpeed != _s.TxWpm)
+            {
+                await t.SetCwMacrosSpeedAsync(_s.TxWpm);
+                _sentWpm = _s.TxWpm;
+            }
+            // dopo il testo c'è uno spazio: le macro di fila non si attaccano
+            await t.SendCwAsync(text + " ");
+            _engine.TxQueueEmpty = false;
+        }
+
+        private void Log(string l) => _engine.LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
+
+        private void Tick()
+        {
+            _ticks++;
+            bool any = false;
+            while (_engine.Rows.TryDequeue(out var row)) { _wf.Add(row); any = true; }
+            _wf.DecodeHz = _engine.Receiver.DecodeHz;
+            if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
+
+            bool txt = false;
+            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); txt = true; }
+            if (txt)
+            {
+                if (_rxText.Length > 6000) _rxText.Remove(0, _rxText.Length - 5000);
+                _rx.Text = _rxText.ToString();
+                _rx.CaretIndex = _rxText.Length;
+            }
+            bool echo = false;
+            while (_engine.TxEcho.TryDequeue(out var c)) { _echoText.Append(c); echo = true; }
+            if (echo)
+            {
+                if (_echoText.Length > 200) _echoText.Remove(0, _echoText.Length - 200);
+                _echo.Text = "TX › " + _echoText;
+            }
+            _level.Value = _engine.Receiver.Decoder.Level;
+
+            if (_dirty && _ticks % 50 == 0) { _dirty = false; _s.Save(); }
+            while (_engine.Reports.TryDequeue(out var rep)) On599(rep.hz, rep.call);
+            if (_ticks % 6 == 0) UpdateStatus();
+            if (_ticks % 12 == 0 && _skimPanel.IsVisible) UpdateSkimmer();
+        }
+
+        private string? _lastLog;
+
+        /// <summary>Nuovo 599: diventa l'ultimo; il precedente diventa il penultimo (se su un'altra frequenza).</summary>
+        private void On599(long hz, string call)
+        {
+            if (_reports.Count > 0 && Math.Abs(_reports[0].hz - hz) < 80) _reports[0] = (hz, call, DateTime.UtcNow);
+            else
+            {
+                _reports.Insert(0, (hz, call, DateTime.UtcNow));
+                if (_reports.Count > 2) _reports.RemoveAt(2);
+            }
+            _strip.Reports.Clear();
+            _strip.Reports.AddRange(_reports);
+            if (_s.SkimmerSpots && _engine.Tci?.Ready == true)
+            {
+                // sul panorama di ExpertSDR3: «599-1» rosso e «599-2» arancione
+                for (int i = 0; i < _reports.Count; i++)
+                {
+                    _ = _engine.Tci.SendAsync($"spot_delete:599-{i + 1};");
+                    _ = _engine.Tci.SpotAsync($"599-{i + 1}", _reports[i].hz, i == 0 ? 0xFFFF4040u : 0xFFFFAA28u, _reports[i].call);
+                }
+            }
+            _strip.InvalidateVisual();
+        }
+
+        private void UpdateStatus()
+        {
+            var t = _engine.Tci;
+            while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
+            if (t == null) return;
+            var d = _engine.Receiver.Decoder;
+            if (t.Ready)
+            {
+                string mode = t.Modulation.ToUpperInvariant();
+                _status.Text = $"{Qrg(t.FreqA)} {mode}{(t.Split ? " SPLIT" : "")}{(t.Trx ? " TX" : "")}";
+                ToolTip.SetTip(_status, $"{t.Device} via TCI {t.Endpoint}" + (t.Split ? $" · TX su {Qrg(t.FreqB)}" : ""));
+                _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
+                ToolTip.SetTip(_dot, t.IsCw ? "Collegato, modo CW" : "Collegato: per decodificare metti la radio in CW");
+            }
+            else
+            {
+                _status.Text = t.Connected ? "TCI collegato, attendo la radio" : $"TCI {t.Endpoint} non raggiungibile";
+                _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
+                ToolTip.SetTip(_dot, _lastLog ?? t.Status);
+            }
+            _rxInfo.Text = d.SnrDb > 6 ? $"{d.Wpm:0} WPM {d.SnrDb:0} dB" : "";
+        }
+
+        private void UpdateSkimmer()
+        {
+            var sk = _engine.Skimmer;
+            if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? "attendo il flusso IQ…" : "radio non collegata"; return; }
+            var chans = sk.Channels;
+            var seen = new HashSet<int>();
+            foreach (var c in chans)
+            {
+                if (c.CharCount < 3) continue;   // niente righe per i segnali che non hanno ancora dato testo
+                seen.Add(c.Id);
+                if (!_rowById.TryGetValue(c.Id, out var r))
+                {
+                    r = new SkimmerRow { Id = c.Id };
+                    _rowById[c.Id] = r;
+                    int pos = 0;
+                    while (pos < _rows.Count && _rows[pos].FrequencyHz < c.FrequencyHz) pos++;
+                    _rows.Insert(pos, r);
+                }
+                r.FrequencyHz = c.FrequencyHz;
+                r.Freq = Qrg(c.FrequencyHz);
+                string text = c.Text.Trim();
+                string? call = Callsign.Find(text);
+                r.Call = call ?? "";
+                r.Wpm = c.Wpm.ToString("0", CultureInfo.InvariantCulture);
+                r.Text = text.Length > 60 ? text[^60..] : text;
+                if (call != null) _engine.SpotServer?.Spot(c.FrequencyHz, call, c.SnrDb, c.Wpm, text.Contains("CQ"));
+                if (call != null && _s.SkimmerSpots && _engine.Tci?.Ready == true && (!_spotted.TryGetValue(c.Id, out var sc) || sc != call))
+                {
+                    _spotted[c.Id] = call;
+                    _ = _engine.Tci.SpotAsync(call, c.FrequencyHz, 0xFF22A447, $"{c.Wpm:0}WPM");
+                }
+            }
+            for (int i = _rows.Count - 1; i >= 0; i--)
+                if (!seen.Contains(_rows[i].Id)) { _rowById.Remove(_rows[i].Id); _spotted.Remove(_rows[i].Id); _rows.RemoveAt(i); }
+            // frecce 599 nell'elenco e striscia della banda
+            foreach (var r in _rows)
+            {
+                r.Mark1 = _reports.Count > 0 && Math.Abs(_reports[0].hz - r.FrequencyHz) < 80 ? "▶" : "";
+                r.Mark2 = r.Mark1 == "" && _reports.Count > 1 && Math.Abs(_reports[1].hz - r.FrequencyHz) < 80 ? "▶" : "";
+            }
+            _strip.Stations.Clear();
+            foreach (var c in chans) _strip.Stations.Add((c.FrequencyHz, ""));
+            if (_engine.LastSkimmerRow is { } row) _strip.SetSpectrum(row, sk.CenterHz, sk.SampleRate);
+            if (_engine.Tci is { } tci) { _strip.VfoA = tci.FreqA; _strip.VfoB = tci.FreqB; _strip.Split = tci.Split; }
+            _strip.InvalidateVisual();
+            int logs = _engine.SpotServer?.ClientCount ?? 0;
+            _skimInfo.Text = $"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali" + (logs > 0 ? $" · {logs} log collegati" : "");
+        }
+
+        private static string Qrg(long hz) => hz <= 0 ? "—" : (hz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
+    }
+}

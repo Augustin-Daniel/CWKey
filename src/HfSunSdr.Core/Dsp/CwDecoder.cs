@@ -92,7 +92,7 @@ namespace HfSunSdr.Dsp
         public void Reset()
         {
             _dotMs = 60; _dashMs = 180; _marks = 0; _recentCount = 0; _recentPos = 0; _locked = 0; _anomalyBits = 0; _sym.Clear(); _charDone = _wordDone = true;
-            _histCount = 0; _histPos = 0; _on = false; _stateMs = 0; _pendMs = 0;
+            _histCount = 0; _histPos = 0; Array.Clear(_counts); _binLo = LevelBins; _binHi = -1; _on = false; _stateMs = 0; _pendMs = 0;
         }
 
         public void Process(float[] x, int count)
@@ -126,16 +126,33 @@ namespace HfSunSdr.Dsp
         }
 
         // inviluppo degli ultimi 6 s: due gruppi (rumore e segnale) divisi con il metodo di Otsu, così la soglia
-        // regge anche quando il tasto resta giù per gran parte del tempo (linee lente, «0», «J»)
-        private readonly double[] _hist = new double[1200];
-        private readonly double[] _sorted = new double[1200];
-        private int _histCount, _histPos, _sinceSort;
+        // regge anche quando il tasto resta giù per gran parte del tempo (linee lente, «0», «J»).
+        // Istogramma dell'inviluppo degli ultimi 6 s a passi di 0,5 dB, aggiornato a ogni passo (togliendo il
+        // valore più vecchio): Otsu e mediane costano poche centinaia di operazioni, senza ordinare niente
+        private const int HistLen = 1200, LevelBins = 1000;
+        private const double DbMin = -400, BinDb = 0.5;
+        private readonly short[] _hist = new short[HistLen];
+        private readonly int[] _counts = new int[LevelBins];
+        private int _histCount, _histPos, _sinceSort, _binLo = LevelBins, _binHi = -1;
+
+        private static int LevelBin(double m)
+        {
+            double db = 20 * Math.Log10(m + 1e-30);
+            return (int)Math.Clamp((db - DbMin) / BinDb, 0, LevelBins - 1);
+        }
+
+        private static double BinAmplitude(int b) => Math.Pow(10, (DbMin + (b + 0.5) * BinDb) / 20);
 
         private void Step(double m)
         {
-            _hist[_histPos] = m;
-            _histPos = (_histPos + 1) % _hist.Length;
-            if (_histCount < _hist.Length) _histCount++;
+            int nb = LevelBin(m);
+            if (_histCount == HistLen) _counts[_hist[_histPos]]--;
+            else _histCount++;
+            _hist[_histPos] = (short)nb;
+            _counts[nb]++;
+            if (nb < _binLo) _binLo = nb;
+            if (nb > _binHi) _binHi = nb;
+            _histPos = (_histPos + 1) % HistLen;
             if (++_sinceSort >= 10 || _histCount < 50)
             {
                 _sinceSort = 0;
@@ -169,27 +186,45 @@ namespace HfSunSdr.Dsp
 
         private double _pendMs;
 
-        /// <summary>Rumore e segnale: mediane dei due gruppi trovati con Otsu sul logaritmo dell'inviluppo.</summary>
+        /// <summary>Rumore e segnale: mediane dei due gruppi trovati con Otsu sull'istogramma dei livelli in dB.</summary>
         private void Levels()
         {
+            while (_binLo < _binHi && _counts[_binLo] == 0) _binLo++;
+            while (_binHi > _binLo && _counts[_binHi] == 0) _binHi--;
             int n = _histCount;
-            Array.Copy(_hist, _sorted, n);
-            Array.Sort(_sorted, 0, n);
+            if (n == 0) return;
             double total = 0;
-            for (int i = 0; i < n; i++) total += Math.Log(_sorted[i] + 1e-9);
-            double sumLo = 0, best = -1;
-            int split = n / 2;
+            for (int b = _binLo; b <= _binHi; b++) total += (double)b * _counts[b];
             int minClass = Math.Max(5, n / 50);   // ogni gruppo almeno il 2 %
-            for (int k = 1; k < n; k++)
+            double best = -1, sumLo = 0;
+            int cLo = 0, split = _binLo;
+            for (int b = _binLo; b < _binHi; b++)
             {
-                sumLo += Math.Log(_sorted[k - 1] + 1e-9);
-                if (k < minClass || n - k < minClass) continue;
-                double mLo = sumLo / k, mHi = (total - sumLo) / (n - k);
-                double between = (double)k * (n - k) * (mHi - mLo) * (mHi - mLo);
-                if (between > best) { best = between; split = k; }
+                cLo += _counts[b];
+                sumLo += (double)b * _counts[b];
+                int cHi = n - cLo;
+                if (cLo < minClass || cHi < minClass) continue;
+                double mLo = sumLo / cLo, mHi = (total - sumLo) / cHi;
+                double between = (double)cLo * cHi * (mHi - mLo) * (mHi - mLo);
+                if (between > best) { best = between; split = b; }
             }
-            _noise = _sorted[split / 2];
-            _peak = _sorted[Math.Min(n - 1, split + (n - split) / 2)];
+            if (best < 0) { _noise = _peak = BinAmplitude(_binLo); return; }
+            // mediana del gruppo basso (fino a split compreso) e del gruppo alto
+            int lowCount = 0;
+            for (int b = _binLo; b <= split; b++) lowCount += _counts[b];
+            _noise = BinAmplitude(Quantile(_binLo, split, lowCount / 2));
+            _peak = BinAmplitude(Quantile(split + 1, _binHi, (n - lowCount) / 2));
+        }
+
+        private int Quantile(int from, int to, int index)
+        {
+            int c = 0;
+            for (int b = from; b <= to; b++)
+            {
+                c += _counts[b];
+                if (c > index) return b;
+            }
+            return to;
         }
 
         // durata del punto per le pause: media tra il punto misurato e un terzo della linea misurata
@@ -223,7 +258,6 @@ namespace HfSunSdr.Dsp
             if (_sym.Length > 8) { _sym.Clear(); Emit("*"); }
         }
 
-        public static bool UnknownIsAnomaly = false;
         private int _locked;
         private int _anomalyBits, _anomalyN;
         /// <summary>La velocità è agganciata (almeno 12 segni coerenti): il filtro si può stringere.</summary>
@@ -286,7 +320,6 @@ namespace HfSunSdr.Dsp
                 if (_sym.Length > 0)
                 {
                     bool known = MorseCode.Decode.TryGetValue(_sym.ToString(), out var c);
-                    if (!known && FixedWpm == 0 && UnknownIsAnomaly) Anomaly(true);
                     Emit(known ? c! : "*");
                     _sym.Clear();
                 }

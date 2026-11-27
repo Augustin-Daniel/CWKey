@@ -1,0 +1,54 @@
+// Schermate della finestra con la radio simulata (Avalonia headless), per la documentazione e le verifiche.
+using System;
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using HfSunSdr.App;
+using HfSunSdr.Settings;
+using HfSunSdr.Tci;
+
+public static class Shot
+{
+    public static void Main(string[] args)
+    {
+        string outDir = args.Length > 0 ? args[0] : ".";
+        int port = 40777;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 14 };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", IqRate = 48000 };
+        var w = new MainWindow(s);
+        w.Show();
+        void Run(double seconds)
+        {
+            using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+            var t = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Render, (_, _) => AvaloniaHeadlessPlatform.ForceRenderTimerTick());
+            t.Start();
+            Dispatcher.UIThread.MainLoop(cts.Token);
+            t.Stop();
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+        Run(12);
+        Console.WriteLine("ricevuti dal simulatore: " + string.Join(" | ", sim.Received));
+        w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "decodifica.png"));
+        // skimmer
+        var skimBtn = FindButton(w, "Skimmer");
+        skimBtn?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Run(22);
+        w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "skimmer.png"));
+        FindButton(w, "Macro")?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Run(1);
+        w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "macro.png"));
+        Console.WriteLine("ok");
+        Environment.Exit(0);
+    }
+
+    private static Avalonia.Controls.Primitives.ToggleButton? FindButton(Avalonia.Visual root, string text)
+    {
+        foreach (var v in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(root))
+            if (v is Avalonia.Controls.Primitives.ToggleButton b && b.Content as string == text) return b;
+        return null;
+    }
+}

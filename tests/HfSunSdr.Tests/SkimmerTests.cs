@@ -63,3 +63,29 @@ namespace HfSunSdr.Tests
         }
     }
 }
+
+namespace HfSunSdr.Tests
+{
+    public class PileupTests
+    {
+        [Fact]
+        public void Reports_599_from_pileup_callers()
+        {
+            const int rate = 48000;
+            var iq = new float[rate * 30 * 2];
+            // il DX a 0 Hz, i chiamanti più su; chi riceve il rapporto risponde «TU 5NN» sulla sua frequenza
+            new MorseSynth { SampleRate = rate, Wpm = 30, Amplitude = 0.1, Seed = 1 }.AddToIq(iq, "VVV DL1XYZ 5NN TU UP", 300, 0);
+            new MorseSynth { SampleRate = rate, Wpm = 26, Amplitude = 0.08, Seed = 2 }.AddToIq(iq, "VVV DL1XYZ DL1XYZ R TU 5NN", 1800, 3000);
+            new MorseSynth { SampleRate = rate, Wpm = 24, Amplitude = 0.08, Seed = 3 }.AddToIq(iq, "VVV IZ0JNY IZ0JNY TU 599 599", 2900, 8000);
+            MorseSynth.AddNoise(iq, rate, 0.08, 12);
+            var sk = new Skimmer(rate) { CenterHz = 14_025_000 };
+            var hits = new System.Collections.Generic.List<(long f, string w)>();
+            sk.Report599 += (c, w) => hits.Add((c.FrequencyHz, w));
+            for (int i = 0; i < iq.Length / 2; i += 960) sk.Process(iq.AsSpan(2 * i, 2 * 960), 960);
+            Assert.Contains(hits, h => Math.Abs(h.f - 14_026_800) < 60);
+            Assert.Contains(hits, h => Math.Abs(h.f - 14_027_900) < 60);
+            // l'ultimo rapporto è quello della terza stazione
+            Assert.True(Math.Abs(hits[^1].f - 14_027_900) < 60);
+        }
+    }
+}

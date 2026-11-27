@@ -125,3 +125,22 @@ namespace HfSunSdr.Tests
         }
     }
 }
+
+namespace HfSunSdr.Tests
+{
+    public class CallsignTests
+    {
+        [Theory]
+        [InlineData("CQ CQ DE IZ0JNY IZ0JNY K", "IZ0JNY")]
+        [InlineData("TEST DL1XYZ DL1XYZ", "DL1XYZ")]
+        [InlineData("UR RST 5NN 5NN TU", null)]
+        [InlineData("CQ DE 9A1AA K", "9A1AA")]
+        [InlineData("DE IK0ABC/P IK0ABC/P", "IK0ABC/P")]
+        [InlineData("EEE AB3 XQ", null)]
+        [InlineData("Q DE EA4ZZ EA4ZZ K CQ DE EA4Z", "EA4ZZ")]
+        public void Finds_callsign(string text, string? expected)
+        {
+            Assert.Equal(expected, HfSunSdr.Morse.Callsign.Find(text));
+        }
+    }
+}

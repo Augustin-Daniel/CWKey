@@ -30,6 +30,23 @@ namespace HfSunSdr.Settings
         /// <summary>0 = velocità di ricezione automatica.</summary>
         public int FixedRxWpm { get; set; }
         public double Intensity { get; set; } = 50;
+        /// <summary>Frequenza del flusso IQ per lo skimmer: 48000, 96000 o 192000.</summary>
+        public int IqRate { get; set; } = 96000;
+        public double SkimmerDetectDb { get; set; } = 8;
+        public bool SkimmerMirror { get; set; }
+        /// <summary>Manda i nominativi trovati dallo skimmer al panorama di ExpertSDR3 (SPOT).</summary>
+        public bool SkimmerSpots { get; set; }
+        public bool SkimmerOn { get; set; }
+        /// <summary>Server Telnet degli spot per i programmi di log (localhost).</summary>
+        public bool SpotServerOn { get; set; } = true;
+        public int SpotServerPort { get; set; } = 7300;
+        /// <summary>Opacità dello sfondo della finestra (0,15–1): il testo resta pieno, sotto si vede ExpertSDR3.</summary>
+        public double BackgroundOpacity { get; set; } = 0.85;
+        public bool Topmost { get; set; } = true;
+        public double WinX { get; set; } = double.NaN;
+        public double WinY { get; set; } = double.NaN;
+        public double WinW { get; set; } = 520;
+        public double WinH { get; set; } = 380;
 
         public int TxWpm { get; set; } = 22;
         public string MyCall { get; set; } = "IZ0JNY";
@@ -42,13 +59,13 @@ namespace HfSunSdr.Settings
         public static List<CwMacro> DefaultMacros() => new()
         {
             new() { Name = "CQ", Text = "CQ CQ DE {MYCALL} {MYCALL} K" },
+            new() { Name = "{MYCALL}", Text = "{MYCALL}" },
+            new() { Name = "599", Text = "599 TU" },
+            new() { Name = "73", Text = "TU 73 |SK|" },
             new() { Name = "Risposta", Text = "{CALL} DE {MYCALL} {MYCALL} K" },
             new() { Name = "Rapporto", Text = "{CALL} DE {MYCALL} TNX FER CALL UR RST {RST} {RST} = OP {NAME} = HW? {CALL} DE {MYCALL} K" },
+            new() { Name = "AGN?", Text = "AGN?" },
             new() { Name = "QRZ?", Text = "QRZ? DE {MYCALL} K" },
-            new() { Name = "AGN?", Text = "AGN? AGN?" },
-            new() { Name = "Contest", Text = "{CALL} 5NN {NR}" },
-            new() { Name = "TU", Text = "TU {MYCALL}" },
-            new() { Name = "73", Text = "{CALL} DE {MYCALL} TNX FER QSO 73 |SK| E E" },
         };
 
         /// <summary>Sostituisce {MYCALL}, {CALL}, {RST}, {NR} (tre cifre) e {NAME}.</summary>
@@ -88,6 +105,8 @@ namespace HfSunSdr.Settings
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
             s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
+            s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
+            if (s.IqRate is not (48000 or 96000 or 192000)) s.IqRate = 96000;
             return s;
         }
 

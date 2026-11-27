@@ -1,0 +1,68 @@
+# HF-Sun-SDR · HF Sun CW
+
+Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**: niente cavi audio, niente schede virtuali. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
+
+<p>
+<img src="docs/images/skimmer.png" width="420" alt="Skimmer con le frecce dei 599">
+<img src="docs/images/decodifica.png" width="420" alt="Decodifica sul pitch">
+</p>
+
+## Cosa fa
+
+- **Decodifica** il segnale sul pitch dall'audio di ricezione del TCI: 5–60 WPM con stima automatica della velocità, segue la manipolazione a mano e i cambi di velocità, soglia adattiva (Otsu sugli ultimi 6 s), filtro che si stringe con la velocità, aggancio automatico al segnale vicino al pitch. Cascata compatta: un clic su un segnale lo decodifica.
+- **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale.
+- **Funzione 599** per i pile-up in split: dove lo skimmer decodifica un 599 o un 5NN mette una **freccia rossa (l'ultimo)** e una **arancione (il penultimo)**, sulla striscia della banda e nell'elenco. Lì il DX sta ascoltando. Clic sinistro sulla striscia: ascolto (VFO A); clic destro: frequenza di trasmissione in split (VFO B, attiva lo split). Con «Spot su ExpertSDR» le frecce compaiono anche sul panorama della radio come spot «599-1» e «599-2».
+- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 8 messaggi (F1–F8) tutti modificabili, variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, riga per scrivere a mano (Invio), **Esc** ferma subito. I caratteri trasmessi scorrono sotto, in sincrono con l'aria (`CW_MON`).
+- **Finestra piccola** da mettere sopra ExpertSDR3: sempre in primo piano (📌) e **sfondo trasparente regolabile** (◐: clic per i passi, rotella per regolare fine). Il testo resta pieno, sotto si vedono cascata e segnali di ExpertSDR3.
+- **Spot ai programmi di log**: server Telnet su `localhost:7300` in formato DX cluster («DX de IZ0JNY-#: …»), per N1MM+, Log4OM, DXLab e simili. Idea presa da SDC di UT4LW.
+
+## Velocità
+
+Misure con `hfsun-cw bench-skimmer` su un core di un Xeon a 2,1 GHz (stazioni sintetiche con rumore, 14–44 WPM):
+
+| Banda IQ | Stazioni | SNR (500 Hz) | Decodificate | CPU |
+|---|---|---|---|---|
+| 48 kHz | 30 | 10 dB | 30 su 30 | 5 % di un core |
+| 192 kHz | 150 | 10 dB | 150 su 150 | 4 % di un core |
+| 192 kHz | 400 | 6 dB | 400 su 400 | 4,8 % di un core |
+
+Il motore (cartella `src/HfSunSdr.Core`) è separato dall'interfaccia, senza allocazioni nel ciclo dell'audio: se un giorno servisse, si può riscrivere in C++ o Rust senza toccare il resto.
+
+Qualità del decodificatore singolo (`hfsun-cw bench`): nessun errore da 8 a 55 WPM fino a 6 dB di SNR in 500 Hz, anche con la manipolazione a mano (durate variate del 10 %).
+
+## Come si usa
+
+1. In ExpertSDR3 attiva il server TCI (Opzioni › TCI, porta di solito **40001**).
+2. Avvia **HF-Sun-CW.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
+3. Metti la radio in CW. **Decodifica**: il testo del segnale sul pitch. **Skimmer**: tutta la banda. **Macro**: i tuoi messaggi.
+4. In ⚙ imposta il tuo nominativo, il pitch uguale a quello di ExpertSDR3 (il TCI non lo comunica) e la larghezza di banda dello skimmer.
+
+Per provare senza radio: `hfsun-cw simulate` fa da ExpertSDR3 finto su `127.0.0.1:40001`, con audio e flusso IQ pieni di stazioni CW.
+
+## Strumenti a riga di comando
+
+```
+hfsun-cw decode registrazione.wav [--pitch 600]        decodifica un file WAV
+hfsun-cw synth prova.wav "CQ DE IZ0JNY K" --wpm 25 --snr 6 --jitter 0.1
+hfsun-cw simulate [--port 40001]                      radio finta TCI
+hfsun-cw bench                                        qualità del decodificatore
+hfsun-cw bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
+```
+
+## Compilare
+
+```
+dotnet test                                                   # 33 test, anche con la radio simulata
+dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
+```
+
+La compilazione automatica su GitHub (Actions) prepara gli eseguibili per Windows a ogni modifica.
+
+## Riferimenti
+
+- Specifica ufficiale TCI 2.1 di Expert Electronics: https://github.com/ExpertSDR3/TCI. Dalla specifica: i caratteri riservati nelle macro si sostituiscono (`:`→`^`, `,`→`~`, `;`→`*`), `RX_SENSORS` sostituisce `RX_SMETER`, audio a 8/12/24/48 kHz, intestazione dei flussi di 64 byte.
+- Parte del codice viene da [IP-TRX-CTRL](https://github.com/ic8tem/IP-TRX-CTRL) di IC8TEM (collegamento TCI, decodificatore, cascata, macro), adattato a un programma locale solo CW. Dettagli in `THIRD-PARTY-NOTICES.txt`.
+
+## Licenza
+
+GNU Affero General Public License v3.0 o successiva (file `LICENSE`), come IP-TRX-CTRL da cui deriva. Copyright (C) 2026 IZ0JNY; parti Copyright (C) 2026 Costantino Cerrotta IC8TEM. Uso radioamatoriale, senza alcuna garanzia.

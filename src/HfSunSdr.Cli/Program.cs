@@ -28,7 +28,11 @@ namespace HfSunSdr.Cli
       radio finta TCI su questo PC, per provare il programma senza la SunSDR
 
   hfsun-cw bench
-      prova di qualità: errore sui caratteri a varie velocità, rumore e manipolazione a mano";
+      prova di qualità: errore sui caratteri a varie velocità, rumore e manipolazione a mano
+
+  hfsun-cw bench-skimmer [--rate 192000] [--stations 100] [--seconds 20] [--snr 10]
+      prova di velocità dello skimmer: stazioni sintetiche su tutta la banda IQ, tempo di calcolo
+      rispetto al tempo reale e quante stazioni sono state decodificate";
 
         public static int Main(string[] args)
         {
@@ -42,6 +46,7 @@ namespace HfSunSdr.Cli
                     case "synth": return Synth(args[1], args[2], opt);
                     case "simulate": return Simulate(opt);
                     case "bench": return Bench();
+                    case "bench-skimmer": return BenchSkimmer(opt);
                     default: Console.WriteLine(Help); return 1;
                 }
             }
@@ -114,10 +119,6 @@ namespace HfSunSdr.Cli
 
         private static int Bench()
         {
-            if (Environment.GetEnvironmentVariable("WF") is string wf) CwReceiver.WidthFactor = double.Parse(wf, CultureInfo.InvariantCulture);
-            if (Environment.GetEnvironmentVariable("UW") is string uw) CwReceiver.UnlockedWidth = double.Parse(uw, CultureInfo.InvariantCulture);
-            if (Environment.GetEnvironmentVariable("UA") != null) CwDecoder.UnknownIsAnomaly = true;
-            bool fixedW = Environment.GetEnvironmentVariable("FIXEDW") != null;
             const string msg = "CQ CQ DE IZ0JNY IZ0JNY PSE K = UR RST 599 5NN QTH ROMA = 73 TU";
             Console.WriteLine("WPM   SNR(dB) jitter  errore");
             foreach (double wpm in new[] { 8.0, 15, 25, 35, 45, 55 })
@@ -128,7 +129,7 @@ namespace HfSunSdr.Cli
                         for (int seed = 1; seed <= 3; seed++)
                         {
                             var x = new MorseSynth { Wpm = wpm, SnrDb = snr >= 99 ? double.PositiveInfinity : snr, Jitter = jit, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg);
-                            var rx = new CwReceiver(600, 100) { AutoTrack = true, AutoWidth = !fixedW };
+                            var rx = new CwReceiver(600, 100) { AutoTrack = true, AutoWidth = true };
                             var sb = new StringBuilder();
                             rx.Decoder.Text += s => sb.Append(s);
                             for (int i = 0; i < x.Length; i += 160) { int n = Math.Min(160, x.Length - i); rx.Process(x[i..(i + n)], n, 8000); }
@@ -138,6 +139,47 @@ namespace HfSunSdr.Cli
                         }
                         Console.WriteLine($"{wpm,3}   {(snr >= 99 ? "∞" : snr.ToString(CultureInfo.InvariantCulture)),5}   {jit,5:0.00}   {err / 3 * 100,5:0.0} %");
                     }
+            return 0;
+        }
+
+        private static int BenchSkimmer(Dictionary<string, string> o)
+        {
+            int rate = (int)D(o, "rate", 192000), count = (int)D(o, "stations", 100);
+            double seconds = D(o, "seconds", 20), snr = D(o, "snr", 10);
+            var rnd = new Random(5);
+            var iq = new float[(int)(rate * seconds) * 2];
+            var calls = new List<(double off, string call)>();
+            double span = rate * 0.9, step = span / count;
+            Console.Write($"Genero {count} stazioni a {rate / 1000} kHz per {seconds} s… ");
+            for (int i = 0; i < count; i++)
+            {
+                double off = -span / 2 + step * (i + 0.5) + rnd.Next(-20, 20);
+                if (Math.Abs(off) < 150) off += 300;
+                string call = $"{(char)('A' + rnd.Next(26))}{(char)('A' + rnd.Next(26))}{rnd.Next(10)}{(char)('A' + rnd.Next(26))}{(char)('A' + rnd.Next(26))}{(char)('A' + rnd.Next(26))}";
+                calls.Add((off, call));
+                new MorseSynth { SampleRate = rate, Wpm = 14 + rnd.Next(30), Amplitude = 0.02, Seed = i + 1, Jitter = 0.03 }
+                    .AddToIq(iq, $"VVV CQ DE {call} {call} CQ DE {call} {call} K", off, rnd.Next(1500));
+            }
+            MorseSynth.AddNoise(iq, rate, 0.02, snr);
+            Console.WriteLine("fatto.");
+            var sk = new Skimmer(rate);
+            int block = rate / 50;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var cpu0 = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
+            for (int i = 0; i < iq.Length / 2; i += block)
+            {
+                int n = Math.Min(block, iq.Length / 2 - i);
+                sk.Process(iq.AsSpan(2 * i, 2 * n), n);
+            }
+            sw.Stop();
+            var cpu = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime - cpu0;
+            var chans = sk.Channels;
+            int ok = 0;
+            foreach (var (off, call) in calls)
+                if (chans.Exists(c => Math.Abs(c.OffsetHz - off) < 60 && c.Text.Contains(call))) ok++;
+            Console.WriteLine($"FFT {sk.FftSize} punti, righe {sk.BinHz:0.0} Hz, una ogni {Skimmer.TickMs} ms");
+            Console.WriteLine($"Calcolo: {sw.Elapsed.TotalSeconds:0.00} s per {seconds} s di segnale = {seconds / sw.Elapsed.TotalSeconds:0.0} volte il tempo reale (CPU {cpu.TotalSeconds:0.00} s, {cpu.TotalSeconds / seconds * 100:0.0} % di un core)");
+            Console.WriteLine($"Canali aperti: {chans.Count}; stazioni decodificate con il nominativo giusto: {ok} su {count}");
             return 0;
         }
 
