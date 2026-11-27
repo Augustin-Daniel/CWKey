@@ -85,8 +85,8 @@ namespace HfSunSdr.Tests
         [Fact]
         public void Auto_track_finds_signal_off_pitch()
         {
-            // pitch impostato a 600 Hz, la stazione è a 720 Hz
-            var s = new MorseSynth { Wpm = 20, PitchHz = 720, SnrDb = 12 };
+            // pitch impostato a 600 Hz, la stazione è a 660 Hz (si aggancia entro ±70 Hz: il pitch arriva dalla radio)
+            var s = new MorseSynth { Wpm = 20, PitchHz = 660, SnrDb = 12 };
             var x = s.Generate(Pre + Pre + Msg);
             string got = Helpers.Decode(x, 8000, 600, 100, autoTrack: true);
             _out.WriteLine(got);

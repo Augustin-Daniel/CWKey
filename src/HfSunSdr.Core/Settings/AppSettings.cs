@@ -27,6 +27,12 @@ namespace HfSunSdr.Settings
         public double FilterHz { get; set; } = 100;
         public double Threshold { get; set; } = 0.45;
         public bool AutoTrack { get; set; } = true;
+        /// <summary>Decodifica con la rete neurale DeepCW (se no, il decodificatore classico).</summary>
+        public bool UseDeep { get; set; } = true;
+        /// <summary>Pitch preso dalla radio (filtro di ricezione).</summary>
+        public bool AutoPitch { get; set; } = true;
+        /// <summary>File del database dei nominativi (SCP.DB di SQLite o MASTER.SCP di testo); vuoto = cerca da solo.</summary>
+        public string ScpPath { get; set; } = "";
         /// <summary>0 = velocità di ricezione automatica.</summary>
         public int FixedRxWpm { get; set; }
         public double Intensity { get; set; } = 50;

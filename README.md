@@ -9,7 +9,9 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 
 ## Cosa fa
 
-- **Decodifica** il segnale sul pitch dall'audio di ricezione del TCI: 5–60 WPM con stima automatica della velocità, segue la manipolazione a mano e i cambi di velocità, soglia adattiva (Otsu sugli ultimi 6 s), filtro che si stringe con la velocità, aggancio automatico al segnale vicino al pitch. Cascata compatta: un clic su un segnale lo decodifica.
+- **Decodifica con la rete neurale DeepCW** (modello «narrow» di [e04/deepcw-engine](https://github.com/e04/deepcw-engine), licenza MIT, dentro il programma con ONNX Runtime): guarda solo 37 Hz attorno al segnale, regge rumore, QSB e stazioni forti vicine; il testo arriva con circa 2 s di ritardo. Resta anche il decodificatore classico (immediato, misura la velocità), selezionabile in ⚙.
+- **Pitch preso dalla radio**: il TCI non ha un comando per il pitch, quindi il programma lo ricava dal filtro di ricezione di ExpertSDR3 (RX_FILTER_BAND se è in Hz audio, altrimenti il centro della banda del filtro visto nell'audio) e **si aggancia al segnale più vicino** al pitch, entro ±70 Hz, non al più forte: una stazione forte accanto non ruba più la decodifica.
+- **Cascata orizzontale** come DeepCW: il tempo scorre verso destra, la frequenza è in verticale, sotto compaiono le lettere allineate ai segni che le hanno prodotte. Un clic su una traccia la decodifica.
 - **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale.
 - **Funzione 599** per i pile-up in split: dove lo skimmer decodifica un 599 o un 5NN mette una **freccia rossa (l'ultimo)** e una **arancione (il penultimo)**, sulla striscia della banda e nell'elenco. Lì il DX sta ascoltando. Clic sinistro sulla striscia: ascolto (VFO A); clic destro: frequenza di trasmissione in split (VFO B, attiva lo split). Con «Spot su ExpertSDR» le frecce compaiono anche sul panorama della radio come spot «599-1» e «599-2».
 - **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 8 messaggi (F1–F8) tutti modificabili, variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, riga per scrivere a mano (Invio), **Esc** ferma subito. I caratteri trasmessi scorrono sotto, in sincrono con l'aria (`CW_MON`).
@@ -28,14 +30,26 @@ Misure con `hfsun-cw bench-skimmer` su un core di un Xeon a 2,1 GHz (stazioni si
 
 Il motore (cartella `src/HfSunSdr.Core`) è separato dall'interfaccia, senza allocazioni nel ciclo dell'audio: se un giorno servisse, si può riscrivere in C++ o Rust senza toccare il resto.
 
-Qualità del decodificatore singolo (`hfsun-cw bench`): nessun errore da 8 a 55 WPM fino a 6 dB di SNR in 500 Hz, anche con la manipolazione a mano (durate variate del 10 %).
+Qualità del decodificatore singolo, `hfsun-cw bench-hard` (25 WPM, manipolazione a mano, errore sui caratteri, SNR in 500 Hz):
+
+| Segnale | Classico | DeepCW |
+|---|---|---|
+| SNR 3 dB | 9 % | 0 % |
+| SNR 0 dB | 100 % | 0,6 % |
+| SNR −3 dB | 100 % | 14 % |
+| QSB di 20 dB | 83 % | 0 % |
+| stazione 30 dB più forte a 150 Hz | 95 % | 23 % |
+| pitch sbagliato di 20 Hz | 4 % | 0 % |
+
+Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 ## Come si usa
 
 1. In ExpertSDR3 attiva il server TCI (Opzioni › TCI, porta di solito **40001**).
 2. Avvia **HF-Sun-CW.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
 3. Metti la radio in CW. **Decodifica**: il testo del segnale sul pitch. **Skimmer**: tutta la banda. **Macro**: i tuoi messaggi.
-4. In ⚙ imposta il tuo nominativo, il pitch uguale a quello di ExpertSDR3 (il TCI non lo comunica) e la larghezza di banda dello skimmer.
+4. In ⚙ imposta il tuo nominativo e la larghezza di banda dello skimmer. Il pitch lo prende dalla radio; se non lo riconosce, impostalo uguale a quello di ExpertSDR3.
+5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a HF-Sun-CW.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
 
 Per provare senza radio: `hfsun-cw simulate` fa da ExpertSDR3 finto su `127.0.0.1:40001`, con audio e flusso IQ pieni di stazioni CW.
 
@@ -45,14 +59,17 @@ Per provare senza radio: `hfsun-cw simulate` fa da ExpertSDR3 finto su `127.0.0.
 hfsun-cw decode registrazione.wav [--pitch 600]        decodifica un file WAV
 hfsun-cw synth prova.wav "CQ DE IZ0JNY K" --wpm 25 --snr 6 --jitter 0.1
 hfsun-cw simulate [--port 40001]                      radio finta TCI
-hfsun-cw bench                                        qualità del decodificatore
+hfsun-cw deepcw registrazione.wav [--pitch 600]        decodifica un file WAV con DeepCW
+hfsun-cw bench                                        qualità del decodificatore classico
+hfsun-cw bench-hard                                   classico e DeepCW su segnali difficili
+hfsun-cw scp SCP.DB IZ0JNY K3LE                       prova il database dei nominativi
 hfsun-cw bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
 ```
 
 ## Compilare
 
 ```
-dotnet test                                                   # 33 test, anche con la radio simulata
+dotnet test                                                   # 40 test, anche con la radio simulata
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 
@@ -61,6 +78,7 @@ La compilazione automatica su GitHub (Actions) prepara gli eseguibili per Window
 ## Riferimenti
 
 - Specifica ufficiale TCI 2.1 di Expert Electronics: https://github.com/ExpertSDR3/TCI. Dalla specifica: i caratteri riservati nelle macro si sostituiscono (`:`→`^`, `,`→`~`, `;`→`*`), `RX_SENSORS` sostituisce `RX_SMETER`, audio a 8/12/24/48 kHz, intestazione dei flussi di 64 byte.
+- DeepCW di e04 (MIT): modello e riferimento Python da cui viene il porting in C#. Articolo di IZ5FSA su ARI Scandicci: https://www.ariscandicci.it/wordpress/39988/
 - Parte del codice viene da [IP-TRX-CTRL](https://github.com/ic8tem/IP-TRX-CTRL) di IC8TEM (collegamento TCI, decodificatore, cascata, macro), adattato a un programma locale solo CW. Dettagli in `THIRD-PARTY-NOTICES.txt`.
 
 ## Licenza

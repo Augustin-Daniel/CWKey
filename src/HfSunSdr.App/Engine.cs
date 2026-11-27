@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using HfSunSdr.Dsp;
 using HfSunSdr.Settings;
 using HfSunSdr.Tci;
@@ -24,7 +25,32 @@ namespace HfSunSdr.App
         public readonly ConcurrentQueue<string> RxText = new();
         public readonly ConcurrentQueue<string> TxEcho = new();
         public readonly ConcurrentQueue<string> LogLines = new();
-        public readonly ConcurrentQueue<float[]> Rows = new();
+        public readonly ConcurrentQueue<(float[] row, double t)> Rows = new();
+        /// <summary>Lettere di DeepCW con il loro istante, per la cascata.</summary>
+        public readonly ConcurrentQueue<IReadOnlyList<DeepCwChar>> DeepChars = new();
+        public DeepCwModel? Model { get; }
+        /// <summary>Database dei nominativi (SCP), se trovato.</summary>
+        public volatile Morse.CallDatabase? Calls;
+
+        public void LoadCalls()
+        {
+            string path = Settings.ScpPath;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    var db = Morse.CallDatabase.Find(path);
+                    Calls = db;
+                    LogLines.Enqueue(db != null
+                        ? $"{DateTime.Now:HH:mm:ss} Database nominativi: {db.Count} da {System.IO.Path.GetFileName(db.Path)}"
+                        : $"{DateTime.Now:HH:mm:ss} Nessun database nominativi (SCP.DB o MASTER.SCP)");
+                }
+                catch (Exception ex) { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} Database nominativi non letto: {ex.Message}"); }
+            });
+        }
+        public string? ModelError { get; }
+        /// <summary>Il testo viene da DeepCW (modello caricato e acceso).</summary>
+        public bool DeepActive => Receiver.Deep != null && Receiver.UseDeep;
         public bool SkimmerOn { get; private set; }
         /// <summary>Rapporti 599 decodificati dallo skimmer: frequenza e nominativo del canale.</summary>
         public readonly ConcurrentQueue<(long hz, string call)> Reports = new();
@@ -51,11 +77,19 @@ namespace HfSunSdr.App
         public Engine(AppSettings s)
         {
             Settings = s;
-            Receiver = new CwReceiver(s.PitchHz, s.FilterHz) { AutoTrack = s.AutoTrack };
+            try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = "modello DeepCW non trovato"; }
+            catch (Exception ex) { ModelError = ex.Message; }
+            Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
             Receiver.Decoder.ThresholdFactor = s.Threshold;
             Receiver.Decoder.FixedWpm = s.FixedRxWpm;
-            Receiver.Decoder.Text += t => RxText.Enqueue(t);
-            Receiver.SpectrumRow += r => { if (Rows.Count < 64) Rows.Enqueue((float[])r.Clone()); };
+            Receiver.Decoder.Text += t => { if (!DeepActive) RxText.Enqueue(t); };
+            if (Receiver.Deep is { } deep)
+            {
+                deep.Text += t => { if (DeepActive) RxText.Enqueue(t); };
+                deep.CharsDecoded += l => DeepChars.Enqueue(l);
+            }
+            Receiver.SpectrumRow += (r, t) => { if (Rows.Count < 128) Rows.Enqueue(((float[])r.Clone(), t)); };
+            if (ModelError != null) LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico");
         }
 
         public void Connect()
@@ -88,6 +122,28 @@ namespace HfSunSdr.App
             }
             if (sk.CenterHz != center) { sk.Clear(); sk.SetCenter(center); }
             sk.Process(iq, pairs);
+        }
+
+        /// <summary>
+        /// Pitch CW della radio. Il TCI non ha un comando per il pitch: si usa il filtro di ricezione
+        /// (RX_FILTER_BAND) se è espresso in Hz audio, altrimenti il centro del filtro visto nell'audio.
+        /// </summary>
+        public double? RadioPitch(out string source)
+        {
+            source = "";
+            var t = Tci;
+            if (t != null && t.Ready && t.RxFilterKnown && t.IsCw)
+            {
+                int lo = t.RxFilterLo, hi = t.RxFilterHi;
+                if ((lo > 0 && hi > 0) || (lo < 0 && hi < 0))
+                {
+                    double c = Math.Abs((lo + hi) / 2.0);
+                    if (c >= 200 && c <= 1500) { source = "filtro di ExpertSDR3"; return Math.Round(c); }
+                }
+            }
+            double p = Receiver.Passband.CenterHz;
+            if (!double.IsNaN(p) && p >= 200 && p <= 1500) { source = "centro del filtro nell'audio"; return p; }
+            return null;
         }
 
         public async void SetSkimmer(bool on)

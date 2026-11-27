@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Threading;
 using HfSunSdr.Dsp;
@@ -47,6 +48,17 @@ namespace HfSunSdr.Cli
                     case "simulate": return Simulate(opt);
                     case "bench": return Bench();
                     case "bench-skimmer": return BenchSkimmer(opt);
+                    case "deepcw": return DeepDecode(args[1], opt);
+                    case "bench-hard": return BenchHard(opt);
+                    case "probe": return Probe(opt);
+                    case "scp":
+                        {
+                            var sw = System.Diagnostics.Stopwatch.StartNew();
+                            var db = CallDatabase.Load(args[1]) ?? throw new FileNotFoundException(args[1]);
+                            Console.WriteLine($"{db.Count} nominativi in {sw.ElapsedMilliseconds} ms");
+                            for (int i = 2; i < args.Length; i++) if (!args[i].StartsWith("--")) Console.WriteLine($"{args[i]} → {db.Correct(args[i]) ?? "(sconosciuto)"} (attività {db.Rate(db.Correct(args[i]) ?? args[i])})");
+                            return 0;
+                        }
                     default: Console.WriteLine(Help); return 1;
                 }
             }
@@ -181,6 +193,131 @@ namespace HfSunSdr.Cli
             Console.WriteLine($"Calcolo: {sw.Elapsed.TotalSeconds:0.00} s per {seconds} s di segnale = {seconds / sw.Elapsed.TotalSeconds:0.0} volte il tempo reale (CPU {cpu.TotalSeconds:0.00} s, {cpu.TotalSeconds / seconds * 100:0.0} % di un core)");
             Console.WriteLine($"Canali aperti: {chans.Count}; stazioni decodificate con il nominativo giusto: {ok} su {count}");
             return 0;
+        }
+
+        private static int DeepDecode(string path, Dictionary<string, string> o)
+        {
+            var (x, rate) = WavFile.ReadMono(path);
+            using var model = DeepCwModel.TryLoad(!o.ContainsKey("wide")) ?? throw new FileNotFoundException("models/model_narrow.onnx");
+            var rs = new StreamResampler(rate, DeepCwModel.SampleRate);
+            var y = rs.Process(x, x.Length);
+            var st = new DeepCwStream(model, D(o, "pitch", 600));
+            st.Text += Console.Write;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            st.Process(y); st.Flush();
+            Console.WriteLine();
+            Console.Error.WriteLine($"{x.Length / (double)rate:0.0} s di audio in {sw.Elapsed.TotalSeconds:0.00} s");
+            return 0;
+        }
+
+        /// <summary>Segnali difficili come in radio: rumore, stazione forte vicina con i click, AGC, QSB.</summary>
+        private static int BenchHard(Dictionary<string, string> o)
+        {
+            const string msg = "CQ CQ DE IZ0JNY IZ0JNY PSE K UR RST 599 5NN QTH ROMA 73 TU";
+            const string other = "TEST DL1ABC DL1ABC TEST DL1ABC 5NN 001 TU QRZ TEST DL1ABC DL1ABC";
+            using var deep = DeepCwModel.TryLoad(!o.ContainsKey("wide")) ?? throw new FileNotFoundException("models/model_narrow.onnx");
+            var scen = new List<(string name, Func<int, float[]> make)>();
+            double wpm = D(o, "wpm", 25);
+            foreach (double snr in new[] { 10.0, 3, 0, -3, -6 })
+                scen.Add(($"rumore SNR {snr} dB", seed => new MorseSynth { Wpm = wpm, SnrDb = snr, Jitter = 0.08, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg)));
+            foreach (double off in new[] { 250.0, 150, 100 })
+                scen.Add(($"stazione +30 dB a {off} Hz, click", seed => Mix(
+                    new MorseSynth { Wpm = wpm, SnrDb = 6, Jitter = 0.08, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg),
+                    new MorseSynth { Wpm = 32, Amplitude = 0.5 * 31.6, RiseMs = 0.3, Seed = seed + 50, PitchHz = 600 + off, LeadInMs = 300 }.Generate(other + " " + other), 1)));
+            scen.Add(("stazione +30 dB a 150 Hz, manipolazione morbida", seed => Mix(
+                    new MorseSynth { Wpm = wpm, SnrDb = 6, Jitter = 0.08, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg),
+                    new MorseSynth { Wpm = 32, Amplitude = 0.5 * 31.6, RiseMs = 5, Seed = seed + 50, PitchHz = 750, LeadInMs = 300 }.Generate(other + " " + other), 1)));
+            scen.Add(("AGC tirato dalla stazione vicina (+30 dB a 200 Hz)", seed => Agc(Mix(
+                    new MorseSynth { Wpm = wpm, SnrDb = 10, Jitter = 0.08, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg),
+                    new MorseSynth { Wpm = 32, Amplitude = 0.5 * 31.6, RiseMs = 3, Seed = seed + 50, PitchHz = 800, LeadInMs = 300 }.Generate(other + " " + other), 1))));
+            foreach (double err in new[] { 6.0, 12, 20 })
+                scen.Add(($"pitch sbagliato di {err} Hz, SNR 3 dB", seed => new MorseSynth { Wpm = wpm, SnrDb = 3, Jitter = 0.08, Seed = seed, PitchHz = 600 + err }.Generate("VVV " + msg)));
+            scen.Add(("QSB 20 dB, 0,3 Hz, SNR 6 dB", seed => Qsb(new MorseSynth { Wpm = wpm, SnrDb = 6, Jitter = 0.08, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg), 20, 0.3)));
+            scen.Add(("forte 40 dB SNR, manipolazione dura", seed => new MorseSynth { Wpm = wpm, SnrDb = 40, RiseMs = 0.3, Jitter = 0.08, Seed = seed, PitchHz = 600 }.Generate("VVV " + msg)));
+            Console.WriteLine($"{wpm} WPM, 3 prove per riga, errore sui caratteri (CER)");
+            Console.WriteLine($"{"scenario",-52} classico   DeepCW");
+            double deepMs = 0, deepSec = 0;
+            foreach (var (name, make) in scen)
+            {
+                double e1 = 0, e2 = 0;
+                for (int seed = 1; seed <= 3; seed++)
+                {
+                    var x = make(seed);
+                    var rx = new CwReceiver(600, 100, deep) { AutoTrack = true, AutoWidth = true };
+                    var sb = new StringBuilder();
+                    var sb2 = new StringBuilder();
+                    rx.Decoder.Text += s => sb.Append(s);
+                    rx.Deep!.Text += s => sb2.Append(s);
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    for (int i = 0; i < x.Length; i += 160) { int n = Math.Min(160, x.Length - i); rx.Process(x[i..(i + n)], n, 8000); }
+                    rx.Deep.Flush();
+                    deepMs += sw.Elapsed.TotalMilliseconds; deepSec += x.Length / 8000.0;
+                    e1 += Score(msg, sb.ToString());
+                    e2 += Score(msg, sb2.ToString());
+                    if (o.ContainsKey("v")) Console.WriteLine($"   C: {sb}\n   D: {sb2}");
+                }
+                Console.WriteLine($"{name,-52} {e1 / 3 * 100,6:0.0} %  {e2 / 3 * 100,6:0.0} %");
+            }
+            Console.WriteLine($"classico + DeepCW: {deepMs / 1000:0.0} s di calcolo per {deepSec:0} s di audio ({deepMs / 10 / deepSec:0.0} % di un core)");
+            return 0;
+        }
+
+        private static int Probe(Dictionary<string, string> o)
+        {
+            using var deep = DeepCwModel.TryLoad()!;
+            double rise = D(o, "rise", 5), off = D(o, "off", 150);
+            var x = new MorseSynth { Wpm = 32, Amplitude = 0.5 * 31.6, RiseMs = rise, Seed = 3, PitchHz = 600 + off, LeadInMs = 300 }.Generate("TEST DL1ABC DL1ABC 5NN");
+            var t = new MorseSynth { Wpm = 25, SnrDb = 6, Seed = 3, PitchHz = 600 }.Generate("VVV CQ CQ DE IZ0JNY");
+            var y = o.ContainsKey("direct") ? new MorseSynth { SampleRate = 3200, Wpm = 32, Amplitude = 0.5 * 31.6, RiseMs = rise, Seed = 3, PitchHz = 600 + off, LeadInMs = 300 }.Generate("TEST DL1ABC DL1ABC 5NN") : new StreamResampler(8000, 3200).Process(x, x.Length);
+            var y2 = new StreamResampler(8000, 3200).Process(t, t.Length);
+            foreach (var (name, a) in new[] { ("vicino", y), ("bersaglio", y2) })
+            {
+                var st = new DeepCwStream(deep, 600);
+                // magnitudine grezza: niente normalizzazione
+                var sp = st.RawCenter(a);
+                Array.Sort(sp);
+                Console.WriteLine($"{name}: mediana {20 * Math.Log10(sp[sp.Length / 2] + 1e-12):0.0} dB  p90 {20 * Math.Log10(sp[(int)(sp.Length * 0.9)] + 1e-12):0.0}  max {20 * Math.Log10(sp[^1] + 1e-12):0.0}");
+            }
+            return 0;
+        }
+
+        private static double Score(string msg, string got)
+        {
+            got = string.Join(' ', got.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            int k = got.IndexOf("CQ", StringComparison.Ordinal);
+            return Math.Min(1, Cer(msg, k >= 0 ? got[k..] : got));
+        }
+
+        private static float[] Mix(float[] a, float[] b, double gb)
+        {
+            var r = (float[])a.Clone();
+            for (int i = 0; i < r.Length && i < b.Length; i++) r[i] += (float)(gb * b[i]);
+            return r;
+        }
+
+        /// <summary>AGC della radio: attacco 2 ms, rilascio 300 ms, sull'audio dopo il filtro di 500 Hz.</summary>
+        private static float[] Agc(float[] x)
+        {
+            var y = new float[x.Length];
+            double env = 1e-3, att = 1 - Math.Exp(-1 / (0.002 * 8000)), rel = 1 - Math.Exp(-1 / (0.3 * 8000));
+            for (int i = 0; i < x.Length; i++)
+            {
+                double a = Math.Abs(x[i]);
+                env += (a > env ? att : rel) * (a - env);
+                y[i] = (float)(x[i] * 0.3 / Math.Max(env, 0.01));
+            }
+            return y;
+        }
+
+        private static float[] Qsb(float[] x, double depthDb, double hz)
+        {
+            var y = new float[x.Length];
+            for (int i = 0; i < x.Length; i++)
+            {
+                double db = -depthDb * (0.5 + 0.5 * Math.Sin(2 * Math.PI * hz * i / 8000.0));
+                y[i] = (float)(x[i] * Math.Pow(10, db / 20));
+            }
+            return y;
         }
 
         private static double Cer(string a, string b)

@@ -55,7 +55,7 @@ namespace HfSunSdr.App
     {
         private readonly AppSettings _s;
         private readonly Engine _engine;
-        private readonly MiniWaterfall _wf = new() { Height = 54 };
+        private readonly HWaterfall _wf = new() { Height = 110 };
         private readonly TextBox _rx, _tx, _call;
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
@@ -116,11 +116,13 @@ namespace HfSunSdr.App
             gear.Click += async (_, _) =>
             {
                 var old = (_s.TciHost, _s.TciPort, _s.Receiver);
+                string oldScp = _s.ScpPath;
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
                 {
                     ApplySettings();
                     if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
                     _engine.StartSpotServer();
+                    if (oldScp != _s.ScpPath) _engine.LoadCalls();
                     _s.Save();
                 }
             };
@@ -147,13 +149,15 @@ namespace HfSunSdr.App
             _wf.Intensity = s.Intensity;
             _wf.FrequencyClicked += hz =>
             {
+                // un clic su una traccia: si decodifica quel segnale (il pitch della radio non si tocca più per 20 s)
                 _s.PitchHz = Math.Clamp(hz, 200, 1500);
                 _engine.Receiver.SetPitch(_s.PitchHz);
                 _wf.PitchHz = _s.PitchHz;
+                _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
-            ToolTip.SetTip(_wf, "Clic su un segnale per decodificarlo");
+            ToolTip.SetTip(_wf, "Clic su una traccia per decodificarla. Le lettere compaiono sotto i segni che le hanno prodotte");
             var clear = new Button { Content = "Pulisci", Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), Opacity = 0.7 };
-            clear.Click += (_, _) => { _rxText.Clear(); _rx.Text = ""; };
+            clear.Click += (_, _) => { _rxText.Clear(); _rx.Text = ""; _wf.ClearChars(); };
             var dp = new DockPanel();
             DockPanel.SetDock(_wf, Dock.Top);
             DockPanel.SetDock(_level, Dock.Top);
@@ -269,6 +273,7 @@ namespace HfSunSdr.App
             timer.Start();
             _engine.Connect();
             _engine.StartSpotServer();
+            _engine.LoadCalls();
             if (_s.SkimmerOn) ShowTab(1);
             Closing += (_, _) =>
             {
@@ -332,6 +337,7 @@ namespace HfSunSdr.App
         {
             var rx = _engine.Receiver;
             rx.AutoTrack = _s.AutoTrack;
+            rx.UseDeep = _s.UseDeep;
             rx.SetWidth(_s.FilterHz);
             rx.SetPitch(_s.PitchHz);
             rx.Decoder.ThresholdFactor = _s.Threshold;
@@ -391,8 +397,10 @@ namespace HfSunSdr.App
         {
             _ticks++;
             bool any = false;
-            while (_engine.Rows.TryDequeue(out var row)) { _wf.Add(row); any = true; }
+            while (_engine.Rows.TryDequeue(out var row)) { _wf.Add(row.row, row.t); any = true; }
+            while (_engine.DeepChars.TryDequeue(out var chars)) _wf.AddChars(chars);
             _wf.DecodeHz = _engine.Receiver.DecodeHz;
+            if (_ticks % 25 == 0) AutoPitch();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
             bool txt = false;
@@ -419,6 +427,20 @@ namespace HfSunSdr.App
         }
 
         private string? _lastLog;
+        private DateTime _manualPitchUntil;
+
+        /// <summary>Pitch preso dalla radio: si segue se cambia di almeno 8 Hz.</summary>
+        private void AutoPitch()
+        {
+            if (!_s.AutoPitch || DateTime.UtcNow < _manualPitchUntil) return;
+            var p = _engine.RadioPitch(out string src);
+            if (p is not double hz || Math.Abs(hz - _engine.Receiver.PitchHz) < 8) return;
+            _s.PitchHz = hz;
+            _engine.Receiver.SetPitch(hz);
+            _wf.PitchHz = hz;
+            Log($"Pitch {hz:0} Hz ({src})");
+            _dirty = true;
+        }
 
         /// <summary>Nuovo 599: diventa l'ultimo; il precedente diventa il penultimo (se su un'altra frequenza).</summary>
         private void On599(long hz, string call)
@@ -463,7 +485,8 @@ namespace HfSunSdr.App
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
             }
-            _rxInfo.Text = d.SnrDb > 6 ? $"{d.Wpm:0} WPM {d.SnrDb:0} dB" : "";
+            _rxInfo.Text = (d.SnrDb > 6 ? $"{d.Wpm:0} WPM {d.SnrDb:0} dB " : "") + $"{_engine.Receiver.PitchHz:0} Hz";
+            ToolTip.SetTip(_rxInfo, (_engine.DeepActive ? "Decodifica DeepCW" : "Decodifica classica") + $" · pitch {_engine.Receiver.PitchHz:0} Hz, segnale a {_engine.Receiver.DecodeHz:0} Hz");
         }
 
         private void UpdateSkimmer()
@@ -487,7 +510,7 @@ namespace HfSunSdr.App
                 r.FrequencyHz = c.FrequencyHz;
                 r.Freq = Qrg(c.FrequencyHz);
                 string text = c.Text.Trim();
-                string? call = Callsign.Find(text);
+                string? call = Callsign.Find(text, _engine.Calls);
                 r.Call = call ?? "";
                 r.Wpm = c.Wpm.ToString("0", CultureInfo.InvariantCulture);
                 r.Text = text.Length > 60 ? text[^60..] : text;

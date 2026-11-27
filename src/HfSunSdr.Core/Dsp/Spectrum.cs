@@ -23,6 +23,9 @@ namespace HfSunSdr.Dsp
         private readonly double[] _win = new double[W];
         private readonly double[] _re = new double[N], _im = new double[N];
 
+        private long _samples;
+        /// <summary>Istante (secondi di audio dall'inizio) al centro della finestra dell'ultima riga.</summary>
+        public double LastRowSeconds { get; private set; }
         /// <summary>Riga di potenze in dB (Bins valori, da 0 Hz a MaxHz).</summary>
         public event Action<float[]>? Row;
 
@@ -36,8 +39,10 @@ namespace HfSunSdr.Dsp
             for (int n = 0; n < count; n++)
             {
                 _buf[_fill++] = x[n];
+                _samples++;
                 if (_fill == W)
                 {
+                    LastRowSeconds = (_samples - W / 2) / (double)SampleRate;
                     Compute();
                     Array.Copy(_buf, Hop, _buf, 0, W - Hop);
                     _fill = W - Hop;
@@ -97,7 +102,7 @@ namespace HfSunSdr.Dsp
     {
         private readonly float[] _avg = new float[Spectrum.Bins];
         private int _rows;
-        public double SearchHz { get; set; } = 200;
+        public double SearchHz { get; set; } = 70;
 
         /// <summary>Aggiunge una riga; restituisce il centro del segnale più forte entro ±SearchHz da <paramref name="centerHz"/>, o NaN.</summary>
         public double Update(float[] row, double centerHz)
@@ -113,19 +118,93 @@ namespace HfSunSdr.Dsp
             double bin = Spectrum.BinHz;
             int lo = Math.Max(2, (int)((centerHz - SearchHz) / bin)), hi = Math.Min(_avg.Length - 3, (int)((centerHz + SearchHz) / bin));
             if (hi <= lo) return double.NaN;
-            int best = -1; float bestP = 0;
-            for (int k = lo; k <= hi; k++) if (_avg[k] > bestP) { bestP = _avg[k]; best = k; }
-            if (best < 0) return double.NaN;
-            // il picco deve stare 8 dB sopra la mediana della zona
-            var zone = new float[hi - lo + 1];
-            Array.Copy(_avg, lo, zone, 0, zone.Length);
+            // rumore: mediana di una zona larga ±300 Hz
+            int zlo = Math.Max(1, (int)((centerHz - 300) / bin)), zhi = Math.Min(_avg.Length - 2, (int)((centerHz + 300) / bin));
+            var zone = new float[zhi - zlo + 1];
+            Array.Copy(_avg, zlo, zone, 0, zone.Length);
             Array.Sort(zone);
-            if (bestP < zone[zone.Length / 2] * 6.3f) return double.NaN;
+            float floor = zone[zone.Length / 2];
+            // il picco più VICINO al centro (non il più forte: una stazione forte accanto non deve rubare l'aggancio),
+            // almeno 8 dB sopra il rumore
+            int best = -1; double bestDist = double.MaxValue;
+            for (int k = lo; k <= hi; k++)
+            {
+                if (_avg[k] < floor * 6.3f || _avg[k] < _avg[k - 1] || _avg[k] < _avg[k + 1]) continue;
+                double dist = Math.Abs(k * bin - centerHz);
+                if (dist < bestDist) { bestDist = dist; best = k; }
+            }
+            if (best < 0) return double.NaN;
             // interpolazione parabolica sul massimo
             double y0 = Math.Log(_avg[best - 1] + 1e-20), y1 = Math.Log(_avg[best] + 1e-20), y2 = Math.Log(_avg[best + 1] + 1e-20);
             double den = y0 - 2 * y1 + y2;
             double off = Math.Abs(den) < 1e-12 ? 0 : 0.5 * (y0 - y2) / den;
             return (best + Math.Clamp(off, -0.5, 0.5)) * bin;
+        }
+    }
+
+    /// <summary>
+    /// Pitch dal filtro della radio: in CW l'audio di ExpertSDR3 è già passato dal filtro di ricezione, centrato
+    /// sul pitch. Il fondo del rumore, misurato riga per riga con una media lenta che scende in fretta e sale
+    /// piano (così i segnali contano poco), è alto dentro il filtro e basso fuori: il centro della banda alta è il pitch.
+    /// </summary>
+    public sealed class PassbandEstimator
+    {
+        private readonly float[] _floor = new float[Spectrum.Bins];
+        private int _rows;
+        private double _last = double.NaN;
+
+        /// <summary>Centro della banda del filtro (Hz) o NaN se non si riconosce un filtro CW.</summary>
+        public double CenterHz { get; private set; } = double.NaN;
+        public double WidthHz { get; private set; }
+
+        public void Update(float[] row)
+        {
+            for (int k = 0; k < _floor.Length && k < row.Length; k++)
+            {
+                float v = row[k];
+                if (_rows == 0) _floor[k] = v;
+                else _floor[k] += (v < _floor[k] ? 0.08f : 0.004f) * (v - _floor[k]);
+            }
+            _rows++;
+            if (_rows % 24 != 0 || _rows < 120) return;   // circa ogni 0,5 s, dopo 2,5 s
+            double bin = Spectrum.BinHz;
+            int k0 = (int)(100 / bin), k1 = (int)(1900 / bin);
+            // levigatura su 5 righe
+            var f = new float[_floor.Length];
+            for (int k = k0; k <= k1; k++)
+            {
+                float s = 0; int c = 0;
+                for (int j = k - 2; j <= k + 2; j++) if (j >= 0 && j < _floor.Length) { s += _floor[j]; c++; }
+                f[k] = s / c;
+            }
+            float max = float.MinValue, min = float.MaxValue;
+            for (int k = k0; k <= k1; k++) { max = Math.Max(max, f[k]); min = Math.Min(min, f[k]); }
+            if (max - min < 12) { CenterHz = double.NaN; return; }   // nessun filtro riconoscibile
+            float thr = max - 6;
+            // banda contigua sopra soglia più larga
+            int bestA = -1, bestB = -1;
+            for (int k = k0; k <= k1; k++)
+            {
+                if (f[k] < thr) continue;
+                int a = k;
+                while (k + 1 <= k1 && f[k + 1] >= thr) k++;
+                if (k - a > bestB - bestA) { bestA = a; bestB = k; }
+            }
+            double width = (bestB - bestA + 1) * bin;
+            if (bestA < 0 || width < 80 || width > 1300) { CenterHz = double.NaN; return; }
+            // bordi a -6 dB interpolati
+            double edge(int k, int dir)
+            {
+                int o = k - dir;
+                if (o < 0 || o >= f.Length || f[k] == f[o]) return k * bin;
+                return (k - dir * (f[k] - thr) / (f[k] - f[o])) * bin;
+            }
+            double lo = edge(bestA, 1), hi = edge(bestB, -1);
+            double c2 = (lo + hi) / 2;
+            WidthHz = hi - lo;
+            // vale solo se due misure di fila sono d'accordo
+            if (!double.IsNaN(_last) && Math.Abs(c2 - _last) < 8) CenterHz = Math.Round(c2);
+            _last = c2;
         }
     }
 }

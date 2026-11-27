@@ -110,6 +110,9 @@ namespace HfSunSdr.App
             var nr = Add("Numero {NR}", Num(s.Nr, 1, 99999, 1));
 
             Head("Decodificatore");
+            var deep = Add("Motore", new CheckBox { IsChecked = s.UseDeep, Content = "DeepCW, rete neurale (se no: classico)" });
+            ToolTip.SetTip(deep, "DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo");
+            var autoPitch = Add("Pitch dalla radio", new CheckBox { IsChecked = s.AutoPitch, Content = "dal filtro di ricezione di ExpertSDR3" });
             var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
             var track = Add("Aggancio automatico", new CheckBox { IsChecked = s.AutoTrack, Content = "segue il segnale vicino al pitch" });
             var thr = Add("Soglia (0,25–0,75)", Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
@@ -123,6 +126,8 @@ namespace HfSunSdr.App
             var mir = Add("Spettro rovesciato", new CheckBox { IsChecked = s.SkimmerMirror, Content = "scambia I e Q" });
             var spotOn = Add("Spot ai programmi di log", new CheckBox { IsChecked = s.SpotServerOn, Content = "server Telnet su localhost" });
             var spotPort = Add("Porta Telnet", Num(s.SpotServerPort, 1, 65535, 1));
+            var scp = Add("Database nominativi", new TextBox { Text = s.ScpPath, Watermark = "SCP.DB o MASTER.SCP (vuoto: accanto al programma)" });
+            ToolTip.SetTip(scp, "Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti");
 
             var ok = new Button { Content = "Salva", IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
             var cancel = new Button { Content = "Annulla", IsCancel = true };
@@ -136,6 +141,9 @@ namespace HfSunSdr.App
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
                 s.PitchHz = (double)(pitch.Value ?? 600);
+                s.UseDeep = deep.IsChecked == true;
+                s.AutoPitch = autoPitch.IsChecked == true;
+                s.ScpPath = (scp.Text ?? "").Trim().Trim('"');
                 s.AutoTrack = track.IsChecked == true;
                 s.Threshold = (double)(thr.Value ?? 0.45m);
                 s.FixedRxWpm = (int)(wpm.Value ?? 0);

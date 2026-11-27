@@ -33,11 +33,15 @@ jobs:
           Copy-Item LICENSE publish/LICENSE.txt
           Copy-Item THIRD-PARTY-NOTICES.txt publish/
           Remove-Item publish/*.pdb -ErrorAction SilentlyContinue
+          Remove-Item publish/*.lib -ErrorAction SilentlyContinue
           Compress-Archive -Path publish/* -DestinationPath HF-Sun-CW-win-x64.zip
+          Copy-Item publish/HF-Sun-CW.exe HF-Sun-CW.exe
       - uses: actions/upload-artifact@v4
         with:
           name: HF-Sun-CW-win-x64
-          path: HF-Sun-CW-win-x64.zip
+          path: |
+            HF-Sun-CW-win-x64.zip
+            HF-Sun-CW.exe
 
   # versione di prova scaricabile da GitHub (Releases), aggiornata a ogni modifica del ramo di sviluppo e di main
   release:
@@ -52,14 +56,19 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0-beta
+          tag_name: v0.2.0-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.1.0 beta
+          name: HF Sun CW 0.2.0 beta
           prerelease: true
           make_latest: false
           body: |
             Versione di prova per Windows 10/11 64 bit (commit ${{ github.sha }}).
-            Scarica HF-Sun-CW-win-x64.zip, scompatta e avvia HF-Sun-CW.exe: si collega a ExpertSDR3 via TCI (127.0.0.1:40001).
+            Scarica HF-Sun-CW.exe e avvialo (un file solo, non serve installare niente): si collega a ExpertSDR3 via TCI (127.0.0.1:40001).
+            Lo zip contiene anche il programma a riga di comando hfsun-cw.exe e la documentazione.
+            Novità: decodifica con la rete neurale DeepCW, pitch preso dalla radio, aggancio al segnale più vicino,
+            cascata orizzontale con le lettere sotto i segnali, database dei nominativi (metti SCP.DB accanto al programma).
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
-          files: HF-Sun-CW-win-x64.zip
+          files: |
+            HF-Sun-CW.exe
+            HF-Sun-CW-win-x64.zip
