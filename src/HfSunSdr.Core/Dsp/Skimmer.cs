@@ -1,0 +1,310 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace HfSunSdr.Dsp
+{
+    /// <summary>Un segnale CW trovato dallo skimmer.</summary>
+    public sealed class SkimmerChannel
+    {
+        internal SkimmerChannel(int id, int bin, double tickMs) { Id = id; Bin = bin; Decoder = new CwDecoder(tickMs); }
+        public int Id { get; }
+        /// <summary>Riga della FFT (0…N-1) su cui si legge il segnale.</summary>
+        public int Bin { get; internal set; }
+        /// <summary>Scostamento dal centro del flusso IQ, in Hz (negativo sotto il centro).</summary>
+        public double OffsetHz { get; internal set; }
+        /// <summary>Frequenza reale in Hz (centro del flusso IQ + scostamento).</summary>
+        public long FrequencyHz { get; internal set; }
+        public CwDecoder Decoder { get; }
+        internal readonly StringBuilder Buffer = new();
+        /// <summary>Ultimi caratteri decodificati (al più 120).</summary>
+        public string Text { get { lock (Buffer) return Buffer.ToString(); } }
+        public double Wpm => Decoder.Wpm;
+        public double SnrDb => Decoder.SnrDb;
+        public DateTime LastTextUtc { get; internal set; } = DateTime.MinValue;
+        public DateTime CreatedUtc { get; } = DateTime.UtcNow;
+        internal long LastActiveTick;
+        internal long LastTextTick;
+        internal int Chars;
+        /// <summary>Caratteri decodificati da quando il segnale è stato trovato.</summary>
+        public int CharCount => Chars;
+    }
+
+    /// <summary>
+    /// Skimmer CW: legge il flusso IQ della radio (48, 96 o 192 kHz), lo divide in canali con una FFT
+    /// (finestra di Hann, una trasformata ogni 5 ms, righe da circa 47 Hz), trova i segnali CW sopra il rumore
+    /// e dà a ognuno un decodificatore leggero alimentato direttamente dall'ampiezza della sua riga.
+    /// Costo: una FFT per passo per tutta la banda più pochi calcoli per segnale, quindi centinaia di
+    /// stazioni contemporanee su un solo core. Nessuna allocazione nel ciclo dell'audio.
+    /// </summary>
+    public sealed class Skimmer
+    {
+        public const double TickMs = 5;
+        public int SampleRate { get; }
+        public int FftSize { get; }
+        public int Hop { get; }
+        public double BinHz => (double)SampleRate / FftSize;
+
+        /// <summary>Centro del flusso IQ in Hz (DDS della radio); serve per la frequenza reale dei segnali.</summary>
+        public long CenterHz { get; set; }
+        /// <summary>Soglia di rilevamento: potenza media della riga (0,4 s) sopra il rumore locale, in dB.</summary>
+        public double DetectDb { get; set; } = 8;
+        /// <summary>Numero massimo di segnali seguiti insieme.</summary>
+        public int MaxChannels { get; set; } = 400;
+        /// <summary>Un segnale senza tono per questo tempo viene tolto.</summary>
+        public double DropAfterSeconds { get; set; } = 30;
+        /// <summary>Parte della banda ai bordi da ignorare (filtro anti-alias), in frazione della banda.</summary>
+        public double EdgeFraction { get; set; } = 0.04;
+
+        /// <summary>Testo decodificato su un canale (thread dell'audio).</summary>
+        public event Action<SkimmerChannel, string>? Text;
+        public event Action<SkimmerChannel>? ChannelAdded;
+        public event Action<SkimmerChannel>? ChannelRemoved;
+        /// <summary>Riga della potenza mediata (dB) da 0 a N-1 in ordine di frequenza crescente (per la cascata).</summary>
+        public event Action<float[]>? SpectrumRow;
+
+        private readonly Fft _fft;
+        private readonly float[] _win, _re, _im, _pow, _avg, _hold, _floor, _sortBuf, _ring, _row;
+        private int _ringPos, _since;
+        private long _tick;
+        private readonly SkimmerChannel?[] _byBin;
+        private readonly List<SkimmerChannel> _channels = new();
+        private readonly object _lock = new();
+        private int _nextId = 1;
+        private readonly double _holdDecay, _avgA;
+
+        /// <param name="sampleRate">frequenza del flusso IQ; deve essere multipla di 200 (passo di 5 ms)</param>
+        /// <param name="binHz">larghezza desiderata delle righe (la FFT usa la potenza di 2 più vicina)</param>
+        public Skimmer(int sampleRate, double binHz = 47)
+        {
+            SampleRate = sampleRate;
+            Hop = Math.Max(1, (int)Math.Round(sampleRate * TickMs / 1000));
+            int n = 256;
+            while (n * 2 <= sampleRate / binHz * 1.41) n *= 2;
+            FftSize = Math.Max(n, 64);
+            if (FftSize < Hop) FftSize = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Hop);
+            _fft = new Fft(FftSize);
+            _win = new float[FftSize];
+            double sum = 0;
+            for (int i = 0; i < FftSize; i++) { _win[i] = (float)(0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (FftSize - 1))); sum += _win[i]; }
+            for (int i = 0; i < FftSize; i++) _win[i] = (float)(_win[i] / sum);   // un tono di ampiezza A dà A
+            _re = new float[FftSize]; _im = new float[FftSize];
+            _pow = new float[FftSize]; _avg = new float[FftSize]; _hold = new float[FftSize]; _floor = new float[FftSize];
+            _row = new float[FftSize];
+            _sortBuf = new float[256];
+            _ring = new float[FftSize * 2];
+            _byBin = new SkimmerChannel?[FftSize];
+            _holdDecay = Math.Pow(0.5, TickMs / 1500.0);   // il picco trattenuto si dimezza in 1,5 s
+            _avgA = TickMs / 400.0;                         // media della potenza su circa 0,4 s
+        }
+
+        /// <summary>Copia dei canali attivi, ordinata per frequenza.</summary>
+        public List<SkimmerChannel> Channels
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    var l = new List<SkimmerChannel>(_channels);
+                    l.Sort((a, b) => a.OffsetHz.CompareTo(b.OffsetHz));
+                    return l;
+                }
+            }
+        }
+
+        public int ChannelCount { get { lock (_lock) return _channels.Count; } }
+
+        /// <summary>Campioni IQ alternati (I, Q, I, Q…), <paramref name="pairs"/> coppie.</summary>
+        public void Process(ReadOnlySpan<float> iq, int pairs)
+        {
+            int ringPairs = FftSize;
+            for (int p = 0; p < pairs; p++)
+            {
+                _ring[2 * _ringPos] = iq[2 * p];
+                _ring[2 * _ringPos + 1] = iq[2 * p + 1];
+                _ringPos = (_ringPos + 1) % ringPairs;
+                if (++_since >= Hop)
+                {
+                    _since = 0;
+                    Analyze();
+                }
+            }
+        }
+
+        private void Analyze()
+        {
+            int n = FftSize;
+            // finestra sugli ultimi N campioni (dal più vecchio)
+            for (int i = 0, j = _ringPos; i < n; i++)
+            {
+                _re[i] = _ring[2 * j] * _win[i];
+                _im[i] = _ring[2 * j + 1] * _win[i];
+                if (++j == n) j = 0;
+            }
+            _fft.Forward(_re, _im);
+            float hd = (float)_holdDecay, aa = (float)_avgA;
+            for (int k = 0; k < n; k++)
+            {
+                float p = _re[k] * _re[k] + _im[k] * _im[k];
+                _pow[k] = p;
+                _avg[k] += (p - _avg[k]) * aa;
+                float h = _hold[k] * hd;
+                _hold[k] = p > h ? p : h;
+            }
+            _tick++;
+
+            lock (_lock)
+            {
+                // ogni segnale riceve l'ampiezza della sua riga, o della vicina se il tono cade tra due righe
+                foreach (var ch in _channels)
+                {
+                    int k = ch.Bin;
+                    float m = _pow[k];
+                    float l = _pow[(k - 1 + n) % n], r = _pow[(k + 1) % n];
+                    float side = l > r ? l : r;
+                    ch.Decoder.PushEnvelope(Math.Sqrt(m + side * 0.5f));
+                    if (ch.Decoder.KeyDown) ch.LastActiveTick = _tick;
+                }
+            }
+
+            // ogni 100 ms: rumore locale, nuovi segnali, segnali spariti
+            if (_tick % 20 == 0) Detect();
+            if (_tick % 10 == 0 && SpectrumRow != null)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    int k = (i + n / 2) % n;   // da -Fs/2 a +Fs/2
+                    _row[i] = (float)(10 * Math.Log10(_avg[k] + 1e-20));
+                }
+                try { SpectrumRow(_row); } catch { }
+            }
+        }
+
+        private void Detect()
+        {
+            int n = FftSize;
+            // rumore: mediana della potenza media a blocchi di 64 righe (il fondo cambia lungo la banda)
+            const int B = 64;
+            for (int s = 0; s < n; s += B)
+            {
+                int len = Math.Min(B, n - s);
+                Array.Copy(_avg, s, _sortBuf, 0, len);
+                Array.Sort(_sortBuf, 0, len);
+                float med = _sortBuf[len / 2];
+                for (int k = s; k < s + len; k++) _floor[k] = med;
+            }
+            float thr = (float)Math.Pow(10, DetectDb / 10);
+            int edge = (int)(n * EdgeFraction / 2);
+            lock (_lock)
+            {
+                // nuovi segnali: massimo locale (±2 righe) del picco trattenuto, sopra la soglia
+                for (int i = edge; i < n - edge; i++)
+                {
+                    int k = (i + n / 2) % n;          // in ordine di frequenza, senza i bordi della banda
+                    if (k <= 2 || k >= n - 2) continue; // componente continua
+                    float h = _avg[k];
+                    if (h < _floor[k] * thr) continue;
+                    if (h < _avg[k - 1] || h < _avg[k + 1] || h < _avg[(k - 2 + n) % n] || h < _avg[(k + 2) % n]) continue;
+                    if (Near(k) != null) continue;
+                    if (_channels.Count >= MaxChannels) break;
+                    var ch = new SkimmerChannel(_nextId++, k, TickMs) { LastActiveTick = _tick };
+                    Place(ch, k);
+                    _channels.Add(ch);
+                    _byBin[k] = ch;
+                    var c = ch;
+                    ch.Decoder.Text += t => OnText(c, t);
+                    try { ChannelAdded?.Invoke(ch); } catch { }
+                }
+                // segnali che si sono spostati di una riga: si ricentrano sul massimo
+                foreach (var ch in _channels)
+                {
+                    int k = ch.Bin, best = k;
+                    for (int d = -1; d <= 1; d += 2)
+                    {
+                        int j = (k + d + n) % n;
+                        if (_avg[j] > _avg[best] * 1.6f && _byBin[j] == null) best = j;
+                    }
+                    if (best != k && Near(best, ch) == null) { _byBin[k] = null; _byBin[best] = ch; Place(ch, best); }
+                }
+                // due canali sullo stesso segnale (a una o due righe): resta quello che ha decodificato di più
+                for (int i = _channels.Count - 1; i >= 0; i--)
+                {
+                    var ch = _channels[i];
+                    var other = Near(ch.Bin, ch);
+                    if (other == null) continue;
+                    var loser = other.Chars > ch.Chars || (other.Chars == ch.Chars && _avg[other.Bin] >= _avg[ch.Bin]) ? ch : other;
+                    _channels.Remove(loser);
+                    if (_byBin[loser.Bin] == loser) _byBin[loser.Bin] = null;
+                    try { ChannelRemoved?.Invoke(loser); } catch { }
+                    i = Math.Min(i, _channels.Count);
+                }
+                // segnali spariti
+                long drop = (long)(DropAfterSeconds * 1000 / TickMs);
+                for (int i = _channels.Count - 1; i >= 0; i--)
+                {
+                    var ch = _channels[i];
+                    if (_tick - ch.LastActiveTick > drop && _tick - ch.LastTextTick > drop)
+                    {
+                        _channels.RemoveAt(i);
+                        if (_byBin[ch.Bin] == ch) _byBin[ch.Bin] = null;
+                        try { ChannelRemoved?.Invoke(ch); } catch { }
+                    }
+                }
+            }
+        }
+
+        private SkimmerChannel? Near(int k, SkimmerChannel? except = null)
+        {
+            int n = FftSize;
+            for (int d = -2; d <= 2; d++)
+            {
+                var c = _byBin[(k + d + n) % n];
+                if (c != null && c != except) return c;
+            }
+            return null;
+        }
+
+        private void Place(SkimmerChannel ch, int k)
+        {
+            int n = FftSize;
+            ch.Bin = k;
+            ch.OffsetHz = (k < n / 2 ? k : k - n) * BinHz;
+            ch.FrequencyHz = CenterHz + (long)Math.Round(ch.OffsetHz);
+        }
+
+        /// <summary>Aggiorna la frequenza reale di tutti i segnali quando cambia il centro.</summary>
+        public void SetCenter(long hz)
+        {
+            CenterHz = hz;
+            lock (_lock) foreach (var ch in _channels) Place(ch, ch.Bin);
+        }
+
+        /// <summary>Toglie tutti i segnali (cambio di banda).</summary>
+        public void Clear()
+        {
+            lock (_lock)
+            {
+                foreach (var ch in _channels) try { ChannelRemoved?.Invoke(ch); } catch { }
+                _channels.Clear();
+                Array.Clear(_byBin);
+                Array.Clear(_hold);
+                Array.Clear(_avg);
+            }
+        }
+
+        private void OnText(SkimmerChannel ch, string t)
+        {
+            lock (ch.Buffer)
+            {
+                ch.Buffer.Append(t);
+                if (ch.Buffer.Length > 120) ch.Buffer.Remove(0, ch.Buffer.Length - 120);
+            }
+            if (t != " ") { ch.Chars++; ch.LastTextTick = _tick; ch.LastTextUtc = DateTime.UtcNow; }
+            try { Text?.Invoke(ch, t); } catch { }
+        }
+    }
+}

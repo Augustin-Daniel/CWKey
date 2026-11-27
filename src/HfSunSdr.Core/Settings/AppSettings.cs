@@ -1,0 +1,100 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// Macro e variabili derivate da IP-TRX-CTRL (Core/AppSettings.cs), Copyright (C) 2026 Costantino Cerrotta IC8TEM
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+
+namespace HfSunSdr.Settings
+{
+    public sealed class CwMacro
+    {
+        public string Name { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
+    /// <summary>Impostazioni salvate in settings.json nella cartella dei dati (Windows: %APPDATA%\HF-Sun-SDR).</summary>
+    public sealed class AppSettings
+    {
+        public string TciHost { get; set; } = "127.0.0.1";
+        public int TciPort { get; set; } = 40001;
+        public int Receiver { get; set; }
+
+        public double PitchHz { get; set; } = 600;
+        public double FilterHz { get; set; } = 100;
+        public double Threshold { get; set; } = 0.45;
+        public bool AutoTrack { get; set; } = true;
+        /// <summary>0 = velocità di ricezione automatica.</summary>
+        public int FixedRxWpm { get; set; }
+        public double Intensity { get; set; } = 50;
+
+        public int TxWpm { get; set; } = 22;
+        public string MyCall { get; set; } = "IZ0JNY";
+        public string Call { get; set; } = "";
+        public string Rst { get; set; } = "599";
+        public int Nr { get; set; } = 1;
+        public string Name { get; set; } = "";
+        public List<CwMacro> Macros { get; set; } = DefaultMacros();
+
+        public static List<CwMacro> DefaultMacros() => new()
+        {
+            new() { Name = "CQ", Text = "CQ CQ DE {MYCALL} {MYCALL} K" },
+            new() { Name = "Risposta", Text = "{CALL} DE {MYCALL} {MYCALL} K" },
+            new() { Name = "Rapporto", Text = "{CALL} DE {MYCALL} TNX FER CALL UR RST {RST} {RST} = OP {NAME} = HW? {CALL} DE {MYCALL} K" },
+            new() { Name = "QRZ?", Text = "QRZ? DE {MYCALL} K" },
+            new() { Name = "AGN?", Text = "AGN? AGN?" },
+            new() { Name = "Contest", Text = "{CALL} 5NN {NR}" },
+            new() { Name = "TU", Text = "TU {MYCALL}" },
+            new() { Name = "73", Text = "{CALL} DE {MYCALL} TNX FER QSO 73 |SK| E E" },
+        };
+
+        /// <summary>Sostituisce {MYCALL}, {CALL}, {RST}, {NR} (tre cifre) e {NAME}.</summary>
+        public string Expand(string text)
+        {
+            return (text ?? "")
+                .Replace("{MYCALL}", MyCall, StringComparison.OrdinalIgnoreCase)
+                .Replace("{CALL}", Call, StringComparison.OrdinalIgnoreCase)
+                .Replace("{RST}", Rst, StringComparison.OrdinalIgnoreCase)
+                .Replace("{NR}", Nr.ToString("D3"), StringComparison.OrdinalIgnoreCase)
+                .Replace("{NAME}", Name, StringComparison.OrdinalIgnoreCase)
+                .ToUpperInvariant();
+        }
+
+        public static string Folder
+        {
+            get
+            {
+                string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "HF-Sun-SDR");
+                Directory.CreateDirectory(f);
+                return f;
+            }
+        }
+
+        private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+
+        public static AppSettings Load(string? path = null)
+        {
+            path ??= Path.Combine(Folder, "settings.json");
+            AppSettings s;
+            try { s = File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new() : new(); }
+            catch { s = new(); }
+            var def = DefaultMacros();
+            while (s.Macros.Count < 8) s.Macros.Add(def[s.Macros.Count]);
+            if (s.Macros.Count > 8) s.Macros.RemoveRange(8, s.Macros.Count - 8);
+            s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
+            s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
+            s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
+            s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
+            return s;
+        }
+
+        public void Save(string? path = null)
+        {
+            path ??= Path.Combine(Folder, "settings.json");
+            try { File.WriteAllText(path, JsonSerializer.Serialize(this, Json)); } catch { }
+        }
+    }
+}
