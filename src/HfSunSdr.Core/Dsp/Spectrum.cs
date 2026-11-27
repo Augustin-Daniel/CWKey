@@ -102,7 +102,7 @@ namespace HfSunSdr.Dsp
     {
         private readonly float[] _avg = new float[Spectrum.Bins];
         private int _rows;
-        public double SearchHz { get; set; } = 70;
+        public double SearchHz { get; set; } = 100;
 
         /// <summary>Aggiunge una riga; restituisce il centro del segnale più forte entro ±SearchHz da <paramref name="centerHz"/>, o NaN.</summary>
         public double Update(float[] row, double centerHz)

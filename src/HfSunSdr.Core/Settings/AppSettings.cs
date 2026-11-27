@@ -33,6 +33,10 @@ namespace HfSunSdr.Settings
         public int SkimmerDeepChannels { get; set; } = 48;
         /// <summary>Pitch preso dalla radio (filtro di ricezione).</summary>
         public bool AutoPitch { get; set; } = true;
+        /// <summary>Autocentratura: la radio si sposta perché il segnale decodificato cada sul pitch.</summary>
+        public bool AutoCenter { get; set; } = true;
+        /// <summary>Secondi visibili nella cascata (rotella del mouse sulla cascata).</summary>
+        public double WaterfallSeconds { get; set; } = 10;
         /// <summary>File del database dei nominativi (SCP.DB di SQLite o MASTER.SCP di testo); vuoto = cerca da solo.</summary>
         public string ScpPath { get; set; } = "";
         /// <summary>0 = velocità di ricezione automatica.</summary>

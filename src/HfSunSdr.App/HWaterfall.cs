@@ -29,7 +29,8 @@ namespace HfSunSdr.App
         private const double LabelH = 20;
         private readonly int _b0 = (int)(MinHz / Spectrum.BinHz), _b1 = (int)(MaxHz / Spectrum.BinHz);
         private int Bins => _b1 - _b0;
-        private readonly int[] _pixels;            // colonna per colonna: [col * Bins + bin]
+        private readonly float[] _db;              // colonna per colonna: [col * Bins + bin], dB sopra il rumore
+        private int[] _line = Array.Empty<int>();
         private readonly double[] _times = new double[Cap];
         private int _head, _count;
         private WriteableBitmap? _bmp;
@@ -37,19 +38,22 @@ namespace HfSunSdr.App
         private readonly int[] _palette = BuildPalette();
         private double _floor = -100;
         private readonly List<(string text, double t)> _chars = new();
+        private readonly List<(string text, double t)> _pending = new();
 
         public double PitchHz { get; set; } = 600;
         public double DecodeHz { get; set; } = 600;
+        /// <summary>Intensità 0…100 (Ctrl + rotella): vale subito anche per la cascata già disegnata.</summary>
         public double Intensity { get; set; } = 50;
-        /// <summary>Secondi visibili.</summary>
-        public double Seconds { get; set; } = 12;
+        /// <summary>Secondi visibili (rotella): meno secondi = la cascata scorre più veloce e i segni sono più larghi.</summary>
+        public double Seconds { get; set; } = 10;
+        /// <summary>Rotella: nuovi secondi visibili o nuova intensità (da salvare).</summary>
+        public event Action? ViewChanged;
         public double BitmapOpacity { get; set; } = 1;
         public event Action<double>? FrequencyClicked;
 
         public HWaterfall()
         {
-            _pixels = new int[Cap * Bins];
-            Array.Fill(_pixels, _palette[0]);
+            _db = new float[Cap * Bins];
             ClipToBounds = true;
             Cursor = new Cursor(StandardCursorType.Cross);
         }
@@ -80,13 +84,8 @@ namespace HfSunSdr.App
             var copy = (float[])seg.Clone();
             Array.Sort(copy);
             _floor = _count == 0 ? copy[copy.Length / 2] : _floor + (copy[copy.Length / 2] - _floor) * 0.02;
-            double offset = 12 - Intensity * 0.24;
             int col = _head * Bins;
-            for (int k = 0; k < Bins; k++)
-            {
-                double v = (seg[k] - _floor - offset) / 30.0;
-                _pixels[col + k] = _palette[(int)Math.Clamp(v * 255, 0, 255)];
-            }
+            for (int k = 0; k < Bins; k++) _db[col + k] = (float)(seg[k] - _floor);
             _times[_head] = seconds;
             _head = (_head + 1) % Cap;
             if (_count < Cap) _count++;
@@ -99,7 +98,14 @@ namespace HfSunSdr.App
             if (_chars.Count > 400) _chars.RemoveRange(0, _chars.Count - 300);
         }
 
-        public void ClearChars() => _chars.Clear();
+        public void ClearChars() { _chars.Clear(); _pending.Clear(); }
+
+        /// <summary>Lettere provvisorie (sostituiscono le precedenti), disegnate in grigio.</summary>
+        public void SetPending(IEnumerable<DeepCwChar> chars)
+        {
+            _pending.Clear();
+            foreach (var c in chars) _pending.Add((c.Text, c.Seconds));
+        }
 
         private double Y(double hz, double h) => (MaxHz - hz) / (MaxHz - MinHz) * h;
 
@@ -121,16 +127,18 @@ namespace HfSunSdr.App
             using (var fb = _bmp.Lock())
             {
                 // riga y del bitmap = frequenza (alta in alto), colonna x = tempo (presente a destra)
-                var line = new int[cols];
+                if (_line.Length != cols) _line = new int[cols];
+                float offset = (float)(12 - Intensity * 0.24), scale = 255f / 30f;
                 for (int y = 0; y < Bins; y++)
                 {
                     int k = Bins - 1 - y;
                     for (int x = 0; x < cols; x++)
                     {
                         int c = (_head - cols + x + Cap) % Cap;
-                        line[x] = _pixels[c * Bins + k];
+                        float v = (_db[c * Bins + k] - offset) * scale;
+                        _line[x] = _palette[v <= 0 ? 0 : v >= 255 ? 255 : (int)v];
                     }
-                    Marshal.Copy(line, 0, fb.Address + y * fb.RowBytes, cols);
+                    Marshal.Copy(_line, 0, fb.Address + y * fb.RowBytes, cols);
                 }
             }
             double span = cols * dt;
@@ -155,13 +163,37 @@ namespace HfSunSdr.App
             ctx.FillRectangle(new SolidColorBrush(Color.FromArgb((byte)(220 * BitmapOpacity), 12, 16, 24)), new Rect(0, h, w, LabelH));
             var white = Brushes.White;
             double t0 = now - Seconds;
-            foreach (var (text, t) in _chars)
+            var bold = new Typeface(tf.FontFamily, FontStyle.Normal, FontWeight.Bold);
+            var grey = new SolidColorBrush(Color.FromArgb(170, 170, 180, 190));
+            void Letters(List<(string text, double t)> list, IBrush b)
             {
-                if (t < t0) continue;
-                double x = (t - t0) / Seconds * w;
-                var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(tf.FontFamily, FontStyle.Normal, FontWeight.Bold), 14, white);
-                ctx.DrawText(ft, new Point(Math.Clamp(x - ft.Width / 2, 0, w - ft.Width), h + (LabelH - ft.Height) / 2));
+                foreach (var (text, t) in list)
+                {
+                    if (t < t0) continue;
+                    double x = (t - t0) / Seconds * w;
+                    var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, bold, 14, b);
+                    ctx.DrawText(ft, new Point(Math.Clamp(x - ft.Width / 2, 0, w - ft.Width), h + (LabelH - ft.Height) / 2));
+                }
             }
+            Letters(_chars, white);
+            double lastFinal = _chars.Count > 0 ? _chars[^1].t : double.MinValue;
+            _pending.RemoveAll(p => p.t <= lastFinal);
+            Letters(_pending, grey);
+            // velocità e intensità
+            var info = new FormattedText($"{Seconds:0} s", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, mut);
+            ctx.DrawText(info, new Point(w - info.Width - 3, 2));
+        }
+
+        protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+        {
+            base.OnPointerWheelChanged(e);
+            if ((e.KeyModifiers & KeyModifiers.Control) != 0)
+                Intensity = Math.Clamp(Intensity + (e.Delta.Y > 0 ? 5 : -5), 0, 100);
+            else
+                Seconds = Math.Clamp(Math.Round(Seconds * (e.Delta.Y > 0 ? 0.8 : 1.25)), 3, 20);
+            e.Handled = true;
+            ViewChanged?.Invoke();
+            InvalidateVisual();
         }
 
         protected override void OnPointerPressed(PointerPressedEventArgs e)

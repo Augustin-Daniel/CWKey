@@ -223,7 +223,10 @@ namespace HfSunSdr.Tci
         {
             var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _cts.Token).Token;
             int seed = 1;
-            float[] Make(int r) => new MorseSynth { SampleRate = r, PitchHz = PitchHz, Wpm = Wpm, SnrDb = SnrDb, Jitter = 0.05, Seed = seed++, LeadInMs = 300, TailMs = 1500 }.Generate(Text);
+            long f0 = Frequency, fNow = Frequency;
+            // il tono si sposta quando il client cambia il VFO (in CWU: VFO più alto = tono più basso), come in radio
+            float[] MakeSeed(int r, int sd) => new MorseSynth { SampleRate = r, PitchHz = PitchHz - (Frequency - f0), Wpm = Wpm, SnrDb = SnrDb, Jitter = 0.05, Seed = sd, LeadInMs = 300, TailMs = 1500 }.Generate(Text);
+            float[] Make(int r) => MakeSeed(r, seed++);
             int r0 = rate();
             float[] sig = Make(r0);
             int pos = 0;
@@ -234,6 +237,7 @@ namespace HfSunSdr.Tci
             {
                 int r = rate();
                 if (r != r0) { r0 = r; sig = Make(r); pos = 0; sent = 0; sw.Restart(); }
+                if (Frequency != fNow) { fNow = Frequency; var keep = pos; sig = MakeSeed(r, seed - 1); pos = Math.Min(keep, sig.Length - 1); }
                 int block = r / 50;   // 20 ms
                 var b = new float[block];
                 for (int i = 0; i < block; i++)

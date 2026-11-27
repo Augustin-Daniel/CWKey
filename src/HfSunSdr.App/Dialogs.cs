@@ -115,10 +115,12 @@ namespace HfSunSdr.App
             var autoPitch = Add("Pitch dalla radio", new CheckBox { IsChecked = s.AutoPitch, Content = "dal filtro di ricezione di ExpertSDR3" });
             var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
             var track = Add("Aggancio automatico", new CheckBox { IsChecked = s.AutoTrack, Content = "segue il segnale vicino al pitch" });
-            var thr = Add("Soglia (0,25–0,75)", Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
-            var wpm = Add("Velocità RX fissa", Num(s.FixedRxWpm, 0, 60, 1));
-            ToolTip.SetTip(wpm, "0 = automatica");
+            var thr = Add("Soglia (classico, 0,25–0,75)", Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
+            var afc = Add("Autocentratura (AFC)", new CheckBox { IsChecked = s.AutoCenter, Content = "la radio tiene il segnale sul pitch" });
+            var wpm = Add("Velocità RX fissa (classico)", Num(s.FixedRxWpm, 0, 60, 1));
+            ToolTip.SetTip(wpm, "Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo");
             var inten = Add("Intensità cascata", new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
+            ToolTip.SetTip(inten, "Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità");
 
             Head("Skimmer (flusso IQ)");
             var iq = Add("Larghezza di banda", new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
@@ -147,6 +149,7 @@ namespace HfSunSdr.App
                 s.AutoPitch = autoPitch.IsChecked == true;
                 s.ScpPath = (scp.Text ?? "").Trim().Trim('"');
                 s.AutoTrack = track.IsChecked == true;
+                s.AutoCenter = afc.IsChecked == true;
                 s.Threshold = (double)(thr.Value ?? 0.45m);
                 s.FixedRxWpm = (int)(wpm.Value ?? 0);
                 s.Intensity = inten.Value;

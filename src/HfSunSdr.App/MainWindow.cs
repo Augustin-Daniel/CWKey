@@ -56,7 +56,10 @@ namespace HfSunSdr.App
         private readonly AppSettings _s;
         private readonly Engine _engine;
         private readonly HWaterfall _wf = new() { Height = 110 };
-        private readonly TextBox _rx, _tx, _call;
+        private readonly TextBox _tx, _call;
+        private readonly SelectableTextBlock _rx;
+        private readonly ScrollViewer _rxScroll;
+        private readonly Avalonia.Controls.Documents.Run _rxFinal = new(), _rxPending = new() { Foreground = new SolidColorBrush(Color.FromRgb(140, 150, 160)) };
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
         private readonly Border _dot;
@@ -138,34 +141,54 @@ namespace HfSunSdr.App
             top.Children.Add(left);
 
             // ---- decodifica
-            _rx = new TextBox
-            {
-                IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = Mono, FontSize = 15, AcceptsReturn = true,
-                Background = Brushes.Transparent, Padding = new Thickness(6, 4), BorderThickness = new Thickness(0),
-            };
-            ScrollViewer.SetVerticalScrollBarVisibility(_rx, ScrollBarVisibility.Auto);
+            // testo: definitivo in bianco, provvisorio (ultimi 2 s di DeepCW) in grigio subito dopo
+            _rx = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = Mono, FontSize = 15, Padding = new Thickness(6, 4), Foreground = Brushes.White };
+            _rx.Inlines!.Add(_rxFinal);
+            _rx.Inlines.Add(_rxPending);
+            _rxScroll = new ScrollViewer { Content = _rx, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             _level = new ProgressBar { Height = 3, MinHeight = 3, Minimum = 0, Maximum = 1, Margin = new Thickness(0, 1, 0, 0) };
             _wf.PitchHz = s.PitchHz;
             _wf.Intensity = s.Intensity;
-            _wf.FrequencyClicked += hz =>
+            _wf.Seconds = s.WaterfallSeconds;
+            _wf.ViewChanged += () => { _s.WaterfallSeconds = _wf.Seconds; _s.Intensity = _wf.Intensity; _dirty = true; };
+            _wf.FrequencyClicked += async hz =>
             {
-                // un clic su una traccia: si decodifica quel segnale (il pitch della radio non si tocca più per 20 s)
+                var t = _engine.Tci;
+                if (t != null && t.Ready && t.IsCw && !t.Trx)
+                {
+                    // un clic su una traccia: la radio si sposta e il segnale cade sul pitch
+                    double off = hz - _engine.Receiver.PitchHz;
+                    _engine.Receiver.SetPitch(_engine.Receiver.PitchHz);
+                    await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
+                    _afcHold = DateTime.UtcNow.AddSeconds(2);
+                    return;
+                }
+                // senza radio: si decodifica quel segnale (il pitch non si tocca più per 20 s)
                 _s.PitchHz = Math.Clamp(hz, 200, 1500);
                 _engine.Receiver.SetPitch(_s.PitchHz);
                 _wf.PitchHz = _s.PitchHz;
                 _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
-            ToolTip.SetTip(_wf, "Clic su una traccia per decodificarla. Le lettere compaiono sotto i segni che le hanno prodotte");
+            ToolTip.SetTip(_wf, "Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)");
             var clear = new Button { Content = "Pulisci", Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), Opacity = 0.7 };
-            clear.Click += (_, _) => { _rxText.Clear(); _rx.Text = ""; _wf.ClearChars(); };
+            clear.Click += (_, _) => { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); };
+            _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8 };
+            ToolTip.SetTip(_afc, "Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch");
+            _afc.Click += (_, _) => { _s.AutoCenter = _afc.IsChecked == true; _dirty = true; };
+            var rec = new Button { Content = "● Rec", Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = Brushes.IndianRed };
+            ToolTip.SetTip(rec, "Salva l'ultimo minuto di audio in un file WAV (Documenti › HF-Sun-CW): mandalo se qualcosa non decodifica bene");
+            rec.Click += (_, _) => SaveRecording();
+            var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
+            clear.Margin = new Thickness(0);
+            tools.Children.AddRange(new Control[] { _afc, rec, clear });
             var dp = new DockPanel();
             DockPanel.SetDock(_wf, Dock.Top);
             DockPanel.SetDock(_level, Dock.Top);
             dp.Children.Add(_wf);
             dp.Children.Add(_level);
             var rxGrid = new Grid();
-            rxGrid.Children.Add(_rx);
-            rxGrid.Children.Add(clear);
+            rxGrid.Children.Add(_rxScroll);
+            rxGrid.Children.Add(tools);
             dp.Children.Add(rxGrid);
             _decodePanel = dp;
 
@@ -344,6 +367,8 @@ namespace HfSunSdr.App
             rx.Decoder.FixedWpm = _s.FixedRxWpm;
             _wf.PitchHz = _s.PitchHz;
             _wf.Intensity = _s.Intensity;
+            _wf.InvalidateVisual();
+            _afc.IsChecked = _s.AutoCenter;
             if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
             RefreshMacros();
         }
@@ -401,6 +426,7 @@ namespace HfSunSdr.App
             while (_engine.DeepChars.TryDequeue(out var chars)) _wf.AddChars(chars);
             _wf.DecodeHz = _engine.Receiver.DecodeHz;
             if (_ticks % 25 == 0) AutoPitch();
+            if (_ticks % 10 == 0) AutoCenter();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
             bool txt = false;
@@ -408,9 +434,18 @@ namespace HfSunSdr.App
             if (txt)
             {
                 if (_rxText.Length > 6000) _rxText.Remove(0, _rxText.Length - 5000);
-                _rx.Text = _rxText.ToString();
-                _rx.CaretIndex = _rxText.Length;
+                _rxFinal.Text = _rxText.ToString();
             }
+            var pend = _engine.Pending;
+            if (pend is { } pv && !ReferenceEquals(pv.chars, _lastPendingChars))
+            {
+                _lastPendingChars = pv.chars;
+                _rxPending.Text = pv.text;
+                _wf.SetPending(pv.chars);
+                txt = true;
+            }
+            if (!_engine.DeepActive && _rxPending.Text?.Length > 0) _rxPending.Text = "";
+            if (txt) _rxScroll.ScrollToEnd();
             bool echo = false;
             while (_engine.TxEcho.TryDequeue(out var c)) { _echoText.Append(c); echo = true; }
             if (echo)
@@ -427,7 +462,52 @@ namespace HfSunSdr.App
         }
 
         private string? _lastLog;
-        private DateTime _manualPitchUntil;
+        private DateTime _manualPitchUntil, _afcHold;
+        private object? _lastPendingChars;
+        private string _flash = "";
+        private DateTime _flashUntil;
+        private readonly ToggleButton _afc;
+        private double _afcLast = double.NaN;
+        private int _afcSame;
+
+        /// <summary>
+        /// Autocentratura: se il segnale decodificato sta fuori dal pitch di più di 8 Hz, in modo stabile per
+        /// 0,8 s, la radio si sposta di quanto serve (VFO A); in CWL lo spostamento è al contrario.
+        /// </summary>
+        private async void AutoCenter()
+        {
+            var t = _engine.Tci;
+            var rx = _engine.Receiver;
+            if (!_s.AutoCenter || t == null || !t.Ready || !t.IsCw || t.Trx || DateTime.UtcNow < _afcHold) { _afcSame = 0; return; }
+            double off = rx.DecodeHz - rx.PitchHz;
+            if (Math.Abs(off) < 8 || rx.Decoder.SnrDb < 8) { _afcSame = 0; _afcLast = double.NaN; return; }
+            _afcSame = !double.IsNaN(_afcLast) && Math.Abs(off - _afcLast) < 6 ? _afcSame + 1 : 0;
+            _afcLast = off;
+            if (_afcSame < 2) return;
+            _afcSame = 0; _afcLast = double.NaN;
+            _afcHold = DateTime.UtcNow.AddSeconds(1.5);
+            rx.SetPitch(rx.PitchHz);   // il decodificatore torna sul pitch: il segnale ci arriva con la radio
+            await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
+        }
+
+        private void SaveRecording()
+        {
+            try
+            {
+                var a = _engine.Receiver.LastAudio(60);
+                if (a.Length < 8000) { Log("Niente da registrare: manca l'audio della radio"); return; }
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HF-Sun-CW");
+                System.IO.Directory.CreateDirectory(dir);
+                long qrg = _engine.Tci?.FreqA ?? 0;
+                string path = System.IO.Path.Combine(dir, $"rx-{DateTime.Now:yyyyMMdd-HHmmss}-{qrg / 1000.0:0.00}kHz-pitch{_engine.Receiver.PitchHz:0}.wav".Replace(',', '.'));
+                HfSunSdr.Dsp.WavFile.WriteMono16(path, a, HfSunSdr.Dsp.CwReceiver.Rate);
+                Log($"Registrato: {path}");
+                _flash = "Salvato in Documenti › HF-Sun-CW: " + System.IO.Path.GetFileName(path);
+                _flashUntil = DateTime.UtcNow.AddSeconds(8);
+                _status.Text = _flash;
+            }
+            catch (Exception ex) { Log("Registrazione non riuscita: " + ex.Message); }
+        }
 
         /// <summary>Pitch preso dalla radio: si segue se cambia di almeno 8 Hz.</summary>
         private void AutoPitch()
@@ -471,7 +551,8 @@ namespace HfSunSdr.App
             while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
             if (t == null) return;
             var d = _engine.Receiver.Decoder;
-            if (t.Ready)
+            if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
+            else if (t.Ready)
             {
                 string mode = t.Modulation.ToUpperInvariant();
                 _status.Text = $"{Qrg(t.FreqA)} {mode}{(t.Split ? " SPLIT" : "")}{(t.Trx ? " TX" : "")}";

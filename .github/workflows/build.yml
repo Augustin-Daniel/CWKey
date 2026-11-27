@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.1-beta
+          tag_name: v0.2.2-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.1 beta
+          name: HF Sun CW 0.2.2 beta
           prerelease: true
           make_latest: false
           body: |
@@ -68,6 +68,8 @@ jobs:
             Novità: decodifica con la rete neurale DeepCW, pitch preso dalla radio, aggancio al segnale più vicino,
             cascata orizzontale con le lettere sotto i segnali, database dei nominativi (metti SCP.DB accanto al programma),
             skimmer con DeepCW sui 48 segnali più forti (numero regolabile in ⚙).
+            0.2.2: autocentratura (AFC) e clic sulla traccia che porta la radio sul segnale, testo provvisorio subito in grigio,
+            cascata con velocità (rotella) e intensità (Ctrl + rotella), tasto Rec che salva l ultimo minuto di audio.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |

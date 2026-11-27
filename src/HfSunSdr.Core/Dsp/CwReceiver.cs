@@ -50,11 +50,26 @@ namespace HfSunSdr.Dsp
         public double Seconds => _samples / (double)Rate;
         private long _samples;
 
+        private readonly float[] _rec = new float[Rate * 90];
+        private int _recPos;
+
+        /// <summary>Gli ultimi <paramref name="seconds"/> secondi di audio a 8 kHz (per registrare i casi difficili).</summary>
+        public float[] LastAudio(double seconds)
+        {
+            lock (_rec)
+            {
+                int n = (int)Math.Min(_rec.Length, Math.Min(_samples, seconds * Rate));
+                var a = new float[n];
+                for (int i = 0; i < n; i++) a[i] = _rec[(_recPos - n + i + _rec.Length) % _rec.Length];
+                return a;
+            }
+        }
+
         public CwReceiver(double pitchHz = 600, double widthHz = 100, DeepCwModel? deep = null)
         {
             _pitch = Math.Clamp(pitchHz, 200, 1500); _width = widthHz; DecodeHz = _pitch;
             Decoder = new CwDecoder(pitchHz, widthHz, Rate);
-            if (deep != null) Deep = new DeepCwStream(deep, pitchHz);
+            if (deep != null) Deep = new DeepCwStream(deep, _pitch, 0.25);   // un passo ogni 250 ms: il testo provvisorio arriva prima
             Spectrum.Row += OnRow;
         }
 
@@ -92,6 +107,7 @@ namespace HfSunSdr.Dsp
             double pp = System.Threading.Interlocked.Exchange(ref _pendingPitch, double.NaN);
             if (!double.IsNaN(pp)) Retune(pp);
             _samples += y.Length;
+            lock (_rec) foreach (float v in y) { _rec[_recPos] = v; _recPos = (_recPos + 1) % _rec.Length; }
             Decoder.Process(y, y.Length);
             Spectrum.Process(y, y.Length);
             if (Deep != null && UseDeep)

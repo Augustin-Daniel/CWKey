@@ -29,6 +29,13 @@ namespace HfSunSdr.App
         /// <summary>Lettere di DeepCW con il loro istante, per la cascata.</summary>
         public readonly ConcurrentQueue<IReadOnlyList<DeepCwChar>> DeepChars = new();
         public DeepCwModel? Model { get; }
+        /// <summary>Testo provvisorio di DeepCW (ultimi 2 s), sostituito a ogni passo.</summary>
+        public volatile object? PendingBox;
+        public (string text, IReadOnlyList<DeepCwChar> chars)? Pending
+        {
+            get => PendingBox as (string, IReadOnlyList<DeepCwChar>)?;
+            set => PendingBox = value;
+        }
         /// <summary>Database dei nominativi (SCP), se trovato.</summary>
         public volatile Morse.CallDatabase? Calls;
 
@@ -87,6 +94,7 @@ namespace HfSunSdr.App
             {
                 deep.Text += t => { if (DeepActive) RxText.Enqueue(t); };
                 deep.CharsDecoded += l => DeepChars.Enqueue(l);
+                deep.PendingChanged += (t, l) => { if (DeepActive) Pending = (t, l); };
             }
             Receiver.SpectrumRow += (r, t) => { if (Rows.Count < 128) Rows.Enqueue(((float[])r.Clone(), t)); };
             if (ModelError != null) LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico");

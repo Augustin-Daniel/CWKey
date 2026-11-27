@@ -156,7 +156,26 @@ namespace HfSunSdr.Dsp
             }
         }
 
+        private (string text, List<DeepCwChar> chars) _pendingNow = ("", new());
+        /// <summary>
+        /// Testo provvisorio degli ultimi 2 s (sostituisce il precedente): si mostra subito in grigio e diventa
+        /// definitivo con <see cref="Text"/>. Lettere con il loro istante per la cascata.
+        /// </summary>
+        public event Action<string, IReadOnlyList<DeepCwChar>>? PendingChanged;
+
+        private bool _pendingFire;
+
         private void RunWindow(int startFrame, long endSample, bool final)
+        {
+            RunWindowCore(startFrame, endSample, final);
+            if (_pendingFire)
+            {
+                _pendingFire = false;
+                try { PendingChanged?.Invoke(_pendingNow.text, _pendingNow.chars); } catch { }
+            }
+        }
+
+        private void RunWindowCore(int startFrame, long endSample, bool final)
         {
             long startSample = (long)startFrame * Stitcher.Hop;
             startSample = Math.Max(startSample, _total - _buf.Length + 1);
@@ -170,6 +189,14 @@ namespace HfSunSdr.Dsp
             LastRunMs = sw.Elapsed.TotalMilliseconds;
             _st.AddWindow((int)(startSample / Stitcher.Hop), logits, outFrames, final);
             var (text, spans, prepend) = _st.Take(final);
+            if (PendingChanged != null)
+            {
+                string pend = _st.PendingText;
+                var pl = new List<DeepCwChar>();
+                foreach (var sp in _st.Pending) if (sp.Char != ' ') pl.Add(new DeepCwChar(sp.Char.ToString(), (double)sp.Start * Stitcher.Hop / DeepCwModel.SampleRate));
+                _pendingNow = (pend, pl);
+                _pendingFire = true;   // parte dopo Text: l'interfaccia aggiunge il definitivo, poi sostituisce il provvisorio
+            }
             if (string.IsNullOrEmpty(text)) return;
             string s = (prepend && _transcript.Length > 0 ? " " : "") + text;
             _transcript.Append(s);
@@ -345,6 +372,8 @@ namespace HfSunSdr.Dsp
             }
 
             public readonly record struct Span(char Char, int Start, int End);
+            public readonly List<Span> Pending = new();
+            public string PendingText = "";
 
             public (string text, List<Span> spans, bool prepend) Take(bool final)
             {
@@ -416,6 +445,11 @@ namespace HfSunSdr.Dsp
                 if (release > _committed) { _prevSym = ps; _blankFrames = bf; _committed = (int)release; }
                 int drop = Math.Min(_committed - _rowBase, _weights.Count);
                 if (drop > 0) { _sums.RemoveRange(0, drop); _weights.RemoveRange(0, drop); _rowBase += drop; }
+                // testo ancora provvisorio (gli ultimi 2 s): si mostra subito, può ancora cambiare
+                Pending.Clear();
+                foreach (var sp in spans.GetRange(cc, spans.Count - cc)) if (sp.End >= _committed) Pending.Add(sp);
+                var (pt, lead) = LaneText(Pending, _prevSym == 2);
+                PendingText = lead && _hasText && pt.Length > 0 ? " " + pt : pt;
                 return (text, committed, prepend);
             }
 
