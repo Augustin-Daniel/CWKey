@@ -12,7 +12,7 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 - **Decodifica con la rete neurale DeepCW** (modello «narrow» di [e04/deepcw-engine](https://github.com/e04/deepcw-engine), licenza MIT, dentro il programma con ONNX Runtime): guarda solo 37 Hz attorno al segnale, regge rumore, QSB e stazioni forti vicine; il testo arriva con circa 2 s di ritardo. Resta anche il decodificatore classico (immediato, misura la velocità), selezionabile in ⚙.
 - **Pitch preso dalla radio**: il TCI non ha un comando per il pitch, quindi il programma lo ricava dal filtro di ricezione di ExpertSDR3 (RX_FILTER_BAND se è in Hz audio, altrimenti il centro della banda del filtro visto nell'audio) e **si aggancia al segnale più vicino** al pitch, entro ±70 Hz, non al più forte: una stazione forte accanto non ruba più la decodifica.
 - **Cascata orizzontale** come DeepCW: il tempo scorre verso destra, la frequenza è in verticale, sotto compaiono le lettere allineate ai segni che le hanno prodotte. Un clic su una traccia la decodifica.
-- **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale.
+- **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale. **I 48 segnali più forti** (numero regolabile in ⚙) sono decodificati anche con **DeepCW**: ogni segnale viene estratto dal flusso IQ (conversione, CIC e FIR fino a 3200 Hz) e passato alla rete neurale; i calcoli si dividono sui core del PC.
 - **Funzione 599** per i pile-up in split: dove lo skimmer decodifica un 599 o un 5NN mette una **freccia rossa (l'ultimo)** e una **arancione (il penultimo)**, sulla striscia della banda e nell'elenco. Lì il DX sta ascoltando. Clic sinistro sulla striscia: ascolto (VFO A); clic destro: frequenza di trasmissione in split (VFO B, attiva lo split). Con «Spot su ExpertSDR» le frecce compaiono anche sul panorama della radio come spot «599-1» e «599-2».
 - **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 8 messaggi (F1–F8) tutti modificabili, variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, riga per scrivere a mano (Invio), **Esc** ferma subito. I caratteri trasmessi scorrono sotto, in sincrono con l'aria (`CW_MON`).
 - **Finestra piccola** da mettere sopra ExpertSDR3: sempre in primo piano (📌) e **sfondo trasparente regolabile** (◐: clic per i passi, rotella per regolare fine). Il testo resta pieno, sotto si vedono cascata e segnali di ExpertSDR3.
@@ -27,6 +27,8 @@ Misure con `hfsun-cw bench-skimmer` su un core di un Xeon a 2,1 GHz (stazioni si
 | 48 kHz | 30 | 10 dB | 30 su 30 | 5 % di un core |
 | 192 kHz | 150 | 10 dB | 150 su 150 | 4 % di un core |
 | 192 kHz | 400 | 6 dB | 400 su 400 | 4,8 % di un core |
+
+Con DeepCW (`--deep 48`, 20 s di segnale, SNR 3 dB): a 96 kHz 40 stazioni su 40 con il nominativo giusto contro 0 su 40 del solo decodificatore classico; a SNR 0 dB 38 su 40. Costo: circa lo 0,6 % di un core per segnale con DeepCW (48 segnali a 192 kHz: 34 % di un core, diviso sui core).
 
 Il motore (cartella `src/HfSunSdr.Core`) è separato dall'interfaccia, senza allocazioni nel ciclo dell'audio: se un giorno servisse, si può riscrivere in C++ o Rust senza toccare il resto.
 
@@ -69,7 +71,7 @@ hfsun-cw bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
 ## Compilare
 
 ```
-dotnet test                                                   # 40 test, anche con la radio simulata
+dotnet test                                                   # 41 test, anche con la radio simulata
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 

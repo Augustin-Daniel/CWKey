@@ -89,3 +89,27 @@ namespace HfSunSdr.Tests
         }
     }
 }
+
+namespace HfSunSdr.Tests
+{
+    public class SkimmerDeepTests
+    {
+        [Fact]
+        public void LoSkimmerConDeepCwDecodificaSegnaliDeboli()
+        {
+            const int rate = 48000;
+            var iq = new float[rate * 22 * 2];
+            var calls = new[] { ("DL1ABC", -9000.0), ("EA4ZZ", -3100.0), ("K3LR", 4200.0), ("OH2BH", 11800.0) };
+            int seed = 1;
+            foreach (var (call, off) in calls)
+                new MorseSynth { SampleRate = rate, Wpm = 22 + seed * 3, Amplitude = 0.02, Seed = seed++, Jitter = 0.03 }
+                    .AddToIq(iq, $"CQ DE {call} {call} CQ DE {call} {call} K", off, 300);
+            MorseSynth.AddNoise(iq, rate, 0.02, 3);
+            var sk = new Skimmer(rate) { DetectDb = 5, DeepModel = DeepCwModel.TryLoad() };
+            for (int i = 0; i < iq.Length / 2; i += 960) sk.Process(iq.AsSpan(2 * i, 2 * 960), 960);
+            var chans = sk.Channels;
+            foreach (var (call, off) in calls)
+                Assert.Contains(chans, c => Math.Abs(c.OffsetHz - off) < 60 && c.HasDeep && c.Text.Contains(call));
+        }
+    }
+}

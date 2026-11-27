@@ -123,6 +123,8 @@ namespace HfSunSdr.App
             Head("Skimmer (flusso IQ)");
             var iq = Add("Larghezza di banda", new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
             var det = Add("Soglia di rilevamento (dB)", Num(s.SkimmerDetectDb, 4, 20, 1));
+            var deepN = Add("Segnali con DeepCW", Num(s.SkimmerDeepChannels, 0, 200, 4));
+            ToolTip.SetTip(deepN, "I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)");
             var mir = Add("Spettro rovesciato", new CheckBox { IsChecked = s.SkimmerMirror, Content = "scambia I e Q" });
             var spotOn = Add("Spot ai programmi di log", new CheckBox { IsChecked = s.SpotServerOn, Content = "server Telnet su localhost" });
             var spotPort = Add("Porta Telnet", Num(s.SpotServerPort, 1, 65535, 1));
@@ -151,6 +153,7 @@ namespace HfSunSdr.App
                 s.IqRate = iq.SelectedIndex switch { 0 => 48000, 2 => 192000, _ => 96000 };
                 s.SkimmerDetectDb = (double)(det.Value ?? 8);
                 s.SkimmerMirror = mir.IsChecked == true;
+                s.SkimmerDeepChannels = (int)(deepN.Value ?? 48);
                 s.SpotServerOn = spotOn.IsChecked == true;
                 s.SpotServerPort = (int)(spotPort.Value ?? 7300);
                 Close(true);

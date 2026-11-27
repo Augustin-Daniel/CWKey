@@ -344,7 +344,7 @@ namespace HfSunSdr.App
             rx.Decoder.FixedWpm = _s.FixedRxWpm;
             _wf.PitchHz = _s.PitchHz;
             _wf.Intensity = _s.Intensity;
-            if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; }
+            if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
             RefreshMacros();
         }
 
@@ -535,7 +535,8 @@ namespace HfSunSdr.App
             if (_engine.Tci is { } tci) { _strip.VfoA = tci.FreqA; _strip.VfoB = tci.FreqB; _strip.Split = tci.Split; }
             _strip.InvalidateVisual();
             int logs = _engine.SpotServer?.ClientCount ?? 0;
-            _skimInfo.Text = $"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali" + (logs > 0 ? $" · {logs} log collegati" : "");
+            int deepN = sk.DeepChannelCount;
+            _skimInfo.Text = $"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali" + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? $" · {logs} log collegati" : "");
         }
 
         private static string Qrg(long hz) => hz <= 0 ? "—" : (hz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);

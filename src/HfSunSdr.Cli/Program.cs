@@ -174,7 +174,8 @@ namespace HfSunSdr.Cli
             }
             MorseSynth.AddNoise(iq, rate, 0.02, snr);
             Console.WriteLine("fatto.");
-            var sk = new Skimmer(rate);
+            var sk = new Skimmer(rate) { DetectDb = D(o, "detect", 8) };
+            if (o.ContainsKey("deep")) { sk.DeepModel = DeepCwModel.TryLoad(); sk.MaxDeepChannels = (int)D(o, "deep", 48); }
             int block = rate / 50;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var cpu0 = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
@@ -191,7 +192,8 @@ namespace HfSunSdr.Cli
                 if (chans.Exists(c => Math.Abs(c.OffsetHz - off) < 60 && c.Text.Contains(call))) ok++;
             Console.WriteLine($"FFT {sk.FftSize} punti, righe {sk.BinHz:0.0} Hz, una ogni {Skimmer.TickMs} ms");
             Console.WriteLine($"Calcolo: {sw.Elapsed.TotalSeconds:0.00} s per {seconds} s di segnale = {seconds / sw.Elapsed.TotalSeconds:0.0} volte il tempo reale (CPU {cpu.TotalSeconds:0.00} s, {cpu.TotalSeconds / seconds * 100:0.0} % di un core)");
-            Console.WriteLine($"Canali aperti: {chans.Count}; stazioni decodificate con il nominativo giusto: {ok} su {count}");
+            Console.WriteLine($"Canali aperti: {chans.Count} ({sk.DeepChannelCount} con DeepCW); stazioni decodificate con il nominativo giusto: {ok} su {count}");
+            if (o.ContainsKey("v")) foreach (var c in chans) Console.WriteLine($"{c.OffsetHz,8:0} {(c.HasDeep ? "D" : " ")} {c.Text}");
             return 0;
         }
 

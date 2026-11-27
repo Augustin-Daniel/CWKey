@@ -115,7 +115,7 @@ namespace HfSunSdr.App
             var sk = Skimmer;
             if (sk == null || sk.SampleRate != rate)
             {
-                sk = new Skimmer(rate) { CenterHz = center, DetectDb = Settings.SkimmerDetectDb, Mirror = Settings.SkimmerMirror };
+                sk = new Skimmer(rate) { CenterHz = center, DetectDb = Settings.SkimmerDetectDb, Mirror = Settings.SkimmerMirror, DeepModel = Settings.UseDeep ? Model : null, MaxDeepChannels = Settings.SkimmerDeepChannels };
                 sk.SpectrumRow += r => LastSkimmerRow = (float[])r.Clone();
                 sk.Report599 += (ch, _) => Reports.Enqueue((ch.FrequencyHz, Morse.Callsign.Find(ch.Text) ?? ""));
                 Skimmer = sk;

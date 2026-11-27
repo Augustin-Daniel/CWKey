@@ -29,6 +29,8 @@ namespace HfSunSdr.Settings
         public bool AutoTrack { get; set; } = true;
         /// <summary>Decodifica con la rete neurale DeepCW (se no, il decodificatore classico).</summary>
         public bool UseDeep { get; set; } = true;
+        /// <summary>Segnali dello skimmer decodificati anche con DeepCW (i più forti).</summary>
+        public int SkimmerDeepChannels { get; set; } = 48;
         /// <summary>Pitch preso dalla radio (filtro di ricezione).</summary>
         public bool AutoPitch { get; set; } = true;
         /// <summary>File del database dei nominativi (SCP.DB di SQLite o MASTER.SCP di testo); vuoto = cerca da solo.</summary>
@@ -38,7 +40,9 @@ namespace HfSunSdr.Settings
         public double Intensity { get; set; } = 50;
         /// <summary>Frequenza del flusso IQ per lo skimmer: 48000, 96000 o 192000.</summary>
         public int IqRate { get; set; } = 96000;
-        public double SkimmerDetectDb { get; set; } = 8;
+        public double SkimmerDetectDb { get; set; } = 5;
+        /// <summary>Versione delle impostazioni salvate (per aggiornare i valori predefiniti cambiati).</summary>
+        public int SettingsVersion { get; set; } = 2;
         public bool SkimmerMirror { get; set; }
         /// <summary>Manda i nominativi trovati dallo skimmer al panorama di ExpertSDR3 (SPOT).</summary>
         public bool SkimmerSpots { get; set; }
@@ -107,6 +111,12 @@ namespace HfSunSdr.Settings
             var def = DefaultMacros();
             while (s.Macros.Count < 8) s.Macros.Add(def[s.Macros.Count]);
             if (s.Macros.Count > 8) s.Macros.RemoveRange(8, s.Macros.Count - 8);
+            if (s.SettingsVersion < 2)
+            {
+                // 0.2: con DeepCW lo skimmer trova e decodifica segnali più deboli (soglia da 8 a 5 dB)
+                if (s.SkimmerDetectDb >= 8) s.SkimmerDetectDb = 5;
+                s.SettingsVersion = 2;
+            }
             s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);

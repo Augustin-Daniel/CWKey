@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0-beta
+          tag_name: v0.2.1-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.0 beta
+          name: HF Sun CW 0.2.1 beta
           prerelease: true
           make_latest: false
           body: |
@@ -66,7 +66,8 @@ jobs:
             Scarica HF-Sun-CW.exe e avvialo (un file solo, non serve installare niente): si collega a ExpertSDR3 via TCI (127.0.0.1:40001).
             Lo zip contiene anche il programma a riga di comando hfsun-cw.exe e la documentazione.
             Novità: decodifica con la rete neurale DeepCW, pitch preso dalla radio, aggancio al segnale più vicino,
-            cascata orizzontale con le lettere sotto i segnali, database dei nominativi (metti SCP.DB accanto al programma).
+            cascata orizzontale con le lettere sotto i segnali, database dei nominativi (metti SCP.DB accanto al programma),
+            skimmer con DeepCW sui 48 segnali più forti (numero regolabile in ⚙).
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |
