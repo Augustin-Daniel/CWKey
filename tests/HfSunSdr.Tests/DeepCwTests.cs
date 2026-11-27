@@ -73,6 +73,16 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void UnSegnaleFortissimoNonSembraUnFiltro()
+        {
+            // segnale CW 60 dB sopra il rumore, nessun filtro: il pitch non deve spostarsi sul segnale
+            var x = new MorseSynth { Wpm = 24, SnrDb = 60, PitchHz = 640, Seed = 2 }.Generate("CQ CQ DE IK0ABC IK0ABC K CQ CQ DE IK0ABC IK0ABC K");
+            var rx = new CwReceiver(600, 100);
+            for (int i = 0; i + 400 <= x.Length; i += 400) rx.Process(x[i..(i + 400)], 400, 8000);
+            Assert.True(double.IsNaN(rx.Passband.CenterHz), $"centro {rx.Passband.CenterHz}");
+        }
+
+        [Fact]
         public void DatabaseNominativiCorreggeUnCarattere()
         {
             string p = Path.Combine(Path.GetTempPath(), "hfsun-test-master.scp");

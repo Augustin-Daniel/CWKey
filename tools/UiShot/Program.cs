@@ -14,7 +14,8 @@ public static class Shot
     {
         string outDir = args.Length > 0 ? args[0] : ".";
         int port = 40777;
-        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 14 };
+        double snr = args.Length > 1 ? double.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 14;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = snr };
         sim.Start();
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", IqRate = 48000 };

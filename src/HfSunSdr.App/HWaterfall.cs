@@ -37,6 +37,15 @@ namespace HfSunSdr.App
         private int _bmpCols;
         private readonly int[] _palette = BuildPalette();
         private double _floor = -100;
+        private double _top = 30;
+        // curva che scurisce la parte bassa: le code (click, bande laterali) di un segnale forte restano scure
+        private static readonly int[] _gamma = BuildGamma();
+        private static int[] BuildGamma()
+        {
+            var g = new int[256];
+            for (int i = 0; i < 256; i++) g[i] = (int)Math.Round(255 * Math.Pow(i / 255.0, 1.4));
+            return g;
+        }
         private readonly List<(string text, double t)> _chars = new();
         private readonly List<(string text, double t)> _pending = new();
 
@@ -85,7 +94,10 @@ namespace HfSunSdr.App
             Array.Sort(copy);
             _floor = _count == 0 ? copy[copy.Length / 2] : _floor + (copy[copy.Length / 2] - _floor) * 0.02;
             int col = _head * Bins;
-            for (int k = 0; k < Bins; k++) _db[col + k] = (float)(seg[k] - _floor);
+            float mx = 0;
+            for (int k = 0; k < Bins; k++) { float v = (float)(seg[k] - _floor); _db[col + k] = v; if (v > mx) mx = v; }
+            // picco dei segnali sopra il rumore: sale subito, scende in circa 10 s (scala automatica)
+            _top = mx > _top ? mx : _top + (mx - _top) * 0.002;
             _times[_head] = seconds;
             _head = (_head + 1) % Cap;
             if (_count < Cap) _count++;
@@ -128,7 +140,10 @@ namespace HfSunSdr.App
             {
                 // riga y del bitmap = frequenza (alta in alto), colonna x = tempo (presente a destra)
                 if (_line.Length != cols) _line = new int[cols];
-                float offset = (float)(12 - Intensity * 0.24), scale = 255f / 30f;
+                // scala automatica: il nero poco sopra il rumore, il bianco al picco dei segnali (al più 80 dB sopra),
+                // così un segnale fortissimo non diventa una macchia bianca; l'intensità sposta il nero (±10 dB)
+                float range = (float)Math.Clamp(_top - 4, 20, 80);
+                float offset = (float)(4 + (50 - Intensity) * 0.2), scale = 255f / range;
                 for (int y = 0; y < Bins; y++)
                 {
                     int k = Bins - 1 - y;
@@ -136,7 +151,7 @@ namespace HfSunSdr.App
                     {
                         int c = (_head - cols + x + Cap) % Cap;
                         float v = (_db[c * Bins + k] - offset) * scale;
-                        _line[x] = _palette[v <= 0 ? 0 : v >= 255 ? 255 : (int)v];
+                        _line[x] = _palette[v <= 0 ? 0 : v >= 255 ? 255 : _gamma[(int)v]];
                     }
                     Marshal.Copy(_line, 0, fb.Address + y * fb.RowBytes, cols);
                 }

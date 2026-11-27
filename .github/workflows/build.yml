@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.2-beta
+          tag_name: v0.2.3-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.2 beta
+          name: HF Sun CW 0.2.3 beta
           prerelease: true
           make_latest: false
           body: |
@@ -70,6 +70,7 @@ jobs:
             skimmer con DeepCW sui 48 segnali più forti (numero regolabile in ⚙).
             0.2.2: autocentratura (AFC) e clic sulla traccia che porta la radio sul segnale, testo provvisorio subito in grigio,
             cascata con velocità (rotella) e intensità (Ctrl + rotella), tasto Rec che salva l ultimo minuto di audio.
+            0.2.3: cascata con scala automatica e finestra Blackman-Harris, i segnali fortissimi non saturano più; il pitch non si sposta sui segnali forti.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |

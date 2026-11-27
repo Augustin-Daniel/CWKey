@@ -31,7 +31,13 @@ namespace HfSunSdr.Dsp
 
         public Spectrum()
         {
-            for (int i = 0; i < W; i++) _win[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (W - 1));
+            // Blackman-Harris a 4 termini: lobi laterali a -92 dB, così un segnale fortissimo non sporca la cascata
+            // per centinaia di Hz attorno (con la finestra di Hann i lobi sono a -31 dB)
+            for (int i = 0; i < W; i++)
+            {
+                double x = 2 * Math.PI * i / (W - 1);
+                _win[i] = 0.35875 - 0.48829 * Math.Cos(x) + 0.14128 * Math.Cos(2 * x) - 0.01168 * Math.Cos(3 * x);
+            }
         }
 
         public void Process(float[] x, int count)
@@ -157,16 +163,37 @@ namespace HfSunSdr.Dsp
         public double CenterHz { get; private set; } = double.NaN;
         public double WidthHz { get; private set; }
 
+        // 15° percentile di ogni riga sugli ultimi 8 s (istogramma a passi di 1 dB): i segnali CW hanno
+        // abbastanza pause da lasciare vedere il rumore anche quando sono fortissimi
+        private const int BlockRows = 23, Hist = 374, Levels = 200;
+        private readonly byte[] _ring = new byte[Hist * Spectrum.Bins];
+        private readonly int[] _cnt = new int[Spectrum.Bins * Levels];
+        private int _rp, _rn;
+
         public void Update(float[] row)
         {
-            for (int k = 0; k < _floor.Length && k < row.Length; k++)
+            int nb = Spectrum.Bins;
+            for (int k = 0; k < nb && k < row.Length; k++)
             {
-                float v = row[k];
-                if (_rows == 0) _floor[k] = v;
-                else _floor[k] += (v < _floor[k] ? 0.08f : 0.004f) * (v - _floor[k]);
+                int lv = (int)Math.Clamp(row[k] + 160, 0, Levels - 1);
+                if (_rn == Hist) _cnt[k * Levels + _ring[_rp * nb + k]]--;
+                _ring[_rp * nb + k] = (byte)lv;
+                _cnt[k * Levels + lv]++;
+            }
+            _rp = (_rp + 1) % Hist;
+            if (_rn < Hist) _rn++;
+            if (_rows % BlockRows == 0)
+            {
+                int q = Math.Max(1, _rn * 15 / 100);
+                for (int k = 0; k < nb; k++)
+                {
+                    int c = 0, lv = 0;
+                    for (; lv < Levels; lv++) { c += _cnt[k * Levels + lv]; if (c >= q) break; }
+                    _floor[k] = lv - 160;
+                }
             }
             _rows++;
-            if (_rows % 24 != 0 || _rows < 120) return;   // circa ogni 0,5 s, dopo 2,5 s
+            if (_rows % BlockRows != 0 || _rows < 4 * BlockRows) return;   // circa ogni 0,5 s, dopo 2,5 s
             double bin = Spectrum.BinHz;
             int k0 = (int)(100 / bin), k1 = (int)(1900 / bin);
             // levigatura su 5 righe
@@ -191,7 +218,12 @@ namespace HfSunSdr.Dsp
                 if (k - a > bestB - bestA) { bestA = a; bestB = k; }
             }
             double width = (bestB - bestA + 1) * bin;
-            if (bestA < 0 || width < 80 || width > 1300) { CenterHz = double.NaN; return; }
+            if (bestA < 0 || width < 150 || width > 1300) { CenterHz = double.NaN; return; }
+            // il rumore dentro un filtro è piatto; un segnale lascia invece una gobba a punta: si scarta
+            var inBand = new float[bestB - bestA + 1];
+            Array.Copy(f, bestA, inBand, 0, inBand.Length);
+            Array.Sort(inBand);
+            if (inBand[^1] - inBand[inBand.Length / 2] > 3) { CenterHz = double.NaN; return; }
             // bordi a -6 dB interpolati
             double edge(int k, int dir)
             {

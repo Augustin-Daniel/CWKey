@@ -51,6 +51,14 @@ namespace HfSunSdr.Cli
                     case "deepcw": return DeepDecode(args[1], opt);
                     case "bench-hard": return BenchHard(opt);
                     case "probe": return Probe(opt);
+                    case "passband":
+                        {
+                            var x = new MorseSynth { Wpm = 24, SnrDb = D(opt, "snr", 8), PitchHz = 640, Seed = 2 }.Generate("CQ CQ DE IK0ABC IK0ABC K CQ CQ DE IK0ABC IK0ABC K");
+                            var rx = new CwReceiver(600, 100);
+                            for (int i = 0; i + 160 <= x.Length; i += 160) { rx.Process(x[i..(i + 160)], 160, 8000); if (i % 8000 == 0) Console.Write($"{rx.Passband.CenterHz:0}/{rx.Passband.WidthHz:0} "); }
+                            Console.WriteLine();
+                            return 0;
+                        }
                     case "scp":
                         {
                             var sw = System.Diagnostics.Stopwatch.StartNew();
