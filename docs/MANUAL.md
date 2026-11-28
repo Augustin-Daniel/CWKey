@@ -94,7 +94,7 @@ Press **Save** to confirm.
 
 - **Dot**: green when the radio is connected and in CW, red while you transmit, orange when it is connected but not in CW (or SunKey is still waiting for the radio), grey when it is not connected.
 - **Frequency and mode** of VFO A, with **SPLIT** and **TX** shown when they apply.
-- **XIT**: a small transmit split for pileups, at most ±50 Hz.
+- **XIT**: a small transmit split for pileups, at most ±50 Hz. SunKey puts VFO B a few Hz away from VFO A and turns on the ExpertSDR3 SPLIT; when you turn the knob, VFO B follows VFO A.
     - Click: turns it on and off.
     - Wheel: ±10 Hz. Shift + wheel: ±1 Hz.
     - Right-click: flips the sign.

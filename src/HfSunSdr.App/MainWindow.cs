@@ -295,6 +295,8 @@ namespace HfSunSdr.App
             _strip.RightClicked += async hz =>
             {
                 if (_engine.Tci == null) return;
+                // uno split scelto a mano sulla striscia prende il posto dell'XIT
+                if (_s.XitOn) { _s.XitOn = false; _xitSplit = false; _xit.IsChecked = false; _dirty = true; }
                 await _engine.Tci.SetFreqBAsync(hz);
                 if (!_engine.Tci.Split) await _engine.Tci.SetSplitAsync(true);
             };
@@ -749,17 +751,50 @@ namespace HfSunSdr.App
 
         private void UpdateXitLabel() => _xit.Content = $"XIT {_s.XitHz:+0;-0;0}";
 
-        /// <summary>Manda lo split (XIT) alla radio con lo spostamento attuale.</summary>
-        private async void ApplyXit()
+        /// <summary>
+        /// Manda lo spostamento di trasmissione alla radio. L'XIT di ExpertSDR3 via TCI non agisce su tutte le versioni,
+        /// quindi si usa lo split vero: VFO B = VFO A ± pochi Hz e SPLIT acceso; il VFO B segue il VFO A (WatchXit).
+        /// </summary>
+        private async void ApplyXit(bool quiet = false)
         {
             UpdateXitLabel();
             _dirty = true;
             var t = _engine.Tci;
-            if (t == null || !t.Ready) return;
-            await t.SetXitAsync(_s.XitOn, _s.XitHz);
+            if (t == null || !t.Ready || t.FreqA <= 0) return;
+            if (t.Xit) await t.SetXitAsync(false, 0);   // niente XIT della radio insieme allo split
+            if (_s.XitOn)
+            {
+                _xitBase = t.FreqA;
+                await t.SetFreqBAsync(t.FreqA + _s.XitHz);
+                if (!t.Split || !_xitSplit) await t.SetSplitAsync(true);
+                _xitSplit = true;
+            }
+            else if (_xitSplit)
+            {
+                await t.SetSplitAsync(false);
+                _xitSplit = false;
+            }
             _xitSent = true;
-            _flash = _s.XitOn ? Lang.T($"XIT acceso: trasmetto a {_s.XitHz:+0;-0;0} Hz", $"XIT on: transmitting at {_s.XitHz:+0;-0;0} Hz") : Lang.T("XIT spento", "XIT off");
-            _flashUntil = DateTime.UtcNow.AddSeconds(3); _status.Text = _flash;
+            _xitAt = DateTime.UtcNow;
+            if (quiet) return;
+            Flash(_s.XitOn ? Lang.T($"XIT acceso: trasmetto a {_s.XitHz:+0;-0;0} Hz (split su VFO B)", $"XIT on: transmitting at {_s.XitHz:+0;-0;0} Hz (split on VFO B)") : Lang.T("XIT spento", "XIT off"), 3);
+        }
+        private long _xitBase;
+        private bool _xitSplit;
+        private DateTime _xitAt;
+
+        /// <summary>Con l'XIT acceso il VFO B segue il VFO A; se lo split si spegne dalla radio, si spegne anche l'XIT.</summary>
+        private void WatchXit(HfSunSdr.Tci.TciClient t)
+        {
+            if (!t.Ready) { _xitSent = false; return; }
+            if (!_s.XitOn) return;
+            if (!_xitSent) { ApplyXit(quiet: true); return; }
+            if (t.FreqA > 0 && t.FreqA != _xitBase) { ApplyXit(quiet: true); return; }
+            if (_xitSplit && !t.Split && (DateTime.UtcNow - _xitAt).TotalSeconds > 2)
+            {
+                _s.XitOn = false; _xitSplit = false; _xit.IsChecked = false; _dirty = true;
+                Flash(Lang.T("Split spento dalla radio: XIT spento", "Split turned off on the radio: XIT off"), 3);
+            }
         }
 
         /// <summary>
@@ -943,9 +978,7 @@ namespace HfSunSdr.App
             while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
             if (t == null) return;
             var d = _engine.Receiver.Decoder;
-            if (t.Ready && !_xitSent && _s.XitOn) ApplyXit();
-            if (!t.Ready) _xitSent = false;
-            if (_xit.IsChecked != t.Xit && t.Ready && _xitSent && t.XitHz == _s.XitHz) { _xit.IsChecked = t.Xit; _s.XitOn = t.Xit; }   // cambiato dalla radio
+            WatchXit(t);
             if (_flashError && DateTime.UtcNow >= _flashUntil) { _flashError = false; _status.ClearValue(TextBlock.ForegroundProperty); }
             if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
             else if (t.Ready)

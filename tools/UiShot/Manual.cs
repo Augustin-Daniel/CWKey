@@ -64,6 +64,7 @@ public static class Manual
         var w = new MainWindow(s);
         w.Show();
         Run(14);
+        Console.WriteLine($"  sim: A={sim.Frequency} B={sim.FrequencyB} split={sim.Split}");
         Save(w, dir, "decode");
 
         // doppio clic su un nominativo valido e su una parola qualunque

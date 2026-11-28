@@ -28,6 +28,8 @@ namespace HfSunSdr.Tci
 
         public int Port { get; }
         public long Frequency { get; set; } = 7_025_000;
+        public long FrequencyB { get; set; }
+        public bool Split { get; set; }
         public string Modulation { get; set; } = "cw";
         public int SampleRate { get; set; } = 8000;
         /// <summary>Testo CW da ripetere nell'audio di ricezione.</summary>
@@ -162,10 +164,18 @@ namespace HfSunSdr.Tci
                                 break;
                             case "vfo":
                                 var v = arg.Split(',');
-                                if (v.Length >= 3 && long.TryParse(v[2], out long f)) { Frequency = f; await Send($"vfo:0,0,{F(f)};"); }
+                                if (v.Length >= 3 && long.TryParse(v[2], out long f))
+                                {
+                                    if (v[1] == "1") { FrequencyB = f; await Send($"vfo:0,1,{F(f)};"); }
+                                    else { Frequency = f; await Send($"vfo:0,0,{F(f)};"); }
+                                }
                                 break;
                             case "cw_macros_speed":
                                 await Send($"cw_macros_speed:{arg};");
+                                break;
+                            case "split_enable":
+                                Split = arg.EndsWith("true", StringComparison.OrdinalIgnoreCase);
+                                await Send($"split_enable:{arg};");
                                 break;
                             case "xit_enable":
                             case "xit_offset":
