@@ -34,7 +34,7 @@ namespace HfSunSdr.Settings
         /// <summary>Pitch preso dalla radio (filtro di ricezione).</summary>
         public bool AutoPitch { get; set; } = true;
         /// <summary>Autocentratura: la radio si sposta perché il segnale decodificato cada sul pitch.</summary>
-        public bool AutoCenter { get; set; } = true;
+        public bool AutoCenter { get; set; }
         /// <summary>Secondi visibili nella cascata (rotella del mouse sulla cascata).</summary>
         public double WaterfallSeconds { get; set; } = 10;
         /// <summary>File del database dei nominativi (SCP.DB di SQLite o MASTER.SCP di testo); vuoto = cerca da solo.</summary>
@@ -52,7 +52,7 @@ namespace HfSunSdr.Settings
         public int IqRate { get; set; } = 96000;
         public double SkimmerDetectDb { get; set; } = 5;
         /// <summary>Versione delle impostazioni salvate (per aggiornare i valori predefiniti cambiati).</summary>
-        public int SettingsVersion { get; set; } = 2;
+        public int SettingsVersion { get; set; } = 3;
         public bool SkimmerMirror { get; set; }
         /// <summary>Manda i nominativi trovati dallo skimmer al panorama di ExpertSDR3 (SPOT).</summary>
         public bool SkimmerSpots { get; set; }
@@ -72,8 +72,10 @@ namespace HfSunSdr.Settings
         /// <summary>Ritardo tra PTT e primo segno CW in ms (CW_MACROS_DELAY di ExpertSDR3).</summary>
         public int PttDelayMs { get; set; } = 30;
         /// <summary>Piccolo split per i pileup (XIT): spostamento della trasmissione in Hz e se è acceso.</summary>
-        public int XitHz { get; set; } = 50;
+        public int XitHz { get; set; } = 20;
         public bool XitOn { get; set; }
+        /// <summary>Split massimo in trasmissione (±Hz).</summary>
+        public const int MaxXitHz = 50;
         /// <summary>Log QSO: manda il QSO via UDP al programma di log.</summary>
         public bool LogUdpOn { get; set; } = true;
         /// <summary>
@@ -161,12 +163,18 @@ namespace HfSunSdr.Settings
                 if (s.SkimmerDetectDb >= 8) s.SkimmerDetectDb = 5;
                 s.SettingsVersion = 2;
             }
+            if (s.SettingsVersion < 3)
+            {
+                // 0.3.0: in ricezione la radio non si tocca più (il decodificatore insegue la stazione da solo)
+                s.AutoCenter = false;
+                s.SettingsVersion = 3;
+            }
             s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
             s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
             s.PttDelayMs = Math.Clamp(s.PttDelayMs, 0, 1000);
-            s.XitHz = Math.Clamp(s.XitHz, -2000, 2000);
+            s.XitHz = Math.Clamp(s.XitHz, -MaxXitHz, MaxXitHz);
             s.LogFormat = Math.Clamp(s.LogFormat, 0, 2);
             s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
             s.WaterfallWhite = Math.Clamp(s.WaterfallWhite, 0, 100);

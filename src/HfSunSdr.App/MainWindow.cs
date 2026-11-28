@@ -140,14 +140,14 @@ namespace HfSunSdr.App
             // piccolo split per i pileup: la trasmissione si sposta di pochi Hz (XIT della radio); clic accende e spegne,
             // rotella ±10 Hz (Maiusc + rotella ±1 Hz), clic destro inverte il segno
             _xit = new ToggleButton { IsChecked = s.XitOn, Padding = new Thickness(5, 1), FontSize = 11, FontFamily = Mono };
-            ToolTip.SetTip(_xit, "Split di pochi Hz per i pileup (XIT): clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno. Il pitch resta automatico");
+            ToolTip.SetTip(_xit, "Split di pochi Hz per i pileup (XIT): clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; al massimo ±50 Hz. Vale solo in trasmissione: in ricezione il decodificatore insegue la stazione da solo");
             UpdateXitLabel();
             _xit.Click += (_, _) => { _s.XitOn = _xit.IsChecked == true; ApplyXit(); };
             _xit.PointerWheelChanged += (_, e) =>
             {
                 int step = (e.KeyModifiers & KeyModifiers.Shift) != 0 ? 1 : 10;
                 double d = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
-                _s.XitHz = Math.Clamp(_s.XitHz + (d > 0 ? step : -step), -2000, 2000);
+                _s.XitHz = Math.Clamp(_s.XitHz + (d > 0 ? step : -step), -AppSettings.MaxXitHz, AppSettings.MaxXitHz);
                 e.Handled = true;
                 ApplyXit();
             };
@@ -158,15 +158,19 @@ namespace HfSunSdr.App
             };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _xit, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, gear });
+            right.Children.AddRange(new Control[] { _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
             DockPanel.SetDock(_dot, Dock.Left);
             // la frequenza ha la precedenza: velocità e S/N si accorciano se manca spazio
             DockPanel.SetDock(_status, Dock.Left);
+            DockPanel.SetDock(_xit, Dock.Left);
+            _xit.Margin = new Thickness(6, 0, 0, 0);
+            _xit.VerticalAlignment = VerticalAlignment.Center;
             _rxInfo.TextTrimming = TextTrimming.CharacterEllipsis;
-            left.Children.AddRange(new Control[] { _dot, _status, _rxInfo });
+            // in alto a sinistra: frequenza e modo, poi lo split di trasmissione, poi velocità e S/N
+            left.Children.AddRange(new Control[] { _dot, _status, _xit, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica

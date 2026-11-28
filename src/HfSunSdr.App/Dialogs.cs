@@ -185,7 +185,7 @@ namespace HfSunSdr.App
             var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
             var track = Add("Aggancio automatico", new CheckBox { IsChecked = s.AutoTrack, Content = "segue il segnale vicino al pitch" });
             var thr = Add("Soglia (classico, 0,25–0,75)", Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
-            var afc = Add("Autocentratura (AFC)", new CheckBox { IsChecked = s.AutoCenter, Content = "la radio tiene il segnale sul pitch" });
+            var afc = Add("Autocentratura (AFC)", new CheckBox { IsChecked = s.AutoCenter, Content = "sposta il VFO per tenere il segnale sul pitch (spenta: il decodificatore insegue da solo)" });
             var wpm = Add("Velocità RX fissa (classico)", Num(s.FixedRxWpm, 0, 60, 1));
             ToolTip.SetTip(wpm, "Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo");
             var inten = Add("Intensità cascata", new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
