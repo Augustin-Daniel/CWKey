@@ -224,7 +224,7 @@ The **Cluster** button above the text turns the spots on and off. Spots stay val
 ## 10. Callsigns: SCP and cty.dat
 
 - **cty.dat** is built into SunKey and is used for the callsign double-click. To update it, put a newer `cty.dat` (from <https://www.country-files.com>) next to the program or in Documents › SunKey.
-- **SCP.DB, MASTER.SCP or MASTER.DTA** (Super Check Partial) is optional. SunKey looks for it next to the program and in Documents/SunKey. Put it next to the program, or choose it in ⚙, and the skimmer prefers known callsigns and fixes ones that are wrong by a single dot or dash. In the decoded text the database callsigns are orange.
+- **SCP.DB, MASTER.SCP or MASTER.DTA** (Super Check Partial) is optional. SunKey looks for it next to the program and in Documents/SunKey. If it finds nothing, it downloads MASTER.SCP from supercheckpartial.com into Documents/SunKey by itself. Put it next to the program, or choose it in ⚙, and the skimmer prefers known callsigns and fixes ones that are wrong by a single dot or dash. In the decoded text the database callsigns are orange.
 
 ## 11. Updates and credits
 

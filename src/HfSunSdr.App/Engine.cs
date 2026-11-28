@@ -61,6 +61,7 @@ namespace HfSunSdr.App
                 try
                 {
                     var db = Morse.CallDatabase.Find(path);
+                    if (db == null && string.IsNullOrWhiteSpace(path)) db = DownloadScp();
                     Calls = db;
                     LogLines.Enqueue(db != null
                         ? Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi: {db.Count} da {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Callsign database: {db.Count} from {System.IO.Path.GetFileName(db.Path)}")
@@ -69,6 +70,33 @@ namespace HfSunSdr.App
                 catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Callsign database not read: {ex.Message}")); }
             });
         }
+        /// <summary>
+        /// Nessun database nominativi: si scarica MASTER.SCP da supercheckpartial.com (gratuito, aggiornato ogni
+        /// settimana) in Documenti/SunKey, dove SunKey lo trova anche le volte successive.
+        /// </summary>
+        private Morse.CallDatabase? DownloadScp()
+        {
+            try
+            {
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+                System.IO.Directory.CreateDirectory(dir);
+                string file = System.IO.Path.Combine(dir, "MASTER.SCP");
+                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("SunKey/" + (typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "0"));
+                byte[] data = http.GetByteArrayAsync("https://www.supercheckpartial.com/MASTER.SCP").GetAwaiter().GetResult();
+                if (data.Length < 10000) return null;
+                System.IO.File.WriteAllBytes(file + ".tmp", data);
+                System.IO.File.Move(file + ".tmp", file, true);
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Scaricato MASTER.SCP in {dir}", $"{DateTime.Now:HH:mm:ss} Downloaded MASTER.SCP to {dir}"));
+                return Morse.CallDatabase.Load(file);
+            }
+            catch (Exception ex)
+            {
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} MASTER.SCP non scaricato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP not downloaded: {ex.Message}"));
+                return null;
+            }
+        }
+
         public string? ModelError { get; }
         /// <summary>Il testo viene da DeepCW (modello caricato e acceso).</summary>
         public bool DeepActive => Receiver.Deep != null && Receiver.UseDeep;

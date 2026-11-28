@@ -224,7 +224,7 @@ Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano 
 ## 10. Nominativi: SCP e cty.dat
 
 - **cty.dat** è già dentro SunKey e serve per il doppio clic sui nominativi. Per aggiornarlo, metti un `cty.dat` più recente (da <https://www.country-files.com>) accanto al programma o in Documenti › SunKey.
-- **SCP.DB, MASTER.SCP o MASTER.DTA** (Super Check Partial) è facoltativo. SunKey lo cerca accanto al programma e in Documenti/SunKey. Se lo metti accanto al programma, o lo scegli in ⚙, lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea. Nel testo decodificato i nominativi del database sono in arancione.
+- **SCP.DB, MASTER.SCP o MASTER.DTA** (Super Check Partial) è facoltativo. SunKey lo cerca accanto al programma e in Documenti/SunKey. Se non trova niente, scarica da solo MASTER.SCP da supercheckpartial.com in Documenti/SunKey. Se lo metti accanto al programma, o lo scegli in ⚙, lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea. Nel testo decodificato i nominativi del database sono in arancione.
 
 ## 11. Aggiornamenti e crediti
 
