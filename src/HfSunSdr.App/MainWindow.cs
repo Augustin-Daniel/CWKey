@@ -85,6 +85,9 @@ namespace HfSunSdr.App
         private int _ticks;
         private int _sentWpm = -1;
         private DateTime _qsoStart = DateTime.UtcNow;
+        private DateTime _callSentAt = DateTime.MaxValue, _statusAt = DateTime.MinValue;
+        private string? _lastStatusCall;
+        private long _lastStatusHz;
 
         private static readonly FontFamily Mono = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
 
@@ -133,6 +136,7 @@ namespace HfSunSdr.App
                     ApplySettings();
                     if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
                     _engine.StartSpotServer();
+                    _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
                     if (oldScp != _s.ScpPath) _engine.LoadCalls();
                     _s.Save();
                 }
@@ -217,13 +221,16 @@ namespace HfSunSdr.App
             _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8 };
             ToolTip.SetTip(_afc, "Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch");
             _afc.Click += (_, _) => { _s.AutoCenter = _afc.IsChecked == true; _dirty = true; };
+            _cluster = new ToggleButton { Content = "Cluster", IsChecked = s.ClusterOn, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = ClusterTextBrush };
+            ToolTip.SetTip(_cluster, "Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙");
+            _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
             var rec = new Button { Content = "● Rec", Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = Brushes.IndianRed };
             ToolTip.SetTip(rec, "Salva l'ultimo minuto di audio in un file WAV (Documenti › HF-Sun-CW): mandalo se qualcosa non decodifica bene");
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
             var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
-            tools.Children.AddRange(new Control[] { whiteLabel, _white, _afc, rec, clear });
+            tools.Children.AddRange(new Control[] { whiteLabel, _white, _cluster, _afc, rec, clear });
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)), MinHeight = 5 };
@@ -308,6 +315,7 @@ namespace HfSunSdr.App
                 bool fresh = c.Length > 0 && (_s.Call.Length == 0 || (!c.StartsWith(_s.Call, StringComparison.Ordinal) && !_s.Call.StartsWith(c, StringComparison.Ordinal)));
                 if (fresh) _qsoStart = DateTime.UtcNow;
                 _s.Call = c;
+                _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
             };
             var log = new Button { Content = "Log QSO", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(40, 100, 60)) };
             ToolTip.SetTip(log, "Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)");
@@ -366,6 +374,7 @@ namespace HfSunSdr.App
             timer.Start();
             _engine.Connect();
             _engine.StartSpotServer();
+            _engine.StartCluster();
             _engine.LoadCalls();
             if (_s.SkimmerOn) ShowTab(1);
             Closing += (_, _) =>
@@ -615,6 +624,25 @@ namespace HfSunSdr.App
             _flashUntil = DateTime.UtcNow.AddSeconds(3); _status.Text = _flash;
         }
 
+        /// <summary>
+        /// Stato a Log4OM come fa JTDX (messaggio Status sulla stessa porta del Log QSO): il nominativo scritto
+        /// qui compare nella casella di Log4OM. Si manda quando cambia il nominativo o la frequenza, e ogni 15 s.
+        /// </summary>
+        private async void SendLogStatus()
+        {
+            if (!_s.LogUdpOn || _s.LogFormat == 2) return;
+            var now = DateTime.UtcNow;
+            long hz = _engine.Tci?.Ready == true ? _engine.Tci.FreqA : 0;
+            bool callDue = now >= _callSentAt;
+            bool changed = _lastStatusCall != _s.Call && callDue || Math.Abs(hz - _lastStatusHz) >= 100;
+            if (!changed && now - _statusAt < TimeSpan.FromSeconds(15)) return;
+            if (_lastStatusCall != _s.Call && !callDue) return;   // si sta ancora scrivendo
+            _callSentAt = DateTime.MaxValue;
+            _lastStatusCall = _s.Call; _lastStatusHz = hz; _statusAt = now;
+            try { await HfSunSdr.Logging.WsjtxUdp.SendStatusAsync(_s.LogUdpHost, _s.LogUdpPort, hz, _s.Call, _s.MyCall, _engine.Tci?.Trx == true); }
+            catch (Exception ex) { Log("Stato a Log4OM: " + ex.Message); }
+        }
+
         private void ClearDecode() { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); }
 
         private void Log(string l) => _engine.LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
@@ -628,6 +656,8 @@ namespace HfSunSdr.App
             _wf.DecodeHz = _engine.Receiver.DecodeHz;
             if (_ticks % 25 == 0) AutoPitch();
             if (_ticks % 10 == 0) AutoCenter();
+            if (_ticks % 5 == 0) SendLogStatus();
+            if (_ticks % 25 == 3) UpdateLabels();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
             bool txt = false;
@@ -668,6 +698,8 @@ namespace HfSunSdr.App
         private string _flash = "";
         private DateTime _flashUntil;
         private readonly ToggleButton _afc;
+        private readonly ToggleButton _cluster;
+        private static readonly IBrush ClusterTextBrush = new SolidColorBrush(Color.FromRgb(90, 210, 255));
         private double _afcLast = double.NaN;
         private int _afcSame;
 
@@ -776,6 +808,43 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_rxInfo, (_engine.DeepActive ? "Decodifica DeepCW" : "Decodifica classica") + $" · pitch {_engine.Receiver.PitchHz:0} Hz, segnale a {_engine.Receiver.DecodeHz:0} Hz · linea/punto {ratio}:1 (si adatta da 2:1 a 4:1), peso {d.Weight * 100:+0;-0;0} %");
         }
 
+        /// <summary>
+        /// Nominativi sulla cascata: quelli del cluster (se acceso) e quelli decodificati (skimmer e decodificatore
+        /// principale), alla loro frequenza audio = pitch ± (frequenza − VFO A).
+        /// </summary>
+        private void UpdateLabels()
+        {
+            _wf.Labels.Clear();
+            var tci = _engine.Tci;
+            long dial = tci?.FreqA ?? 0;
+            if (dial > 0)
+            {
+                double pitch = _engine.Receiver.PitchHz;
+                int sign = tci!.IsCwLower ? -1 : 1;
+                double Audio(long hz) => pitch + sign * (hz - dial);
+                long span = (long)(HWaterfall.MaxHz - HWaterfall.MinHz);
+                if (_s.ClusterOn && _engine.Cluster is { } cl)
+                    foreach (var sp in cl.Spots(dial - span, dial + span))
+                    {
+                        double a = Audio(sp.FrequencyHz);
+                        if (a >= HWaterfall.MinHz && a <= HWaterfall.MaxHz) _wf.Labels.Add((a, sp.Call, true));
+                    }
+                if (_engine.Skimmer is { } sk)
+                    foreach (var c in sk.Channels)
+                    {
+                        double a = Audio(c.FrequencyHz);
+                        if (a < HWaterfall.MinHz || a > HWaterfall.MaxHz) continue;
+                        if (Callsign.Find(c.Text, _engine.Calls) is { } call) _wf.Labels.Add((a, call, false));
+                    }
+            }
+            // il decodificatore principale: l'ultimo nominativo nel testo recente, sul segnale che sta seguendo
+            int n = Math.Min(_rxText.Length, 160);
+            if (n > 0 && Callsign.Find(_rxText.ToString(_rxText.Length - n, n), _engine.Calls) is { } mine
+                && !_wf.Labels.Any(l => !l.cluster && l.call == mine))
+                _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false));
+            if (_decodePanel.IsVisible) _wf.InvalidateVisual();
+        }
+
         private void UpdateSkimmer()
         {
             var sk = _engine.Skimmer;
@@ -819,6 +888,9 @@ namespace HfSunSdr.App
             }
             _strip.Stations.Clear();
             foreach (var c in chans) _strip.Stations.Add((c.FrequencyHz, ""));
+            _strip.ClusterSpots.Clear();
+            if (_s.ClusterOn && _engine.Cluster is { } cl)
+                foreach (var sp in cl.Spots(sk.CenterHz - sk.SampleRate / 2, sk.CenterHz + sk.SampleRate / 2)) _strip.ClusterSpots.Add((sp.FrequencyHz, sp.Call));
             if (_engine.LastSkimmerRow is { } row) _strip.SetSpectrum(row, sk.CenterHz, sk.SampleRate);
             if (_engine.Tci is { } tci) { _strip.VfoA = tci.FreqA; _strip.VfoB = tci.FreqB; _strip.Split = tci.Split; }
             _strip.InvalidateVisual();

@@ -18,7 +18,20 @@ public static class Shot
         using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = snr };
         sim.Start();
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", IqRate = 48000 };
+        // un piccolo DX cluster finto con qualche spot vicino alla frequenza del simulatore
+        var cl = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 7399);
+        cl.Start();
+        _ = System.Threading.Tasks.Task.Run(async () =>
+        {
+            using var c = await cl.AcceptTcpClientAsync();
+            var st = c.GetStream();
+            await st.WriteAsync(System.Text.Encoding.ASCII.GetBytes("login: "));
+            await st.ReadAsync(new byte[64]);
+            foreach (var (f, call) in new[] { ("7024.7", "OH2BH"), ("7025.3", "K1ABC"), ("7025.5", "EA8XX"), ("7024.6", "DL1AA"), ("7035.0", "VK2ZZ") })
+                await st.WriteAsync(System.Text.Encoding.ASCII.GetBytes($"DX de IK0XYZ:   {f}  {call}   CQ   0930Z\r\n"));
+            await System.Threading.Tasks.Task.Delay(60000);
+        });
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", IqRate = 48000, ClusterHost = "127.0.0.1", ClusterPort = 7399 };
         // terzo e quarto argomento facoltativi: bianco della cascata (0…100) e zoom dell'interfaccia
         if (args.Length > 2) s.WaterfallWhite = double.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture);
         if (args.Length > 3) s.UiScale = double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);

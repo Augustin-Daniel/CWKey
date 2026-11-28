@@ -63,5 +63,25 @@ namespace HfSunSdr.Tests
             r.Utf8(); r.Utf8(); r.Utf8(); r.Utf8();
             Assert.True(r.End);
         }
+
+        [Fact]
+        public void Status_porta_il_nominativo()
+        {
+            var r = new Reader(WsjtxUdp.Status(7_025_000, "ik0abc", "IZ0JNY"));
+            Assert.Equal(0xADBCCBDAu, r.U32()); Assert.Equal(2u, r.U32()); Assert.Equal(1u, r.U32());
+            Assert.Equal("HF-Sun-CW", r.Utf8());
+            Assert.Equal(7_025_000ul, r.U64());
+            Assert.Equal("CW", r.Utf8());
+            Assert.Equal("IK0ABC", r.Utf8());
+            Assert.Equal("", r.Utf8()); Assert.Equal("CW", r.Utf8());
+            Assert.Equal(0, r.U8()); Assert.Equal(0, r.U8()); Assert.Equal(0, r.U8());
+            Assert.Equal(0u, r.U32()); Assert.Equal(0u, r.U32());
+            Assert.Equal("IZ0JNY", r.Utf8());
+            Assert.Equal("", r.Utf8()); Assert.Equal("", r.Utf8());
+            Assert.Equal(0, r.U8()); Assert.Equal("", r.Utf8()); Assert.Equal(0, r.U8()); Assert.Equal(0, r.U8());
+            Assert.Equal(uint.MaxValue, r.U32()); Assert.Equal(uint.MaxValue, r.U32());
+            Assert.Equal("HF-Sun-CW", r.Utf8()); Assert.Equal("", r.Utf8());
+            Assert.True(r.End);
+        }
     }
 }

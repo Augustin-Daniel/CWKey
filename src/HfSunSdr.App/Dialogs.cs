@@ -203,6 +203,11 @@ namespace HfSunSdr.App
             var mir = Add("Spettro rovesciato", new CheckBox { IsChecked = s.SkimmerMirror, Content = "scambia I e Q" });
             var spotOn = Add("Spot ai programmi di log", new CheckBox { IsChecked = s.SpotServerOn, Content = "server Telnet su localhost" });
             var spotPort = Add("Porta Telnet", Num(s.SpotServerPort, 1, 65535, 1));
+            Head("DX cluster (nominativi sulla cascata)");
+            var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = "mostra gli spot del cluster" });
+            var clHost = Add("Indirizzo", new TextBox { Text = s.ClusterHost, Watermark = "127.0.0.1 = Log4OM su questo PC" });
+            var clPort = Add("Porta Telnet", Num(s.ClusterPort, 1, 65535, 1));
+            ToolTip.SetTip(clHost, "In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo");
             var scp = Add("Database nominativi", new TextBox { Text = s.ScpPath, Watermark = "SCP.DB o MASTER.SCP (vuoto: accanto al programma)" });
             ToolTip.SetTip(scp, "Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti");
 
@@ -240,6 +245,9 @@ namespace HfSunSdr.App
                 s.SkimmerDeepChannels = (int)(deepN.Value ?? 48);
                 s.SpotServerOn = spotOn.IsChecked == true;
                 s.SpotServerPort = (int)(spotPort.Value ?? 7300);
+                s.ClusterOn = clOn.IsChecked == true;
+                s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
+                s.ClusterPort = (int)(clPort.Value ?? 7373);
                 Close(true);
             };
             cancel.Click += (_, _) => Close(false);

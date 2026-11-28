@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -28,6 +29,8 @@ namespace HfSunSdr.App
         public long VfoB { get; set; }
         public bool Split { get; set; }
         public List<(long hz, string call)> Stations { get; } = new();
+        /// <summary>Spot del DX cluster (scritti in azzurro, sotto i segnali decodificati).</summary>
+        public List<(long hz, string call)> ClusterSpots { get; } = new();
         /// <summary>Ultimi rapporti 599: [0] l'ultimo, [1] il penultimo.</summary>
         public List<(long hz, string call, DateTime utc)> Reports { get; } = new();
         public event Action<long>? LeftClicked;
@@ -122,6 +125,22 @@ namespace HfSunSdr.App
                     string label = $"{(i == 0 ? "1" : "2")} {call}".Trim();
                     var ft = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 10, b);
                     ctx.DrawText(ft, new Point(Math.Min(x + 8, w - ft.Width), 3));
+                }
+            }
+            // spot del cluster: rombo azzurro e nominativo
+            if (ClusterSpots.Count > 0)
+            {
+                var cb = new SolidColorBrush(Color.FromRgb(90, 210, 255));
+                double lastX = double.NegativeInfinity;
+                foreach (var (hz, call) in ClusterSpots.OrderBy(c => c.hz))
+                {
+                    double x = X(hz);
+                    if (x < 0 || x > w) continue;
+                    ctx.DrawLine(new Pen(cb, 1), new Point(x, 14), new Point(x, 22));
+                    if (x - lastX < 46) continue;
+                    var ft = new FormattedText(call, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, cb);
+                    ctx.DrawText(ft, new Point(Math.Clamp(x - ft.Width / 2, 0, w - ft.Width), 22));
+                    lastX = x;
                 }
             }
             // scala

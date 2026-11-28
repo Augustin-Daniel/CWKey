@@ -74,6 +74,10 @@ namespace HfSunSdr.Settings
         /// <summary>Piccolo split per i pileup (XIT): spostamento della trasmissione in Hz e se è acceso.</summary>
         public int XitHz { get; set; } = 20;
         public bool XitOn { get; set; }
+        /// <summary>Spot del DX cluster (di solito il server cluster interno di Log4OM) sulla cascata e sulla striscia.</summary>
+        public bool ClusterOn { get; set; } = true;
+        public string ClusterHost { get; set; } = "127.0.0.1";
+        public int ClusterPort { get; set; } = 7373;
         /// <summary>Split massimo in trasmissione (±Hz).</summary>
         public const int MaxXitHz = 50;
         /// <summary>Log QSO: manda il QSO via UDP al programma di log.</summary>

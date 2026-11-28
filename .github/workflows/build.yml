@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.1-beta
+          tag_name: v0.3.2-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.3.1 beta
+          name: HF Sun CW 0.3.2 beta
           prerelease: true
           make_latest: false
           body: |
@@ -84,6 +84,7 @@ jobs:
             0.2.9: clic destro sulla riga arancione del testo trasmesso la cancella.
             0.3.0: tasto «XIT» in alto per uno split di pochi Hz nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz,
             clic destro cambia il segno); il pitch resta automatico.
+            0.3.2: il nominativo scritto a mano va anche nella casella di Log4OM (messaggio Status di WSJT-X); nominativi del DX cluster (via il cluster server di Log4OM) sulla cascata in azzurro ◆ e sulla striscia dello skimmer, accanto a quelli decodificati in verde; pulsante «Cluster» sì/no
             0.3.1: XIT in alto a sinistra dopo frequenza e modo, al massimo ±50 Hz; in ricezione la radio non si tocca più
             (AFC spenta di base): il pitch si legge dal SunSDR e il decodificatore insegue la stazione da solo.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».

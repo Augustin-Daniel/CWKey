@@ -64,6 +64,18 @@ namespace HfSunSdr.App
         /// <summary>Ultima riga dello spettro dello skimmer (dB, da -Fs/2 a +Fs/2).</summary>
         public volatile float[]? LastSkimmerRow;
         public Spots.SpotServer? SpotServer { get; private set; }
+        public Spots.ClusterClient? Cluster { get; private set; }
+
+        /// <summary>Collegamento al DX cluster (server cluster di Log4OM o un altro), se acceso.</summary>
+        public void StartCluster()
+        {
+            Cluster?.Dispose();
+            Cluster = null;
+            if (!Settings.ClusterOn || string.IsNullOrWhiteSpace(Settings.ClusterHost)) return;
+            var c = new Spots.ClusterClient(Settings.ClusterHost.Trim(), Settings.ClusterPort, Settings.MyCall);
+            c.Start();
+            Cluster = c;
+        }
 
         public void StartSpotServer()
         {
@@ -162,6 +174,6 @@ namespace HfSunSdr.App
             else { await Tci.StopIqAsync(); Skimmer = null; }
         }
 
-        public void Dispose() { Tci?.Dispose(); SpotServer?.Dispose(); }
+        public void Dispose() { Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose(); }
     }
 }

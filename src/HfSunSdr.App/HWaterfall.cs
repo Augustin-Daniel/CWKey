@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
@@ -52,6 +53,10 @@ namespace HfSunSdr.App
         private readonly List<(string text, double t)> _pending = new();
 
         public double PitchHz { get; set; } = 600;
+        /// <summary>Nominativi da scrivere sulla cascata alla loro frequenza audio: decodificati (verdi) o dal cluster (azzurri).</summary>
+        public List<(double hz, string call, bool cluster)> Labels { get; } = new();
+        private static readonly IBrush DecodedBrush = new SolidColorBrush(Color.FromRgb(120, 255, 140));
+        private static readonly IBrush ClusterBrush = new SolidColorBrush(Color.FromRgb(90, 210, 255));
         public double DecodeHz { get; set; } = 600;
         /// <summary>Intensità 0…100 (Ctrl + rotella): vale subito anche per la cascata già disegnata.</summary>
         public double Intensity { get; set; } = 50;
@@ -191,6 +196,29 @@ namespace HfSunSdr.App
             {
                 var ft = new FormattedText(f.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, mut);
                 ctx.DrawText(ft, new Point(2, Y(f, h) - ft.Height / 2));
+            }
+            // nominativi sulla loro traccia, a destra (il presente): cluster nella colonna più a destra, decodificati accanto
+            if (Labels.Count > 0)
+            {
+                var small = new Typeface(tf.FontFamily, FontStyle.Normal, FontWeight.Bold);
+                var shade = new SolidColorBrush(Color.FromArgb(170, 0, 0, 0));
+                foreach (bool cl in new[] { true, false })
+                {
+                    double lastY = double.NegativeInfinity, colRight = cl ? w - 2 : w - 78;
+                    foreach (var (hz, call, isCl) in Labels.Where(l => l.cluster == cl).OrderByDescending(l => l.hz))
+                    {
+                        if (hz < MinHz || hz > MaxHz) continue;
+                        double y = Y(hz, h);
+                        var ft = new FormattedText((cl ? "◆" : "") + call, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, small, 10, cl ? ClusterBrush : DecodedBrush);
+                        double ty = Math.Max(y - ft.Height / 2, lastY + ft.Height - 1);   // non si sovrappongono
+                        if (ty + ft.Height > h) continue;
+                        double x = colRight - ft.Width;
+                        ctx.FillRectangle(shade, new Rect(x - 1, ty, ft.Width + 2, ft.Height));
+                        ctx.DrawText(ft, new Point(x, ty));
+                        ctx.DrawLine(new Pen(cl ? ClusterBrush : DecodedBrush, 1), new Point(x - 6, y), new Point(x - 1, y));
+                        lastY = ty;
+                    }
+                }
             }
             // lettere sotto la cascata, alla loro posizione nel tempo
             ctx.FillRectangle(new SolidColorBrush(Color.FromArgb((byte)(220 * BitmapOpacity), 12, 16, 24)), new Rect(0, h, w, LabelH));

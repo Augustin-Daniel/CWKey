@@ -21,7 +21,7 @@ namespace HfSunSdr.Logging
         public const uint Schema = 2;
         public const string Id = "HF-Sun-CW";
 
-        public enum Type : uint { Heartbeat = 0, QsoLogged = 5, LoggedAdif = 12 }
+        public enum Type : uint { Heartbeat = 0, Status = 1, QsoLogged = 5, LoggedAdif = 12 }
 
         private sealed class Writer
         {
@@ -30,6 +30,7 @@ namespace HfSunSdr.Logging
             public void I64(long v) { Span<byte> b = stackalloc byte[8]; System.Buffers.Binary.BinaryPrimitives.WriteInt64BigEndian(b, v); Ms.Write(b); }
             public void U64(ulong v) { Span<byte> b = stackalloc byte[8]; System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(b, v); Ms.Write(b); }
             public void U8(byte v) => Ms.WriteByte(v);
+            public void Bool(bool v) => Ms.WriteByte(v ? (byte)1 : (byte)0);
             /// <summary>Stringa utf8 come QByteArray: lunghezza a 32 bit, poi i byte.</summary>
             public void Utf8(string? s)
             {
@@ -57,6 +58,47 @@ namespace HfSunSdr.Logging
             w.Utf8(version);
             w.Utf8("");
             return w.Ms.ToArray();
+        }
+
+        /// <summary>
+        /// Messaggio 1 «Status»: frequenza, modo e nominativo del corrispondente. Log4OM (come con JTDX) copia il
+        /// nominativo nella sua casella e cerca i dati della stazione.
+        /// </summary>
+        public static byte[] Status(long dialHz, string dxCall, string myCall, bool transmitting = false, string mode = "CW")
+        {
+            var w = new Writer();
+            w.Header(Type.Status);
+            w.U64((ulong)Math.Max(0, dialHz));
+            w.Utf8(mode);
+            w.Utf8((dxCall ?? "").ToUpperInvariant());
+            w.Utf8("");                 // rapporto
+            w.Utf8(mode);               // modo di trasmissione
+            w.Bool(transmitting);       // TX abilitata
+            w.Bool(transmitting);
+            w.Bool(false);              // decodifica in corso
+            w.U32(0); w.U32(0);         // Rx DF, Tx DF
+            w.Utf8((myCall ?? "").ToUpperInvariant());
+            w.Utf8("");                 // il mio locatore
+            w.Utf8("");                 // locatore del corrispondente
+            w.Bool(false);              // watchdog
+            w.Utf8("");                 // sottomodo
+            w.Bool(false);              // fast mode
+            w.U8(0);                    // operazione speciale: nessuna
+            w.U32(uint.MaxValue);       // tolleranza di frequenza: non indicata
+            w.U32(uint.MaxValue);       // periodo T/R: non indicato
+            w.Utf8("HF-Sun-CW");        // nome della configurazione
+            w.Utf8("");                 // messaggio in trasmissione
+            return w.Ms.ToArray();
+        }
+
+        /// <summary>Manda lo stato (nominativo del corrispondente, frequenza) al programma di log.</summary>
+        public static async Task SendStatusAsync(string host, int port, long dialHz, string dxCall, string myCall, bool transmitting = false)
+        {
+            using var udp = new UdpClient();
+            byte[] hb = Heartbeat();
+            await udp.SendAsync(hb, hb.Length, host, port);
+            byte[] m = Status(dialHz, dxCall, myCall, transmitting);
+            await udp.SendAsync(m, m.Length, host, port);
         }
 
         /// <summary>Messaggio 12 «Logged ADIF»: il record ADIF completo, come lo manda WSJT-X dopo «Log QSO».</summary>
