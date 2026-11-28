@@ -208,9 +208,12 @@ namespace HfSunSdr.App
             dp.RowDefinitions[0].MinHeight = 60;
             dp.RowDefinitions[3].MinHeight = 40;
             split.DragCompleted += (_, _) => { _s.WaterfallHeight = Math.Round(dp.RowDefinitions[0].ActualHeight); _dirty = true; };
-            var rxGrid = new Grid();
-            rxGrid.Children.Add(_rxScroll);
+            // pulsanti su un rigo loro, sopra il testo: non lo coprono più
+            var rxGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+            Grid.SetRow(tools, 0); Grid.SetRow(_rxScroll, 1);
+            tools.Margin = new Thickness(0, 2, 2, 1);
             rxGrid.Children.Add(tools);
+            rxGrid.Children.Add(_rxScroll);
             Grid.SetRow(rxGrid, 3);
             dp.Children.Add(rxGrid);
             _decodePanel = dp;
@@ -547,7 +550,13 @@ namespace HfSunSdr.App
             catch (Exception ex) { Log("File ADIF: " + ex.Message); }
             if (_s.LogUdpOn)
             {
-                try { await HfSunSdr.Logging.Adif.SendUdpAsync(rec, _s.LogUdpHost, _s.LogUdpPort); parts.Add($"Log4OM (UDP {_s.LogUdpPort})"); }
+                try
+                {
+                    // come JTDX (protocollo WSJT-X, connessione JT_MESSAGE di Log4OM) oppure ADIF in testo (ADIF_MESSAGE)
+                    if (_s.LogFormat == 2) await HfSunSdr.Logging.Adif.SendUdpAsync(rec, _s.LogUdpHost, _s.LogUdpPort);
+                    else await HfSunSdr.Logging.WsjtxUdp.SendAsync(q, _s.LogUdpHost, _s.LogUdpPort, qsoLoggedMessage: _s.LogFormat == 1);
+                    parts.Add($"Log4OM (UDP {_s.LogUdpPort})");
+                }
                 catch (Exception ex) { Log("Invio UDP: " + ex.Message); }
             }
             _flash = parts.Count > 0 ? $"QSO con {q.Call} registrato: {string.Join(" e ", parts)}" : $"QSO con {q.Call} NON registrato";

@@ -71,8 +71,13 @@ namespace HfSunSdr.Settings
         public int TxWpm { get; set; } = 22;
         /// <summary>Ritardo tra PTT e primo segno CW in ms (CW_MACROS_DELAY di ExpertSDR3).</summary>
         public int PttDelayMs { get; set; } = 30;
-        /// <summary>Log QSO: manda il record ADIF via UDP (Log4OM: UDP in ingresso, tipo ADIF message).</summary>
+        /// <summary>Log QSO: manda il QSO via UDP al programma di log.</summary>
         public bool LogUdpOn { get; set; } = true;
+        /// <summary>
+        /// Formato dell'invio UDP: 0 = protocollo WSJT-X «Logged ADIF» (Log4OM: connessione JT_MESSAGE, come JTDX),
+        /// 1 = protocollo WSJT-X «QSO Logged», 2 = ADIF in testo (Log4OM: connessione ADIF_MESSAGE).
+        /// </summary>
+        public int LogFormat { get; set; }
         public string LogUdpHost { get; set; } = "127.0.0.1";
         public int LogUdpPort { get; set; } = 2237;
         /// <summary>Log QSO: file .adi a cui si aggiungono i QSO; vuoto = Documenti\HF-Sun-CW\hfsun-cw.adi.</summary>
@@ -158,6 +163,7 @@ namespace HfSunSdr.Settings
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
             s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
             s.PttDelayMs = Math.Clamp(s.PttDelayMs, 0, 1000);
+            s.LogFormat = Math.Clamp(s.LogFormat, 0, 2);
             s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
             s.WaterfallWhite = Math.Clamp(s.WaterfallWhite, 0, 100);
             s.WaterfallHeight = Math.Clamp(s.WaterfallHeight, 60, 600);

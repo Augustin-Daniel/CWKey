@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.7-beta
+          tag_name: v0.2.8-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.7 beta
+          name: HF Sun CW 0.2.8 beta
           prerelease: true
           make_latest: false
           body: |
@@ -79,6 +79,8 @@ jobs:
             0.2.6: ritardo tra PTT e primo segno CW (30 ms, impostabile in ⚙), per i relè di amplificatore e antenna.
             0.2.7: tasto «Log QSO» (Ctrl + Invio) che manda il QSO in ADIF a Log4OM via UDP (porta 2237, regolabile in ⚙) e lo aggiunge
             a Documenti › HF-Sun-CW › hfsun-cw.adi; tasto «✕ Pulisci» più visibile (Ctrl + Canc) per lo schermo di decodifica.
+            0.2.8: il Log QSO arriva a Log4OM con il protocollo di WSJT-X/JTDX (Logged ADIF) sulla stessa connessione UDP usata per JTDX (2237);
+            in ⚙ resta l ADIF in testo per una connessione ADIF_MESSAGE.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |

@@ -168,8 +168,10 @@ namespace HfSunSdr.App
             var ptt = Add("Ritardo PTT → CW (ms)", Num(s.PttDelayMs, 0, 1000, 5));
 
             Head("Log QSO (Log4OM)");
-            var logUdp = Add("Invio UDP", new CheckBox { IsChecked = s.LogUdpOn, Content = "manda il QSO in ADIF al programma di log" });
-            ToolTip.SetTip(logUdp, "In Log4OM: Impostazioni › Configurazione programma › Connessioni software › UDP in ingresso: aggiungi una connessione di tipo «ADIF message» sulla stessa porta");
+            var logUdp = Add("Invio UDP", new CheckBox { IsChecked = s.LogUdpOn, Content = "manda il QSO al programma di log" });
+            var logFmt = Add("Formato", new ComboBox { ItemsSource = new[] { "come WSJT-X/JTDX (Logged ADIF)", "come WSJT-X (QSO Logged)", "ADIF in testo" }, SelectedIndex = s.LogFormat });
+            ToolTip.SetTip(logFmt, "Come WSJT-X/JTDX: va bene la connessione UDP in ingresso di Log4OM che già usi per JTDX (tipo JT_MESSAGE, di solito porta 2237). " +
+                "ADIF in testo: serve una connessione di tipo ADIF_MESSAGE (per esempio sulla porta 2333)");
             var logHost = Add("Indirizzo", new TextBox { Text = s.LogUdpHost });
             var logPort = Add("Porta UDP", Num(s.LogUdpPort, 1, 65535, 1));
             var logFile = Add("File ADIF", new TextBox { Text = s.LogFile, Watermark = "Documenti › HF-Sun-CW › hfsun-cw.adi" });
@@ -217,6 +219,7 @@ namespace HfSunSdr.App
                 s.Nr = (int)(nr.Value ?? 1);
                 s.PttDelayMs = (int)(ptt.Value ?? 30);
                 s.LogUdpOn = logUdp.IsChecked == true;
+                s.LogFormat = Math.Max(0, logFmt.SelectedIndex);
                 s.LogUdpHost = string.IsNullOrWhiteSpace(logHost.Text) ? "127.0.0.1" : logHost.Text.Trim();
                 s.LogUdpPort = (int)(logPort.Value ?? 2237);
                 s.LogFile = (logFile.Text ?? "").Trim().Trim('"');
