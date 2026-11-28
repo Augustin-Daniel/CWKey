@@ -41,9 +41,11 @@ The program is not digitally signed, so Windows SmartScreen may say "Windows pro
 
 1. Download **SunKey-macOS-AppleSilicon.zip** for Macs with an M1, M2, M3 or M4 chip, or **SunKey-macOS-Intel.zip** for Macs with an Intel processor.
 2. Unzip it and drag **SunKey** to the Applications folder.
-3. The app is not signed by Apple. The first time, **right-click › Open** and confirm **Open**.
-4. If macOS says the app "is damaged", open Terminal and type:
+3. The app is not signed by Apple (it is free software, without a paid certificate), so the first time macOS blocks it and may say it "is damaged". It is not: it is only the macOS quarantine. Open Terminal (Applications › Utilities › Terminal), type this command and press Return:
     `xattr -cr /Applications/SunKey.app`
+4. Start SunKey. If a warning still appears, go to **System Settings › Privacy & Security** and click **Open Anyway** at the bottom.
+
+The same instructions are in the **LEGGIMI - README.txt** file inside the zip.
 
 ExpertSDR3 runs on Windows. On Linux and macOS, SunKey connects over the network to the Windows PC running ExpertSDR3 (see section 4).
 

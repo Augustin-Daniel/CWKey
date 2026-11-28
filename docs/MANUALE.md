@@ -41,9 +41,11 @@ Il programma non è firmato digitalmente, quindi Windows SmartScreen può avvisa
 
 1. Scarica **SunKey-macOS-AppleSilicon.zip** per i Mac con chip M1, M2, M3 o M4, oppure **SunKey-macOS-Intel.zip** per i Mac con processore Intel.
 2. Scompatta lo zip e trascina **SunKey** nella cartella Applicazioni.
-3. L'app non è firmata da Apple. Al primo avvio fai **clic destro › Apri** e poi conferma **Apri**.
-4. Se macOS dice che l'app «è danneggiata», apri il Terminale e scrivi:
+3. L'app non è firmata da Apple (è software libero, senza il certificato a pagamento), quindi la prima volta macOS la blocca e può dire che è «danneggiata» o «corrotta». Non lo è: è solo la quarantena di macOS. Apri il Terminale (Applicazioni › Utility › Terminale), scrivi questo comando e premi Invio:
     `xattr -cr /Applications/SunKey.app`
+4. Avvia SunKey. Se compare ancora un avviso, vai in **Impostazioni di Sistema › Privacy e sicurezza** e in fondo premi **Apri comunque**.
+
+Le stesse istruzioni sono nel file **LEGGIMI - README.txt** dentro lo zip.
 
 ExpertSDR3 gira su Windows. Su Linux e macOS SunKey si collega in rete al PC Windows dove gira ExpertSDR3 (vedi il paragrafo 4).
 
@@ -244,7 +246,7 @@ All'avvio SunKey controlla su GitHub se è uscita una nuova versione. Se la trov
 - **Non decodifica niente**: controlla che il segnale sia vicino alla riga del pitch e che il pitch in ⚙ corrisponda a quello della radio. Con **● Rec** puoi salvare l'audio e mandarlo per un'analisi.
 - **Il QSO non arriva a Log4OM**: controlla che la connessione UDP 2237 di tipo JT_MESSAGE sia attiva in Log4OM e che in SunKey ci sia «Invio UDP». In ogni caso il QSO è salvato nel file .adi.
 - **Niente nominativi del cluster**: controlla che il Cluster server di Log4OM sia attivo, la porta in ⚙ e il tasto **Cluster**.
-- **macOS dice che l'app è danneggiata**: usa il comando `xattr -cr /Applications/SunKey.app` del paragrafo 2.
+- **macOS dice che l'app è danneggiata o corrotta**: usa il comando `xattr -cr /Applications/SunKey.app` del paragrafo 2.
 
 ---
 
