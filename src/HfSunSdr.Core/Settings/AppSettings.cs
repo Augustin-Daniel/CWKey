@@ -69,6 +69,8 @@ namespace HfSunSdr.Settings
         public double WinH { get; set; } = 380;
 
         public int TxWpm { get; set; } = 22;
+        /// <summary>Ritardo tra PTT e primo segno CW in ms (CW_MACROS_DELAY di ExpertSDR3).</summary>
+        public int PttDelayMs { get; set; } = 30;
         public string MyCall { get; set; } = "IZ0JNY";
         public string Call { get; set; } = "";
         public string Rst { get; set; } = "599";
@@ -149,6 +151,7 @@ namespace HfSunSdr.Settings
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
             s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
+            s.PttDelayMs = Math.Clamp(s.PttDelayMs, 0, 1000);
             s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
             s.WaterfallWhite = Math.Clamp(s.WaterfallWhite, 0, 100);
             s.WaterfallHeight = Math.Clamp(s.WaterfallHeight, 60, 600);

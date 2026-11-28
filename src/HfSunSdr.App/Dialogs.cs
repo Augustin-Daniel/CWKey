@@ -109,6 +109,8 @@ namespace HfSunSdr.App
             var name = Add("Il mio nome", new TextBox { Text = s.Name });
             var rst = Add("Rapporto {RST}", new TextBox { Text = s.Rst });
             var nr = Add("Numero {NR}", Num(s.Nr, 1, 99999, 1));
+            var ptt = Add("Ritardo PTT → CW (ms)", Num(s.PttDelayMs, 0, 1000, 5));
+            ToolTip.SetTip(ptt, "Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (CW_MACROS_DELAY di ExpertSDR3)");
 
             Head("Decodificatore");
             var deep = Add("Motore", new CheckBox { IsChecked = s.UseDeep, Content = "DeepCW, rete neurale (se no: classico)" });
@@ -149,6 +151,7 @@ namespace HfSunSdr.App
                 s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
+                s.PttDelayMs = (int)(ptt.Value ?? 30);
                 s.PitchHz = (double)(pitch.Value ?? 600);
                 s.UseDeep = deep.IsChecked == true;
                 s.AutoPitch = autoPitch.IsChecked == true;

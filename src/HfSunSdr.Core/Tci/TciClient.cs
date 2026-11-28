@@ -245,6 +245,9 @@ namespace HfSunSdr.Tci
                 case "cw_macros_speed":
                     if (a.Length >= 1 && TryInt(a[^1], out int ms) && ms > 0) { CwMacrosSpeed = ms; return true; }
                     return false;
+                case "cw_macros_delay":
+                    if (a.Length >= 1 && TryInt(a[^1], out int md) && md >= 0) { CwMacrosDelay = md; return true; }
+                    return false;
                 case "cw_keyer_speed":
                     if (a.Length >= 1 && TryInt(a[^1], out int ks) && ks > 0) { CwKeyerSpeed = ks; return true; }
                     return false;
@@ -332,6 +335,20 @@ namespace HfSunSdr.Tci
             CwMacrosSpeed = wpm;
             return SendAsync($"cw_macros_speed:{I(wpm)};");
         }
+
+        /// <summary>
+        /// Ritardo tra il passaggio in trasmissione (PTT) e il primo segno delle macro, in ms (CW_MACROS_DELAY):
+        /// dà tempo ai relè dell'amplificatore e dell'antenna di commutare prima del CW.
+        /// </summary>
+        public Task<bool> SetCwMacrosDelayAsync(int ms)
+        {
+            ms = Math.Clamp(ms, 0, 1000);
+            CwMacrosDelay = ms;
+            return SendAsync($"cw_macros_delay:{I(ms)};");
+        }
+
+        /// <summary>Ultimo ritardo PTT → CW mandato o annunciato dalla radio (-1 = non noto).</summary>
+        public int CwMacrosDelay { get; private set; } = -1;
 
         /// <summary>
         /// Trasmette un testo CW con il keyer di ExpertSDR3 (CW_MACROS). Valgono le regole della specifica:

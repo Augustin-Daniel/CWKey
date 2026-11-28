@@ -505,6 +505,8 @@ namespace HfSunSdr.App
                 await t.SetCwMacrosSpeedAsync(_s.TxWpm);
                 _sentWpm = _s.TxWpm;
             }
+            // ritardo tra PTT e CW (relè dell'amplificatore), mandato quando cambia o se la radio ne ha un altro
+            if (t.CwMacrosDelay != _s.PttDelayMs) await t.SetCwMacrosDelayAsync(_s.PttDelayMs);
             // dopo il testo c'è uno spazio: le macro di fila non si attaccano
             await t.SendCwAsync(text + " ");
             _engine.TxQueueEmpty = false;

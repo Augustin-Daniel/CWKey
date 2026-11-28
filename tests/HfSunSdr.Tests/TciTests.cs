@@ -84,6 +84,7 @@ namespace HfSunSdr.Tests
             Assert.Contains("IK0ABC IK0ABC K", Helpers.Normalize(text.ToString()));
 
             Assert.True(await client.SetCwMacrosSpeedAsync(25));
+            Assert.True(await client.SetCwMacrosDelayAsync(30));
             Assert.True(await client.SendCwAsync("TU, 73"));
             until = DateTime.UtcNow.AddSeconds(5);
             while (DateTime.UtcNow < until && !empty) await Task.Delay(50);
@@ -92,6 +93,8 @@ namespace HfSunSdr.Tests
             Assert.Contains("cw_macros:0,TU~ 73", sim.Received);
             Assert.Contains("audio_start:0", sim.Received);
             Assert.Contains("cw_macros_speed:25", sim.Received);
+            Assert.Contains("cw_macros_delay:30", sim.Received);
+            Assert.Equal(30, client.CwMacrosDelay);
         }
     }
 }

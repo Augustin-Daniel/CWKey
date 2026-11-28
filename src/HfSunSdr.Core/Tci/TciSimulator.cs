@@ -32,6 +32,8 @@ namespace HfSunSdr.Tci
         public int SampleRate { get; set; } = 8000;
         /// <summary>Testo CW da ripetere nell'audio di ricezione.</summary>
         public string Text { get; set; } = "CQ CQ DE IK0ABC IK0ABC K";
+        /// <summary>Ritardo PTT → CW impostato dal programma (CW_MACROS_DELAY), in ms.</summary>
+        public int CwDelayMs { get; set; }
         public double Wpm { get; set; } = 20;
         public double PitchHz { get; set; } = 620;
         public double SnrDb { get; set; } = 15;
@@ -165,12 +167,17 @@ namespace HfSunSdr.Tci
                             case "cw_macros_speed":
                                 await Send($"cw_macros_speed:{arg};");
                                 break;
+                            case "cw_macros_delay":
+                                if (int.TryParse(arg, out int dl)) CwDelayMs = dl;
+                                await Send($"cw_macros_delay:{arg};");
+                                break;
                             case "cw_macros":
                                 int comma = arg.IndexOf(',');
                                 string text = comma < 0 ? arg : arg[(comma + 1)..];
                                 _ = Task.Run(async () =>
                                 {
                                     await Send("trx:0,true;");
+                                    await Task.Delay(CwDelayMs, ct);
                                     foreach (char c in text)
                                     {
                                         if (c == '|' || c == '<' || c == '>') continue;
