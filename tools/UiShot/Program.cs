@@ -50,6 +50,24 @@ public static class Shot
         Run(12);
         Console.WriteLine("ricevuti dal simulatore: " + string.Join(" | ", sim.Received));
         w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "decodifica.png"));
+        // doppio clic su una parola del testo: nominativo valido → casella, altrimenti avviso
+        {
+            var bfx = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var rx = (Avalonia.Controls.SelectableTextBlock)typeof(MainWindow).GetField("_rx", bfx)!.GetValue(w)!;
+            var callBox = (Avalonia.Controls.TextBox)typeof(MainWindow).GetField("_call", bfx)!.GetValue(w)!;
+            var status = (Avalonia.Controls.TextBlock)typeof(MainWindow).GetField("_status", bfx)!.GetValue(w)!;
+            string txt = rx.Inlines!.Text ?? "";
+            foreach (var word in new[] { "IK0ABC", "CQ" })
+            {
+                int at = txt.LastIndexOf(word, StringComparison.Ordinal);
+                if (at < 0) { Console.WriteLine($"«{word}» non nel testo: {txt}"); continue; }
+                rx.SelectionStart = at + 1; rx.SelectionEnd = at + 2;
+                typeof(MainWindow).GetMethod("PickCall", bfx)!.Invoke(w, null);
+                Run(0.3);
+                Console.WriteLine($"doppio clic su «{word}»: casella «{callBox.Text}», stato «{status.Text}»");
+                w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, $"dclic-{word}.png"));
+            }
+        }
         // skimmer
         var skimBtn = FindButton(w, "Skimmer");
         skimBtn?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));

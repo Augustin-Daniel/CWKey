@@ -27,3 +27,7 @@ HF-Sun-SDR — componenti e codice di terzi
 
 7. Microsoft.Data.Sqlite e SQLitePCLRaw — licenza MIT; SQLite — pubblico dominio.
    Servono per leggere il database dei nominativi SCP.DB (il database non è incluso).
+
+8. cty.dat (prefissi DXCC) — Jim Reisert AD1C, https://www.country-files.com
+   Lo stesso file usato da N1MM+, Log4OM, WSJT-X e JTDX; una copia è dentro il programma (data/cty.dat) per
+   controllare i nominativi. Un cty.dat più recente accanto al programma o in Documenti › HF-Sun-CW ha la precedenza.

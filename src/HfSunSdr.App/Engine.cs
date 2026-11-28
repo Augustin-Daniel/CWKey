@@ -39,6 +39,20 @@ namespace HfSunSdr.App
         /// <summary>Database dei nominativi (SCP), se trovato.</summary>
         public volatile Morse.CallDatabase? Calls;
 
+        /// <summary>Prefissi DXCC (cty.dat) per controllare i nominativi presi dal testo.</summary>
+        public volatile Morse.CtyDat? Cty;
+
+        public void LoadCty() => System.Threading.Tasks.Task.Run(() =>
+        {
+            try
+            {
+                var c = Morse.CtyDat.Load();
+                Cty = c;
+                LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} paesi, {c.Version} ({c.Source})");
+            }
+            catch (Exception ex) { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} cty.dat non letto: {ex.Message}"); }
+        });
+
         public void LoadCalls()
         {
             string path = Settings.ScpPath;

@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: cty.dat aggiornato (se country-files.com risponde; altrimenti resta la copia del repository)
+        shell: bash
+        continue-on-error: true
+        run: |
+          if curl -fsSL --max-time 30 -o cty.new https://www.country-files.com/cty/cty.dat && grep -q "^Italy:" cty.new; then mv cty.new data/cty.dat; echo "cty.dat aggiornato"; fi
       - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish
       - run: dotnet publish src/HfSunSdr.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish
       - name: Pacchetto zip
@@ -43,52 +48,86 @@ jobs:
             HF-Sun-CW-win-x64.zip
             HF-Sun-CW.exe
 
-  # versione di prova scaricabile da GitHub (Releases), aggiornata a ogni modifica del ramo di sviluppo e di main
+  linux:
+    runs-on: ubuntu-22.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: cty.dat aggiornato (se country-files.com risponde; altrimenti resta la copia del repository)
+        shell: bash
+        continue-on-error: true
+        run: |
+          if curl -fsSL --max-time 30 -o cty.new https://www.country-files.com/cty/cty.dat && grep -q "^Italy:" cty.new; then mv cty.new data/cty.dat; echo "cty.dat aggiornato"; fi
+      - run: dotnet publish src/HfSunSdr.App -c Release -r linux-x64 -p:PublishSingleFile=false -o publish
+      - name: AppImage
+        run: |
+          rm -f publish/*.pdb
+          cp LICENSE publish/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt publish/
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          sh packaging/linux/build-appimage.sh "$PWD/publish" "$PWD/appimagetool" "$PWD/HF-Sun-CW-x86_64.AppImage"
+          ls -la HF-Sun-CW-x86_64.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HF-Sun-CW-linux
+          path: HF-Sun-CW-x86_64.AppImage
+
+  macos:
+    runs-on: macos-14
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: cty.dat aggiornato (se country-files.com risponde; altrimenti resta la copia del repository)
+        shell: bash
+        continue-on-error: true
+        run: |
+          if curl -fsSL --max-time 30 -o cty.new https://www.country-files.com/cty/cty.dat && grep -q "^Italy:" cty.new; then mv cty.new data/cty.dat; echo "cty.dat aggiornato"; fi
+      - name: App per Apple Silicon e Intel
+        run: |
+          VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          for a in arm64 x64; do
+            dotnet publish src/HfSunSdr.App -c Release -r osx-$a -p:PublishSingleFile=false -o pub-$a
+            rm -f pub-$a/*.pdb
+            cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
+          done
+          sh packaging/macos/build-app.sh "$PWD/pub-arm64" "$VER" "$PWD/HF-Sun-CW-macOS-AppleSilicon.zip"
+          sh packaging/macos/build-app.sh "$PWD/pub-x64" "$VER" "$PWD/HF-Sun-CW-macOS-Intel.zip"
+          ls -la *.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HF-Sun-CW-macos
+          path: HF-Sun-CW-macOS-*.zip
+
+  # release scaricabile da GitHub, aggiornata a ogni modifica del ramo di sviluppo e di main
   release:
     runs-on: ubuntu-latest
-    needs: windows
+    needs: [windows, linux, macos]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-38wwz3')
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: HF-Sun-CW-win-x64
+          path: dist
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.2-beta
+          tag_name: v0.3.3
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.3.2 beta
-          prerelease: true
-          make_latest: false
-          body: |
-            Versione di prova per Windows 10/11 64 bit (commit ${{ github.sha }}).
-            Scarica HF-Sun-CW.exe e avvialo (un file solo, non serve installare niente): si collega a ExpertSDR3 via TCI (127.0.0.1:40001).
-            Lo zip contiene anche il programma a riga di comando hfsun-cw.exe e la documentazione.
-            Novità: decodifica con la rete neurale DeepCW, pitch preso dalla radio, aggancio al segnale più vicino,
-            cascata orizzontale con le lettere sotto i segnali, database dei nominativi (metti SCP.DB accanto al programma),
-            skimmer con DeepCW sui 48 segnali più forti (numero regolabile in ⚙).
-            0.2.2: autocentratura (AFC) e clic sulla traccia che porta la radio sul segnale, testo provvisorio subito in grigio,
-            cascata con velocità (rotella) e intensità (Ctrl + rotella), tasto Rec che salva l ultimo minuto di audio.
-            0.2.3: cascata con scala automatica e finestra Blackman-Harris, i segnali fortissimi non saturano più; il pitch non si sposta sui segnali forti.
-            0.2.4: cursore ☀ (o Maiusc + rotella) che toglie il bianco ai segnali forti nella cascata; zoom dell interfaccia per gli schermi grandi
-            (Ctrl + «+» / «−» / 0, o in ⚙; automatico sui monitor molto larghi) e cascata allargabile trascinando il bordo;
-            il decodificatore classico adatta da solo il rapporto linea/punto (da 2:1 a 4:1) e il peso del keyer.
-            0.2.5: doppio clic su un segnale dello skimmer: la radio va lì, si passa alla decodifica e il testo già decodificato
-            dallo skimmer compare in cima (lo skimmer resta acceso dietro); secondo banco di 8 macro con Maiusc + F1…F8.
-            0.2.6: ritardo tra PTT e primo segno CW (30 ms, impostabile in ⚙), per i relè di amplificatore e antenna.
-            0.2.7: tasto «Log QSO» (Ctrl + Invio) che manda il QSO in ADIF a Log4OM via UDP (porta 2237, regolabile in ⚙) e lo aggiunge
-            a Documenti › HF-Sun-CW › hfsun-cw.adi; tasto «✕ Pulisci» più visibile (Ctrl + Canc) per lo schermo di decodifica.
-            0.2.8: il Log QSO arriva a Log4OM con il protocollo di WSJT-X/JTDX (Logged ADIF) sulla stessa connessione UDP usata per JTDX (2237);
-            in ⚙ resta l ADIF in testo per una connessione ADIF_MESSAGE.
-            0.2.9: clic destro sulla riga arancione del testo trasmesso la cancella.
-            0.3.0: tasto «XIT» in alto per uno split di pochi Hz nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz,
-            clic destro cambia il segno); il pitch resta automatico.
-            0.3.2: il nominativo scritto a mano va anche nella casella di Log4OM (messaggio Status di WSJT-X); nominativi del DX cluster (via il cluster server di Log4OM) sulla cascata in azzurro ◆ e sulla striscia dello skimmer, accanto a quelli decodificati in verde; pulsante «Cluster» sì/no
-            0.3.1: XIT in alto a sinistra dopo frequenza e modo, al massimo ±50 Hz; in ricezione la radio non si tocca più
-            (AFC spenta di base): il pitch si legge dal SunSDR e il decodificatore insegue la stazione da solo.
-            Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
-            Per provare senza radio: hfsun-cw.exe simulate
+          name: HF Sun CW 0.3.3
+          prerelease: false
+          make_latest: true
+          body_path: packaging/RELEASE_NOTES.md
           files: |
-            HF-Sun-CW.exe
-            HF-Sun-CW-win-x64.zip
+            dist/HF-Sun-CW.exe
+            dist/HF-Sun-CW-win-x64.zip
+            dist/HF-Sun-CW-x86_64.AppImage
+            dist/HF-Sun-CW-macOS-AppleSilicon.zip
+            dist/HF-Sun-CW-macOS-Intel.zip

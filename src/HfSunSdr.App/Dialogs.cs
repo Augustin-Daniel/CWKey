@@ -68,6 +68,38 @@ namespace HfSunSdr.App
     }
 
     /// <summary>Log QSO: dati del collegamento da mandare al programma di log (Log4OM) in ADIF.</summary>
+    /// <summary>Autori, licenza e componenti di terzi.</summary>
+    public sealed class CreditsWindow : Window
+    {
+        public CreditsWindow()
+        {
+            Title = "Credits";
+            Width = 460; SizeToContent = SizeToContent.Height;
+            FontSize = 12;
+            CanResize = false;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            string ver = typeof(CreditsWindow).Assembly.GetName().Version?.ToString(3) ?? "";
+            var p = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
+            TextBlock T(string s, double size = 12, FontWeight w = FontWeight.Normal, IBrush? fg = null) =>
+                new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
+            var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
+            p.Children.Add(T($"HF Sun CW {ver}", 18, FontWeight.Bold));
+            p.Children.Add(T("Decodificatore, skimmer e keyer CW per SunSDR via TCI"));
+            p.Children.Add(T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", 12, FontWeight.SemiBold));
+            p.Children.Add(T("Software libero sotto licenza GNU Affero General Public License 3.0 o successiva (la GPL 3.0 con in più l'obbligo di dare il codice anche a chi usa il programma in rete). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR"));
+            p.Children.Add(T("Componenti di terzi", 13, FontWeight.Bold));
+            p.Children.Add(T("• IP-TRX-CTRL — IC8TEM, AGPL 3.0\n" +
+                             "• DeepCW (modello neurale) — e04, MIT\n" +
+                             "• cty.dat (prefissi DXCC) — AD1C, country-files.com\n" +
+                             "• Specifica TCI — Expert Electronics, MIT\n" +
+                             "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", 11, FontWeight.Normal, grey));
+            var ok = new Button { Content = "Chiudi", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+            ok.Click += (_, _) => Close();
+            p.Children.Add(ok);
+            Content = p;
+        }
+    }
+
     public sealed class QsoWindow : Window
     {
         public QsoWindow(HfSunSdr.Logging.Qso q)

@@ -51,6 +51,16 @@ Qualità del decodificatore singolo, `hfsun-cw bench-hard` (25 WPM, manipolazion
 
 Classico e DeepCW insieme usano lo 0,9 % di un core.
 
+## Scaricare e installare
+
+Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
+
+- **Windows 10/11 (64 bit)**: `HF-Sun-CW.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
+- **Linux (x86_64)**: `HF-Sun-CW-x86_64.AppImage`. Rendilo eseguibile (`chmod +x HF-Sun-CW-x86_64.AppImage`) e avvialo con un doppio clic.
+- **macOS**: `HF-Sun-CW-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `HF-Sun-CW-macOS-Intel.zip`. Scompatta e trascina «HF Sun CW» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/HF Sun CW.app"`.
+
+ExpertSDR3 gira solo su Windows: su Linux e macOS si indica in ⚙ l'indirizzo del PC Windows con la radio (TCI in rete).
+
 ## Come si usa
 
 1. In ExpertSDR3 attiva il server TCI (Opzioni › TCI, porta di solito **40001**).
@@ -58,6 +68,9 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 3. Metti la radio in CW. **Decodifica**: il testo del segnale sul pitch. **Skimmer**: tutta la banda. **Macro**: i tuoi messaggi.
 4. In ⚙ imposta il tuo nominativo e la larghezza di banda dello skimmer. Il pitch lo prende dalla radio; se non lo riconosce, impostalo uguale a quello di ExpertSDR3.
 5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a HF-Sun-CW.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
+
+6. **Doppio clic su un nominativo** nel testo decodificato: se il prefisso è in `cty.dat` (lo stesso di N1MM+, Log4OM e WSJT-X, una copia è dentro il programma) va nella casella del nominativo e in Log4OM; se non è un nominativo valido viene scartato con un avviso in rosso in alto. Un `cty.dat` più recente accanto al programma ha la precedenza.
+7. **©** in alto: autori e licenza.
 
 Per provare senza radio: `hfsun-cw simulate` fa da ExpertSDR3 finto su `127.0.0.1:40001`, con audio e flusso IQ pieni di stazioni CW.
 
@@ -77,11 +90,11 @@ hfsun-cw bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
 ## Compilare
 
 ```
-dotnet test                                                   # 41 test, anche con la radio simulata
+dotnet test                                                   # 91 test, anche con la radio simulata
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 
-La compilazione automatica su GitHub (Actions) prepara gli eseguibili per Windows a ogni modifica.
+La compilazione automatica su GitHub (Actions) prepara a ogni modifica l'eseguibile per Windows, l'AppImage per Linux (`packaging/linux`) e le app per macOS Apple Silicon e Intel (`packaging/macos`).
 
 ## Riferimenti
 
@@ -89,6 +102,8 @@ La compilazione automatica su GitHub (Actions) prepara gli eseguibili per Window
 - DeepCW di e04 (MIT): modello e riferimento Python da cui viene il porting in C#. Articolo di IZ5FSA su ARI Scandicci: https://www.ariscandicci.it/wordpress/39988/
 - Parte del codice viene da [IP-TRX-CTRL](https://github.com/ic8tem/IP-TRX-CTRL) di IC8TEM (collegamento TCI, decodificatore, cascata, macro), adattato a un programma locale solo CW. Dettagli in `THIRD-PARTY-NOTICES.txt`.
 
-## Licenza
+## Autori e licenza
+
+Sviluppato da **IZ0JNY**, con **IC8TEM** (Costantino Cerrotta) come co-sviluppatore.
 
 GNU Affero General Public License v3.0 o successiva (file `LICENSE`), come IP-TRX-CTRL da cui deriva. Copyright (C) 2026 IZ0JNY; parti Copyright (C) 2026 Costantino Cerrotta IC8TEM. Uso radioamatoriale, senza alcuna garanzia.

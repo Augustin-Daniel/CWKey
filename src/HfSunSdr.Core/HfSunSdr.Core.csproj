@@ -11,5 +11,7 @@
   <!-- modello DeepCW (MIT, e04) dentro la DLL: l'eseguibile resta un file solo -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\models\model_narrow.onnx" LogicalName="DeepCw.model_narrow.onnx" />
+    <!-- prefissi DXCC (cty.dat di AD1C, country-files.com) per controllare i nominativi -->
+    <EmbeddedResource Include="..\..\data\cty.dat" LogicalName="Cty.cty.dat" />
   </ItemGroup>
 </Project>

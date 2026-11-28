@@ -125,6 +125,9 @@ namespace HfSunSdr.App
             _opacity = new Button { Content = "◐", Padding = new Thickness(6, 1), FontSize = 12 };
             _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
             _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
+            var credits = new Button { Content = "©", Padding = new Thickness(6, 1), FontSize = 12 };
+            ToolTip.SetTip(credits, "Credits: autori e licenza");
+            credits.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
             var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
             ToolTip.SetTip(gear, "Impostazioni");
             gear.Click += async (_, _) =>
@@ -162,7 +165,7 @@ namespace HfSunSdr.App
             };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, gear });
+            right.Children.AddRange(new Control[] { _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
@@ -182,6 +185,9 @@ namespace HfSunSdr.App
             _rx = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = Mono, FontSize = 15, Padding = new Thickness(6, 4), Foreground = Brushes.White };
             _rx.Inlines!.Add(_rxFinal);
             _rx.Inlines.Add(_rxPending);
+            // doppio clic su una parola: se cty.dat la riconosce come nominativo va nella casella in basso (e a Log4OM)
+            _rx.DoubleTapped += (_, _) => PickCall();
+            ToolTip.SetTip(_rx, "Doppio clic su un nominativo: se è valido (prefisso in cty.dat) va nella casella del nominativo e in Log4OM");
             _rxScroll = new ScrollViewer { Content = _rx, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             _level = new ProgressBar { Height = 3, MinHeight = 3, Minimum = 0, Maximum = 1, Margin = new Thickness(0, 1, 0, 0) };
             _wf.PitchHz = s.PitchHz;
@@ -376,6 +382,7 @@ namespace HfSunSdr.App
             _engine.StartSpotServer();
             _engine.StartCluster();
             _engine.LoadCalls();
+            _engine.LoadCty();
             if (_s.SkimmerOn) ShowTab(1);
             Closing += (_, _) =>
             {
@@ -609,6 +616,44 @@ namespace HfSunSdr.App
             _call!.Text = "";
         }
 
+        /// <summary>La parola sotto il doppio clic, controllata con cty.dat: valida → casella del nominativo, altrimenti avviso.</summary>
+        private void PickCall()
+        {
+            string text = (_rxFinal.Text ?? "") + (_rxPending.Text ?? "");
+            int a = Math.Min(_rx.SelectionStart, _rx.SelectionEnd), b = Math.Max(_rx.SelectionStart, _rx.SelectionEnd);
+            if (text.Length == 0 || a < 0 || a > text.Length) return;
+            static bool In(char c) => char.IsAsciiLetterOrDigit(c) || c == '/';
+            int i = Math.Min(a, text.Length - 1);
+            if (!In(text[i]) && i > 0 && In(text[i - 1])) i--;
+            if (!In(text[i])) return;
+            int s = i, e = Math.Max(i, Math.Min(b, text.Length) - 1);
+            while (s > 0 && In(text[s - 1])) s--;
+            while (e + 1 < text.Length && In(text[e + 1])) e++;
+            string word = text[s..(e + 1)].Trim('/');
+            var cty = _engine.Cty;
+            if (cty == null) { Flash("cty.dat non ancora caricato", 3); return; }
+            var r = cty.Check(word);
+            if (r.Valid)
+            {
+                _call!.Text = r.Call;
+                Flash($"✓ {r.Call} · {r.Entity!.Name} ({r.Entity.Continent}, CQ {r.Entity.CqZone})", 5);
+                Log($"Nominativo dal testo: {r.Call} ({r.Entity.Name})");
+            }
+            else
+            {
+                Flash($"✗ {r.Call}: {r.Reason}", 5, error: true);
+                Log($"«{r.Call}» non è un nominativo valido: {r.Reason}");
+            }
+            _rx.ClearSelection();
+        }
+
+        private void Flash(string text, double seconds, bool error = false)
+        {
+            _flash = text; _flashUntil = DateTime.UtcNow.AddSeconds(seconds); _status.Text = text;
+            if (error) _status.Foreground = Brushes.OrangeRed; else _status.ClearValue(TextBlock.ForegroundProperty);
+            _flashError = error;
+        }
+
         private void UpdateXitLabel() => _xit.Content = $"XIT {_s.XitHz:+0;-0;0}";
 
         /// <summary>Manda lo split (XIT) alla radio con lo spostamento attuale.</summary>
@@ -697,6 +742,7 @@ namespace HfSunSdr.App
         private object? _lastPendingChars;
         private string _flash = "";
         private DateTime _flashUntil;
+        private bool _flashError;
         private readonly ToggleButton _afc;
         private readonly ToggleButton _cluster;
         private static readonly IBrush ClusterTextBrush = new SolidColorBrush(Color.FromRgb(90, 210, 255));
@@ -787,6 +833,7 @@ namespace HfSunSdr.App
             if (t.Ready && !_xitSent && _s.XitOn) ApplyXit();
             if (!t.Ready) _xitSent = false;
             if (_xit.IsChecked != t.Xit && t.Ready && _xitSent && t.XitHz == _s.XitHz) { _xit.IsChecked = t.Xit; _s.XitOn = t.Xit; }   // cambiato dalla radio
+            if (_flashError && DateTime.UtcNow >= _flashUntil) { _flashError = false; _status.ClearValue(TextBlock.ForegroundProperty); }
             if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
             else if (t.Ready)
             {
