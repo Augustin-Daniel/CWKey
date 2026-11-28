@@ -298,6 +298,14 @@ namespace HfSunSdr.App
             _echo = new TextBlock { FontFamily = Mono, FontSize = 11, Foreground = Brushes.Orange, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(2, 2, 0, 0), Text = " " };
 
             var bottom = new StackPanel { Margin = new Thickness(6, 0, 6, 6) };
+            // la riga arancione con lo storico di ciò che è stato trasmesso: clic destro la cancella
+            _echo.Background = Brushes.Transparent;
+            ToolTip.SetTip(_echo, "Testo trasmesso. Clic destro: cancella lo storico");
+            _echo.PointerPressed += (_, e) =>
+            {
+                if (!e.GetCurrentPoint(_echo).Properties.IsRightButtonPressed) return;
+                _echoText.Clear(); _echo.Text = " "; e.Handled = true;
+            };
             bottom.Children.AddRange(new Control[] { macros, txRow, _echo });
 
             var editor = new MacroEditor(_s) { IsVisible = false };

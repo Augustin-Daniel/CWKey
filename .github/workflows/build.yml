@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.8-beta
+          tag_name: v0.2.9-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.8 beta
+          name: HF Sun CW 0.2.9 beta
           prerelease: true
           make_latest: false
           body: |
@@ -81,6 +81,7 @@ jobs:
             a Documenti › HF-Sun-CW › hfsun-cw.adi; tasto «✕ Pulisci» più visibile (Ctrl + Canc) per lo schermo di decodifica.
             0.2.8: il Log QSO arriva a Log4OM con il protocollo di WSJT-X/JTDX (Logged ADIF) sulla stessa connessione UDP usata per JTDX (2237);
             in ⚙ resta l ADIF in testo per una connessione ADIF_MESSAGE.
+            0.2.9: clic destro sulla riga arancione del testo trasmesso la cancella.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |
