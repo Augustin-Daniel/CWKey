@@ -31,7 +31,7 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 - Nominativi decodificati e ultimi due **599** anche sul panorama di **ExpertSDR3** come spot: in ⚙ scegli solo SunKey, solo ExpertSDR3 o entrambi.
 - **Keyer** con 16 macro (F1–F8 e Maiusc + F1–F8). `>` e `<` alzano e abbassano la velocità di 2 WPM. C'è un ritardo PTT impostabile e un **XIT** di ±50 Hz per i pileup.
 - **Log QSO** verso Log4OM, sulla stessa connessione UDP di JTDX (porta 2237), e su un file .adi.
-- Interfaccia in **italiano e inglese**. Controlla da solo gli aggiornamenti su GitHub.
+- Interfaccia in **italiano e inglese**. Controlla da solo gli aggiornamenti su GitHub, all'avvio e ogni 2 ore.
 
 ## In English
 

@@ -84,7 +84,7 @@ On first start SunKey connects by itself to `127.0.0.1:40001`, which is ExpertSD
 - **Spots to logging programs**: SunKey works as a small DX cluster on `telnet://localhost:7300` with the stations found by the skimmer.
 - **DX cluster**: address and port of the cluster that supplies the spots (see section 9).
 - **Frequency change**: clears the screen when you change frequency.
-- **Updates**: checks for new versions at startup.
+- **Updates**: checks for new versions at startup and then every 2 hours.
 - **Callsign database**: the SCP.DB, MASTER.SCP or MASTER.DTA file (see section 10).
 
 Press **Save** to confirm.
@@ -230,7 +230,7 @@ The **Cluster** button above the text turns the spots on and off. Spots stay val
 
 ![Credits](manual/en/credits.png)
 
-At startup SunKey checks GitHub for a new version. If there is one, a green **⬆** button appears at the top and downloads the right file for your system. You can also check by hand with **©** › **Check for updates**. Turn the automatic check off in ⚙ › Updates.
+At startup, and then every 2 hours while it stays open, SunKey checks GitHub for a new version. The notice appears only once for each new version. If there is one, a green **⬆** button appears at the top and downloads the right file for your system. You can also check by hand with **©** › **Check for updates**. Turn the automatic check off in ⚙ › Updates.
 
 ## 12. Keyboard shortcuts
 

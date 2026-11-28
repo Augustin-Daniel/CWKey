@@ -393,7 +393,9 @@ namespace HfSunSdr.App
             _engine.StartCluster();
             _engine.LoadCalls();
             _engine.LoadCty();
-            if (_s.CheckUpdates) DispatcherTimer.RunOnce(() => CheckForUpdate(), TimeSpan.FromSeconds(4));
+            // aggiornamenti: all'avvio e poi ogni 2 ore finché SunKey è aperto
+            DispatcherTimer.RunOnce(() => { if (_s.CheckUpdates) CheckForUpdate(); }, TimeSpan.FromSeconds(4));
+            new DispatcherTimer(TimeSpan.FromHours(2), DispatcherPriority.Background, (_, _) => { if (_s.CheckUpdates) CheckForUpdate(); }).Start();
             if (_s.SkimmerOn) ShowTab(1);
             Closing += (_, _) =>
             {
@@ -944,10 +946,12 @@ namespace HfSunSdr.App
             {
                 var u = await HfSunSdr.Update.UpdateCheck.CheckAsync(CreditsWindow.AppVersion);
                 if (u == null) return;
+                bool fresh = _updateInfo == null || _updateInfo.Version != u.Version;   // si avvisa una volta sola per versione
                 _updateInfo = u;
                 _update.Content = $"⬆ {u.Version.ToString(3)}";
                 ToolTip.SetTip(_update, Lang.T($"È uscito SunKey {u.Version.ToString(3)}: clic per scaricarlo ({(u.FileName.Length > 0 ? u.FileName : "pagina della release")})", $"SunKey {u.Version.ToString(3)} is out: click to download it ({(u.FileName.Length > 0 ? u.FileName : "release page")})"));
                 _update.IsVisible = true;
+                if (!fresh) return;
                 Flash(Lang.T($"Nuova versione SunKey {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version SunKey {u.Version.ToString(3)}: click ⬆ at the top"), 8);
                 Log(Lang.T($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}", $"Update available: {u.Tag} → {u.DownloadUrl}"));
             }

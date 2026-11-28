@@ -84,7 +84,7 @@ Al primo avvio SunKey si collega da solo a `127.0.0.1:40001`, cioè a ExpertSDR3
 - **Spot ai programmi di log**: SunKey fa da piccolo DX cluster su `telnet://localhost:7300` con le stazioni trovate dallo skimmer.
 - **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (vedi il paragrafo 9).
 - **Cambio di frequenza**: pulisce lo schermo quando cambi frequenza.
-- **Aggiornamenti**: controllo delle nuove versioni all'avvio.
+- **Aggiornamenti**: controllo delle nuove versioni all'avvio e poi ogni 2 ore.
 - **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA (vedi il paragrafo 10).
 
 Premi **Salva** per confermare.
@@ -230,7 +230,7 @@ Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano 
 
 ![Crediti](manual/it/credits.png)
 
-All'avvio SunKey controlla su GitHub se è uscita una nuova versione. Se la trova, in alto compare un tasto verde **⬆** che scarica il file giusto per il tuo sistema. Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il controllo automatico si spegne in ⚙ › Aggiornamenti.
+All'avvio, e poi ogni 2 ore finché resta aperto, SunKey controlla su GitHub se è uscita una nuova versione. L'avviso compare una volta sola per ogni versione nuova. Se la trova, in alto compare un tasto verde **⬆** che scarica il file giusto per il tuo sistema. Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il controllo automatico si spegne in ⚙ › Aggiornamenti.
 
 ## 12. Tasti rapidi
 
