@@ -230,7 +230,7 @@ The **Cluster** button above the text turns the spots on and off. Spots stay val
 
 ![Credits](manual/en/credits.png)
 
-At startup, and then every 2 hours while it stays open, SunKey checks GitHub for a new version. The notice appears only once for each new version. If there is one, a green **⬆** button appears at the top and downloads the right file for your system. You can also check by hand with **©** › **Check for updates**. Turn the automatic check off in ⚙ › Updates.
+At startup, and then every 2 hours while it stays open, SunKey checks GitHub for a new version. The notice appears only once for each new version. If there is one, a green **⬆** button appears at the top and opens the new version's page on GitHub, where you pick the file you prefer (for example the SunKey-Setup.exe installer). You can also check by hand with **©** › **Check for updates**. Turn the automatic check off in ⚙ › Updates.
 
 ## 12. Keyboard shortcuts
 

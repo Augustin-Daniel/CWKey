@@ -132,7 +132,7 @@ namespace HfSunSdr.App
             credits.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
             // versione nuova su GitHub: tasto verde che porta al file da scaricare
             _update = new Button { IsVisible = false, Padding = new Thickness(6, 1), FontSize = 11, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
-            _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.DownloadUrl); };
+            _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.PageUrl); };
             var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings"));
             gear.Click += async (_, _) =>
@@ -949,7 +949,7 @@ namespace HfSunSdr.App
                 bool fresh = _updateInfo == null || _updateInfo.Version != u.Version;   // si avvisa una volta sola per versione
                 _updateInfo = u;
                 _update.Content = $"⬆ {u.Version.ToString(3)}";
-                ToolTip.SetTip(_update, Lang.T($"È uscito SunKey {u.Version.ToString(3)}: clic per scaricarlo ({(u.FileName.Length > 0 ? u.FileName : "pagina della release")})", $"SunKey {u.Version.ToString(3)} is out: click to download it ({(u.FileName.Length > 0 ? u.FileName : "release page")})"));
+                ToolTip.SetTip(_update, Lang.T($"È uscito SunKey {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"SunKey {u.Version.ToString(3)} is out: click to open the release page and pick the file"));
                 _update.IsVisible = true;
                 if (!fresh) return;
                 Flash(Lang.T($"Nuova versione SunKey {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version SunKey {u.Version.ToString(3)}: click ⬆ at the top"), 8);

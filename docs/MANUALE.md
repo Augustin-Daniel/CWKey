@@ -230,7 +230,7 @@ Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano 
 
 ![Crediti](manual/it/credits.png)
 
-All'avvio, e poi ogni 2 ore finché resta aperto, SunKey controlla su GitHub se è uscita una nuova versione. L'avviso compare una volta sola per ogni versione nuova. Se la trova, in alto compare un tasto verde **⬆** che scarica il file giusto per il tuo sistema. Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il controllo automatico si spegne in ⚙ › Aggiornamenti.
+All'avvio, e poi ogni 2 ore finché resta aperto, SunKey controlla su GitHub se è uscita una nuova versione. L'avviso compare una volta sola per ogni versione nuova. Se la trova, in alto compare un tasto verde **⬆** che apre la pagina della nuova versione su GitHub, dove scegli il file che preferisci (per esempio l'installer SunKey-Setup.exe). Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il controllo automatico si spegne in ⚙ › Aggiornamenti.
 
 ## 12. Tasti rapidi
 

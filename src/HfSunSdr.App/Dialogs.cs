@@ -103,7 +103,7 @@ namespace HfSunSdr.App
                              Lang.T("• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — public domain"), 11, FontWeight.Normal, grey));
             var result = T("", 11, FontWeight.Normal, grey);
             var check = new Button { Content = Lang.T("Controlla aggiornamenti", "Check for updates") };
-            var get = new Button { Content = Lang.T("Scarica", "Download"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
+            var get = new Button { Content = Lang.T("Vai alla release", "Go to the release"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
             var page = new Button { Content = Lang.T("Pagina del progetto", "Project page") };
             page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/HF-Sun-SDR");
             string? url = null;
@@ -115,7 +115,7 @@ namespace HfSunSdr.App
                 {
                     var u = await HfSunSdr.Update.UpdateCheck.CheckAsync(AppVersion);
                     if (u == null) result.Text = Lang.T($"Hai già l'ultima versione ({ver}).", $"You already have the latest version ({ver}).");
-                    else { url = u.DownloadUrl; get.IsVisible = true; result.Text = Lang.T($"È uscita la versione {u.Version.ToString(3)}", $"Version {u.Version.ToString(3)} is out") + (u.FileName.Length > 0 ? $": {u.FileName}" : ""); }
+                    else { url = u.PageUrl; get.IsVisible = true; result.Text = Lang.T($"È uscita la versione {u.Version.ToString(3)}", $"Version {u.Version.ToString(3)} is out"); }
                 }
                 catch (Exception ex) { result.Text = Lang.T("GitHub non risponde: ", "GitHub is not answering: ") + ex.Message; }
                 check.IsEnabled = true;
