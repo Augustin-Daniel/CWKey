@@ -68,7 +68,8 @@ namespace HfSunSdr.App
         private readonly TextBlock _status, _rxInfo, _echo;
         private readonly Border _dot;
         private readonly ProgressBar _level;
-        private readonly ToggleButton _tabDecode, _tabSkim, _tabMacro, _pin, _spots;
+        private readonly ToggleButton _tabDecode, _tabSkim, _tabMacro, _pin;
+        private readonly List<string> _sent599 = new();
         private readonly Panel _decodePanel, _skimPanel;
         private readonly Control _macroPanel;
         private readonly BandStrip _strip = new() { Height = 64 };
@@ -141,6 +142,7 @@ namespace HfSunSdr.App
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
                 {
                     ApplySettings();
+                    ApplySpotPlaces();
                     if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
                     _engine.StartSpotServer();
                     _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
@@ -278,12 +280,8 @@ namespace HfSunSdr.App
             });
             list.DoubleTapped += (_, _) => { if (list.SelectedItem is SkimmerRow r) OpenFromSkimmer(r); };
             ToolTip.SetTip(list, Lang.T("Doppio clic: la radio va sul segnale e si passa alla decodifica, con il testo che lo skimmer aveva già decodificato", "Double-click: the radio goes to the signal and switches to Decode, with the text the skimmer had already decoded"));
-            _spots = new ToggleButton { Content = Lang.T("Spot su ExpertSDR", "Spots on ExpertSDR"), IsChecked = s.SkimmerSpots, FontSize = 10, Padding = new Thickness(6, 1) };
-            _spots.Click += (_, _) => _s.SkimmerSpots = _spots.IsChecked == true;
             var skimInfo = new TextBlock { Name = "skimInfo", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
             var skBar = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
-            DockPanel.SetDock(_spots, Dock.Right);
-            skBar.Children.Add(_spots);
             skBar.Children.Add(skimInfo);
             var sp = new DockPanel { IsVisible = false };
             DockPanel.SetDock(skBar, Dock.Top);
@@ -949,6 +947,44 @@ namespace HfSunSdr.App
             _dirty = true;
         }
 
+        /// <summary>
+        /// 599 sul panorama di ExpertSDR3: «599-NOMINATIVO» rosso per l'ultimo e arancione per il penultimo. I vecchi si
+        /// tolgono; con l'opzione spenta si tolgono tutti.
+        /// </summary>
+        private void Send599Spots()
+        {
+            var t = _engine.Tci;
+            if (t == null || !t.Ready) return;
+            foreach (var old in _sent599) _ = t.SpotDeleteAsync(old);
+            _sent599.Clear();
+            if (!AppSettings.InExpert(_s.Where599)) return;
+            for (int i = 0; i < _reports.Count; i++)
+            {
+                string label = "599-" + (string.IsNullOrEmpty(_reports[i].call) ? (i + 1).ToString(CultureInfo.InvariantCulture) : _reports[i].call);
+                _ = t.SpotAsync(label, _reports[i].hz, i == 0 ? 0xFFFF4040u : 0xFFFFAA28u, i == 0 ? Lang.T("ultimo 599", "last 599") : Lang.T("penultimo 599", "previous 599"));
+                _sent599.Add(label);
+            }
+        }
+
+        /// <summary>Frecce del 599 nella striscia (se si vedono su SunKey) e spot su ExpertSDR3 (se scelto).</summary>
+        private void Show599()
+        {
+            _strip.Reports.Clear();
+            if (AppSettings.InSunKey(_s.Where599)) _strip.Reports.AddRange(_reports);
+            _strip.InvalidateVisual();
+            Send599Spots();
+        }
+
+        /// <summary>Dopo le impostazioni: toglie da ExpertSDR3 gli spot che non ci devono più stare e rimette il resto.</summary>
+        private void ApplySpotPlaces()
+        {
+            if (!AppSettings.InExpert(_s.SpotsWhere) && _engine.Tci is { Ready: true } t)
+                foreach (var call in _spotted.Values.Distinct()) _ = t.SpotDeleteAsync(call);
+            _spotted.Clear();
+            Show599();
+            UpdateLabels();
+        }
+
         /// <summary>Nuovo 599: diventa l'ultimo; il precedente diventa il penultimo (se su un'altra frequenza).</summary>
         private void On599(long hz, string call)
         {
@@ -958,17 +994,7 @@ namespace HfSunSdr.App
                 _reports.Insert(0, (hz, call, DateTime.UtcNow));
                 if (_reports.Count > 2) _reports.RemoveAt(2);
             }
-            _strip.Reports.Clear();
-            _strip.Reports.AddRange(_reports);
-            if (_s.SkimmerSpots && _engine.Tci?.Ready == true)
-            {
-                // sul panorama di ExpertSDR3: «599-1» rosso e «599-2» arancione
-                for (int i = 0; i < _reports.Count; i++)
-                {
-                    _ = _engine.Tci.SendAsync($"spot_delete:599-{i + 1};");
-                    _ = _engine.Tci.SpotAsync($"599-{i + 1}", _reports[i].hz, i == 0 ? 0xFFFF4040u : 0xFFFFAA28u, _reports[i].call);
-                }
-            }
+            Show599();
             _strip.InvalidateVisual();
         }
 
@@ -1022,17 +1048,18 @@ namespace HfSunSdr.App
                         double a = Audio(sp.FrequencyHz);
                         if (a >= HWaterfall.MinHz && a <= HWaterfall.MaxHz) _wf.Labels.Add((a, sp.Call, true));
                     }
+                bool show = AppSettings.InSunKey(_s.SpotsWhere);
                 if (_engine.Skimmer is { } sk)
                     foreach (var c in sk.Channels)
                     {
                         double a = Audio(c.FrequencyHz);
                         if (a < HWaterfall.MinHz || a > HWaterfall.MaxHz) continue;
-                        if (Callsign.Find(c.Text, _engine.Calls) is { } call) _wf.Labels.Add((a, call, false));
+                        if (show && Callsign.Find(c.Text, _engine.Calls) is { } call) _wf.Labels.Add((a, call, false));
                     }
             }
             // il decodificatore principale: l'ultimo nominativo nel testo recente, sul segnale che sta seguendo
             int n = Math.Min(_rxText.Length, 160);
-            if (n > 0 && Callsign.Find(_rxText.ToString(_rxText.Length - n, n), _engine.Calls) is { } mine
+            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && Callsign.Find(_rxText.ToString(_rxText.Length - n, n), _engine.Calls) is { } mine
                 && !_wf.Labels.Any(l => !l.cluster && l.call == mine))
                 _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false));
             if (_decodePanel.IsVisible) _wf.InvalidateVisual();
@@ -1065,8 +1092,10 @@ namespace HfSunSdr.App
                 r.Text = text.Length > 60 ? text[^60..] : text;
                 r.FullText = text;
                 if (call != null) _engine.SpotServer?.Spot(c.FrequencyHz, call, c.SnrDb, c.Wpm, text.Contains("CQ"));
-                if (call != null && _s.SkimmerSpots && _engine.Tci?.Ready == true && (!_spotted.TryGetValue(c.Id, out var sc) || sc != call))
+                if (call != null && AppSettings.InExpert(_s.SpotsWhere) && _engine.Tci?.Ready == true && (!_spotted.TryGetValue(c.Id, out var sc) || sc != call))
                 {
+                    // il nominativo si completa man mano (IK0A → IK0ABC): lo spot parziale si toglie
+                    if (sc != null && !_spotted.Where(kv => kv.Key != c.Id).Any(kv => kv.Value == sc)) _ = _engine.Tci.SpotDeleteAsync(sc);
                     _spotted[c.Id] = call;
                     _ = _engine.Tci.SpotAsync(call, c.FrequencyHz, 0xFF22A447, $"{c.Wpm:0}WPM");
                 }
@@ -1074,10 +1103,11 @@ namespace HfSunSdr.App
             for (int i = _rows.Count - 1; i >= 0; i--)
                 if (!seen.Contains(_rows[i].Id)) { _rowById.Remove(_rows[i].Id); _spotted.Remove(_rows[i].Id); _rows.RemoveAt(i); }
             // frecce 599 nell'elenco e striscia della banda
+            bool arrows = AppSettings.InSunKey(_s.Where599);
             foreach (var r in _rows)
             {
-                r.Mark1 = _reports.Count > 0 && Math.Abs(_reports[0].hz - r.FrequencyHz) < 80 ? "▶" : "";
-                r.Mark2 = r.Mark1 == "" && _reports.Count > 1 && Math.Abs(_reports[1].hz - r.FrequencyHz) < 80 ? "▶" : "";
+                r.Mark1 = arrows && _reports.Count > 0 && Math.Abs(_reports[0].hz - r.FrequencyHz) < 80 ? "▶" : "";
+                r.Mark2 = arrows && r.Mark1 == "" && _reports.Count > 1 && Math.Abs(_reports[1].hz - r.FrequencyHz) < 80 ? "▶" : "";
             }
             _strip.Stations.Clear();
             foreach (var c in chans) _strip.Stations.Add((c.FrequencyHz, ""));

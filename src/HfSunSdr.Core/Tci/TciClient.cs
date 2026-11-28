@@ -389,11 +389,14 @@ namespace HfSunSdr.Tci
         public Task<bool> StopCwAsync() => SendAsync("cw_macros_stop;");
 
         /// <summary>Mostra un nominativo sul panorama di ExpertSDR3 (SPOT), per 10 minuti.</summary>
+        /// <summary>Toglie uno spot dal panorama (SPOT_DELETE).</summary>
+        public Task<bool> SpotDeleteAsync(string call) => SendAsync($"spot_delete:{EscapeCw(call).Replace(" ", "")};");
+
         public Task<bool> SpotAsync(string call, long hz, uint argb = 0xFF22A447, string text = "")
         {
             string c = EscapeCw(call).Replace(" ", "");
             if (c.Length == 0 || hz <= 0) return Task.FromResult(false);
-            return SendAsync($"spot:{c},CW,{I(hz)},{argb.ToString(CultureInfo.InvariantCulture)},{(text.Length > 0 ? EscapeCw(text) : "HF-Sun-SDR")};");
+            return SendAsync($"spot:{c},CW,{I(hz)},{argb.ToString(CultureInfo.InvariantCulture)},{(text.Length > 0 ? EscapeCw(text) : "SunKey")};");
         }
 
         /// <summary>Testo CW pronto per il TCI: maiuscolo, una riga, caratteri riservati sostituiti.</summary>

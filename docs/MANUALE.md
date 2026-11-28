@@ -78,6 +78,7 @@ Al primo avvio SunKey si collega da solo a `127.0.0.1:40001`, cioè a ExpertSDR3
 
 ![Impostazioni, terza parte](manual/it/settings-3.png)
 
+- **Nominativi decodificati** e **Ultimo e penultimo 599**: scegli dove vederli, **solo su SunKey**, **solo su ExpertSDR3** o **su entrambi** (di serie: entrambi). Su ExpertSDR3 arrivano come spot sul panorama: i nominativi in verde, il 599 come «599-NOMINATIVO» in rosso (l'ultimo) e in arancione (il penultimo).
 - **Spot ai programmi di log**: SunKey fa da piccolo DX cluster su `telnet://localhost:7300` con le stazioni trovate dallo skimmer.
 - **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (vedi il paragrafo 9).
 - **Cambio di frequenza**: pulisce lo schermo quando cambi frequenza.
@@ -147,7 +148,7 @@ Lo skimmer decodifica tutti i segnali CW della banda ricevuta con il flusso IQ d
     - Rotella: zoom.
     - Le **frecce** rossa e arancione segnano l'ultimo e il penultimo «599» decodificato: in un pileup ti dicono chi ha appena avuto il QSO.
 - L'**elenco** mostra per ogni segnale la frequenza, il nominativo (in giallo), la velocità e il testo.
-- **Spot su ExpertSDR**: mette i nominativi trovati sul panorama di ExpertSDR3.
+- Gli stessi nominativi e i due 599 compaiono anche sul **panorama di ExpertSDR3**, come spot. In ⚙ scegli se vederli solo su SunKey, solo su ExpertSDR3 o su entrambi.
 - **Doppio clic** su una riga: la radio va su quel segnale e SunKey passa alla decodifica, con in cima il testo che lo skimmer aveva già decodificato. Lo skimmer continua a lavorare dietro.
 
 ![Dallo skimmer alla decodifica](manual/it/from-skimmer.png)

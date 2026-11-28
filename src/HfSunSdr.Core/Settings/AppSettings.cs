@@ -52,10 +52,15 @@ namespace HfSunSdr.Settings
         public int IqRate { get; set; } = 96000;
         public double SkimmerDetectDb { get; set; } = 5;
         /// <summary>Versione delle impostazioni salvate (per aggiornare i valori predefiniti cambiati).</summary>
-        public int SettingsVersion { get; set; } = 3;
+        public int SettingsVersion { get; set; } = 4;
         public bool SkimmerMirror { get; set; }
-        /// <summary>Manda i nominativi trovati dallo skimmer al panorama di ExpertSDR3 (SPOT).</summary>
-        public bool SkimmerSpots { get; set; }
+        /// <summary>Dove si vedono i nominativi decodificati: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT), 2 entrambi.</summary>
+        public int SpotsWhere { get; set; } = ShowBoth;
+        /// <summary>Dove si vedono l'ultimo e il penultimo 599: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT rosso/arancione), 2 entrambi.</summary>
+        public int Where599 { get; set; } = ShowBoth;
+        public const int ShowSunKey = 0, ShowExpert = 1, ShowBoth = 2;
+        public static bool InSunKey(int where) => where != ShowExpert;
+        public static bool InExpert(int where) => where != ShowSunKey;
         public bool SkimmerOn { get; set; }
         /// <summary>Server Telnet degli spot per i programmi di log (localhost).</summary>
         public bool SpotServerOn { get; set; } = true;
@@ -188,6 +193,13 @@ namespace HfSunSdr.Settings
                 s.AutoCenter = false;
                 s.SettingsVersion = 3;
             }
+            if (s.SettingsVersion < 4)
+            {
+                // 0.5.1: spot e 599 su SunKey e anche sul panorama di ExpertSDR3
+                s.SpotsWhere = ShowBoth;
+                s.Where599 = ShowBoth;
+                s.SettingsVersion = 4;
+            }
             s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
@@ -195,6 +207,8 @@ namespace HfSunSdr.Settings
             s.PttDelayMs = Math.Clamp(s.PttDelayMs, 0, 1000);
             s.XitHz = Math.Clamp(s.XitHz, -MaxXitHz, MaxXitHz);
             s.LogFormat = Math.Clamp(s.LogFormat, 0, 2);
+            s.SpotsWhere = Math.Clamp(s.SpotsWhere, 0, 2);
+            s.Where599 = Math.Clamp(s.Where599, 0, 2);
             s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
             s.WaterfallWhite = Math.Clamp(s.WaterfallWhite, 0, 100);
             s.WaterfallHeight = Math.Clamp(s.WaterfallHeight, 60, 600);

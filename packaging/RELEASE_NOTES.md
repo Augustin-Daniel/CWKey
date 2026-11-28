@@ -9,7 +9,7 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 | Windows 10/11 64 bit | **SunKey-Setup.exe** (installer) | Avvialo, scegli **italiano o inglese** e segui i passi. Windows avvisa che il programma non è firmato: scegli «Ulteriori informazioni» › «Esegui comunque». |
 | Windows, senza installare | **SunKey.exe** | Un file solo da avviare con un doppio clic. La lingua si sceglie in ⚙. |
 | Linux x86_64 | **SunKey-x86_64.AppImage** | Rendilo eseguibile con `chmod +x SunKey-x86_64.AppImage` (o da Proprietà › Permessi), poi doppio clic. |
-| macOS Apple Silicon (M1–M4) | **SunKey-macOS-AppleSilicon.zip** | Scompatta e trascina SunKey in Applicazioni. La prima volta usa clic destro › «Apri» › «Apri». Se macOS dice che è danneggiata: `xattr -cr /Applications/SunKey.app` nel Terminale. |
+| macOS Apple Silicon (M1–M4) | **SunKey-macOS-AppleSilicon.zip** | Scompatta e trascina SunKey in Applicazioni. La prima volta usa clic destro › «Apri». Se macOS dice che è danneggiata o corrotta: nel Terminale `xattr -cr /Applications/SunKey.app` (istruzioni nel file LEGGIMI dentro lo zip). |
 | macOS Intel | **SunKey-macOS-Intel.zip** | Come sopra. |
 | Manuale in italiano | **SunKey-Manuale.pdf** | Installazione, configurazione di ExpertSDR3 e Log4OM, tutte le funzioni con le schermate. |
 | Manual in English | **SunKey-Manual.pdf** | The same manual in English. |
@@ -27,6 +27,7 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 - Doppio clic su un nominativo nel testo: SunKey lo controlla con **cty.dat** e, se è valido, lo copia nella casella del nominativo e in Log4OM.
 - **Skimmer** su tutta la banda, fino a 192 kHz. Con un doppio clic su un segnale la radio va su quella stazione e ritrovi il testo già decodificato.
 - Lo schermo si pulisce da solo quando cambi frequenza.
+- Nominativi decodificati e ultimi due **599** anche sul panorama di **ExpertSDR3** come spot: in ⚙ scegli solo SunKey, solo ExpertSDR3 o entrambi.
 - **Keyer** con 16 macro (F1–F8 e Maiusc + F1–F8). `>` e `<` alzano e abbassano la velocità di 2 WPM. C'è un ritardo PTT impostabile e un **XIT** di ±50 Hz per i pileup.
 - **Log QSO** verso Log4OM, sulla stessa connessione UDP di JTDX (porta 2237), e su un file .adi.
 - Interfaccia in **italiano e inglese**. Controlla da solo gli aggiornamenti su GitHub.

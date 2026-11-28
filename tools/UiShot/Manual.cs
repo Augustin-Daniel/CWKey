@@ -133,7 +133,7 @@ public static class Manual
         // prova di «>» e «<» nelle macro: la velocità cambia a pezzi e torna a quella di base
         typeof(MainWindow).GetMethod("SendText", Bf)!.Invoke(w, new object[] { "5NN >TU<" });
         Run(4);
-        foreach (var r in sim.Received) if (r.StartsWith("cw_macros", StringComparison.Ordinal)) Console.WriteLine("  sim: " + r);
+        foreach (var r in sim.Received) if (r.StartsWith("cw_macros", StringComparison.Ordinal) || r.StartsWith("spot", StringComparison.Ordinal)) Console.WriteLine("  sim: " + r);
         Console.WriteLine("ok " + lang);
         Environment.Exit(0);
     }

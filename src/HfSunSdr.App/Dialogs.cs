@@ -267,6 +267,11 @@ namespace HfSunSdr.App
             var deepN = Add(Lang.T("Segnali con DeepCW", "Signals with DeepCW"), Num(s.SkimmerDeepChannels, 0, 200, 4));
             ToolTip.SetTip(deepN, Lang.T("I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)", "The strongest skimmer signals decoded with the neural network; each costs about 0.6 % of one core (the work is spread over the PC cores)"));
             var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q") });
+            string[] where = { Lang.T("solo su SunKey", "on SunKey only"), Lang.T("solo su ExpertSDR3", "on ExpertSDR3 only"), Lang.T("su SunKey ed ExpertSDR3", "on SunKey and ExpertSDR3") };
+            var spotsWhere = Add(Lang.T("Nominativi decodificati", "Decoded callsigns"), new ComboBox { ItemsSource = where, SelectedIndex = s.SpotsWhere });
+            ToolTip.SetTip(spotsWhere, Lang.T("SunKey: in verde sulla cascata. ExpertSDR3: spot verdi sul panorama della radio (via TCI)", "SunKey: in green on the waterfall. ExpertSDR3: green spots on the radio panorama (via TCI)"));
+            var where599 = Add(Lang.T("Ultimo e penultimo 599", "Last and previous 599"), new ComboBox { ItemsSource = where, SelectedIndex = s.Where599 });
+            ToolTip.SetTip(where599, Lang.T("SunKey: frecce rossa e arancione nello skimmer. ExpertSDR3: spot «599-NOMINATIVO» rosso e arancione sul panorama", "SunKey: red and orange arrows in the skimmer. ExpertSDR3: red and orange \"599-CALL\" spots on the panorama"));
             var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost") });
             var spotPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.SpotServerPort, 1, 65535, 1));
             Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)"));
@@ -312,6 +317,8 @@ namespace HfSunSdr.App
                 s.SkimmerDetectDb = (double)(det.Value ?? 8);
                 s.SkimmerMirror = mir.IsChecked == true;
                 s.SkimmerDeepChannels = (int)(deepN.Value ?? 48);
+                s.SpotsWhere = Math.Max(0, spotsWhere.SelectedIndex);
+                s.Where599 = Math.Max(0, where599.SelectedIndex);
                 s.SpotServerOn = spotOn.IsChecked == true;
                 s.SpotServerPort = (int)(spotPort.Value ?? 7300);
                 s.ClusterOn = clOn.IsChecked == true;

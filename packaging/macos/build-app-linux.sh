@@ -8,8 +8,16 @@ WORK="$(mktemp -d)"
 APP="$WORK/SunKey.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp -R "$PUB"/. "$APP/Contents/MacOS/"
+# in Contents/MacOS ci va solo codice (eseguibile single-file e dylib): altri file perdono la firma nello zip e macOS dice che l'app è danneggiata
+for f in "$APP/Contents/MacOS/"*.txt "$APP/Contents/MacOS/"*.md "$APP/Contents/MacOS/"*.pdb; do
+  [ -e "$f" ] || continue
+  case "$f" in *.pdb) rm -f "$f" ;; *) mv "$f" "$APP/Contents/Resources/" ;; esac
+done
 sed "s/@VERSION@/$VER/g" "$HERE/Info.plist" > "$APP/Contents/Info.plist"
+printf 'APPL????' > "$APP/Contents/PkgInfo"
 python3 -c "from PIL import Image; Image.open('$HERE/../icon.png').save('$APP/Contents/Resources/SunKey.icns')"
-chmod +x "$APP/Contents/MacOS/SunKey"
+find "$APP/Contents/MacOS" -type f -exec chmod 755 {} +
 "$SIGN" sign "$APP"
-(cd "$WORK" && zip -q -r -y "$OUT" "SunKey.app")
+"$SIGN" verify "$APP" || true
+cp "$HERE/LEGGIMI.txt" "$WORK/LEGGIMI - README.txt"
+(cd "$WORK" && zip -q -r -y "$OUT" "SunKey.app" "LEGGIMI - README.txt")

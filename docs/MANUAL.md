@@ -78,6 +78,7 @@ On first start SunKey connects by itself to `127.0.0.1:40001`, which is ExpertSD
 
 ![Settings, third part](manual/en/settings-3.png)
 
+- **Decoded callsigns** and **Last and previous 599**: choose where they appear, **on SunKey only**, **on ExpertSDR3 only** or **on both** (default: both). On ExpertSDR3 they arrive as spots on the panorama: callsigns in green, the 599 as "599-CALL" in red (the last one) and orange (the previous one).
 - **Spots to logging programs**: SunKey works as a small DX cluster on `telnet://localhost:7300` with the stations found by the skimmer.
 - **DX cluster**: address and port of the cluster that supplies the spots (see section 9).
 - **Frequency change**: clears the screen when you change frequency.
@@ -147,7 +148,7 @@ The skimmer decodes every CW signal in the band received through the TCI IQ stre
     - Wheel: zoom.
     - The red and orange **arrows** mark the last and the previous "599" decoded. In a pileup they show who has just worked the DX.
 - The **list** shows each signal's frequency, callsign (in yellow), speed and text.
-- **Spots on ExpertSDR**: puts the callsigns found on the ExpertSDR3 panorama.
+- The same callsigns and the two 599s also appear on the **ExpertSDR3 panorama**, as spots. In ⚙ choose whether to see them on SunKey only, on ExpertSDR3 only or on both.
 - **Double-click** a row: the radio goes to that signal and SunKey switches to Decode, with the text the skimmer had already decoded at the top. The skimmer keeps working in the background.
 
 ![From the skimmer to Decode](manual/en/from-skimmer.png)
