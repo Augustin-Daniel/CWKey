@@ -1,7 +1,7 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
 // Scheda delle macro ispirata a IP-TRX-CTRL (UI/KeyerWindows.cs), Copyright (C) 2026 Costantino Cerrotta IC8TEM
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.Globalization;
@@ -71,6 +71,14 @@ namespace HfSunSdr.App
     /// <summary>Autori, licenza e componenti di terzi.</summary>
     public sealed class CreditsWindow : Window
     {
+        public static Version AppVersion => typeof(CreditsWindow).Assembly.GetName().Version ?? new Version(0, 0, 0);
+
+        /// <summary>Apre un indirizzo nel browser del sistema.</summary>
+        public static void Open(Visual from, string url)
+        {
+            try { _ = TopLevel.GetTopLevel(from)?.Launcher.LaunchUriAsync(new Uri(url)); } catch { }
+        }
+
         public CreditsWindow()
         {
             Title = "Credits";
@@ -78,24 +86,46 @@ namespace HfSunSdr.App
             FontSize = 12;
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            string ver = typeof(CreditsWindow).Assembly.GetName().Version?.ToString(3) ?? "";
+            string ver = AppVersion.ToString(3);
             var p = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
             TextBlock T(string s, double size = 12, FontWeight w = FontWeight.Normal, IBrush? fg = null) =>
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
-            p.Children.Add(T($"HF Sun CW {ver}", 18, FontWeight.Bold));
+            p.Children.Add(T($"SunKey {ver}", 18, FontWeight.Bold));
             p.Children.Add(T("Decodificatore, skimmer e keyer CW per SunSDR via TCI"));
             p.Children.Add(T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", 12, FontWeight.SemiBold));
-            p.Children.Add(T("Software libero sotto licenza GNU Affero General Public License 3.0 o successiva (la GPL 3.0 con in più l'obbligo di dare il codice anche a chi usa il programma in rete). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR"));
+            p.Children.Add(T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR"));
             p.Children.Add(T("Componenti di terzi", 13, FontWeight.Bold));
-            p.Children.Add(T("• IP-TRX-CTRL — IC8TEM, AGPL 3.0\n" +
-                             "• DeepCW (modello neurale) — e04, MIT\n" +
+            p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
+                             "• DeepCW, rete neurale per il CW — e04, licenza MIT: github.com/e04/web-deep-cw-decoder e github.com/e04/deepcw-engine (modello model_narrow.onnx)\n" +
                              "• cty.dat (prefissi DXCC) — AD1C, country-files.com\n" +
                              "• Specifica TCI — Expert Electronics, MIT\n" +
                              "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", 11, FontWeight.Normal, grey));
-            var ok = new Button { Content = "Chiudi", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+            var result = T("", 11, FontWeight.Normal, grey);
+            var check = new Button { Content = "Controlla aggiornamenti" };
+            var get = new Button { Content = "Scarica", IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
+            var page = new Button { Content = "Pagina del progetto" };
+            page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/HF-Sun-SDR");
+            string? url = null;
+            get.Click += (_, _) => { if (url != null) Open(this, url); };
+            check.Click += async (_, _) =>
+            {
+                result.Text = "Controllo su GitHub…"; check.IsEnabled = false;
+                try
+                {
+                    var u = await HfSunSdr.Update.UpdateCheck.CheckAsync(AppVersion);
+                    if (u == null) result.Text = $"Hai già l'ultima versione ({ver}).";
+                    else { url = u.DownloadUrl; get.IsVisible = true; result.Text = $"È uscita la versione {u.Version.ToString(3)}" + (u.FileName.Length > 0 ? $": {u.FileName}" : ""); }
+                }
+                catch (Exception ex) { result.Text = "GitHub non risponde: " + ex.Message; }
+                check.IsEnabled = true;
+            };
+            var ok = new Button { Content = "Chiudi", IsDefault = true, IsCancel = true };
             ok.Click += (_, _) => Close();
-            p.Children.Add(ok);
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
+            row.Children.AddRange(new Control[] { check, get, page, ok });
+            p.Children.Add(row);
+            p.Children.Add(result);
             Content = p;
         }
     }
@@ -206,7 +236,7 @@ namespace HfSunSdr.App
                 "ADIF in testo: serve una connessione di tipo ADIF_MESSAGE (per esempio sulla porta 2333)");
             var logHost = Add("Indirizzo", new TextBox { Text = s.LogUdpHost });
             var logPort = Add("Porta UDP", Num(s.LogUdpPort, 1, 65535, 1));
-            var logFile = Add("File ADIF", new TextBox { Text = s.LogFile, Watermark = "Documenti › HF-Sun-CW › hfsun-cw.adi" });
+            var logFile = Add("File ADIF", new TextBox { Text = s.LogFile, Watermark = "Documenti › SunKey › sunkey.adi" });
             ToolTip.SetTip(logFile, "Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato");
             ToolTip.SetTip(ptt, "Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (CW_MACROS_DELAY di ExpertSDR3)");
 
@@ -240,6 +270,9 @@ namespace HfSunSdr.App
             var clHost = Add("Indirizzo", new TextBox { Text = s.ClusterHost, Watermark = "127.0.0.1 = Log4OM su questo PC" });
             var clPort = Add("Porta Telnet", Num(s.ClusterPort, 1, 65535, 1));
             ToolTip.SetTip(clHost, "In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo");
+            var qsyClear = Add("Cambio di frequenza", new CheckBox { IsChecked = s.ClearOnQsy, Content = "pulisci lo schermo di decodifica" });
+            ToolTip.SetTip(qsyClear, "Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer");
+            var upd = Add("Aggiornamenti", new CheckBox { IsChecked = s.CheckUpdates, Content = "controlla su GitHub all'avvio" });
             var scp = Add("Database nominativi", new TextBox { Text = s.ScpPath, Watermark = "SCP.DB o MASTER.SCP (vuoto: accanto al programma)" });
             ToolTip.SetTip(scp, "Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti");
 
@@ -278,6 +311,8 @@ namespace HfSunSdr.App
                 s.SpotServerOn = spotOn.IsChecked == true;
                 s.SpotServerPort = (int)(spotPort.Value ?? 7300);
                 s.ClusterOn = clOn.IsChecked == true;
+                s.CheckUpdates = upd.IsChecked == true;
+                s.ClearOnQsy = qsyClear.IsChecked == true;
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);
                 Close(true);

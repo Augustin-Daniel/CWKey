@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>hfsun-cw</AssemblyName>
+    <AssemblyName>sunkey-cli</AssemblyName>
     <RootNamespace>HfSunSdr.Cli</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

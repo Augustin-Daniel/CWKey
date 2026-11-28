@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>HF Sun CW</string>
-  <key>CFBundleDisplayName</key><string>HF Sun CW</string>
-  <key>CFBundleIdentifier</key><string>it.iz0jny.hfsuncw</string>
-  <key>CFBundleExecutable</key><string>HF-Sun-CW</string>
-  <key>CFBundleIconFile</key><string>HF-Sun-CW.icns</string>
+  <key>CFBundleName</key><string>SunKey</string>
+  <key>CFBundleDisplayName</key><string>SunKey</string>
+  <key>CFBundleIdentifier</key><string>it.iz0jny.sunkey</string>
+  <key>CFBundleExecutable</key><string>SunKey</string>
+  <key>CFBundleIconFile</key><string>SunKey.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>@VERSION@</string>
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>

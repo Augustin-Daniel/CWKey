@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=HF Sun CW
+Name=SunKey
 Comment=Decodificatore, skimmer e keyer CW per SunSDR via TCI
-Exec=HF-Sun-CW
-Icon=hf-sun-cw
+Exec=SunKey
+Icon=sunkey
 Categories=HamRadio;AudioVideo;Utility;
 Terminal=false

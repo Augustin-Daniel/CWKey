@@ -1,6 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 
@@ -37,7 +37,7 @@ namespace HfSunSdr.Dsp
         public bool AutoWidth { get; set; } = true;
         /// <summary>DeepCW acceso (se il modello è caricato).</summary>
         public bool UseDeep { get; set; } = true;
-        /// <summary>Banda = WidthFactor × WPM / 1,2 (media mobile di circa 0,4 punti); tarata con «hfsun-cw bench».</summary>
+        /// <summary>Banda = WidthFactor × WPM / 1,2 (media mobile di circa 0,4 punti); tarata con «sunkey-cli bench».</summary>
         public static double WidthFactor = 2.5;
         /// <summary>Banda minima finché la velocità non è agganciata.</summary>
         public static double UnlockedWidth = 70;

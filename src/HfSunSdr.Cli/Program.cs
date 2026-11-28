@@ -1,6 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.Collections.Generic;
@@ -17,21 +17,21 @@ namespace HfSunSdr.Cli
     /// <summary>Strumenti a riga di comando: decodifica di file WAV, generatore di CW, radio simulata, prova di qualità.</summary>
     public static class Program
     {
-        private const string Help = @"hfsun-cw — strumenti del decodificatore CW di HF-Sun-SDR
+        private const string Help = @"sunkey-cli — strumenti del decodificatore CW di SunKey
 
-  hfsun-cw decode <file.wav> [--pitch 600] [--width 100] [--no-track] [--wpm 0]
+  sunkey-cli decode <file.wav> [--pitch 600] [--width 100] [--no-track] [--wpm 0]
       decodifica una registrazione (qualunque frequenza di campionamento, mono o stereo)
 
-  hfsun-cw synth <file.wav> ""TESTO"" [--wpm 20] [--pitch 600] [--snr 10] [--jitter 0] [--rate 8000] [--seed 1]
+  sunkey-cli synth <file.wav> ""TESTO"" [--wpm 20] [--pitch 600] [--snr 10] [--jitter 0] [--rate 8000] [--seed 1]
       genera un file WAV di prova con il CW del testo, con rumore e irregolarità a scelta
 
-  hfsun-cw simulate [--port 40001] [--text ""CQ DE IK0ABC K""] [--wpm 20] [--pitch 620] [--snr 15]
+  sunkey-cli simulate [--port 40001] [--text ""CQ DE IK0ABC K""] [--wpm 20] [--pitch 620] [--snr 15]
       radio finta TCI su questo PC, per provare il programma senza la SunSDR
 
-  hfsun-cw bench
+  sunkey-cli bench
       prova di qualità: errore sui caratteri a varie velocità, rumore e manipolazione a mano
 
-  hfsun-cw bench-skimmer [--rate 192000] [--stations 100] [--seconds 20] [--snr 10]
+  sunkey-cli bench-skimmer [--rate 192000] [--stations 100] [--seconds 20] [--snr 10]
       prova di velocità dello skimmer: stazioni sintetiche su tutta la banda IQ, tempo di calcolo
       rispetto al tempo reale e quante stazioni sono state decodificate";
 

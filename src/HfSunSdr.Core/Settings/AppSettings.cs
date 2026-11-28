@@ -1,7 +1,7 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
 // Macro e variabili derivate da IP-TRX-CTRL (Core/AppSettings.cs), Copyright (C) 2026 Costantino Cerrotta IC8TEM
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.Collections.Generic;
@@ -78,6 +78,10 @@ namespace HfSunSdr.Settings
         public bool ClusterOn { get; set; } = true;
         public string ClusterHost { get; set; } = "127.0.0.1";
         public int ClusterPort { get; set; } = 7373;
+        /// <summary>All'avvio controlla su GitHub se c'è una versione nuova.</summary>
+        public bool CheckUpdates { get; set; } = true;
+        /// <summary>Pulisce lo schermo di decodifica quando il VFO cambia frequenza (spostamenti da 300 Hz in su).</summary>
+        public bool ClearOnQsy { get; set; } = true;
         /// <summary>Split massimo in trasmissione (±Hz).</summary>
         public const int MaxXitHz = 50;
         /// <summary>Log QSO: manda il QSO via UDP al programma di log.</summary>
@@ -89,7 +93,7 @@ namespace HfSunSdr.Settings
         public int LogFormat { get; set; }
         public string LogUdpHost { get; set; } = "127.0.0.1";
         public int LogUdpPort { get; set; } = 2237;
-        /// <summary>Log QSO: file .adi a cui si aggiungono i QSO; vuoto = Documenti\HF-Sun-CW\hfsun-cw.adi.</summary>
+        /// <summary>Log QSO: file .adi a cui si aggiungono i QSO; vuoto = Documenti\SunKey\sunkey.adi.</summary>
         public string LogFile { get; set; } = "";
         public string MyCall { get; set; } = "IZ0JNY";
         public string Call { get; set; } = "";

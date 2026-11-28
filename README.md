@@ -1,4 +1,4 @@
-# HF-Sun-SDR · HF Sun CW
+# HF-Sun-SDR · SunKey
 
 Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**: niente cavi audio, niente schede virtuali. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
 
@@ -16,17 +16,17 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 - **Rapporto linea/punto e peso adattivi** nel decodificatore classico: oltre alla velocità misura a parte punti, linee e pause tra gli elementi, così regge linee da 2:1 a 4:1 (bug, mano, keyer con peso) e il peso del keyer, che allunga i segni e accorcia le pause. In alto compaiono velocità e rapporto (per esempio «24 WPM 2,8:1»). DeepCW si adatta da solo: nelle prove da 2:1 a 4:1 e con peso da −30 % a +40 % sbaglia meno del 3 %.
 - **In ricezione la radio non si tocca**: il pitch si legge da ExpertSDR3 e non si cambia; è il decodificatore che insegue la stazione (±100 Hz attorno al pitch) e si adatta da solo. L'**autocentratura (AFC)**, che invece sposta il VFO A per rimettere il segnale sul pitch, è spenta di base e si accende col tasto AFC. Un clic su una traccia della cascata porta la radio su quel segnale.
 - **Testo subito**: DeepCW mostra in grigio quello che sta sentendo (ultimi 2 s, aggiornato ogni 250 ms) e lo conferma in bianco appena è sicuro.
-- **● Rec**: salva l'ultimo minuto di audio in un WAV (Documenti › HF-Sun-CW), per riprovare un caso difficile con `hfsun-cw deepcw file.wav`.
+- **● Rec**: salva l'ultimo minuto di audio in un WAV (Documenti › SunKey), per riprovare un caso difficile con `sunkey-cli deepcw file.wav`.
 - **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale e apre la decodifica, con in cima il testo che lo skimmer aveva già decodificato su quella frequenza (lo skimmer resta acceso dietro e l'elenco non si perde). **I 48 segnali più forti** (numero regolabile in ⚙) sono decodificati anche con **DeepCW**: ogni segnale viene estratto dal flusso IQ (conversione, CIC e FIR fino a 3200 Hz) e passato alla rete neurale; i calcoli si dividono sui core del PC.
 - **Funzione 599** per i pile-up in split: dove lo skimmer decodifica un 599 o un 5NN mette una **freccia rossa (l'ultimo)** e una **arancione (il penultimo)**, sulla striscia della banda e nell'elenco. Lì il DX sta ascoltando. Clic sinistro sulla striscia: ascolto (VFO A); clic destro: frequenza di trasmissione in split (VFO B, attiva lo split). Con «Spot su ExpertSDR» le frecce compaiono anche sul panorama della radio come spot «599-1» e «599-2».
-- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 16 messaggi tutti modificabili: F1–F8 e un secondo banco con **Maiusc + F1…F8** (tenendo premuto Maiusc i tasti mostrano il secondo banco; Maiusc + clic lo trasmette), variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, riga per scrivere a mano (Invio), **Esc** ferma subito. **Log QSO** (tasto o Ctrl + Invio): il QSO va a **Log4OM** via UDP con lo stesso protocollo di WSJT-X e JTDX (messaggio «Logged ADIF»), quindi basta la connessione UDP in ingresso che si usa già per JTDX (tipo JT_MESSAGE, porta 2237); in ⚙ si può scegliere anche l'ADIF in testo per una connessione ADIF_MESSAGE e si aggiunge anche a `Documenti\HF-Sun-CW\hfsun-cw.adi`, importabile in qualunque log. **✕ Pulisci** (o Ctrl + Canc) svuota lo schermo di decodifica. **XIT** in alto a sinistra, dopo frequenza e modo: split di trasmissione di al massimo ±50 Hz per entrare nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; usa l'XIT di ExpertSDR3 e segue il VFO). **Ritardo PTT → CW** impostabile in ⚙ (30 ms di partenza), per dare tempo ai relè di amplificatore e antenna. I caratteri trasmessi scorrono sotto in arancione, in sincrono con l'aria (`CW_MON`); clic destro sulla riga la cancella.
+- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 16 messaggi tutti modificabili: F1–F8 e un secondo banco con **Maiusc + F1…F8** (tenendo premuto Maiusc i tasti mostrano il secondo banco; Maiusc + clic lo trasmette), variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, riga per scrivere a mano (Invio), **Esc** ferma subito. **Log QSO** (tasto o Ctrl + Invio): il QSO va a **Log4OM** via UDP con lo stesso protocollo di WSJT-X e JTDX (messaggio «Logged ADIF»), quindi basta la connessione UDP in ingresso che si usa già per JTDX (tipo JT_MESSAGE, porta 2237); in ⚙ si può scegliere anche l'ADIF in testo per una connessione ADIF_MESSAGE e si aggiunge anche a `Documenti\SunKey\sunkey.adi`, importabile in qualunque log. **✕ Pulisci** (o Ctrl + Canc) svuota lo schermo di decodifica. **XIT** in alto a sinistra, dopo frequenza e modo: split di trasmissione di al massimo ±50 Hz per entrare nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; usa l'XIT di ExpertSDR3 e segue il VFO). **Ritardo PTT → CW** impostabile in ⚙ (30 ms di partenza), per dare tempo ai relè di amplificatore e antenna. I caratteri trasmessi scorrono sotto in arancione, in sincrono con l'aria (`CW_MON`); clic destro sulla riga la cancella.
 - **Finestra piccola** da mettere sopra ExpertSDR3: sempre in primo piano (📌) e **sfondo trasparente regolabile** (◐: clic per i passi, rotella per regolare fine). Il testo resta pieno, sotto si vedono cascata e segnali di ExpertSDR3.
 - **Nominativi sulla cascata**: quelli decodificati in verde e quelli del **DX cluster** in azzurro (◆), alla loro frequenza; anche sulla striscia di banda dello skimmer. Pulsante **Cluster** sì/no sopra il testo. Il cluster arriva da Log4OM: attiva il suo «Cluster server» interno e scrivi la porta in ⚙ › DX cluster (di partenza `127.0.0.1:7373`); va bene anche un qualunque DX cluster telnet, il login è il tuo nominativo. Il nominativo scritto a mano va anche nella casella di **Log4OM** (messaggio «Status» di WSJT-X, sulla stessa connessione UDP del Log QSO).
 - **Spot ai programmi di log**: server Telnet su `localhost:7300` in formato DX cluster («DX de IZ0JNY-#: …»), per N1MM+, Log4OM, DXLab e simili. Idea presa da SDC di UT4LW.
 
 ## Velocità
 
-Misure con `hfsun-cw bench-skimmer` su un core di un Xeon a 2,1 GHz (stazioni sintetiche con rumore, 14–44 WPM):
+Misure con `sunkey-cli bench-skimmer` su un core di un Xeon a 2,1 GHz (stazioni sintetiche con rumore, 14–44 WPM):
 
 | Banda IQ | Stazioni | SNR (500 Hz) | Decodificate | CPU |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Con DeepCW (`--deep 48`, 20 s di segnale, SNR 3 dB): a 96 kHz 40 stazioni su 40 
 
 Il motore (cartella `src/HfSunSdr.Core`) è separato dall'interfaccia, senza allocazioni nel ciclo dell'audio: se un giorno servisse, si può riscrivere in C++ o Rust senza toccare il resto.
 
-Qualità del decodificatore singolo, `hfsun-cw bench-hard` (25 WPM, manipolazione a mano, errore sui caratteri, SNR in 500 Hz):
+Qualità del decodificatore singolo, `sunkey-cli bench-hard` (25 WPM, manipolazione a mano, errore sui caratteri, SNR in 500 Hz):
 
 | Segnale | Classico | DeepCW |
 |---|---|---|
@@ -55,42 +55,43 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
 
-- **Windows 10/11 (64 bit)**: `HF-Sun-CW.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
-- **Linux (x86_64)**: `HF-Sun-CW-x86_64.AppImage`. Rendilo eseguibile (`chmod +x HF-Sun-CW-x86_64.AppImage`) e avvialo con un doppio clic.
-- **macOS**: `HF-Sun-CW-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `HF-Sun-CW-macOS-Intel.zip`. Scompatta e trascina «HF Sun CW» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/HF Sun CW.app"`.
+- **Windows 10/11 (64 bit)**: `SunKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
+- **Linux (x86_64)**: `SunKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x SunKey-x86_64.AppImage`) e avvialo con un doppio clic.
+- **macOS**: `SunKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `SunKey-macOS-Intel.zip`. Scompatta e trascina «SunKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/SunKey.app"`.
 
 ExpertSDR3 gira solo su Windows: su Linux e macOS si indica in ⚙ l'indirizzo del PC Windows con la radio (TCI in rete).
 
 ## Come si usa
 
 1. In ExpertSDR3 attiva il server TCI (Opzioni › TCI, porta di solito **40001**).
-2. Avvia **HF-Sun-CW.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
+2. Avvia **SunKey.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
 3. Metti la radio in CW. **Decodifica**: il testo del segnale sul pitch. **Skimmer**: tutta la banda. **Macro**: i tuoi messaggi.
 4. In ⚙ imposta il tuo nominativo e la larghezza di banda dello skimmer. Il pitch lo prende dalla radio; se non lo riconosce, impostalo uguale a quello di ExpertSDR3.
-5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a HF-Sun-CW.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
+5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a SunKey.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
 
 6. **Doppio clic su un nominativo** nel testo decodificato: se il prefisso è in `cty.dat` (lo stesso di N1MM+, Log4OM e WSJT-X, una copia è dentro il programma) va nella casella del nominativo e in Log4OM; se non è un nominativo valido viene scartato con un avviso in rosso in alto. Un `cty.dat` più recente accanto al programma ha la precedenza.
-7. **©** in alto: autori e licenza.
+7. **Cambio di frequenza**: girando la manopola o cambiando banda (da 300 Hz in su, a manopola ferma) lo schermo di decodifica si pulisce; se vai su un segnale che lo skimmer stava già seguendo riparte dal testo dello skimmer. Si spegne in ⚙.
+8. **©** in alto: autori, licenza e «Controlla aggiornamenti». All'avvio SunKey guarda da solo su GitHub se c'è una versione nuova e mostra un tasto verde **⬆** che scarica il file per il tuo sistema (si spegne in ⚙ › Aggiornamenti).
 
-Per provare senza radio: `hfsun-cw simulate` fa da ExpertSDR3 finto su `127.0.0.1:40001`, con audio e flusso IQ pieni di stazioni CW.
+Per provare senza radio: `sunkey-cli simulate` fa da ExpertSDR3 finto su `127.0.0.1:40001`, con audio e flusso IQ pieni di stazioni CW.
 
 ## Strumenti a riga di comando
 
 ```
-hfsun-cw decode registrazione.wav [--pitch 600]        decodifica un file WAV
-hfsun-cw synth prova.wav "CQ DE IZ0JNY K" --wpm 25 --snr 6 --jitter 0.1
-hfsun-cw simulate [--port 40001]                      radio finta TCI
-hfsun-cw deepcw registrazione.wav [--pitch 600]        decodifica un file WAV con DeepCW
-hfsun-cw bench                                        qualità del decodificatore classico
-hfsun-cw bench-hard                                   classico e DeepCW su segnali difficili
-hfsun-cw scp SCP.DB IZ0JNY K3LE                       prova il database dei nominativi
-hfsun-cw bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
+sunkey-cli decode registrazione.wav [--pitch 600]        decodifica un file WAV
+sunkey-cli synth prova.wav "CQ DE IZ0JNY K" --wpm 25 --snr 6 --jitter 0.1
+sunkey-cli simulate [--port 40001]                      radio finta TCI
+sunkey-cli deepcw registrazione.wav [--pitch 600]        decodifica un file WAV con DeepCW
+sunkey-cli bench                                        qualità del decodificatore classico
+sunkey-cli bench-hard                                   classico e DeepCW su segnali difficili
+sunkey-cli scp SCP.DB IZ0JNY K3LE                       prova il database dei nominativi
+sunkey-cli bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
 ```
 
 ## Compilare
 
 ```
-dotnet test                                                   # 91 test, anche con la radio simulata
+dotnet test                                                   # 99 test, anche con la radio simulata
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 
@@ -106,4 +107,4 @@ La compilazione automatica su GitHub (Actions) prepara a ogni modifica l'eseguib
 
 Sviluppato da **IZ0JNY**, con **IC8TEM** (Costantino Cerrotta) come co-sviluppatore.
 
-GNU Affero General Public License v3.0 o successiva (file `LICENSE`), come IP-TRX-CTRL da cui deriva. Copyright (C) 2026 IZ0JNY; parti Copyright (C) 2026 Costantino Cerrotta IC8TEM. Uso radioamatoriale, senza alcuna garanzia.
+GNU General Public License v3.0 o successiva (file `LICENSE`). Copyright (C) 2026 IZ0JNY; parti Copyright (C) 2026 Costantino Cerrotta IC8TEM. Uso radioamatoriale, senza alcuna garanzia.

@@ -1,6 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ namespace HfSunSdr.Morse
     /// <summary>
     /// Elenco dei prefissi DXCC nel formato cty.dat di AD1C (country-files.com), lo stesso di N1MM+, Log4OM,
     /// WSJT-X e JTDX. Una copia è dentro il programma; un cty.dat accanto all'eseguibile o in
-    /// Documenti › HF-Sun-CW ha la precedenza (così si aggiorna senza ricompilare).
+    /// Documenti › SunKey ha la precedenza (così si aggiorna senza ricompilare).
     /// </summary>
     public sealed class CtyDat
     {
@@ -145,12 +145,12 @@ namespace HfSunSdr.Morse
         }
 
         /// <summary>
-        /// Carica cty.dat: il percorso indicato, accanto al programma, in Documenti › HF-Sun-CW, altrimenti la copia interna.
+        /// Carica cty.dat: il percorso indicato, accanto al programma, in Documenti › SunKey, altrimenti la copia interna.
         /// </summary>
         public static CtyDat Load(string? path = null)
         {
-            string docs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HF-Sun-CW");
-            foreach (var p in new[] { path ?? "", Path.Combine(AppContext.BaseDirectory, "cty.dat"), Path.Combine(docs, "cty.dat") })
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            foreach (var p in new[] { path ?? "", Path.Combine(AppContext.BaseDirectory, "cty.dat"), Path.Combine(docs, "SunKey", "cty.dat"), Path.Combine(docs, "HF-Sun-CW", "cty.dat") })
             {
                 if (p.Length == 0 || !File.Exists(p)) continue;
                 try { using var r = new StreamReader(p, Encoding.Latin1); var c = Parse(r, p); if (c.EntityCount > 100) return c; }

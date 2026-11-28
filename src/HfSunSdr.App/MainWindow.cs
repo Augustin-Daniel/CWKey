@@ -1,6 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.Collections.Generic;
@@ -95,7 +95,7 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
-            Title = "HF Sun CW";
+            Title = "SunKey";
             Width = s.WinW; Height = s.WinH;
             MinWidth = 400; MinHeight = 300;
             FontSize = 12;
@@ -126,8 +126,11 @@ namespace HfSunSdr.App
             _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
             _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
             var credits = new Button { Content = "©", Padding = new Thickness(6, 1), FontSize = 12 };
-            ToolTip.SetTip(credits, "Credits: autori e licenza");
+            ToolTip.SetTip(credits, "Credits: autori, licenza e controllo degli aggiornamenti");
             credits.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
+            // versione nuova su GitHub: tasto verde che porta al file da scaricare
+            _update = new Button { IsVisible = false, Padding = new Thickness(6, 1), FontSize = 11, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
+            _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.DownloadUrl); };
             var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
             ToolTip.SetTip(gear, "Impostazioni");
             gear.Click += async (_, _) =>
@@ -165,7 +168,7 @@ namespace HfSunSdr.App
             };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
+            right.Children.AddRange(new Control[] { _update, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
@@ -210,7 +213,7 @@ namespace HfSunSdr.App
                     // un clic su una traccia: la radio si sposta e il segnale cade sul pitch
                     double off = hz - _engine.Receiver.PitchHz;
                     _engine.Receiver.SetPitch(_engine.Receiver.PitchHz);
-                    await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
+                    SelfQsy(); await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
                     _afcHold = DateTime.UtcNow.AddSeconds(2);
                     return;
                 }
@@ -231,7 +234,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_cluster, "Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙");
             _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
             var rec = new Button { Content = "● Rec", Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = Brushes.IndianRed };
-            ToolTip.SetTip(rec, "Salva l'ultimo minuto di audio in un file WAV (Documenti › HF-Sun-CW): mandalo se qualcosa non decodifica bene");
+            ToolTip.SetTip(rec, "Salva l'ultimo minuto di audio in un file WAV (Documenti › SunKey): mandalo se qualcosa non decodifica bene");
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
@@ -383,6 +386,7 @@ namespace HfSunSdr.App
             _engine.StartCluster();
             _engine.LoadCalls();
             _engine.LoadCty();
+            if (_s.CheckUpdates) DispatcherTimer.RunOnce(() => CheckForUpdate(), TimeSpan.FromSeconds(4));
             if (_s.SkimmerOn) ShowTab(1);
             Closing += (_, _) =>
             {
@@ -433,20 +437,30 @@ namespace HfSunSdr.App
             if (!string.IsNullOrEmpty(r.Call)) _call!.Text = r.Call;
             // nella decodifica: prima il testo che lo skimmer aveva già decodificato su quella frequenza,
             // poi continua la decodifica dal vivo (lo skimmer resta acceso dietro, l'elenco non si perde)
-            string head = $"[{Qrg(r.FrequencyHz)}{(string.IsNullOrEmpty(r.Call) ? "" : " " + r.Call)} dallo skimmer]";
-            if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
-            _rxText.Append(head).Append(' ').Append(r.FullText.Trim()).Append('\n');
-            _rxFinal.Text = _rxText.ToString();
-            _rxPending.Text = "";
-            _wf.ClearChars();
+            // con il cambio di frequenza lo schermo si pulisce (se l'opzione è accesa) e riparte dal testo dello skimmer
+            if (_s.ClearOnQsy && Math.Abs((_engine.Tci?.FreqA ?? 0) - r.FrequencyHz) >= QsyMinHz) ClearDecode();
+            CopyFromSkimmer(r.FrequencyHz, r.Call, r.FullText);
             ShowTab(0, keepSkimmer: true);
             _rxScroll.ScrollToEnd();
             if (_engine.Tci != null)
             {
                 _afcHold = DateTime.UtcNow.AddSeconds(2);
+                SelfQsy();
                 await _engine.Tci.SetFreqAAsync(r.FrequencyHz);
             }
             }
+
+        /// <summary>Aggiunge allo schermo di decodifica il testo che lo skimmer aveva già decodificato su quella frequenza.</summary>
+        private void CopyFromSkimmer(long hz, string? call, string text)
+        {
+            string head = $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} dallo skimmer]";
+            if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
+            _rxText.Append(head).Append(' ').Append(text.Trim()).Append('\n');
+            _rxFinal.Text = _rxText.ToString();
+            _rxPending.Text = "";
+            _wf.ClearChars();
+            _rxScroll.ScrollToEnd();
+        }
 
         private void ShowTab(int tab, bool keepSkimmer = false)
         {
@@ -594,7 +608,7 @@ namespace HfSunSdr.App
             if (!await new QsoWindow(q).ShowDialog<bool>(this)) return;
             string rec = HfSunSdr.Logging.Adif.Record(q);
             string file = string.IsNullOrWhiteSpace(_s.LogFile)
-                ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HF-Sun-CW", "hfsun-cw.adi")
+                ? DefaultLogFile()
                 : _s.LogFile;
             var parts = new List<string>();
             try { HfSunSdr.Logging.Adif.AppendToFile(rec, file); parts.Add("file"); }
@@ -654,6 +668,47 @@ namespace HfSunSdr.App
             _flashError = error;
         }
 
+        /// <summary>Documenti › SunKey › sunkey.adi; il log delle versioni con il vecchio nome continua dov'era.</summary>
+        private static string DefaultLogFile()
+        {
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string now = System.IO.Path.Combine(docs, "SunKey", "sunkey.adi"), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
+            return !System.IO.File.Exists(now) && System.IO.File.Exists(old) ? old : now;
+        }
+
+        // pulizia dello schermo quando si cambia frequenza (non per i piccoli ritocchi e non per i nostri spostamenti)
+        private long _qsyBase, _qsyPending;
+        private DateTime _qsyAt, _selfQsyUntil;
+        private const long QsyMinHz = 300;
+        private void SelfQsy() => _selfQsyUntil = DateTime.UtcNow.AddSeconds(2);
+
+        private void WatchQsy()
+        {
+            var t = _engine.Tci;
+            long f = t?.Ready == true ? t.FreqA : 0;
+            if (f <= 0) return;
+            var now = DateTime.UtcNow;
+            if (_qsyBase == 0 || now < _selfQsyUntil) { _qsyBase = f; _qsyPending = 0; return; }
+            if (Math.Abs(f - _qsyBase) < QsyMinHz) { _qsyPending = 0; return; }
+            // si aspetta che la manopola si fermi (0,8 s sulla stessa frequenza)
+            if (f != _qsyPending) { _qsyPending = f; _qsyAt = now.AddMilliseconds(800); return; }
+            if (now < _qsyAt) return;
+            if (_s.ClearOnQsy)
+            {
+                if (_rxText.Length > 0) ClearDecode();
+                // un segnale che lo skimmer stava già seguendo: si riparte dal suo testo
+                var ch = _engine.SkimmerOn ? _engine.Skimmer?.Channels.Where(c => Math.Abs(c.FrequencyHz - f) <= 60 && c.CharCount >= 3)
+                    .OrderBy(c => Math.Abs(c.FrequencyHz - f)).FirstOrDefault() : null;
+                if (ch != null)
+                {
+                    string text = ch.Text.Trim();
+                    CopyFromSkimmer(ch.FrequencyHz, Callsign.Find(text, _engine.Calls), text);
+                }
+                Log($"Nuova frequenza {Qrg(f)}: schermo pulito" + (ch != null ? ", testo dallo skimmer" : ""));
+            }
+            _qsyBase = f; _qsyPending = 0;
+        }
+
         private void UpdateXitLabel() => _xit.Content = $"XIT {_s.XitHz:+0;-0;0}";
 
         /// <summary>Manda lo split (XIT) alla radio con lo spostamento attuale.</summary>
@@ -702,6 +757,7 @@ namespace HfSunSdr.App
             if (_ticks % 25 == 0) AutoPitch();
             if (_ticks % 10 == 0) AutoCenter();
             if (_ticks % 5 == 0) SendLogStatus();
+            if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
@@ -745,6 +801,25 @@ namespace HfSunSdr.App
         private bool _flashError;
         private readonly ToggleButton _afc;
         private readonly ToggleButton _cluster;
+        private readonly Button _update;
+        private HfSunSdr.Update.UpdateInfo? _updateInfo;
+
+        /// <summary>Controllo degli aggiornamenti su GitHub (in silenzio se la rete non risponde).</summary>
+        private async void CheckForUpdate()
+        {
+            try
+            {
+                var u = await HfSunSdr.Update.UpdateCheck.CheckAsync(CreditsWindow.AppVersion);
+                if (u == null) return;
+                _updateInfo = u;
+                _update.Content = $"⬆ {u.Version.ToString(3)}";
+                ToolTip.SetTip(_update, $"È uscito SunKey {u.Version.ToString(3)}: clic per scaricarlo ({(u.FileName.Length > 0 ? u.FileName : "pagina della release")})");
+                _update.IsVisible = true;
+                Flash($"Nuova versione SunKey {u.Version.ToString(3)}: clic su ⬆ in alto", 8);
+                Log($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}");
+            }
+            catch (Exception ex) { Log("Controllo aggiornamenti non riuscito: " + ex.Message); }
+        }
         private static readonly IBrush ClusterTextBrush = new SolidColorBrush(Color.FromRgb(90, 210, 255));
         private double _afcLast = double.NaN;
         private int _afcSame;
@@ -766,7 +841,7 @@ namespace HfSunSdr.App
             _afcSame = 0; _afcLast = double.NaN;
             _afcHold = DateTime.UtcNow.AddSeconds(1.5);
             rx.SetPitch(rx.PitchHz);   // il decodificatore torna sul pitch: il segnale ci arriva con la radio
-            await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
+            SelfQsy(); await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
         }
 
         private void SaveRecording()
@@ -775,13 +850,13 @@ namespace HfSunSdr.App
             {
                 var a = _engine.Receiver.LastAudio(60);
                 if (a.Length < 8000) { Log("Niente da registrare: manca l'audio della radio"); return; }
-                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HF-Sun-CW");
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
                 System.IO.Directory.CreateDirectory(dir);
                 long qrg = _engine.Tci?.FreqA ?? 0;
                 string path = System.IO.Path.Combine(dir, $"rx-{DateTime.Now:yyyyMMdd-HHmmss}-{qrg / 1000.0:0.00}kHz-pitch{_engine.Receiver.PitchHz:0}.wav".Replace(',', '.'));
                 HfSunSdr.Dsp.WavFile.WriteMono16(path, a, HfSunSdr.Dsp.CwReceiver.Rate);
                 Log($"Registrato: {path}");
-                _flash = "Salvato in Documenti › HF-Sun-CW: " + System.IO.Path.GetFileName(path);
+                _flash = "Salvato in Documenti › SunKey: " + System.IO.Path.GetFileName(path);
                 _flashUntil = DateTime.UtcNow.AddSeconds(8);
                 _status.Text = _flash;
             }

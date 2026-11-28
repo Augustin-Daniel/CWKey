@@ -1,6 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.IO;
@@ -19,7 +19,7 @@ namespace HfSunSdr.Logging
     {
         public const uint Magic = 0xADBCCBDA;
         public const uint Schema = 2;
-        public const string Id = "HF-Sun-CW";
+        public const string Id = "SunKey";
 
         public enum Type : uint { Heartbeat = 0, Status = 1, QsoLogged = 5, LoggedAdif = 12 }
 
@@ -86,7 +86,7 @@ namespace HfSunSdr.Logging
             w.U8(0);                    // operazione speciale: nessuna
             w.U32(uint.MaxValue);       // tolleranza di frequenza: non indicata
             w.U32(uint.MaxValue);       // periodo T/R: non indicato
-            w.Utf8("HF-Sun-CW");        // nome della configurazione
+            w.Utf8("SunKey");        // nome della configurazione
             w.Utf8("");                 // messaggio in trasmissione
             return w.Ms.ToArray();
         }
@@ -106,7 +106,7 @@ namespace HfSunSdr.Logging
         {
             var w = new Writer();
             w.Header(Type.LoggedAdif);
-            w.Utf8("\n<adif_ver:5>3.1.0\n<programid:9>HF-Sun-CW\n<EOH>\n" + Adif.Record(q));
+            w.Utf8("\n<adif_ver:5>3.1.0\n<programid:6>SunKey\n<EOH>\n" + Adif.Record(q));
             return w.Ms.ToArray();
         }
 

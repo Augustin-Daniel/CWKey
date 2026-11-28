@@ -39,14 +39,14 @@ jobs:
           Copy-Item THIRD-PARTY-NOTICES.txt publish/
           Remove-Item publish/*.pdb -ErrorAction SilentlyContinue
           Remove-Item publish/*.lib -ErrorAction SilentlyContinue
-          Compress-Archive -Path publish/* -DestinationPath HF-Sun-CW-win-x64.zip
-          Copy-Item publish/HF-Sun-CW.exe HF-Sun-CW.exe
+          Compress-Archive -Path publish/* -DestinationPath SunKey-win-x64.zip
+          Copy-Item publish/SunKey.exe SunKey.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: HF-Sun-CW-win-x64
+          name: SunKey-win-x64
           path: |
-            HF-Sun-CW-win-x64.zip
-            HF-Sun-CW.exe
+            SunKey-win-x64.zip
+            SunKey.exe
 
   linux:
     runs-on: ubuntu-22.04
@@ -68,12 +68,12 @@ jobs:
           cp LICENSE publish/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt publish/
           curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x appimagetool
-          sh packaging/linux/build-appimage.sh "$PWD/publish" "$PWD/appimagetool" "$PWD/HF-Sun-CW-x86_64.AppImage"
-          ls -la HF-Sun-CW-x86_64.AppImage
+          sh packaging/linux/build-appimage.sh "$PWD/publish" "$PWD/appimagetool" "$PWD/SunKey-x86_64.AppImage"
+          ls -la SunKey-x86_64.AppImage
       - uses: actions/upload-artifact@v4
         with:
-          name: HF-Sun-CW-linux
-          path: HF-Sun-CW-x86_64.AppImage
+          name: SunKey-linux
+          path: SunKey-x86_64.AppImage
 
   macos:
     runs-on: macos-14
@@ -96,13 +96,13 @@ jobs:
             rm -f pub-$a/*.pdb
             cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
           done
-          sh packaging/macos/build-app.sh "$PWD/pub-arm64" "$VER" "$PWD/HF-Sun-CW-macOS-AppleSilicon.zip"
-          sh packaging/macos/build-app.sh "$PWD/pub-x64" "$VER" "$PWD/HF-Sun-CW-macOS-Intel.zip"
+          sh packaging/macos/build-app.sh "$PWD/pub-arm64" "$VER" "$PWD/SunKey-macOS-AppleSilicon.zip"
+          sh packaging/macos/build-app.sh "$PWD/pub-x64" "$VER" "$PWD/SunKey-macOS-Intel.zip"
           ls -la *.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: HF-Sun-CW-macos
-          path: HF-Sun-CW-macOS-*.zip
+          name: SunKey-macos
+          path: SunKey-macOS-*.zip
 
   # release scaricabile da GitHub, aggiornata a ogni modifica del ramo di sviluppo e di main
   release:
@@ -119,15 +119,15 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.3
+          tag_name: v0.4.0
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.3.3
+          name: SunKey 0.4.0
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
           files: |
-            dist/HF-Sun-CW.exe
-            dist/HF-Sun-CW-win-x64.zip
-            dist/HF-Sun-CW-x86_64.AppImage
-            dist/HF-Sun-CW-macOS-AppleSilicon.zip
-            dist/HF-Sun-CW-macOS-Intel.zip
+            dist/SunKey.exe
+            dist/SunKey-win-x64.zip
+            dist/SunKey-x86_64.AppImage
+            dist/SunKey-macOS-AppleSilicon.zip
+            dist/SunKey-macOS-Intel.zip

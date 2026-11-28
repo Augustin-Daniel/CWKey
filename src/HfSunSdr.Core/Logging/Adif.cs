@@ -1,6 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.Globalization;
@@ -95,7 +95,7 @@ namespace HfSunSdr.Logging
             return sb.ToString();
         }
 
-        public const string Header = "HF Sun CW log\n<ADIF_VER:5>3.1.4 <PROGRAMID:9>HF-Sun-CW <EOH>\n";
+        public const string Header = "SunKey log\n<ADIF_VER:5>3.1.4 <PROGRAMID:6>SunKey <EOH>\n";
 
         /// <summary>Manda il record via UDP (un datagramma per QSO).</summary>
         public static async Task SendUdpAsync(string record, string host, int port)

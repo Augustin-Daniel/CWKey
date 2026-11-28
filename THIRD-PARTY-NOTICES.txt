@@ -1,9 +1,9 @@
-HF-Sun-SDR — componenti e codice di terzi
+SunKey (HF-Sun-SDR) — componenti e codice di terzi
 
 1. IP-TRX-CTRL
    https://github.com/ic8tem/IP-TRX-CTRL
    Copyright (C) 2026 Costantino Cerrotta IC8TEM
-   Licenza: GNU Affero General Public License v3.0 o successiva
+   IC8TEM è co-sviluppatore di SunKey; le parti riprese sono distribuite qui sotto GNU GPL v3.0 o successiva.
    Parti riprese e adattate: collegamento TCI (Rig/TciLink.cs), decodificatore CW e spettro
    (Audio/Cw.cs), cambio di frequenza di campionamento (Audio/TciAudio.cs), tavolozza della cascata
    (UI/Waterfall.cs), macro CW e variabili (Core/AppSettings.cs, UI/KeyerWindows.cs).
@@ -30,4 +30,4 @@ HF-Sun-SDR — componenti e codice di terzi
 
 8. cty.dat (prefissi DXCC) — Jim Reisert AD1C, https://www.country-files.com
    Lo stesso file usato da N1MM+, Log4OM, WSJT-X e JTDX; una copia è dentro il programma (data/cty.dat) per
-   controllare i nominativi. Un cty.dat più recente accanto al programma o in Documenti › HF-Sun-CW ha la precedenza.
+   controllare i nominativi. Un cty.dat più recente accanto al programma o in Documenti › SunKey ha la precedenza.
