@@ -86,7 +86,19 @@ namespace HfSunSdr.Settings
             new() { Name = "Rapporto", Text = "{CALL} DE {MYCALL} TNX FER CALL UR RST {RST} {RST} = OP {NAME} = HW? {CALL} DE {MYCALL} K" },
             new() { Name = "AGN?", Text = "AGN?" },
             new() { Name = "QRZ?", Text = "QRZ? DE {MYCALL} K" },
+            // secondo banco, Maiusc + F1…F8
+            new() { Name = "TEST", Text = "TEST {MYCALL} {MYCALL}" },
+            new() { Name = "Scambio", Text = "{CALL} 5NN {NR}" },
+            new() { Name = "TU", Text = "TU" },
+            new() { Name = "R", Text = "R" },
+            new() { Name = "NR?", Text = "NR?" },
+            new() { Name = "CALL?", Text = "CL?" },
+            new() { Name = "QRL?", Text = "QRL?" },
+            new() { Name = "Nome/QTH", Text = "{CALL} DE {MYCALL} = NAME {NAME} = HW? {CALL} DE {MYCALL} KN" },
         };
+
+        /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>
+        public const int MacroCount = 16;
 
         /// <summary>Sostituisce {MYCALL}, {CALL}, {RST}, {NR} (tre cifre) e {NAME}.</summary>
         public string Expand(string text)
@@ -110,17 +122,23 @@ namespace HfSunSdr.Settings
             }
         }
 
-        private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+        // WinX e WinY valgono NaN finché la finestra non è stata chiusa una volta: senza i letterali NaN
+        // il salvataggio fallirebbe (in silenzio) fino alla prima chiusura
+        private static readonly JsonSerializerOptions Json = new()
+        {
+            WriteIndented = true,
+            NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+        };
 
         public static AppSettings Load(string? path = null)
         {
             path ??= Path.Combine(Folder, "settings.json");
             AppSettings s;
-            try { s = File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new() : new(); }
+            try { s = File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Json) ?? new() : new(); }
             catch { s = new(); }
             var def = DefaultMacros();
-            while (s.Macros.Count < 8) s.Macros.Add(def[s.Macros.Count]);
-            if (s.Macros.Count > 8) s.Macros.RemoveRange(8, s.Macros.Count - 8);
+            while (s.Macros.Count < MacroCount) s.Macros.Add(def[s.Macros.Count]);
+            if (s.Macros.Count > MacroCount) s.Macros.RemoveRange(MacroCount, s.Macros.Count - MacroCount);
             if (s.SettingsVersion < 2)
             {
                 // 0.2: con DeepCW lo skimmer trova e decodifica segnali più deboli (soglia da 8 a 5 dB)

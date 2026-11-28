@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.4-beta
+          tag_name: v0.2.5-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.4 beta
+          name: HF Sun CW 0.2.5 beta
           prerelease: true
           make_latest: false
           body: |
@@ -74,6 +74,8 @@ jobs:
             0.2.4: cursore ☀ (o Maiusc + rotella) che toglie il bianco ai segnali forti nella cascata; zoom dell interfaccia per gli schermi grandi
             (Ctrl + «+» / «−» / 0, o in ⚙; automatico sui monitor molto larghi) e cascata allargabile trascinando il bordo;
             il decodificatore classico adatta da solo il rapporto linea/punto (da 2:1 a 4:1) e il peso del keyer.
+            0.2.5: doppio clic su un segnale dello skimmer: la radio va lì, si passa alla decodifica e il testo già decodificato
+            dallo skimmer compare in cima (lo skimmer resta acceso dietro); secondo banco di 8 macro con Maiusc + F1…F8.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |

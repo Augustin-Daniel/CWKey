@@ -38,6 +38,8 @@ namespace HfSunSdr.App
         public string Call { get => _call; set => Set(ref _call, value, nameof(Call)); }
         public string Wpm { get => _wpm; set => Set(ref _wpm, value, nameof(Wpm)); }
         public string Text { get => _text; set => Set(ref _text, value, nameof(Text)); }
+        /// <summary>Tutto il testo decodificato dallo skimmer per questo segnale (si riporta nella decodifica).</summary>
+        public string FullText { get; set; } = "";
         public event PropertyChangedEventHandler? PropertyChanged;
         private void Set(ref string f, string v, string n)
         {
@@ -72,6 +74,7 @@ namespace HfSunSdr.App
         private readonly BandStrip _strip = new() { Height = 64 };
         private readonly List<(long hz, string call, DateTime utc)> _reports = new();
         private readonly Button[] _macroButtons = new Button[8];
+        private bool _shiftBank;
         private readonly ObservableCollection<SkimmerRow> _rows = new();
         private readonly Dictionary<int, SkimmerRow> _rowById = new();
         private readonly Dictionary<int, string> _spotted = new();
@@ -223,15 +226,8 @@ namespace HfSunSdr.App
                 g.Children.Add(Cell("Text", 4, Brushes.White));
                 return g;
             });
-            list.DoubleTapped += async (_, _) =>
-            {
-                if (list.SelectedItem is SkimmerRow r && _engine.Tci != null && r.FrequencyHz > 0)
-                {
-                    await _engine.Tci.SetFreqAAsync(r.FrequencyHz);
-                    if (!string.IsNullOrEmpty(r.Call)) _call!.Text = r.Call;
-                }
-            };
-            ToolTip.SetTip(list, "Doppio clic: la radio va sul segnale");
+            list.DoubleTapped += (_, _) => { if (list.SelectedItem is SkimmerRow r) OpenFromSkimmer(r); };
+            ToolTip.SetTip(list, "Doppio clic: la radio va sul segnale e si passa alla decodifica, con il testo che lo skimmer aveva già decodificato");
             _spots = new ToggleButton { Content = "Spot su ExpertSDR", IsChecked = s.SkimmerSpots, FontSize = 10, Padding = new Thickness(6, 1) };
             _spots.Click += (_, _) => _s.SkimmerSpots = _spots.IsChecked == true;
             var skimInfo = new TextBlock { Name = "skimInfo", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
@@ -262,7 +258,8 @@ namespace HfSunSdr.App
             {
                 int idx = i;
                 var b = new Button { Padding = new Thickness(4, 1), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Left };
-                b.Click += (_, _) => SendMacro(idx);
+                b.Click += (_, _) => SendMacro(_shiftBank ? idx + 8 : idx);
+                b.AddHandler(PointerPressedEvent, (_, e) => SetShiftBank((e.KeyModifiers & KeyModifiers.Shift) != 0), Avalonia.Interactivity.RoutingStrategies.Tunnel);
                 _macroButtons[i] = b;
                 macros.Children.Add(b);
             }
@@ -312,6 +309,8 @@ namespace HfSunSdr.App
             RefreshMacros();
             KeyDown += OnKey;
             AddHandler(KeyDownEvent, OnKeyTunnel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            AddHandler(KeyUpEvent, (_, e) => { if (e.Key is Key.LeftShift or Key.RightShift) SetShiftBank(false); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            Deactivated += (_, _) => SetShiftBank(false);
 
             var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (_, _) => Tick());
             timer.Start();
@@ -358,7 +357,32 @@ namespace HfSunSdr.App
             return t;
         }
 
-        private void ShowTab(int tab)
+        /// <summary>
+        /// Doppio clic su un segnale dello skimmer: la radio va lì, si passa alla decodifica e nel testo compare
+        /// prima quello che lo skimmer aveva già decodificato su quella frequenza.
+        /// </summary>
+        internal async void OpenFromSkimmer(SkimmerRow r)
+        {
+            if (r.FrequencyHz <= 0) return;
+            if (!string.IsNullOrEmpty(r.Call)) _call!.Text = r.Call;
+            // nella decodifica: prima il testo che lo skimmer aveva già decodificato su quella frequenza,
+            // poi continua la decodifica dal vivo (lo skimmer resta acceso dietro, l'elenco non si perde)
+            string head = $"[{Qrg(r.FrequencyHz)}{(string.IsNullOrEmpty(r.Call) ? "" : " " + r.Call)} dallo skimmer]";
+            if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
+            _rxText.Append(head).Append(' ').Append(r.FullText.Trim()).Append('\n');
+            _rxFinal.Text = _rxText.ToString();
+            _rxPending.Text = "";
+            _wf.ClearChars();
+            ShowTab(0, keepSkimmer: true);
+            _rxScroll.ScrollToEnd();
+            if (_engine.Tci != null)
+            {
+                _afcHold = DateTime.UtcNow.AddSeconds(2);
+                await _engine.Tci.SetFreqAAsync(r.FrequencyHz);
+            }
+            }
+
+        private void ShowTab(int tab, bool keepSkimmer = false)
         {
             _tabDecode.IsChecked = tab == 0;
             _tabSkim.IsChecked = tab == 1;
@@ -367,7 +391,8 @@ namespace HfSunSdr.App
             _skimPanel.IsVisible = tab == 1;
             _macroPanel.IsVisible = tab == 2;
             // lo skimmer resta acceso anche nella scheda delle macro; si spegne tornando alla decodifica
-            if (tab != 2)
+            if (keepSkimmer && _engine.SkimmerOn) _s.SkimmerOn = false;   // all'avvio si riparte dalla decodifica
+            else if (tab != 2)
             {
                 bool skim = tab == 1;
                 _s.SkimmerOn = skim;
@@ -398,18 +423,31 @@ namespace HfSunSdr.App
 
         private void RefreshMacros()
         {
+            // tenendo premuto Maiusc i tasti mostrano il secondo banco (Maiusc + F1…F8)
             for (int i = 0; i < 8; i++)
             {
-                var m = _s.Macros[i];
-                _macroButtons[i].Content = $"F{i + 1} {m.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase)}";
-                ToolTip.SetTip(_macroButtons[i], string.IsNullOrWhiteSpace(m.Text) ? "(vuota)" : m.Text);
+                var m = _s.Macros[_shiftBank ? i + 8 : i];
+                var other = _s.Macros[_shiftBank ? i : i + 8];
+                string Label(CwMacro x) => x.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase);
+                _macroButtons[i].Content = $"{(_shiftBank ? "⇧" : "")}F{i + 1} {Label(m)}";
+                _macroButtons[i].Foreground = _shiftBank ? Brushes.LightSkyBlue : Brushes.White;
+                ToolTip.SetTip(_macroButtons[i], (string.IsNullOrWhiteSpace(m.Text) ? "(vuota)" : m.Text) +
+                    $"\n{(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? "(vuota)" : other.Text)}");
             }
+        }
+
+        private void SetShiftBank(bool on)
+        {
+            if (_shiftBank == on) return;
+            _shiftBank = on;
+            RefreshMacros();
         }
 
         // F1–F8 ed Esc funzionano anche con il cursore nella casella di testo
         private void OnKeyTunnel(object? sender, KeyEventArgs e)
         {
-            if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(e.Key - Key.F1); e.Handled = true; }
+            if (e.Key is Key.LeftShift or Key.RightShift) SetShiftBank(true);
+            if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(e.Key - Key.F1 + ((e.KeyModifiers & KeyModifiers.Shift) != 0 ? 8 : 0)); e.Handled = true; }
             else if (e.Key == Key.Escape) { _ = _engine.Tci?.StopCwAsync(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.OemPlus or Key.Add) { StepZoom(1); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.OemMinus or Key.Subtract) { StepZoom(-1); e.Handled = true; }
@@ -653,6 +691,7 @@ namespace HfSunSdr.App
                 r.Call = call ?? "";
                 r.Wpm = c.Wpm.ToString("0", CultureInfo.InvariantCulture);
                 r.Text = text.Length > 60 ? text[^60..] : text;
+                r.FullText = text;
                 if (call != null) _engine.SpotServer?.Spot(c.FrequencyHz, call, c.SnrDb, c.Wpm, text.Contains("CQ"));
                 if (call != null && _s.SkimmerSpots && _engine.Tci?.Ready == true && (!_spotted.TryGetValue(c.Id, out var sc) || sc != call))
                 {

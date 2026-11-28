@@ -42,6 +42,20 @@ public static class Shot
         skimBtn?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
         Run(22);
         w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "skimmer.png"));
+        // doppio clic su un segnale dello skimmer (il primo con un nominativo): si passa alla decodifica
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var rows = (System.Collections.Generic.IEnumerable<SkimmerRow>)typeof(MainWindow).GetField("_rows", bf)!.GetValue(w)!;
+        SkimmerRow? pick = null;
+        foreach (var r in rows) if (pick == null || (pick.Call == "" && r.Call != "")) pick = r;
+        if (pick != null)
+        {
+            Console.WriteLine($"doppio clic su {pick.Freq} {pick.Call}: «{pick.FullText}»");
+            typeof(MainWindow).GetMethod("OpenFromSkimmer", bf)!.Invoke(w, new object[] { pick });
+            Run(6);
+            w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "da-skimmer.png"));
+            Console.WriteLine("ricevuti dal simulatore: " + string.Join(" | ", sim.Received));
+        }
+        typeof(MainWindow).GetMethod("SetShiftBank", bf)!.Invoke(w, new object[] { true });
         FindButton(w, "Macro")?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
         Run(1);
         w.CaptureRenderedFrame()?.Save(System.IO.Path.Combine(outDir, "macro.png"));

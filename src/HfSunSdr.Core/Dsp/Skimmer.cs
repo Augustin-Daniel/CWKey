@@ -29,7 +29,9 @@ namespace HfSunSdr.Dsp
         internal readonly StringBuilder DeepWord = new();
         /// <summary>Questo canale è decodificato anche da DeepCW.</summary>
         public bool HasDeep => Deep != null;
-        /// <summary>Ultimi caratteri decodificati (al più 120): quelli di DeepCW se il canale ce l'ha e ha già dato testo.</summary>
+        /// <summary>Caratteri tenuti per ogni segnale (si riportano nella decodifica con il doppio clic).</summary>
+        public const int MaxText = 400;
+        /// <summary>Ultimi caratteri decodificati (al più <see cref="MaxText"/>): quelli di DeepCW se il canale ce l'ha e ha già dato testo.</summary>
         public string Text
         {
             get
@@ -356,7 +358,7 @@ namespace HfSunSdr.Dsp
             lock (ch.DeepBuffer)
             {
                 ch.DeepBuffer.Append(t);
-                if (ch.DeepBuffer.Length > 120) ch.DeepBuffer.Remove(0, ch.DeepBuffer.Length - 120);
+                if (ch.DeepBuffer.Length > SkimmerChannel.MaxText) ch.DeepBuffer.Remove(0, ch.DeepBuffer.Length - SkimmerChannel.MaxText);
             }
             foreach (char c in t)
             {
@@ -420,7 +422,7 @@ namespace HfSunSdr.Dsp
             lock (ch.Buffer)
             {
                 ch.Buffer.Append(t);
-                if (ch.Buffer.Length > 120) ch.Buffer.Remove(0, ch.Buffer.Length - 120);
+                if (ch.Buffer.Length > SkimmerChannel.MaxText) ch.Buffer.Remove(0, ch.Buffer.Length - SkimmerChannel.MaxText);
             }
             if (t != " ") { ch.Chars++; ch.LastTextTick = _tick; ch.LastTextUtc = DateTime.UtcNow; }
             // parola finita: è un rapporto 599?

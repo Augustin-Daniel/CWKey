@@ -14,7 +14,7 @@ using HfSunSdr.Settings;
 namespace HfSunSdr.App
 {
     /// <summary>
-    /// Scheda MACRO: i messaggi dei tasti F1–F8 (nome sul tasto e testo) e i dati che le macro usano
+    /// Scheda MACRO: i messaggi dei tasti F1–F8 e Maiusc + F1–F8 (nome sul tasto e testo) e i dati che le macro usano
     /// ({MYCALL}, {NAME}, {RST}). Si salva da sola mentre si scrive.
     /// </summary>
     public sealed class MacroEditor : UserControl
@@ -40,12 +40,12 @@ namespace HfSunSdr.App
             TextBlock L(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Foreground = Brushes.Gray, Margin = new Thickness(0, 0, 4, 0) };
             head.Children.AddRange(new Control[] { L("{MYCALL}"), my, L("{NAME}"), name, L("{RST}"), rst });
 
-            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("24,82,*") };
-            for (int i = 0; i < 8; i++)
+            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,82,*") };
+            for (int i = 0; i < AppSettings.MacroCount; i++)
             {
                 int idx = i;
                 g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                var l = new TextBlock { Text = $"F{i + 1}", VerticalAlignment = VerticalAlignment.Center, FontSize = 11 };
+                var l = new TextBlock { Text = i < 8 ? $"F{i + 1}" : $"⇧F{i - 7}", VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Margin = new Thickness(0, i == 8 ? 8 : 0, 4, 0), Foreground = i < 8 ? Brushes.White : Brushes.LightSkyBlue };
                 var n = Box(s.Macros[i].Name);
                 var t = Box(s.Macros[i].Text);
                 n.TextChanged += (_, _) => { s.Macros[idx].Name = (n.Text ?? "").Trim(); Changed?.Invoke(); };
@@ -58,6 +58,7 @@ namespace HfSunSdr.App
             {
                 TextWrapping = TextWrapping.Wrap, FontSize = 10, Foreground = Brushes.Gray, Margin = new Thickness(0, 4, 0, 0),
                 Text = "{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo · {NAME} il mio nome. " +
+                       "⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto (tenendo premuto Maiusc i tasti mostrano il secondo banco). " +
                        "|SK| |KN| |AR| |BT| abbreviazioni unite; > e < cambiano la velocità di 5 WPM (keyer di ExpertSDR3)."
             };
             var root = new StackPanel();
