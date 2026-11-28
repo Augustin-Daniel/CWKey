@@ -42,6 +42,12 @@ namespace HfSunSdr.Settings
         /// <summary>0 = velocità di ricezione automatica.</summary>
         public int FixedRxWpm { get; set; }
         public double Intensity { get; set; } = 50;
+        /// <summary>Bianco dei segnali forti nella cascata (0 = niente bianco, i picchi restano verdi; 100 = fino al bianco).</summary>
+        public double WaterfallWhite { get; set; } = 40;
+        /// <summary>Altezza della cascata in punti (si trascina il bordo sotto la cascata).</summary>
+        public double WaterfallHeight { get; set; } = 110;
+        /// <summary>Ingrandimento dell'interfaccia (1 = 100 %); 0 = automatico secondo lo schermo.</summary>
+        public double UiScale { get; set; }
         /// <summary>Frequenza del flusso IQ per lo skimmer: 48000, 96000 o 192000.</summary>
         public int IqRate { get; set; } = 96000;
         public double SkimmerDetectDb { get; set; } = 5;
@@ -126,6 +132,9 @@ namespace HfSunSdr.Settings
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
             s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
             s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
+            s.WaterfallWhite = Math.Clamp(s.WaterfallWhite, 0, 100);
+            s.WaterfallHeight = Math.Clamp(s.WaterfallHeight, 60, 600);
+            if (s.UiScale != 0) s.UiScale = Math.Clamp(s.UiScale, 0.8, 3);
             if (s.IqRate is not (48000 or 96000 or 192000)) s.IqRate = 96000;
             return s;
         }

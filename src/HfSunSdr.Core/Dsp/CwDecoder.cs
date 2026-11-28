@@ -49,6 +49,10 @@ namespace HfSunSdr.Dsp
         /// <summary>Tono acceso (tasto giù) in questo momento.</summary>
         public bool KeyDown => _on;
         public double Wpm => FixedWpm > 0 ? FixedWpm : 1200.0 / Dot;
+        /// <summary>Rapporto linea/punto misurato (si adatta da 2:1 a 4:1).</summary>
+        public double DashRatio => _dashMs / _dotMs;
+        /// <summary>Peso misurato in frazioni di punto: positivo = segni più lunghi e pause più corte.</summary>
+        public double Weight => FixedWpm > 0 ? 0 : (_dotMs - _gapMs) / 2 / Dot;
         public double FrequencyHz => _freq;
         public double WidthHz => _avgLen > 0 ? (double)SampleRate / _avgLen : 0;
 
@@ -91,7 +95,7 @@ namespace HfSunSdr.Dsp
         /// <summary>Riporta la velocità stimata a 20 WPM e svuota il simbolo in corso.</summary>
         public void Reset()
         {
-            _dotMs = 60; _dashMs = 180; _marks = 0; _recentCount = 0; _recentPos = 0; _locked = 0; _anomalyBits = 0; _sym.Clear(); _charDone = _wordDone = true;
+            _dotMs = 60; _dashMs = 180; _gapMs = 60; _marks = 0; _recentCount = 0; _recentPos = 0; _locked = 0; _anomalyBits = 0; _sym.Clear(); _charDone = _wordDone = true;
             _histCount = 0; _histPos = 0; Array.Clear(_counts); _binLo = LevelBins; _binHi = -1; _on = false; _stateMs = 0; _pendMs = 0;
         }
 
@@ -173,7 +177,7 @@ namespace HfSunSdr.Dsp
                 if (_pendMs >= deb)
                 {
                     double prev = _stateMs - _pendMs;
-                    if (_on) EndMark(prev);
+                    if (_on) EndMark(prev); else EndGap(prev);
                     _on = on;
                     _stateMs = _pendMs;
                     _pendMs = 0;
@@ -227,9 +231,21 @@ namespace HfSunSdr.Dsp
             return to;
         }
 
-        // durata del punto per le pause: media tra il punto misurato e un terzo della linea misurata
-        private double Dot => FixedWpm > 0 ? 1200.0 / FixedWpm : (_dotMs + _dashMs / 3) / 2;
-        private double _dashMs = 180;
+        // Unità di tempo: media tra il punto e la pausa tra gli elementi. Il peso del keyer allunga i segni e
+        // accorcia le pause della stessa quantità, quindi la media non cambia; con un rapporto linea/punto
+        // diverso da 3 (mano, bug) punto e pause restano quelli e l'unità pure.
+        private double Dot => FixedWpm > 0 ? 1200.0 / FixedWpm : (_dotMs + _gapMs) / 2;
+        private double _dashMs = 180, _gapMs = 60;
+        // la pausa tra gli elementi misurata: le pause tra caratteri e parole sono quella più 2 e 6 unità
+        private double Gap => FixedWpm > 0 ? 1200.0 / FixedWpm : _gapMs;
+
+        private void EndGap(double ms)
+        {
+            if (FixedWpm > 0 || _marks < 2) return;
+            if (ms >= Gap + Dot) return;   // pausa tra caratteri o parole
+            _gapMs += (ms - _gapMs) * (_marks < 8 ? 0.5 : 0.2);
+            _gapMs = Math.Clamp(_gapMs, 0.3 * _dotMs, 1.6 * _dotMs);
+        }
 
         private void EndMark(double ms)
         {
@@ -246,9 +262,10 @@ namespace HfSunSdr.Dsp
                 else if (ms < 0.6 * _dotMs) _dotMs += (ms - _dotMs) * 0.6;   // la velocità è salita di colpo
                 else _dotMs += (ms - _dotMs) * a;
                 _dotMs = Math.Clamp(_dotMs, 20, 240);
-                // rapporto linea/punto tra 2,5 e 4 (3 per il codice standard; la mano lo allarga o lo stringe)
-                _dashMs = Math.Clamp(_dashMs, 2.5 * _dotMs, 4 * _dotMs);
-                _dotMs = Math.Clamp(_dotMs, _dashMs / 4, _dashMs / 2.5);
+                // rapporto linea/punto tra 2 e 4 (3 per il codice standard; il peso, la mano o un bug lo cambiano)
+                _dashMs = Math.Clamp(_dashMs, 2 * _dotMs, 4 * _dotMs);
+                _dotMs = Math.Clamp(_dotMs, _dashMs / 4, _dashMs / 2);
+                _gapMs = Math.Clamp(_gapMs, 0.3 * _dotMs, 1.6 * _dotMs);
                 if (Relock(ms, dash)) { dash = ms > (_dotMs + _dashMs) / 2; _locked = 6; }
                 else _locked++;
                 // segno troppo lungo per una linea: filtro troppo stretto o stazione cambiata
@@ -303,18 +320,20 @@ namespace HfSunSdr.Dsp
             }
             if (bestRatio < 1.6) return false;
             double lo = d[(split - 1) / 2], hi = d[split + (n - split - 1) / 2];
-            if (hi / lo < 2 || hi / lo > 5) return false;
+            if (hi / lo < 1.8 || hi / lo > 5) return false;
             _dotMs = Math.Clamp(lo, 20, 240);
-            _dashMs = Math.Clamp(hi, 2.5 * _dotMs, 4 * _dotMs);
+            _dashMs = Math.Clamp(hi, 2 * _dotMs, 4 * _dotMs);
+            _gapMs = _dotMs;
             _recentCount = 0; _recentPos = 0;
             return true;
         }
 
         private void CheckSpace(double ms)
         {
-            double dot = Dot;
-            // confini a metà strada: 2 punti tra elemento (1) e carattere (3), 5 tra carattere (3) e parola (7)
-            if (!_charDone && ms > 2.0 * dot)
+            double dot = Dot, gap = Gap;
+            // confini a metà strada, a partire dalla pausa tra elementi misurata (1 unità meno il peso):
+            // +1 unità tra elemento e carattere (3), +4 tra carattere e parola (7)
+            if (!_charDone && ms > gap + dot)
             {
                 _charDone = true;
                 if (_sym.Length > 0)
@@ -324,7 +343,7 @@ namespace HfSunSdr.Dsp
                     _sym.Clear();
                 }
             }
-            if (!_wordDone && ms > 5.0 * dot)
+            if (!_wordDone && ms > gap + 4.0 * dot)
             {
                 _wordDone = true;
                 Emit(" ");

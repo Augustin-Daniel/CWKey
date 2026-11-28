@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.3-beta
+          tag_name: v0.2.4-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.3 beta
+          name: HF Sun CW 0.2.4 beta
           prerelease: true
           make_latest: false
           body: |
@@ -71,6 +71,9 @@ jobs:
             0.2.2: autocentratura (AFC) e clic sulla traccia che porta la radio sul segnale, testo provvisorio subito in grigio,
             cascata con velocità (rotella) e intensità (Ctrl + rotella), tasto Rec che salva l ultimo minuto di audio.
             0.2.3: cascata con scala automatica e finestra Blackman-Harris, i segnali fortissimi non saturano più; il pitch non si sposta sui segnali forti.
+            0.2.4: cursore ☀ (o Maiusc + rotella) che toglie il bianco ai segnali forti nella cascata; zoom dell interfaccia per gli schermi grandi
+            (Ctrl + «+» / «−» / 0, o in ⚙; automatico sui monitor molto larghi) e cascata allargabile trascinando il bordo;
+            il decodificatore classico adatta da solo il rapporto linea/punto (da 2:1 a 4:1) e il peso del keyer.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |

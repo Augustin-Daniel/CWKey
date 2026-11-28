@@ -36,6 +36,8 @@ namespace HfSunSdr.App
         private WriteableBitmap? _bmp;
         private int _bmpCols;
         private readonly int[] _palette = BuildPalette();
+        private int[]? _lut;
+        private int _lutCap = -1;
         private double _floor = -100;
         private double _top = 30;
         // curva che scurisce la parte bassa: le code (click, bande laterali) di un segnale forte restano scure
@@ -53,6 +55,11 @@ namespace HfSunSdr.App
         public double DecodeHz { get; set; } = 600;
         /// <summary>Intensità 0…100 (Ctrl + rotella): vale subito anche per la cascata già disegnata.</summary>
         public double Intensity { get; set; } = 50;
+        /// <summary>
+        /// Bianco dei segnali forti 0…100 (Maiusc + rotella): a 0 la scala si ferma al verde, così un segnale
+        /// fortissimo non abbaglia; a 100 arriva al bianco.
+        /// </summary>
+        public double White { get; set; } = 40;
         /// <summary>Secondi visibili (rotella): meno secondi = la cascata scorre più veloce e i segni sono più larghi.</summary>
         public double Seconds { get; set; } = 10;
         /// <summary>Rotella: nuovi secondi visibili o nuova intensità (da salvare).</summary>
@@ -144,6 +151,16 @@ namespace HfSunSdr.App
                 // così un segnale fortissimo non diventa una macchia bianca; l'intensità sposta il nero (±10 dB)
                 float range = (float)Math.Clamp(_top - 4, 20, 80);
                 float offset = (float)(4 + (50 - Intensity) * 0.2), scale = 255f / range;
+                // tetto della tavolozza: con poco bianco i picchi si fermano su verde e giallo (la scala si comprime,
+                // i segni deboli restano dove sono)
+                int cap = (int)Math.Round(185 + 70 * Math.Clamp(White, 0, 100) / 100);
+                var lut = _lut;
+                if (lut == null || _lutCap != cap)
+                {
+                    lut = _lut = new int[256];
+                    for (int i = 0; i < 256; i++) lut[i] = _palette[_gamma[i] * cap / 255];
+                    _lutCap = cap;
+                }
                 for (int y = 0; y < Bins; y++)
                 {
                     int k = Bins - 1 - y;
@@ -151,7 +168,7 @@ namespace HfSunSdr.App
                     {
                         int c = (_head - cols + x + Cap) % Cap;
                         float v = (_db[c * Bins + k] - offset) * scale;
-                        _line[x] = _palette[v <= 0 ? 0 : v >= 255 ? 255 : _gamma[(int)v]];
+                        _line[x] = lut[v <= 0 ? 0 : v >= 255 ? 255 : (int)v];
                     }
                     Marshal.Copy(_line, 0, fb.Address + y * fb.RowBytes, cols);
                 }
@@ -159,6 +176,7 @@ namespace HfSunSdr.App
             double span = cols * dt;
             double wImg = Math.Min(w, w * span / Seconds);   // all'avvio la cascata riempie la finestra da destra
             using (ctx.PushOpacity(BitmapOpacity))
+            using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
                 ctx.DrawImage(_bmp, new Rect(0, 0, cols, Bins), new Rect(w - wImg, 0, wImg, h));
             // fascia del decodificatore (±18 Hz, quanto guarda DeepCW) e segno del pitch della radio
             double yd = Y(DecodeHz, h), band = Math.Max(3, 36 / (MaxHz - MinHz) * h);
@@ -195,7 +213,7 @@ namespace HfSunSdr.App
             _pending.RemoveAll(p => p.t <= lastFinal);
             Letters(_pending, grey);
             // velocità e intensità
-            var info = new FormattedText($"{Seconds:0} s", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, mut);
+            var info = new FormattedText($"{Seconds:0} s  bianco {White:0}%", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, mut);
             ctx.DrawText(info, new Point(w - info.Width - 3, 2));
         }
 
@@ -204,6 +222,8 @@ namespace HfSunSdr.App
             base.OnPointerWheelChanged(e);
             if ((e.KeyModifiers & KeyModifiers.Control) != 0)
                 Intensity = Math.Clamp(Intensity + (e.Delta.Y > 0 ? 5 : -5), 0, 100);
+            else if ((e.KeyModifiers & KeyModifiers.Shift) != 0)
+                White = Math.Clamp(White + ((e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X) > 0 ? 10 : -10), 0, 100);
             else
                 Seconds = Math.Clamp(Math.Round(Seconds * (e.Delta.Y > 0 ? 0.8 : 1.25)), 3, 20);
             e.Handled = true;

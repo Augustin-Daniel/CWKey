@@ -121,6 +121,10 @@ namespace HfSunSdr.App
             ToolTip.SetTip(wpm, "Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo");
             var inten = Add("Intensità cascata", new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
             ToolTip.SetTip(inten, "Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità");
+            var white = Add("Bianco dei segnali forti", new Slider { Minimum = 0, Maximum = 100, Value = s.WaterfallWhite });
+            ToolTip.SetTip(white, "A sinistra i segnali fortissimi restano verdi e non abbagliano; anche con Maiusc + rotella sulla cascata");
+            var zoom = Add("Zoom interfaccia", new ComboBox { ItemsSource = new[] { "Automatico", "100 %", "125 %", "150 %", "175 %", "200 %", "250 %" }, SelectedIndex = s.UiScale switch { <= 0 => 0, < 1.13 => 1, < 1.38 => 2, < 1.63 => 3, < 1.88 => 4, < 2.25 => 5, _ => 6 } });
+            ToolTip.SetTip(zoom, "Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0");
 
             Head("Skimmer (flusso IQ)");
             var iq = Add("Larghezza di banda", new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
@@ -153,6 +157,8 @@ namespace HfSunSdr.App
                 s.Threshold = (double)(thr.Value ?? 0.45m);
                 s.FixedRxWpm = (int)(wpm.Value ?? 0);
                 s.Intensity = inten.Value;
+                s.WaterfallWhite = Math.Round(white.Value);
+                s.UiScale = zoom.SelectedIndex switch { 0 => 0, 1 => 1, 2 => 1.25, 3 => 1.5, 4 => 1.75, 5 => 2, _ => 2.5 };
                 s.IqRate = iq.SelectedIndex switch { 0 => 48000, 2 => 192000, _ => 96000 };
                 s.SkimmerDetectDb = (double)(det.Value ?? 8);
                 s.SkimmerMirror = mir.IsChecked == true;

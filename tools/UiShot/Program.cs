@@ -19,6 +19,9 @@ public static class Shot
         sim.Start();
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", IqRate = 48000 };
+        // terzo e quarto argomento facoltativi: bianco della cascata (0…100) e zoom dell'interfaccia
+        if (args.Length > 2) s.WaterfallWhite = double.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture);
+        if (args.Length > 3) s.UiScale = double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);
         var w = new MainWindow(s);
         w.Show();
         void Run(double seconds)

@@ -55,7 +55,9 @@ namespace HfSunSdr.App
     {
         private readonly AppSettings _s;
         private readonly Engine _engine;
-        private readonly HWaterfall _wf = new() { Height = 110 };
+        private readonly HWaterfall _wf = new();
+        private readonly Slider _white = new() { Minimum = 0, Maximum = 100, Width = 70, MinHeight = 0, Height = 20, Padding = new Thickness(0), Margin = new Thickness(0, -6, 0, -6), VerticalAlignment = VerticalAlignment.Center };
+        private LayoutTransformControl? _zoomHost;
         private readonly TextBox _tx, _call;
         private readonly SelectableTextBlock _rx;
         private readonly ScrollViewer _rxScroll;
@@ -150,7 +152,15 @@ namespace HfSunSdr.App
             _wf.PitchHz = s.PitchHz;
             _wf.Intensity = s.Intensity;
             _wf.Seconds = s.WaterfallSeconds;
-            _wf.ViewChanged += () => { _s.WaterfallSeconds = _wf.Seconds; _s.Intensity = _wf.Intensity; _dirty = true; };
+            _wf.White = s.WaterfallWhite;
+            _white.Value = s.WaterfallWhite;
+            _wf.ViewChanged += () => { _s.WaterfallSeconds = _wf.Seconds; _s.Intensity = _wf.Intensity; _s.WaterfallWhite = _wf.White; _white.Value = _wf.White; _dirty = true; };
+            _white.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != RangeBase.ValueProperty || Math.Abs(_white.Value - _wf.White) < 0.5) return;
+                _wf.White = Math.Round(_white.Value); _s.WaterfallWhite = _wf.White; _dirty = true; _wf.InvalidateVisual();
+            };
+            ToolTip.SetTip(_white, "Bianco dei segnali forti nella cascata: a sinistra i picchi restano verdi e non abbagliano, a destra arrivano al bianco (anche Maiusc + rotella sulla cascata)");
             _wf.FrequencyClicked += async hz =>
             {
                 var t = _engine.Tci;
@@ -169,7 +179,7 @@ namespace HfSunSdr.App
                 _wf.PitchHz = _s.PitchHz;
                 _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
-            ToolTip.SetTip(_wf, "Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)");
+            ToolTip.SetTip(_wf, "Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità; Maiusc + rotella: bianco dei segnali forti. Il bordo sotto la cascata si trascina per allargarla. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)");
             var clear = new Button { Content = "Pulisci", Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), Opacity = 0.7 };
             clear.Click += (_, _) => { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); };
             _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8 };
@@ -180,15 +190,23 @@ namespace HfSunSdr.App
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
-            tools.Children.AddRange(new Control[] { _afc, rec, clear });
-            var dp = new DockPanel();
-            DockPanel.SetDock(_wf, Dock.Top);
-            DockPanel.SetDock(_level, Dock.Top);
+            var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
+            tools.Children.AddRange(new Control[] { whiteLabel, _white, _afc, rec, clear });
+            // cascata | bordo da trascinare | livello | testo
+            var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
+            var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)), MinHeight = 5 };
+            ToolTip.SetTip(split, "Trascina per allargare o stringere la cascata");
+            Grid.SetRow(_wf, 0); Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
             dp.Children.Add(_wf);
+            dp.Children.Add(split);
             dp.Children.Add(_level);
+            dp.RowDefinitions[0].MinHeight = 60;
+            dp.RowDefinitions[3].MinHeight = 40;
+            split.DragCompleted += (_, _) => { _s.WaterfallHeight = Math.Round(dp.RowDefinitions[0].ActualHeight); _dirty = true; };
             var rxGrid = new Grid();
             rxGrid.Children.Add(_rxScroll);
             rxGrid.Children.Add(tools);
+            Grid.SetRow(rxGrid, 3);
             dp.Children.Add(rxGrid);
             _decodePanel = dp;
 
@@ -284,7 +302,10 @@ namespace HfSunSdr.App
             root.Children.Add(top);
             root.Children.Add(bottom);
             root.Children.Add(center);
-            Content = root;
+            // ingrandimento di tutta l'interfaccia (Ctrl + «+» / «−» / «0»), per gli schermi grandi ad alta risoluzione
+            _zoomHost = new LayoutTransformControl { Child = root };
+            Content = _zoomHost;
+            Opened += (_, _) => ApplyZoom();
 
             _opacityValue = s.BackgroundOpacity;
             ApplyOpacity();
@@ -367,7 +388,9 @@ namespace HfSunSdr.App
             rx.Decoder.FixedWpm = _s.FixedRxWpm;
             _wf.PitchHz = _s.PitchHz;
             _wf.Intensity = _s.Intensity;
+            _wf.White = _s.WaterfallWhite; _white.Value = _s.WaterfallWhite;
             _wf.InvalidateVisual();
+            ApplyZoom();
             _afc.IsChecked = _s.AutoCenter;
             if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
             RefreshMacros();
@@ -388,9 +411,42 @@ namespace HfSunSdr.App
         {
             if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(e.Key - Key.F1); e.Handled = true; }
             else if (e.Key == Key.Escape) { _ = _engine.Tci?.StopCwAsync(); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.OemPlus or Key.Add) { StepZoom(1); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.OemMinus or Key.Subtract) { StepZoom(-1); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.D0 or Key.NumPad0) { StepZoom(0); e.Handled = true; }
         }
 
         private void OnKey(object? sender, KeyEventArgs e) { }
+
+        /// <summary>Ingrandimento effettivo: quello scelto, o in automatico secondo la larghezza dello schermo.</summary>
+        private double Zoom
+        {
+            get
+            {
+                if (_s.UiScale > 0) return _s.UiScale;
+                // automatico: Windows scala già con i DPI; se lo schermo resta molto largo in punti logici
+                // (4K al 100 %, 1440p al 100 % su un monitor grande) si ingrandisce un po'
+                var sc = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+                if (sc == null) return 1;
+                double logical = sc.Bounds.Width / sc.Scaling;
+                return logical >= 3400 ? 1.75 : logical >= 2500 ? 1.4 : logical >= 1900 ? 1.15 : 1;
+            }
+        }
+
+        internal void ApplyZoom()
+        {
+            if (_zoomHost == null) return;
+            double z = Zoom;
+            _zoomHost.LayoutTransform = Math.Abs(z - 1) < 0.01 ? null : new ScaleTransform(z, z);
+        }
+
+        private void StepZoom(int dir)
+        {
+            double z = dir == 0 ? 1 : Math.Clamp(Math.Round((Zoom + dir * 0.1) * 10) / 10, 0.8, 3);
+            _s.UiScale = z; _dirty = true;
+            ApplyZoom();
+            _flash = $"Zoom {z * 100:0} %"; _flashUntil = DateTime.UtcNow.AddSeconds(3); _status.Text = _flash;
+        }
 
         private void SendMacro(int i)
         {
@@ -566,8 +622,10 @@ namespace HfSunSdr.App
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
             }
-            _rxInfo.Text = (d.SnrDb > 6 ? $"{d.Wpm:0} WPM {d.SnrDb:0} dB " : "") + $"{_engine.Receiver.PitchHz:0} Hz";
-            ToolTip.SetTip(_rxInfo, (_engine.DeepActive ? "Decodifica DeepCW" : "Decodifica classica") + $" · pitch {_engine.Receiver.PitchHz:0} Hz, segnale a {_engine.Receiver.DecodeHz:0} Hz");
+            // con un segnale: velocità, rapporto linea/punto misurato e S/N (il pitch passa nel suggerimento)
+            string ratio = d.DashRatio.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+            _rxInfo.Text = d.SnrDb > 6 ? $"{d.Wpm:0} WPM {ratio}:1 {d.SnrDb:0} dB" : $"{_engine.Receiver.PitchHz:0} Hz";
+            ToolTip.SetTip(_rxInfo, (_engine.DeepActive ? "Decodifica DeepCW" : "Decodifica classica") + $" · pitch {_engine.Receiver.PitchHz:0} Hz, segnale a {_engine.Receiver.DecodeHz:0} Hz · linea/punto {ratio}:1 (si adatta da 2:1 a 4:1), peso {d.Weight * 100:+0;-0;0} %");
         }
 
         private void UpdateSkimmer()

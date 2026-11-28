@@ -28,6 +28,10 @@ namespace HfSunSdr.Morse
         public double LeadInMs { get; set; } = 500;
         public double TailMs { get; set; } = 800;
         public int Seed { get; set; } = 1;
+        /// <summary>Rapporto linea/punto (3 nel codice standard; a mano o con un bug va da 2 a 4).</summary>
+        public double DashRatio { get; set; } = 3;
+        /// <summary>Peso del keyer in frazioni di punto: si aggiunge ai segni e si toglie alle pause (0 = standard).</summary>
+        public double Weight { get; set; }
 
         public float[] Generate(string text)
         {
@@ -41,18 +45,19 @@ namespace HfSunSdr.Morse
             // spaziatura: Farnsworth allunga solo le pause tra caratteri e parole
             double charGap = CharWpm > 0 ? 3 * dot : 3 * cdot, wordGap = CharWpm > 0 ? 7 * dot : 7 * cdot;
             double elem = CharWpm > 0 ? cdot : dot;
+            double wt = Weight * elem;
             for (int i = 0; i < sym.Length; i++)
             {
                 char c = sym[i];
                 if (c == '.' || c == '-')
                 {
-                    if (i > 0 && (sym[i - 1] == '.' || sym[i - 1] == '-')) seg.Add((false, J(elem)));
-                    seg.Add((true, J(c == '.' ? elem : 3 * elem)));
+                    if (i > 0 && (sym[i - 1] == '.' || sym[i - 1] == '-')) seg.Add((false, J(elem - wt)));
+                    seg.Add((true, J((c == '.' ? elem : DashRatio * elem) + wt)));
                 }
                 else if (c == ' ')
                 {
-                    if (i + 1 < sym.Length && sym[i + 1] == '/') { seg.Add((false, J(wordGap))); i += 2; }
-                    else seg.Add((false, J(charGap)));
+                    if (i + 1 < sym.Length && sym[i + 1] == '/') { seg.Add((false, J(wordGap - wt))); i += 2; }
+                    else seg.Add((false, J(charGap - wt)));
                 }
             }
             seg.Add((false, TailMs));

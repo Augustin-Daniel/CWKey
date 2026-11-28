@@ -46,6 +46,23 @@ namespace HfSunSdr.Tests
             Assert.True(Helpers.ErrorRate(Msg, got) <= 0.10, got);
         }
 
+        [Theory]
+        [InlineData(2.0, 0.0, 22)]
+        [InlineData(2.5, 0.0, 30)]
+        [InlineData(3.5, 0.0, 22)]
+        [InlineData(4.0, 0.0, 18)]
+        [InlineData(3.0, 0.3, 25)]
+        [InlineData(3.0, -0.25, 25)]
+        [InlineData(3.0, -0.3, 40)]
+        [InlineData(2.0, 0.15, 25)]
+        [InlineData(2.2, 0.2, 35)]
+        public void Adapts_to_dash_ratio_and_weight(double ratio, double weight, double wpm)
+        {
+            var s = new MorseSynth { Wpm = wpm, PitchHz = 600, DashRatio = ratio, Weight = weight, SnrDb = 15, Seed = 5 };
+            string got = Run(s, Msg + " " + Msg);
+            Assert.True(Helpers.ErrorRate(Msg + " " + Msg, got) <= 0.05, got);
+        }
+
         [Fact]
         public void Follows_hand_keying()
         {
