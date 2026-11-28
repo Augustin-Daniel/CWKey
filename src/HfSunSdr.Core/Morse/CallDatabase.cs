@@ -12,7 +12,7 @@ namespace HfSunSdr.Morse
 {
     /// <summary>
     /// Database dei nominativi attivi (Super Check Partial): SCP.DB di SQLite (tabella «callsigns» con
-    /// «annual_rate») o MASTER.SCP di testo (un nominativo per riga). Lo skimmer preferisce i nominativi noti e
+    /// «annual_rate»), MASTER.SCP di testo (un nominativo per riga) o MASTER.DTA binario (di CT/N1MM). Lo skimmer preferisce i nominativi noti e
     /// corregge quelli sbagliati di un solo carattere, come fa CW Skimmer.
     /// </summary>
     public sealed class CallDatabase
@@ -55,6 +55,10 @@ namespace HfSunSdr.Morse
                     if (c.Length >= 3) db._rate[c] = Math.Max(1, r.GetInt32(1));
                 }
             }
+            else if (path.EndsWith(".DTA", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var c in ReadDta(File.ReadAllBytes(path))) db._rate[c] = 100;
+            }
             else
             {
                 foreach (var line in File.ReadLines(path))
@@ -67,14 +71,37 @@ namespace HfSunSdr.Morse
             return db.Count > 0 ? db : null;
         }
 
-        /// <summary>Cerca il file: percorso dato, poi SCP.DB / MASTER.SCP accanto al programma o nella cartella delle impostazioni.</summary>
+        /// <summary>
+        /// MASTER.DTA: dopo un indice binario ci sono i nominativi in ASCII separati da zeri. Si prendono i tratti
+        /// di lettere, cifre e «/» che hanno la forma di un nominativo (almeno una lettera e una cifra).
+        /// </summary>
+        public static IEnumerable<string> ReadDta(byte[] data)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i <= data.Length; i++)
+            {
+                char ch = i < data.Length ? (char)data[i] : '\0';
+                if (ch is >= 'A' and <= 'Z' or >= '0' and <= '9' or '/') { sb.Append(ch); continue; }
+                if (sb.Length >= 3 && sb.Length <= 12)
+                {
+                    string c = sb.ToString();
+                    bool letter = false, digit = false;
+                    foreach (char x in c) { if (char.IsAsciiLetter(x)) letter = true; else if (char.IsAsciiDigit(x)) digit = true; }
+                    if (letter && digit) yield return c;
+                }
+                sb.Clear();
+            }
+        }
+
+        /// <summary>Cerca il file: percorso dato, poi SCP.DB / MASTER.SCP / MASTER.DTA accanto al programma o nella cartella delle impostazioni.</summary>
         public static CallDatabase? Find(string? path)
         {
             var list = new List<string>();
             if (!string.IsNullOrWhiteSpace(path)) list.Add(path);
             string app = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HF-Sun-SDR");
-            foreach (var dir in new[] { AppContext.BaseDirectory, app })
-                foreach (var name in new[] { "SCP.DB", "scp.db", "MASTER.SCP", "master.scp" })
+            string docs = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+            foreach (var dir in new[] { AppContext.BaseDirectory, app, docs })
+                foreach (var name in new[] { "SCP.DB", "scp.db", "MASTER.SCP", "master.scp", "MASTER.DTA", "master.dta" })
                     list.Add(System.IO.Path.Combine(dir, name));
             foreach (var p in list)
             {

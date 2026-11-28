@@ -35,6 +35,13 @@ public static class Manual
 
     private static T F<T>(object o, string field) => (T)o.GetType().GetField(field, Bf)!.GetValue(o)!;
 
+    private static string WriteScp()
+    {
+        string p = Path.Combine(Path.GetTempPath(), "sunkey-manual-MASTER.SCP");
+        File.WriteAllLines(p, new[] { "IK0ABC", "OH2BH", "DL1XYZ", "EA4ZZ", "F5XX", "I0JX" });
+        return p;
+    }
+
     public static void Make(string dir, string lang)
     {
         Directory.CreateDirectory(dir);
@@ -58,7 +65,7 @@ public static class Manual
         var s = new AppSettings
         {
             TciPort = port, MyCall = "IZ0JNY", Name = "IVAN", IqRate = 48000, ClusterHost = "127.0.0.1", ClusterPort = 7398,
-            WinW = 900, WinH = 600, WaterfallHeight = 150, XitOn = true, XitHz = 20, CheckUpdates = false, UiScale = 1,
+            ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, XitOn = true, XitHz = 20, CheckUpdates = false, UiScale = 1,
         };
         s.LocalizeMacroNames();
         var w = new MainWindow(s);
@@ -78,9 +85,19 @@ public static class Manual
             typeof(MainWindow).GetMethod("PickCall", Bf)!.Invoke(w, null);
             Save(w, dir, name);
         }
+        // clic semplice su un nominativo arancione (del database): va nella casella
+        F<TextBox>(w, "_call").Text = "";
+        int o = txt.IndexOf("IK0ABC", StringComparison.Ordinal);
+        if (o >= 0)
+        {
+            rx.SelectionStart = rx.SelectionEnd = o + 2;
+            typeof(MainWindow).GetMethod("PickScpCall", Bf)!.Invoke(w, null);
+            Console.WriteLine("  scp click -> " + F<TextBox>(w, "_call").Text);
+            Save(w, dir, "scp-click");
+        }
 
         // skimmer
-        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1, false });
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
         Run(24);
         Save(w, dir, "skimmer");
         var rows = (System.Collections.Generic.IEnumerable<SkimmerRow>)typeof(MainWindow).GetField("_rows", Bf)!.GetValue(w)!;
@@ -89,17 +106,20 @@ public static class Manual
         if (pick != null)
         {
             typeof(MainWindow).GetMethod("OpenFromSkimmer", Bf)!.Invoke(w, new object[] { pick });
+            int before = System.Linq.Enumerable.Count(sim.Received);
             Run(6);
             Save(w, dir, "from-skimmer");
+            Run(10);
+            Console.WriteLine($"  skimmer in decodifica: on={F<Engine>(w, "_engine").SkimmerOn}, comandi spot dopo il passaggio: {System.Linq.Enumerable.Count(System.Linq.Enumerable.Skip(sim.Received, before), r => r.StartsWith("spot:", StringComparison.Ordinal))}");
         }
 
         // macro: primo banco e, con Maiusc, secondo banco
-        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 2, false });
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 2 });
         Save(w, dir, "macro");
         typeof(MainWindow).GetMethod("SetShiftBank", Bf)!.Invoke(w, new object[] { true });
         Save(w, dir, "macro-shift");
         typeof(MainWindow).GetMethod("SetShiftBank", Bf)!.Invoke(w, new object[] { false });
-        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0, false });
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
 
         // impostazioni in tre parti (si scorre la finestra)
         var set = new SettingsWindow(s) { Height = 760, SizeToContent = SizeToContent.Manual };

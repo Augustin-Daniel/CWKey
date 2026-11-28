@@ -85,7 +85,7 @@ On first start SunKey connects by itself to `127.0.0.1:40001`, which is ExpertSD
 - **DX cluster**: address and port of the cluster that supplies the spots (see section 9).
 - **Frequency change**: clears the screen when you change frequency.
 - **Updates**: checks for new versions at startup.
-- **Callsign database**: the SCP.DB or MASTER.SCP file (see section 10).
+- **Callsign database**: the SCP.DB, MASTER.SCP or MASTER.DTA file (see section 10).
 
 Press **Save** to confirm.
 
@@ -134,6 +134,12 @@ Double-click a word in the decoded text. SunKey checks it against **cty.dat**, t
 
 ![Discarded word](manual/en/dclick-no.png)
 
+### Database callsigns in orange
+
+If you have a callsign database (**MASTER.SCP**, **MASTER.DTA** or **SCP.DB**, see section 10), every word in the decoded text that is a callsign in the database turns **orange**. **A single click** on an orange word puts that callsign, and only that, in the **Callsign** box and in Log4OM.
+
+![Click on an orange callsign](manual/en/scp-click.png)
+
 ### Frequency change
 
 When you turn the knob or change band, the decode screen clears by itself. A move counts when it is at least 300 Hz and the knob has stopped. If you go to a signal the **skimmer** was already following, the screen starts again with the text the skimmer had decoded. Clicks on the waterfall do not clear it. Turn this off in ⚙ › Frequency change.
@@ -152,6 +158,7 @@ The skimmer decodes every CW signal in the band received through the TCI IQ stre
 - The **list** shows each signal's frequency, callsign (in yellow), speed and text.
 - The same callsigns and the two 599s also appear on the **ExpertSDR3 panorama**, as spots. In ⚙ choose whether to see them on SunKey only, on ExpertSDR3 only or on both.
 - **Double-click** a row: the radio goes to that signal and SunKey switches to Decode, with the text the skimmer had already decoded at the top. The skimmer keeps working in the background.
+- The skimmer starts when you open its tab and **stays on** when you switch to Decode or Macros: the list, the green spots and the 599s keep coming, on ExpertSDR3 too. The tab shows a dot (**Skimmer ●**). To turn it off use the **Skimmer on** button at the top right.
 
 ![From the skimmer to Decode](manual/en/from-skimmer.png)
 
@@ -217,7 +224,7 @@ The **Cluster** button above the text turns the spots on and off. Spots stay val
 ## 10. Callsigns: SCP and cty.dat
 
 - **cty.dat** is built into SunKey and is used for the callsign double-click. To update it, put a newer `cty.dat` (from <https://www.country-files.com>) next to the program or in Documents › SunKey.
-- **SCP.DB or MASTER.SCP** (Super Check Partial) is optional. Put it next to the program, or choose it in ⚙, and the skimmer prefers known callsigns and fixes ones that are wrong by a single dot or dash.
+- **SCP.DB, MASTER.SCP or MASTER.DTA** (Super Check Partial) is optional. SunKey looks for it next to the program and in Documents/SunKey. Put it next to the program, or choose it in ⚙, and the skimmer prefers known callsigns and fixes ones that are wrong by a single dot or dash. In the decoded text the database callsigns are orange.
 
 ## 11. Updates and credits
 

@@ -85,7 +85,7 @@ Al primo avvio SunKey si collega da solo a `127.0.0.1:40001`, cioè a ExpertSDR3
 - **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (vedi il paragrafo 9).
 - **Cambio di frequenza**: pulisce lo schermo quando cambi frequenza.
 - **Aggiornamenti**: controllo delle nuove versioni all'avvio.
-- **Database nominativi**: il file SCP.DB o MASTER.SCP (vedi il paragrafo 10).
+- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA (vedi il paragrafo 10).
 
 Premi **Salva** per confermare.
 
@@ -134,6 +134,12 @@ Fai doppio clic su una parola del testo decodificato. SunKey la controlla con **
 
 ![Parola scartata](manual/it/dclick-no.png)
 
+### Nominativi del database in arancione
+
+Se hai un database dei nominativi (**MASTER.SCP**, **MASTER.DTA** o **SCP.DB**, vedi il paragrafo 10), ogni parola del testo decodificato che è un nominativo del database diventa **arancione**. Basta **un clic** su una parola arancione e quel nominativo, e solo quello, va nella casella **Nominativo** e in Log4OM.
+
+![Clic su un nominativo arancione](manual/it/scp-click.png)
+
 ### Cambio di frequenza
 
 Quando giri la manopola o cambi banda, lo schermo di decodifica si pulisce da solo. Conta uno spostamento di almeno 300 Hz, a manopola ferma. Se vai su un segnale che lo **skimmer** stava già seguendo, lo schermo riparte con il testo che lo skimmer aveva decodificato. I clic sulla cascata non puliscono lo schermo. L'opzione si spegne in ⚙ › Cambio di frequenza.
@@ -152,6 +158,7 @@ Lo skimmer decodifica tutti i segnali CW della banda ricevuta con il flusso IQ d
 - L'**elenco** mostra per ogni segnale la frequenza, il nominativo (in giallo), la velocità e il testo.
 - Gli stessi nominativi e i due 599 compaiono anche sul **panorama di ExpertSDR3**, come spot. In ⚙ scegli se vederli solo su SunKey, solo su ExpertSDR3 o su entrambi.
 - **Doppio clic** su una riga: la radio va su quel segnale e SunKey passa alla decodifica, con in cima il testo che lo skimmer aveva già decodificato. Lo skimmer continua a lavorare dietro.
+- Lo skimmer si accende quando apri la sua scheda e **resta acceso** anche quando passi alla decodifica o alle macro: l'elenco, gli spot verdi e i 599 continuano ad arrivare, anche su ExpertSDR3. Sulla scheda compare un pallino (**Skimmer ●**). Per spegnerlo usa il tasto **Skimmer acceso** in alto a destra.
 
 ![Dallo skimmer alla decodifica](manual/it/from-skimmer.png)
 
@@ -217,7 +224,7 @@ Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano 
 ## 10. Nominativi: SCP e cty.dat
 
 - **cty.dat** è già dentro SunKey e serve per il doppio clic sui nominativi. Per aggiornarlo, metti un `cty.dat` più recente (da <https://www.country-files.com>) accanto al programma o in Documenti › SunKey.
-- **SCP.DB o MASTER.SCP** (Super Check Partial) è facoltativo. Se lo metti accanto al programma, o lo scegli in ⚙, lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
+- **SCP.DB, MASTER.SCP o MASTER.DTA** (Super Check Partial) è facoltativo. SunKey lo cerca accanto al programma e in Documenti/SunKey. Se lo metti accanto al programma, o lo scegli in ⚙, lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea. Nel testo decodificato i nominativi del database sono in arancione.
 
 ## 11. Aggiornamenti e crediti
 

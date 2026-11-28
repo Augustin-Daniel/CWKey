@@ -63,7 +63,7 @@ namespace HfSunSdr.App
         private readonly TextBox _tx, _call;
         private readonly SelectableTextBlock _rx;
         private readonly ScrollViewer _rxScroll;
-        private readonly Avalonia.Controls.Documents.Run _rxFinal = new(), _rxPending = new() { Foreground = new SolidColorBrush(Color.FromRgb(140, 150, 160)) };
+        private readonly Avalonia.Controls.Documents.Run _rxPending = new() { Foreground = new SolidColorBrush(Color.FromRgb(140, 150, 160)) };
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
         private readonly Border _dot;
@@ -190,8 +190,8 @@ namespace HfSunSdr.App
             // ---- decodifica
             // testo: definitivo in bianco, provvisorio (ultimi 2 s di DeepCW) in grigio subito dopo
             _rx = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = Mono, FontSize = 15, Padding = new Thickness(6, 4), Foreground = Brushes.White };
-            _rx.Inlines!.Add(_rxFinal);
-            _rx.Inlines.Add(_rxPending);
+            _rx.Inlines!.Add(_rxPending);
+            _rx.Tapped += (_, _) => PickScpCall();
             // doppio clic su una parola: se cty.dat la riconosce come nominativo va nella casella in basso (e a Log4OM)
             _rx.DoubleTapped += (_, _) => PickCall();
             ToolTip.SetTip(_rx, Lang.T("Doppio clic su un nominativo: se è valido (prefisso in cty.dat) va nella casella del nominativo e in Log4OM", "Double-click a callsign: if valid (prefix in cty.dat) it goes to the callsign box and to Log4OM"));
@@ -282,6 +282,11 @@ namespace HfSunSdr.App
             ToolTip.SetTip(list, Lang.T("Doppio clic: la radio va sul segnale e si passa alla decodifica, con il testo che lo skimmer aveva già decodificato", "Double-click: the radio goes to the signal and switches to Decode, with the text the skimmer had already decoded"));
             var skimInfo = new TextBlock { Name = "skimInfo", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
             var skBar = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
+            _skimOn = new ToggleButton { Content = Lang.T("Skimmer acceso", "Skimmer on"), IsChecked = true, FontSize = 10, Padding = new Thickness(6, 1) };
+            ToolTip.SetTip(_skimOn, Lang.T("Lo skimmer continua a lavorare anche quando passi alla decodifica o alle macro (spot verdi e 599 compresi). Spegnilo qui se non ti serve", "The skimmer keeps working when you switch to Decode or Macros (green spots and 599s included). Turn it off here when you don't need it"));
+            _skimOn.Click += (_, _) => SetSkimmerOn(_skimOn.IsChecked == true);
+            DockPanel.SetDock(_skimOn, Dock.Right);
+            skBar.Children.Add(_skimOn);
             skBar.Children.Add(skimInfo);
             var sp = new DockPanel { IsVisible = false };
             DockPanel.SetDock(skBar, Dock.Top);
@@ -399,6 +404,7 @@ namespace HfSunSdr.App
         }
 
         private readonly TextBlock _skimInfo;
+        private ToggleButton? _skimOn;
         private readonly Button _opacity;
         private double _opacityValue;
 
@@ -442,7 +448,7 @@ namespace HfSunSdr.App
             // con il cambio di frequenza lo schermo si pulisce (se l'opzione è accesa) e riparte dal testo dello skimmer
             if (_s.ClearOnQsy && Math.Abs((_engine.Tci?.FreqA ?? 0) - r.FrequencyHz) >= QsyMinHz) ClearDecode();
             CopyFromSkimmer(r.FrequencyHz, r.Call, r.FullText);
-            ShowTab(0, keepSkimmer: true);
+            ShowTab(0);
             _rxScroll.ScrollToEnd();
             if (_engine.Tci != null)
             {
@@ -458,13 +464,13 @@ namespace HfSunSdr.App
             string head = Lang.T($"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} dallo skimmer]", $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} from the skimmer]");
             if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
             _rxText.Append(head).Append(' ').Append(text.Trim()).Append('\n');
-            _rxFinal.Text = _rxText.ToString();
             _rxPending.Text = "";
+            RenderRx();
             _wf.ClearChars();
             _rxScroll.ScrollToEnd();
         }
 
-        private void ShowTab(int tab, bool keepSkimmer = false)
+        private void ShowTab(int tab)
         {
             _tabDecode.IsChecked = tab == 0;
             _tabSkim.IsChecked = tab == 1;
@@ -472,14 +478,18 @@ namespace HfSunSdr.App
             _decodePanel.IsVisible = tab == 0;
             _skimPanel.IsVisible = tab == 1;
             _macroPanel.IsVisible = tab == 2;
-            // lo skimmer resta acceso anche nella scheda delle macro; si spegne tornando alla decodifica
-            if (keepSkimmer && _engine.SkimmerOn) _s.SkimmerOn = false;   // all'avvio si riparte dalla decodifica
-            else if (tab != 2)
-            {
-                bool skim = tab == 1;
-                _s.SkimmerOn = skim;
-                if (_engine.SkimmerOn != skim) _engine.SetSkimmer(skim);
-            }
+            // lo skimmer si accende aprendo la sua scheda e poi resta acceso anche nella decodifica e nelle macro:
+            // l'elenco, gli spot verdi e i 599 continuano ad arrivare. Si spegne solo con il suo tasto.
+            if (tab == 1 && !_engine.SkimmerOn) SetSkimmerOn(true);
+        }
+
+        private void SetSkimmerOn(bool on)
+        {
+            _s.SkimmerOn = on;
+            _dirty = true;
+            if (_engine.SkimmerOn != on) _engine.SetSkimmer(on);
+            if (_skimOn != null) _skimOn.IsChecked = on;
+            _tabSkim.Content = on ? Lang.T("Skimmer ●", "Skimmer ●") : "Skimmer";
         }
 
         private bool _dirty;
@@ -668,10 +678,62 @@ namespace HfSunSdr.App
             _call!.Text = "";
         }
 
+        private static readonly IBrush ScpBrush = new SolidColorBrush(Color.FromRgb(255, 165, 40));
+        private string _rxShown = "";
+        private readonly List<(int start, int end, string call)> _scpHits = new();
+
+        /// <summary>
+        /// Riscrive il testo decodificato: le parole che sono nominativi del database (MASTER.SCP, MASTER.DTA o
+        /// SCP.DB) vanno in arancione; un clic su una di queste la copia nella casella del nominativo.
+        /// </summary>
+        private void RenderRx()
+        {
+            string text = _rxText.ToString();
+            _rxShown = text;
+            _scpHits.Clear();
+            var inl = _rx.Inlines!;
+            inl.Clear();
+            var db = _engine.Calls;
+            int last = 0;
+            if (db != null)
+            {
+                static bool In(char c) => char.IsAsciiLetterOrDigit(c) || c == '/';
+                int i = 0;
+                while (i < text.Length)
+                {
+                    if (!In(text[i])) { i++; continue; }
+                    int s = i;
+                    while (i < text.Length && In(text[i])) i++;
+                    string w = text[s..i].Trim('/');
+                    if (w.Length < 3 || !w.Any(char.IsAsciiDigit) || !w.Any(char.IsAsciiLetter) || !db.Contains(w)) continue;
+                    if (s > last) inl.Add(new Avalonia.Controls.Documents.Run(text[last..s]));
+                    inl.Add(new Avalonia.Controls.Documents.Run(text[s..i]) { Foreground = ScpBrush, FontWeight = FontWeight.Bold });
+                    _scpHits.Add((s, i, w));
+                    last = i;
+                }
+            }
+            if (last < text.Length) inl.Add(new Avalonia.Controls.Documents.Run(text[last..]));
+            inl.Add(_rxPending);
+        }
+
+        /// <summary>Clic su un nominativo arancione (del database): si copia solo quello nella casella del nominativo.</summary>
+        private void PickScpCall()
+        {
+            if (_rx.SelectionEnd != _rx.SelectionStart || _scpHits.Count == 0) return;
+            int at = _rx.SelectionStart;
+            foreach (var h in _scpHits)
+                if (at >= h.start && at <= h.end)
+                {
+                    _call!.Text = h.call;
+                    Flash(Lang.T($"✓ {h.call} (dal database nominativi)", $"✓ {h.call} (from the callsign database)"), 4);
+                    return;
+                }
+        }
+
         /// <summary>La parola sotto il doppio clic, controllata con cty.dat: valida → casella del nominativo, altrimenti avviso.</summary>
         private void PickCall()
         {
-            string text = (_rxFinal.Text ?? "") + (_rxPending.Text ?? "");
+            string text = _rxShown + (_rxPending.Text ?? "");
             int a = Math.Min(_rx.SelectionStart, _rx.SelectionEnd), b = Math.Max(_rx.SelectionStart, _rx.SelectionEnd);
             if (text.Length == 0 || a < 0 || a > text.Length) return;
             static bool In(char c) => char.IsAsciiLetterOrDigit(c) || c == '/';
@@ -814,7 +876,7 @@ namespace HfSunSdr.App
             catch (Exception ex) { Log(Lang.T("Stato a Log4OM: ", "Status to Log4OM: ") + ex.Message); }
         }
 
-        private void ClearDecode() { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); }
+        private void ClearDecode() { _rxText.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars(); }
 
         private void Log(string l) => _engine.LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
 
@@ -837,7 +899,7 @@ namespace HfSunSdr.App
             if (txt)
             {
                 if (_rxText.Length > 6000) _rxText.Remove(0, _rxText.Length - 5000);
-                _rxFinal.Text = _rxText.ToString();
+                RenderRx();
             }
             var pend = _engine.Pending;
             if (pend is { } pv && !ReferenceEquals(pv.chars, _lastPendingChars))
@@ -861,7 +923,7 @@ namespace HfSunSdr.App
             if (_dirty && _ticks % 50 == 0) { _dirty = false; _s.Save(); }
             while (_engine.Reports.TryDequeue(out var rep)) On599(rep.hz, rep.call);
             if (_ticks % 6 == 0) UpdateStatus();
-            if (_ticks % 12 == 0 && _skimPanel.IsVisible) UpdateSkimmer();
+            if (_ticks % 12 == 0 && (_skimPanel.IsVisible || _engine.SkimmerOn)) UpdateSkimmer();
         }
 
         private string? _lastLog;
