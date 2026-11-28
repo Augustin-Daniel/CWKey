@@ -31,7 +31,7 @@ namespace HfSunSdr.App
                 return t;
             }
             var my = Box(s.MyCall, 90, "IZ0JNY");
-            var name = Box(s.Name, 80, "nome");
+            var name = Box(s.Name, 80, Lang.T("nome", "name"));
             var rst = Box(s.Rst, 50, "599");
             my.TextChanged += (_, _) => { s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
             name.TextChanged += (_, _) => { s.Name = (name.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
@@ -57,9 +57,9 @@ namespace HfSunSdr.App
             var help = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap, FontSize = 10, Foreground = Brushes.Gray, Margin = new Thickness(0, 4, 0, 0),
-                Text = "{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo · {NAME} il mio nome. " +
-                       "⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto (tenendo premuto Maiusc i tasti mostrano il secondo banco). " +
-                       "|SK| |KN| |AR| |BT| abbreviazioni unite; > e < cambiano la velocità di 5 WPM (keyer di ExpertSDR3)."
+                Text = Lang.T("{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo · {NAME} il mio nome. ", "{MYCALL} my callsign · {CALL} the other station (box at the bottom) · {RST} report · {NR} serial number · {NAME} my name. ") +
+                       Lang.T("⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto (tenendo premuto Maiusc i tasti mostrano il secondo banco). ", "⇧F1–⇧F8: second bank, with Shift + F1…F8 or Shift + click on the key (holding Shift shows the second bank on the keys). ") +
+                       Lang.T("|SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM da quel punto (5NN >TU<), alla fine della macro si torna alla velocità di base.", "|SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM from that point (5NN >TU<); at the end of the macro the base speed comes back.")
             };
             var root = new StackPanel();
             root.Children.AddRange(new Control[] { head, g, help });
@@ -92,35 +92,35 @@ namespace HfSunSdr.App
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
             p.Children.Add(T($"SunKey {ver}", 18, FontWeight.Bold));
-            p.Children.Add(T("Decodificatore, skimmer e keyer CW per SunSDR via TCI"));
-            p.Children.Add(T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", 12, FontWeight.SemiBold));
-            p.Children.Add(T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR"));
-            p.Children.Add(T("Componenti di terzi", 13, FontWeight.Bold));
+            p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR via TCI", "CW decoder, skimmer and keyer for SunSDR via TCI")));
+            p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL."), 12, FontWeight.SemiBold));
+            p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR")));
+            p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
-                             "• DeepCW, rete neurale per il CW — e04, licenza MIT: github.com/e04/web-deep-cw-decoder e github.com/e04/deepcw-engine (modello model_narrow.onnx)\n" +
-                             "• cty.dat (prefissi DXCC) — AD1C, country-files.com\n" +
-                             "• Specifica TCI — Expert Electronics, MIT\n" +
-                             "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", 11, FontWeight.Normal, grey));
+                             Lang.T("• DeepCW, rete neurale per il CW — e04, licenza MIT: github.com/e04/web-deep-cw-decoder e github.com/e04/deepcw-engine (modello model_narrow.onnx)\n", "• DeepCW, neural network for CW — e04, MIT license: github.com/e04/web-deep-cw-decoder and github.com/e04/deepcw-engine (model model_narrow.onnx)\n") +
+                             Lang.T("• cty.dat (prefissi DXCC) — AD1C, country-files.com\n", "• cty.dat (DXCC prefixes) — AD1C, country-files.com\n") +
+                             Lang.T("• Specifica TCI — Expert Electronics, MIT\n", "• TCI specification — Expert Electronics, MIT\n") +
+                             Lang.T("• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — public domain"), 11, FontWeight.Normal, grey));
             var result = T("", 11, FontWeight.Normal, grey);
-            var check = new Button { Content = "Controlla aggiornamenti" };
-            var get = new Button { Content = "Scarica", IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
-            var page = new Button { Content = "Pagina del progetto" };
+            var check = new Button { Content = Lang.T("Controlla aggiornamenti", "Check for updates") };
+            var get = new Button { Content = Lang.T("Scarica", "Download"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
+            var page = new Button { Content = Lang.T("Pagina del progetto", "Project page") };
             page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/HF-Sun-SDR");
             string? url = null;
             get.Click += (_, _) => { if (url != null) Open(this, url); };
             check.Click += async (_, _) =>
             {
-                result.Text = "Controllo su GitHub…"; check.IsEnabled = false;
+                result.Text = Lang.T("Controllo su GitHub…", "Checking GitHub…"); check.IsEnabled = false;
                 try
                 {
                     var u = await HfSunSdr.Update.UpdateCheck.CheckAsync(AppVersion);
-                    if (u == null) result.Text = $"Hai già l'ultima versione ({ver}).";
-                    else { url = u.DownloadUrl; get.IsVisible = true; result.Text = $"È uscita la versione {u.Version.ToString(3)}" + (u.FileName.Length > 0 ? $": {u.FileName}" : ""); }
+                    if (u == null) result.Text = Lang.T($"Hai già l'ultima versione ({ver}).", $"You already have the latest version ({ver}).");
+                    else { url = u.DownloadUrl; get.IsVisible = true; result.Text = Lang.T($"È uscita la versione {u.Version.ToString(3)}", $"Version {u.Version.ToString(3)} is out") + (u.FileName.Length > 0 ? $": {u.FileName}" : ""); }
                 }
-                catch (Exception ex) { result.Text = "GitHub non risponde: " + ex.Message; }
+                catch (Exception ex) { result.Text = Lang.T("GitHub non risponde: ", "GitHub is not answering: ") + ex.Message; }
                 check.IsEnabled = true;
             };
-            var ok = new Button { Content = "Chiudi", IsDefault = true, IsCancel = true };
+            var ok = new Button { Content = Lang.T("Chiudi", "Close"), IsDefault = true, IsCancel = true };
             ok.Click += (_, _) => Close();
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
             row.Children.AddRange(new Control[] { check, get, page, ok });
@@ -151,20 +151,20 @@ namespace HfSunSdr.App
                 row++;
                 return t;
             }
-            var call = Add("Nominativo", q.Call);
-            var sent = Add("RST dato", q.RstSent);
-            var rcvd = Add("RST ricevuto", q.RstRcvd);
-            var name = Add("Nome", q.Name);
-            var comment = Add("Note", q.Comment);
+            var call = Add(Lang.T("Nominativo", "Callsign"), q.Call);
+            var sent = Add(Lang.T("RST dato", "RST sent"), q.RstSent);
+            var rcvd = Add(Lang.T("RST ricevuto", "RST received"), q.RstRcvd);
+            var name = Add(Lang.T("Nome", "Name"), q.Name);
+            var comment = Add(Lang.T("Note", "Notes"), q.Comment);
             string qrg = (q.FrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
             string split = q.TxFrequencyHz > 0 && q.TxFrequencyHz != q.FrequencyHz ? $" (TX {(q.TxFrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture)})" : "";
             var info = new TextBlock
             {
-                Text = $"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · inizio {q.StartUtc:HH:mm} UTC, fine {q.EndUtc:HH:mm} UTC",
+                Text = Lang.T($"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · inizio {q.StartUtc:HH:mm} UTC, fine {q.EndUtc:HH:mm} UTC", $"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · start {q.StartUtc:HH:mm} UTC, end {q.EndUtc:HH:mm} UTC"),
                 Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 0, 12, 8)
             };
             var ok = new Button { Content = "Log", IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
-            var cancel = new Button { Content = "Annulla", IsCancel = true };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true };
             ok.Click += (_, _) =>
             {
                 q.Call = (call.Text ?? "").Trim().ToUpperInvariant();
@@ -190,7 +190,7 @@ namespace HfSunSdr.App
     {
         public SettingsWindow(AppSettings s)
         {
-            Title = "Impostazioni";
+            Title = Lang.T("Impostazioni", "Settings");
             Width = 420; SizeToContent = SizeToContent.Height;
             FontSize = 12;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -217,67 +217,71 @@ namespace HfSunSdr.App
             NumericUpDown Num(double v, double min, double max, double inc, string fmt = "0") =>
                 new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt };
 
-            Head("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)");
-            var host = Add("Indirizzo", new TextBox { Text = s.TciHost });
-            var port = Add("Porta", Num(s.TciPort, 1, 65535, 1));
-            var rx = Add("Ricevitore (TRX)", Num(s.Receiver, 0, 3, 1));
+            Head("Lingua / Language");
+            var lang = Add("Lingua / Language", new ComboBox { ItemsSource = new[] { "Automatica / Automatic", "Italiano", "English" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, _ => 0 } });
+            ToolTip.SetTip(lang, Lang.T("La nuova lingua vale dal prossimo avvio di SunKey", "The new language applies from the next start of SunKey"));
 
-            Head("Operatore");
-            var my = Add("Il mio nominativo", new TextBox { Text = s.MyCall });
-            var name = Add("Il mio nome", new TextBox { Text = s.Name });
-            var rst = Add("Rapporto {RST}", new TextBox { Text = s.Rst });
-            var nr = Add("Numero {NR}", Num(s.Nr, 1, 99999, 1));
-            var ptt = Add("Ritardo PTT → CW (ms)", Num(s.PttDelayMs, 0, 1000, 5));
+            Head(Lang.T("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)", "TCI connection (ExpertSDR3 › Options › TCI)"));
+            var host = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.TciHost });
+            var port = Add(Lang.T("Porta", "Port"), Num(s.TciPort, 1, 65535, 1));
+            var rx = Add(Lang.T("Ricevitore (TRX)", "Receiver (TRX)"), Num(s.Receiver, 0, 3, 1));
+
+            Head(Lang.T("Operatore", "Operator"));
+            var my = Add(Lang.T("Il mio nominativo", "My callsign"), new TextBox { Text = s.MyCall });
+            var name = Add(Lang.T("Il mio nome", "My name"), new TextBox { Text = s.Name });
+            var rst = Add(Lang.T("Rapporto {RST}", "Report {RST}"), new TextBox { Text = s.Rst });
+            var nr = Add(Lang.T("Numero {NR}", "Serial {NR}"), Num(s.Nr, 1, 99999, 1));
+            var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
 
             Head("Log QSO (Log4OM)");
-            var logUdp = Add("Invio UDP", new CheckBox { IsChecked = s.LogUdpOn, Content = "manda il QSO al programma di log" });
-            var logFmt = Add("Formato", new ComboBox { ItemsSource = new[] { "come WSJT-X/JTDX (Logged ADIF)", "come WSJT-X (QSO Logged)", "ADIF in testo" }, SelectedIndex = s.LogFormat });
-            ToolTip.SetTip(logFmt, "Come WSJT-X/JTDX: va bene la connessione UDP in ingresso di Log4OM che già usi per JTDX (tipo JT_MESSAGE, di solito porta 2237). " +
-                "ADIF in testo: serve una connessione di tipo ADIF_MESSAGE (per esempio sulla porta 2333)");
-            var logHost = Add("Indirizzo", new TextBox { Text = s.LogUdpHost });
-            var logPort = Add("Porta UDP", Num(s.LogUdpPort, 1, 65535, 1));
-            var logFile = Add("File ADIF", new TextBox { Text = s.LogFile, Watermark = "Documenti › SunKey › sunkey.adi" });
-            ToolTip.SetTip(logFile, "Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato");
-            ToolTip.SetTip(ptt, "Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (CW_MACROS_DELAY di ExpertSDR3)");
+            var logUdp = Add(Lang.T("Invio UDP", "UDP send"), new CheckBox { IsChecked = s.LogUdpOn, Content = Lang.T("manda il QSO al programma di log", "send the QSO to the logging program") });
+            var logFmt = Add(Lang.T("Formato", "Format"), new ComboBox { ItemsSource = new[] { Lang.T("come WSJT-X/JTDX (Logged ADIF)", "like WSJT-X/JTDX (Logged ADIF)"), Lang.T("come WSJT-X (QSO Logged)", "like WSJT-X (QSO Logged)"), Lang.T("ADIF in testo", "plain ADIF text") }, SelectedIndex = s.LogFormat });
+            ToolTip.SetTip(logFmt, Lang.T("Come WSJT-X/JTDX: va bene la connessione UDP in ingresso di Log4OM che già usi per JTDX (tipo JT_MESSAGE, di solito porta 2237). ", "Like WSJT-X/JTDX: works with the Log4OM inbound UDP connection you already use for JTDX (type JT_MESSAGE, usually port 2237). ") +
+                Lang.T("ADIF in testo: serve una connessione di tipo ADIF_MESSAGE (per esempio sulla porta 2333)", "Plain ADIF text: needs a connection of type ADIF_MESSAGE (for example on port 2333)"));
+            var logHost = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.LogUdpHost });
+            var logPort = Add(Lang.T("Porta UDP", "UDP port"), Num(s.LogUdpPort, 1, 65535, 1));
+            var logFile = Add(Lang.T("File ADIF", "ADIF file"), new TextBox { Text = s.LogFile, Watermark = Lang.T("Documenti › SunKey › sunkey.adi", "Documents › SunKey › sunkey.adi") });
+            ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive"));
+            ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (CW_MACROS_DELAY di ExpertSDR3)", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (ExpertSDR3 CW_MACROS_DELAY)"));
 
-            Head("Decodificatore");
-            var deep = Add("Motore", new CheckBox { IsChecked = s.UseDeep, Content = "DeepCW, rete neurale (se no: classico)" });
-            ToolTip.SetTip(deep, "DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo");
-            var autoPitch = Add("Pitch dalla radio", new CheckBox { IsChecked = s.AutoPitch, Content = "dal filtro di ricezione di ExpertSDR3" });
+            Head(Lang.T("Decodificatore", "Decoder"));
+            var deep = Add(Lang.T("Motore", "Engine"), new CheckBox { IsChecked = s.UseDeep, Content = Lang.T("DeepCW, rete neurale (se no: classico)", "DeepCW neural network (otherwise: classic)") });
+            ToolTip.SetTip(deep, Lang.T("DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo", "DeepCW makes far fewer errors with noise, QSB and nearby stations; the text arrives about 2 seconds late"));
+            var autoPitch = Add(Lang.T("Pitch dalla radio", "Pitch from the radio"), new CheckBox { IsChecked = s.AutoPitch, Content = Lang.T("dal filtro di ricezione di ExpertSDR3", "from the ExpertSDR3 receive filter") });
             var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
-            var track = Add("Aggancio automatico", new CheckBox { IsChecked = s.AutoTrack, Content = "segue il segnale vicino al pitch" });
-            var thr = Add("Soglia (classico, 0,25–0,75)", Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
-            var afc = Add("Autocentratura (AFC)", new CheckBox { IsChecked = s.AutoCenter, Content = "sposta il VFO per tenere il segnale sul pitch (spenta: il decodificatore insegue da solo)" });
-            var wpm = Add("Velocità RX fissa (classico)", Num(s.FixedRxWpm, 0, 60, 1));
-            ToolTip.SetTip(wpm, "Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo");
-            var inten = Add("Intensità cascata", new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
-            ToolTip.SetTip(inten, "Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità");
-            var white = Add("Bianco dei segnali forti", new Slider { Minimum = 0, Maximum = 100, Value = s.WaterfallWhite });
-            ToolTip.SetTip(white, "A sinistra i segnali fortissimi restano verdi e non abbagliano; anche con Maiusc + rotella sulla cascata");
-            var zoom = Add("Zoom interfaccia", new ComboBox { ItemsSource = new[] { "Automatico", "100 %", "125 %", "150 %", "175 %", "200 %", "250 %" }, SelectedIndex = s.UiScale switch { <= 0 => 0, < 1.13 => 1, < 1.38 => 2, < 1.63 => 3, < 1.88 => 4, < 2.25 => 5, _ => 6 } });
-            ToolTip.SetTip(zoom, "Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0");
+            var track = Add(Lang.T("Aggancio automatico", "Automatic lock"), new CheckBox { IsChecked = s.AutoTrack, Content = Lang.T("segue il segnale vicino al pitch", "follows the signal near the pitch") });
+            var thr = Add(Lang.T("Soglia (classico, 0,25–0,75)", "Threshold (classic, 0.25–0.75)"), Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
+            var afc = Add(Lang.T("Autocentratura (AFC)", "Auto-centering (AFC)"), new CheckBox { IsChecked = s.AutoCenter, Content = Lang.T("sposta il VFO per tenere il segnale sul pitch (spenta: il decodificatore insegue da solo)", "moves the VFO to keep the signal on the pitch (off: the decoder follows by itself)") });
+            var wpm = Add(Lang.T("Velocità RX fissa (classico)", "Fixed RX speed (classic)"), Num(s.FixedRxWpm, 0, 60, 1));
+            ToolTip.SetTip(wpm, Lang.T("Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo", "Classic decoder only; 0 = automatic. DeepCW finds the speed by itself"));
+            var inten = Add(Lang.T("Intensità cascata", "Waterfall intensity"), new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
+            ToolTip.SetTip(inten, Lang.T("Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità", "Also with Ctrl + wheel on the waterfall; the wheel alone changes the speed"));
+            var white = Add(Lang.T("Bianco dei segnali forti", "White of strong signals"), new Slider { Minimum = 0, Maximum = 100, Value = s.WaterfallWhite });
+            ToolTip.SetTip(white, Lang.T("A sinistra i segnali fortissimi restano verdi e non abbagliano; anche con Maiusc + rotella sulla cascata", "To the left very strong signals stay green and do not dazzle; also with Shift + wheel on the waterfall"));
+            var zoom = Add(Lang.T("Zoom interfaccia", "Interface zoom"), new ComboBox { ItemsSource = new[] { Lang.T("Automatico", "Automatic"), "100 %", "125 %", "150 %", "175 %", "200 %", "250 %" }, SelectedIndex = s.UiScale switch { <= 0 => 0, < 1.13 => 1, < 1.38 => 2, < 1.63 => 3, < 1.88 => 4, < 2.25 => 5, _ => 6 } });
+            ToolTip.SetTip(zoom, Lang.T("Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0", "For large high-resolution screens; also with Ctrl + \"+\", Ctrl + \"−\" and Ctrl + 0"));
 
-            Head("Skimmer (flusso IQ)");
-            var iq = Add("Larghezza di banda", new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
-            var det = Add("Soglia di rilevamento (dB)", Num(s.SkimmerDetectDb, 4, 20, 1));
-            var deepN = Add("Segnali con DeepCW", Num(s.SkimmerDeepChannels, 0, 200, 4));
-            ToolTip.SetTip(deepN, "I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)");
-            var mir = Add("Spettro rovesciato", new CheckBox { IsChecked = s.SkimmerMirror, Content = "scambia I e Q" });
-            var spotOn = Add("Spot ai programmi di log", new CheckBox { IsChecked = s.SpotServerOn, Content = "server Telnet su localhost" });
-            var spotPort = Add("Porta Telnet", Num(s.SpotServerPort, 1, 65535, 1));
-            Head("DX cluster (nominativi sulla cascata)");
-            var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = "mostra gli spot del cluster" });
-            var clHost = Add("Indirizzo", new TextBox { Text = s.ClusterHost, Watermark = "127.0.0.1 = Log4OM su questo PC" });
-            var clPort = Add("Porta Telnet", Num(s.ClusterPort, 1, 65535, 1));
-            ToolTip.SetTip(clHost, "In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo");
-            var qsyClear = Add("Cambio di frequenza", new CheckBox { IsChecked = s.ClearOnQsy, Content = "pulisci lo schermo di decodifica" });
-            ToolTip.SetTip(qsyClear, "Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer");
-            var upd = Add("Aggiornamenti", new CheckBox { IsChecked = s.CheckUpdates, Content = "controlla su GitHub all'avvio" });
-            var scp = Add("Database nominativi", new TextBox { Text = s.ScpPath, Watermark = "SCP.DB o MASTER.SCP (vuoto: accanto al programma)" });
-            ToolTip.SetTip(scp, "Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti");
+            Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)"));
+            var iq = Add(Lang.T("Larghezza di banda", "Bandwidth"), new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
+            var det = Add(Lang.T("Soglia di rilevamento (dB)", "Detection threshold (dB)"), Num(s.SkimmerDetectDb, 4, 20, 1));
+            var deepN = Add(Lang.T("Segnali con DeepCW", "Signals with DeepCW"), Num(s.SkimmerDeepChannels, 0, 200, 4));
+            ToolTip.SetTip(deepN, Lang.T("I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)", "The strongest skimmer signals decoded with the neural network; each costs about 0.6 % of one core (the work is spread over the PC cores)"));
+            var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q") });
+            var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost") });
+            var spotPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.SpotServerPort, 1, 65535, 1));
+            Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)"));
+            var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = Lang.T("mostra gli spot del cluster", "show the cluster spots") });
+            var clHost = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.ClusterHost, Watermark = Lang.T("127.0.0.1 = Log4OM su questo PC", "127.0.0.1 = Log4OM on this PC") });
+            var clPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.ClusterPort, 1, 65535, 1));
+            ToolTip.SetTip(clHost, Lang.T("In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo", "In Log4OM: Settings › Cluster › enable the internal \"Cluster server\" (it forwards the spots Log4OM receives) and enter its port here. Any DX cluster works too (telnet host and port): the login is your callsign"));
+            var qsyClear = Add(Lang.T("Cambio di frequenza", "Frequency change"), new CheckBox { IsChecked = s.ClearOnQsy, Content = Lang.T("pulisci lo schermo di decodifica", "clear the decode screen") });
+            ToolTip.SetTip(qsyClear, Lang.T("Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer", "When you turn the knob or change band (moves of 300 Hz or more, once the knob stops) the decoded text is cleared. Clicks on the waterfall and skimmer double-clicks do not count"));
+            var upd = Add(Lang.T("Aggiornamenti", "Updates"), new CheckBox { IsChecked = s.CheckUpdates, Content = Lang.T("controlla su GitHub all'avvio", "check GitHub at startup") });
+            var scp = Add(Lang.T("Database nominativi", "Callsign database"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)") });
+            ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones"));
 
-            var ok = new Button { Content = "Salva", IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
-            var cancel = new Button { Content = "Annulla", IsCancel = true };
+            var ok = new Button { Content = Lang.T("Salva", "Save"), IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true };
             ok.Click += (_, _) =>
             {
                 s.TciHost = (host.Text ?? "127.0.0.1").Trim();
@@ -313,6 +317,7 @@ namespace HfSunSdr.App
                 s.ClusterOn = clOn.IsChecked == true;
                 s.CheckUpdates = upd.IsChecked == true;
                 s.ClearOnQsy = qsyClear.IsChecked == true;
+                s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", _ => "" };
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);
                 Close(true);

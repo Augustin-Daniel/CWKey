@@ -32,7 +32,12 @@ namespace HfSunSdr.App
         public override void OnFrameworkInitializationCompleted()
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d)
-                d.MainWindow = new MainWindow(Settings.AppSettings.Load());
+            {
+                var s = Settings.AppSettings.Load();
+                Lang.Init(s.Language);
+                s.LocalizeMacroNames();
+                d.MainWindow = new MainWindow(s);
+            }
             base.OnFrameworkInitializationCompleted();
         }
     }

@@ -80,6 +80,8 @@ namespace HfSunSdr.Settings
         public int ClusterPort { get; set; } = 7373;
         /// <summary>All'avvio controlla su GitHub se c'è una versione nuova.</summary>
         public bool CheckUpdates { get; set; } = true;
+        /// <summary>Lingua dell'interfaccia: «it», «en» o vuoto (scelta dell'installer, poi lingua del sistema).</summary>
+        public string Language { get; set; } = "";
         /// <summary>Pulisce lo schermo di decodifica quando il VFO cambia frequenza (spostamenti da 300 Hz in su).</summary>
         public bool ClearOnQsy { get; set; } = true;
         /// <summary>Split massimo in trasmissione (±Hz).</summary>
@@ -122,6 +124,15 @@ namespace HfSunSdr.Settings
             new() { Name = "QRL?", Text = "QRL?" },
             new() { Name = "Nome/QTH", Text = "{CALL} DE {MYCALL} = NAME {NAME} = HW? {CALL} DE {MYCALL} KN" },
         };
+
+        /// <summary>Nomi di partenza delle macro nella lingua scelta (quelli cambiati dall'utente restano com'erano).</summary>
+        public void LocalizeMacroNames()
+        {
+            var pairs = new[] { ("Risposta", "Answer"), ("Rapporto", "Report"), ("Scambio", "Exchange"), ("Nome/QTH", "Name/QTH") };
+            foreach (var m in Macros)
+                foreach (var (it, en) in pairs)
+                    if (m.Name == it || m.Name == en) m.Name = Lang.T(it, en);
+        }
 
         /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>
         public const int MacroCount = 16;

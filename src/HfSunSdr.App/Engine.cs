@@ -48,9 +48,9 @@ namespace HfSunSdr.App
             {
                 var c = Morse.CtyDat.Load();
                 Cty = c;
-                LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} paesi, {c.Version} ({c.Source})");
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} paesi, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} entities, {c.Version} ({c.Source})"));
             }
-            catch (Exception ex) { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} cty.dat non letto: {ex.Message}"); }
+            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} cty.dat non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat not read: {ex.Message}")); }
         });
 
         public void LoadCalls()
@@ -63,10 +63,10 @@ namespace HfSunSdr.App
                     var db = Morse.CallDatabase.Find(path);
                     Calls = db;
                     LogLines.Enqueue(db != null
-                        ? $"{DateTime.Now:HH:mm:ss} Database nominativi: {db.Count} da {System.IO.Path.GetFileName(db.Path)}"
-                        : $"{DateTime.Now:HH:mm:ss} Nessun database nominativi (SCP.DB o MASTER.SCP)");
+                        ? Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi: {db.Count} da {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Callsign database: {db.Count} from {System.IO.Path.GetFileName(db.Path)}")
+                        : Lang.T($"{DateTime.Now:HH:mm:ss} Nessun database nominativi (SCP.DB o MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} No callsign database (SCP.DB or MASTER.SCP)"));
                 }
-                catch (Exception ex) { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} Database nominativi non letto: {ex.Message}"); }
+                catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Callsign database not read: {ex.Message}")); }
             });
         }
         public string? ModelError { get; }
@@ -101,16 +101,16 @@ namespace HfSunSdr.App
                 var srv = new Spots.SpotServer(Settings.SpotServerPort, Settings.MyCall);
                 srv.Start();
                 SpotServer = srv;
-                LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} Spot per i programmi di log su telnet://localhost:{Settings.SpotServerPort}");
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Spot per i programmi di log su telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots for logging programs on telnet://localhost:{Settings.SpotServerPort}"));
             }
-            catch (Exception ex) { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} Server degli spot non avviato: {ex.Message}"); }
+            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Server degli spot non avviato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot server not started: {ex.Message}")); }
         }
         public volatile bool TxQueueEmpty = true;
 
         public Engine(AppSettings s)
         {
             Settings = s;
-            try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = "modello DeepCW non trovato"; }
+            try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
             Receiver.Decoder.ThresholdFactor = s.Threshold;
@@ -123,7 +123,7 @@ namespace HfSunSdr.App
                 deep.PendingChanged += (t, l) => { if (DeepActive) Pending = (t, l); };
             }
             Receiver.SpectrumRow += (r, t) => { if (Rows.Count < 128) Rows.Enqueue(((float[])r.Clone(), t)); };
-            if (ModelError != null) LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico");
+            if (ModelError != null) LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico", $"{DateTime.Now:HH:mm:ss} DeepCW not available ({ModelError}): using the classic decoder"));
         }
 
         public void Connect()
@@ -172,11 +172,11 @@ namespace HfSunSdr.App
                 if ((lo > 0 && hi > 0) || (lo < 0 && hi < 0))
                 {
                     double c = Math.Abs((lo + hi) / 2.0);
-                    if (c >= 200 && c <= 1500) { source = "filtro di ExpertSDR3"; return Math.Round(c); }
+                    if (c >= 200 && c <= 1500) { source = Lang.T("filtro di ExpertSDR3", "ExpertSDR3 filter"); return Math.Round(c); }
                 }
             }
             double p = Receiver.Passband.CenterHz;
-            if (!double.IsNaN(p) && p >= 200 && p <= 1500) { source = "centro del filtro nell'audio"; return p; }
+            if (!double.IsNaN(p) && p >= 200 && p <= 1500) { source = Lang.T("centro del filtro nell'audio", "filter centre in the audio"); return p; }
             return null;
         }
 

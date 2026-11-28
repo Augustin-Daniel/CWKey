@@ -1,5 +1,7 @@
 # HF-Sun-SDR · SunKey
 
+*English: SunKey is a lightweight CW decoder, skimmer and keyer for SunSDR via TCI, for Windows, Linux and macOS, with an Italian/English interface. See the [English manual](docs/MANUAL.md).*
+
 Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**: niente cavi audio, niente schede virtuali. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
 
 <p>
@@ -19,7 +21,7 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 - **● Rec**: salva l'ultimo minuto di audio in un WAV (Documenti › SunKey), per riprovare un caso difficile con `sunkey-cli deepcw file.wav`.
 - **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale e apre la decodifica, con in cima il testo che lo skimmer aveva già decodificato su quella frequenza (lo skimmer resta acceso dietro e l'elenco non si perde). **I 48 segnali più forti** (numero regolabile in ⚙) sono decodificati anche con **DeepCW**: ogni segnale viene estratto dal flusso IQ (conversione, CIC e FIR fino a 3200 Hz) e passato alla rete neurale; i calcoli si dividono sui core del PC.
 - **Funzione 599** per i pile-up in split: dove lo skimmer decodifica un 599 o un 5NN mette una **freccia rossa (l'ultimo)** e una **arancione (il penultimo)**, sulla striscia della banda e nell'elenco. Lì il DX sta ascoltando. Clic sinistro sulla striscia: ascolto (VFO A); clic destro: frequenza di trasmissione in split (VFO B, attiva lo split). Con «Spot su ExpertSDR» le frecce compaiono anche sul panorama della radio come spot «599-1» e «599-2».
-- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 16 messaggi tutti modificabili: F1–F8 e un secondo banco con **Maiusc + F1…F8** (tenendo premuto Maiusc i tasti mostrano il secondo banco; Maiusc + clic lo trasmette), variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, riga per scrivere a mano (Invio), **Esc** ferma subito. **Log QSO** (tasto o Ctrl + Invio): il QSO va a **Log4OM** via UDP con lo stesso protocollo di WSJT-X e JTDX (messaggio «Logged ADIF»), quindi basta la connessione UDP in ingresso che si usa già per JTDX (tipo JT_MESSAGE, porta 2237); in ⚙ si può scegliere anche l'ADIF in testo per una connessione ADIF_MESSAGE e si aggiunge anche a `Documenti\SunKey\sunkey.adi`, importabile in qualunque log. **✕ Pulisci** (o Ctrl + Canc) svuota lo schermo di decodifica. **XIT** in alto a sinistra, dopo frequenza e modo: split di trasmissione di al massimo ±50 Hz per entrare nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; usa l'XIT di ExpertSDR3 e segue il VFO). **Ritardo PTT → CW** impostabile in ⚙ (30 ms di partenza), per dare tempo ai relè di amplificatore e antenna. I caratteri trasmessi scorrono sotto in arancione, in sincrono con l'aria (`CW_MON`); clic destro sulla riga la cancella.
+- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 16 messaggi tutti modificabili: F1–F8 e un secondo banco con **Maiusc + F1…F8** (tenendo premuto Maiusc i tasti mostrano il secondo banco; Maiusc + clic lo trasmette), variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, `>` e `<` per alzare o abbassare la velocità di 2 WPM da quel punto (come in N1MM), riga per scrivere a mano (Invio), **Esc** ferma subito. **Log QSO** (tasto o Ctrl + Invio): il QSO va a **Log4OM** via UDP con lo stesso protocollo di WSJT-X e JTDX (messaggio «Logged ADIF»), quindi basta la connessione UDP in ingresso che si usa già per JTDX (tipo JT_MESSAGE, porta 2237); in ⚙ si può scegliere anche l'ADIF in testo per una connessione ADIF_MESSAGE e si aggiunge anche a `Documenti\SunKey\sunkey.adi`, importabile in qualunque log. **✕ Pulisci** (o Ctrl + Canc) svuota lo schermo di decodifica. **XIT** in alto a sinistra, dopo frequenza e modo: split di trasmissione di al massimo ±50 Hz per entrare nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; usa l'XIT di ExpertSDR3 e segue il VFO). **Ritardo PTT → CW** impostabile in ⚙ (30 ms di partenza), per dare tempo ai relè di amplificatore e antenna. I caratteri trasmessi scorrono sotto in arancione, in sincrono con l'aria (`CW_MON`); clic destro sulla riga la cancella.
 - **Finestra piccola** da mettere sopra ExpertSDR3: sempre in primo piano (📌) e **sfondo trasparente regolabile** (◐: clic per i passi, rotella per regolare fine). Il testo resta pieno, sotto si vedono cascata e segnali di ExpertSDR3.
 - **Nominativi sulla cascata**: quelli decodificati in verde e quelli del **DX cluster** in azzurro (◆), alla loro frequenza; anche sulla striscia di banda dello skimmer. Pulsante **Cluster** sì/no sopra il testo. Il cluster arriva da Log4OM: attiva il suo «Cluster server» interno e scrivi la porta in ⚙ › DX cluster (di partenza `127.0.0.1:7373`); va bene anche un qualunque DX cluster telnet, il login è il tuo nominativo. Il nominativo scritto a mano va anche nella casella di **Log4OM** (messaggio «Status» di WSJT-X, sulla stessa connessione UDP del Log QSO).
 - **Spot ai programmi di log**: server Telnet su `localhost:7300` in formato DX cluster («DX de IZ0JNY-#: …»), per N1MM+, Log4OM, DXLab e simili. Idea presa da SDC di UT4LW.
@@ -55,7 +57,8 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
 
-- **Windows 10/11 (64 bit)**: `SunKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
+- **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/SunKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/SunKey-Manual.pdf)).
+- **Windows 10/11 (64 bit)**: `SunKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). In alternativa c'è `SunKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
 - **Linux (x86_64)**: `SunKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x SunKey-x86_64.AppImage`) e avvialo con un doppio clic.
 - **macOS**: `SunKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `SunKey-macOS-Intel.zip`. Scompatta e trascina «SunKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/SunKey.app"`.
 
@@ -91,7 +94,7 @@ sunkey-cli bench-skimmer --rate 192000 --stations 400   velocità dello skimmer
 ## Compilare
 
 ```
-dotnet test                                                   # 99 test, anche con la radio simulata
+dotnet test                                                   # 102 test, anche con la radio simulata
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 

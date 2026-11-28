@@ -65,7 +65,7 @@ namespace HfSunSdr.Tci
 
         // ================================================================ stato
 
-        public string Status { get; private set; } = "TCI non collegato";
+        public string Status { get; private set; } = Lang.T("TCI non collegato", "TCI not connected");
         public bool Connected { get; private set; }
         /// <summary>ExpertSDR3 ha mandato tutti i comandi di inizializzazione («ready»).</summary>
         public bool Ready { get; private set; }
@@ -116,7 +116,7 @@ namespace HfSunSdr.Tci
                 var ws = new ClientWebSocket();
                 try
                 {
-                    Status = $"TCI {Endpoint}: collegamento in corso";
+                    Status = Lang.T($"TCI {Endpoint}: collegamento in corso", $"TCI {Endpoint}: connecting");
                     Changed();
                     using (var t = CancellationTokenSource.CreateLinkedTokenSource(ct))
                     {
@@ -127,16 +127,16 @@ namespace HfSunSdr.Tci
                     Connected = true;
                     Ready = false;
                     _lastError = "";
-                    Status = $"TCI {Endpoint} collegato, attendo lo stato della radio";
-                    Write($"TCI collegato a {Endpoint}");
+                    Status = Lang.T($"TCI {Endpoint} collegato, attendo lo stato della radio", $"TCI {Endpoint} connected, waiting for the radio state");
+                    Write(Lang.T($"TCI collegato a {Endpoint}", $"TCI connected to {Endpoint}"));
                     Changed();
                     await ReceiveLoopAsync(ws, ct);
-                    if (!ct.IsCancellationRequested) Write($"TCI {Endpoint}: ExpertSDR ha chiuso il collegamento");
+                    if (!ct.IsCancellationRequested) Write(Lang.T($"TCI {Endpoint}: ExpertSDR ha chiuso il collegamento", $"TCI {Endpoint}: ExpertSDR closed the connection"));
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     string msg = ex.InnerException?.Message ?? ex.Message;
-                    Status = $"TCI {Endpoint} non raggiungibile: {msg}";
+                    Status = Lang.T($"TCI {Endpoint} non raggiungibile: {msg}", $"TCI {Endpoint} not reachable: {msg}");
                     if (msg != _lastError) { _lastError = msg; Write(Status); }
                 }
                 catch { }
@@ -167,7 +167,7 @@ namespace HfSunSdr.Tci
                     if (r.MessageType == WebSocketMessageType.Text) OnText(Encoding.UTF8.GetString(data, 0, len));
                     else OnBinary(data, len);
                 }
-                catch (Exception ex) { Write("TCI messaggio non interpretato: " + ex.Message); }
+                catch (Exception ex) { Write(Lang.T("TCI messaggio non interpretato: ", "TCI message not understood: ") + ex.Message); }
                 msg.SetLength(0);
             }
         }
@@ -214,8 +214,8 @@ namespace HfSunSdr.Tci
                     if (!Ready)
                     {
                         Ready = true;
-                        Status = $"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} pronta";
-                        Write($"TCI pronto: {Device} {Protocol}".Trim());
+                        Status = Lang.T($"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} pronta", $"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} ready");
+                        Write(Lang.T($"TCI pronto: {Device} {Protocol}", $"TCI ready: {Device} {Protocol}").Trim());
                         _ = OnReadyAsync();
                     }
                     return true;
