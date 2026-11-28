@@ -80,6 +80,8 @@ namespace HfSunSdr.App
         private readonly Dictionary<int, string> _spotted = new();
         private readonly StringBuilder _rxText = new();
         private readonly StringBuilder _echoText = new();
+        private readonly ToggleButton _xit;
+        private bool _xitSent;
         private int _ticks;
         private int _sentWpm = -1;
         private DateTime _qsoStart = DateTime.UtcNow;
@@ -135,15 +137,36 @@ namespace HfSunSdr.App
                     _s.Save();
                 }
             };
+            // piccolo split per i pileup: la trasmissione si sposta di pochi Hz (XIT della radio); clic accende e spegne,
+            // rotella ±10 Hz (Maiusc + rotella ±1 Hz), clic destro inverte il segno
+            _xit = new ToggleButton { IsChecked = s.XitOn, Padding = new Thickness(5, 1), FontSize = 11, FontFamily = Mono };
+            ToolTip.SetTip(_xit, "Split di pochi Hz per i pileup (XIT): clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno. Il pitch resta automatico");
+            UpdateXitLabel();
+            _xit.Click += (_, _) => { _s.XitOn = _xit.IsChecked == true; ApplyXit(); };
+            _xit.PointerWheelChanged += (_, e) =>
+            {
+                int step = (e.KeyModifiers & KeyModifiers.Shift) != 0 ? 1 : 10;
+                double d = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
+                _s.XitHz = Math.Clamp(_s.XitHz + (d > 0 ? step : -step), -2000, 2000);
+                e.Handled = true;
+                ApplyXit();
+            };
+            _xit.PointerPressed += (_, e) =>
+            {
+                if (!e.GetCurrentPoint(_xit).Properties.IsRightButtonPressed) return;
+                _s.XitHz = -_s.XitHz; e.Handled = true; ApplyXit();
+            };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, gear });
+            right.Children.AddRange(new Control[] { _xit, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
             DockPanel.SetDock(_dot, Dock.Left);
-            DockPanel.SetDock(_rxInfo, Dock.Right);
-            left.Children.AddRange(new Control[] { _dot, _rxInfo, _status });
+            // la frequenza ha la precedenza: velocità e S/N si accorciano se manca spazio
+            DockPanel.SetDock(_status, Dock.Left);
+            _rxInfo.TextTrimming = TextTrimming.CharacterEllipsis;
+            left.Children.AddRange(new Control[] { _dot, _status, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica
@@ -573,6 +596,21 @@ namespace HfSunSdr.App
             _call!.Text = "";
         }
 
+        private void UpdateXitLabel() => _xit.Content = $"XIT {_s.XitHz:+0;-0;0}";
+
+        /// <summary>Manda lo split (XIT) alla radio con lo spostamento attuale.</summary>
+        private async void ApplyXit()
+        {
+            UpdateXitLabel();
+            _dirty = true;
+            var t = _engine.Tci;
+            if (t == null || !t.Ready) return;
+            await t.SetXitAsync(_s.XitOn, _s.XitHz);
+            _xitSent = true;
+            _flash = _s.XitOn ? $"XIT acceso: trasmetto a {_s.XitHz:+0;-0;0} Hz" : "XIT spento";
+            _flashUntil = DateTime.UtcNow.AddSeconds(3); _status.Text = _flash;
+        }
+
         private void ClearDecode() { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); }
 
         private void Log(string l) => _engine.LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
@@ -710,6 +748,9 @@ namespace HfSunSdr.App
             while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
             if (t == null) return;
             var d = _engine.Receiver.Decoder;
+            if (t.Ready && !_xitSent && _s.XitOn) ApplyXit();
+            if (!t.Ready) _xitSent = false;
+            if (_xit.IsChecked != t.Xit && t.Ready && _xitSent && t.XitHz == _s.XitHz) { _xit.IsChecked = t.Xit; _s.XitOn = t.Xit; }   // cambiato dalla radio
             if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
             else if (t.Ready)
             {

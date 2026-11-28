@@ -167,6 +167,10 @@ namespace HfSunSdr.Tci
                             case "cw_macros_speed":
                                 await Send($"cw_macros_speed:{arg};");
                                 break;
+                            case "xit_enable":
+                            case "xit_offset":
+                                await Send($"{name}:{arg};");
+                                break;
                             case "cw_macros_delay":
                                 if (int.TryParse(arg, out int dl)) CwDelayMs = dl;
                                 await Send($"cw_macros_delay:{arg};");

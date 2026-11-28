@@ -242,6 +242,12 @@ namespace HfSunSdr.Tci
                 case "split_enable":
                     if (a.Length >= 2 && Rx(a[0])) { Split = IsTrue(a[1]); return true; }
                     return false;
+                case "xit_enable":
+                    if (a.Length >= 2 && Rx(a[0])) { Xit = IsTrue(a[1]); return true; }
+                    return false;
+                case "xit_offset":
+                    if (a.Length >= 2 && Rx(a[0]) && TryInt(a[1], out int xo)) { XitHz = xo; return true; }
+                    return false;
                 case "cw_macros_speed":
                     if (a.Length >= 1 && TryInt(a[^1], out int ms) && ms > 0) { CwMacrosSpeed = ms; return true; }
                     return false;
@@ -326,6 +332,23 @@ namespace HfSunSdr.Tci
         public Task<bool> SetFreqAAsync(long hz) { FreqA = hz; return SendAsync($"vfo:{I(_receiver)},0,{I(hz)};"); }
         /// <summary>VFO B: la frequenza di trasmissione in split.</summary>
         public Task<bool> SetFreqBAsync(long hz) { FreqB = hz; return SendAsync($"vfo:{I(_receiver)},1,{I(hz)};"); }
+        /// <summary>XIT acceso: la trasmissione è spostata di <see cref="XitHz"/> dalla ricezione (XIT_ENABLE).</summary>
+        public bool Xit { get; private set; }
+        /// <summary>Spostamento della trasmissione in Hz (XIT_OFFSET).</summary>
+        public int XitHz { get; private set; }
+
+        /// <summary>
+        /// Piccolo split per i pileup: la trasmissione si sposta di <paramref name="hz"/> rispetto alla ricezione
+        /// (XIT di ExpertSDR3), e segue da sola il VFO.
+        /// </summary>
+        public async Task<bool> SetXitAsync(bool on, int hz)
+        {
+            hz = Math.Clamp(hz, -9999, 9999);
+            XitHz = hz; Xit = on;
+            bool ok = await SendAsync($"xit_offset:{I(_receiver)},{I(hz)};");
+            return await SendAsync($"xit_enable:{I(_receiver)},{(on ? "true" : "false")};") && ok;
+        }
+
         public Task<bool> SetSplitAsync(bool on) => SendAsync($"split_enable:{I(_receiver)},{(on ? "true" : "false")};");
 
         /// <summary>Velocità del keyer delle macro (1…60 WPM, CW_MACROS_SPEED).</summary>

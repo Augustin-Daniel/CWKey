@@ -85,6 +85,7 @@ namespace HfSunSdr.Tests
 
             Assert.True(await client.SetCwMacrosSpeedAsync(25));
             Assert.True(await client.SetCwMacrosDelayAsync(30));
+            Assert.True(await client.SetXitAsync(true, -40));
             Assert.True(await client.SendCwAsync("TU, 73"));
             until = DateTime.UtcNow.AddSeconds(5);
             while (DateTime.UtcNow < until && !empty) await Task.Delay(50);
@@ -95,6 +96,10 @@ namespace HfSunSdr.Tests
             Assert.Contains("cw_macros_speed:25", sim.Received);
             Assert.Contains("cw_macros_delay:30", sim.Received);
             Assert.Equal(30, client.CwMacrosDelay);
+            Assert.Contains("xit_offset:0,-40", sim.Received);
+            Assert.Contains("xit_enable:0,true", sim.Received);
+            Assert.True(client.Xit);
+            Assert.Equal(-40, client.XitHz);
         }
     }
 }

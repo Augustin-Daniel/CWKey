@@ -71,6 +71,9 @@ namespace HfSunSdr.Settings
         public int TxWpm { get; set; } = 22;
         /// <summary>Ritardo tra PTT e primo segno CW in ms (CW_MACROS_DELAY di ExpertSDR3).</summary>
         public int PttDelayMs { get; set; } = 30;
+        /// <summary>Piccolo split per i pileup (XIT): spostamento della trasmissione in Hz e se è acceso.</summary>
+        public int XitHz { get; set; } = 50;
+        public bool XitOn { get; set; }
         /// <summary>Log QSO: manda il QSO via UDP al programma di log.</summary>
         public bool LogUdpOn { get; set; } = true;
         /// <summary>
@@ -163,6 +166,7 @@ namespace HfSunSdr.Settings
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
             s.TxWpm = Math.Clamp(s.TxWpm, 5, 60);
             s.PttDelayMs = Math.Clamp(s.PttDelayMs, 0, 1000);
+            s.XitHz = Math.Clamp(s.XitHz, -2000, 2000);
             s.LogFormat = Math.Clamp(s.LogFormat, 0, 2);
             s.BackgroundOpacity = Math.Clamp(s.BackgroundOpacity, 0.15, 1);
             s.WaterfallWhite = Math.Clamp(s.WaterfallWhite, 0, 100);
