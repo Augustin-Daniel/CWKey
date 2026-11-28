@@ -71,6 +71,12 @@ namespace HfSunSdr.Settings
         public int TxWpm { get; set; } = 22;
         /// <summary>Ritardo tra PTT e primo segno CW in ms (CW_MACROS_DELAY di ExpertSDR3).</summary>
         public int PttDelayMs { get; set; } = 30;
+        /// <summary>Log QSO: manda il record ADIF via UDP (Log4OM: UDP in ingresso, tipo ADIF message).</summary>
+        public bool LogUdpOn { get; set; } = true;
+        public string LogUdpHost { get; set; } = "127.0.0.1";
+        public int LogUdpPort { get; set; } = 2237;
+        /// <summary>Log QSO: file .adi a cui si aggiungono i QSO; vuoto = Documenti\HF-Sun-CW\hfsun-cw.adi.</summary>
+        public string LogFile { get; set; } = "";
         public string MyCall { get; set; } = "IZ0JNY";
         public string Call { get; set; } = "";
         public string Rst { get; set; } = "599";

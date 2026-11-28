@@ -82,6 +82,7 @@ namespace HfSunSdr.App
         private readonly StringBuilder _echoText = new();
         private int _ticks;
         private int _sentWpm = -1;
+        private DateTime _qsoStart = DateTime.UtcNow;
 
         private static readonly FontFamily Mono = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
 
@@ -183,8 +184,9 @@ namespace HfSunSdr.App
                 _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
             ToolTip.SetTip(_wf, "Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità; Maiusc + rotella: bianco dei segnali forti. Il bordo sotto la cascata si trascina per allargarla. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)");
-            var clear = new Button { Content = "Pulisci", Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0), Opacity = 0.7 };
-            clear.Click += (_, _) => { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); };
+            var clear = new Button { Content = "✕ Pulisci", Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
+            ToolTip.SetTip(clear, "Pulisce lo schermo di decodifica: testo e lettere sotto la cascata (Ctrl + Canc)");
+            clear.Click += (_, _) => ClearDecode();
             _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8 };
             ToolTip.SetTip(_afc, "Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch");
             _afc.Click += (_, _) => { _s.AutoCenter = _afc.IsChecked == true; _dirty = true; };
@@ -269,14 +271,24 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_txWpm, "Velocità di trasmissione in WPM (rotella o frecce su e giù)");
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
             _call = new TextBox { Watermark = "Nominativo", Text = s.Call, Width = 86, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
-            _call.TextChanged += (_, _) => _s.Call = (_call.Text ?? "").Trim().ToUpperInvariant();
+            _call.TextChanged += (_, _) =>
+            {
+                string c = (_call.Text ?? "").Trim().ToUpperInvariant();
+                // un nominativo nuovo (non la correzione di quello scritto) fa partire l'ora d'inizio del QSO
+                bool fresh = c.Length > 0 && (_s.Call.Length == 0 || (!c.StartsWith(_s.Call, StringComparison.Ordinal) && !_s.Call.StartsWith(c, StringComparison.Ordinal)));
+                if (fresh) _qsoStart = DateTime.UtcNow;
+                _s.Call = c;
+            };
+            var log = new Button { Content = "Log QSO", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(40, 100, 60)) };
+            ToolTip.SetTip(log, "Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)");
+            log.Click += (_, _) => LogQso();
             var stop = new Button { Content = "Stop", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(150, 40, 40)) };
             ToolTip.SetTip(stop, "Ferma la trasmissione (Esc)");
             stop.Click += async (_, _) => { if (_engine.Tci != null) await _engine.Tci.StopCwAsync(); };
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
             var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
             var wpmLabel = new TextBlock { Text = "WPM", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
-            txRight.Children.AddRange(new Control[] { _call, _txWpm, wpmLabel, stop });
+            txRight.Children.AddRange(new Control[] { _call, _txWpm, wpmLabel, log, stop });
             DockPanel.SetDock(txRight, Dock.Right);
             txRow.Children.Add(txRight);
             txRow.Children.Add(_tx);
@@ -449,6 +461,8 @@ namespace HfSunSdr.App
             if (e.Key is Key.LeftShift or Key.RightShift) SetShiftBank(true);
             if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(e.Key - Key.F1 + ((e.KeyModifiers & KeyModifiers.Shift) != 0 ? 8 : 0)); e.Handled = true; }
             else if (e.Key == Key.Escape) { _ = _engine.Tci?.StopCwAsync(); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Enter) { LogQso(); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Delete) { ClearDecode(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.OemPlus or Key.Add) { StepZoom(1); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.OemMinus or Key.Subtract) { StepZoom(-1); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.D0 or Key.NumPad0) { StepZoom(0); e.Handled = true; }
@@ -511,6 +525,38 @@ namespace HfSunSdr.App
             await t.SendCwAsync(text + " ");
             _engine.TxQueueEmpty = false;
         }
+
+        /// <summary>Log QSO: finestra con i dati, poi ADIF a Log4OM via UDP e in coda al file .adi.</summary>
+        private async void LogQso()
+        {
+            var t = _engine.Tci;
+            long rx = t?.FreqA ?? 0;
+            var q = new HfSunSdr.Logging.Qso
+            {
+                Call = _s.Call, StartUtc = _qsoStart, EndUtc = DateTime.UtcNow, FrequencyHz = rx,
+                TxFrequencyHz = t != null && t.Split ? t.FreqB : 0, RstSent = _s.Rst, RstRcvd = "599", StationCall = _s.MyCall,
+            };
+            if (q.StartUtc > q.EndUtc || (q.EndUtc - q.StartUtc).TotalHours > 6) q.StartUtc = q.EndUtc;
+            if (!await new QsoWindow(q).ShowDialog<bool>(this)) return;
+            string rec = HfSunSdr.Logging.Adif.Record(q);
+            string file = string.IsNullOrWhiteSpace(_s.LogFile)
+                ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HF-Sun-CW", "hfsun-cw.adi")
+                : _s.LogFile;
+            var parts = new List<string>();
+            try { HfSunSdr.Logging.Adif.AppendToFile(rec, file); parts.Add("file"); }
+            catch (Exception ex) { Log("File ADIF: " + ex.Message); }
+            if (_s.LogUdpOn)
+            {
+                try { await HfSunSdr.Logging.Adif.SendUdpAsync(rec, _s.LogUdpHost, _s.LogUdpPort); parts.Add($"Log4OM (UDP {_s.LogUdpPort})"); }
+                catch (Exception ex) { Log("Invio UDP: " + ex.Message); }
+            }
+            _flash = parts.Count > 0 ? $"QSO con {q.Call} registrato: {string.Join(" e ", parts)}" : $"QSO con {q.Call} NON registrato";
+            _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
+            Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");
+            _call!.Text = "";
+        }
+
+        private void ClearDecode() { _rxText.Clear(); _rxFinal.Text = ""; _rxPending.Text = ""; _wf.ClearChars(); }
 
         private void Log(string l) => _engine.LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
 

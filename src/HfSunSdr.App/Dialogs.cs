@@ -67,6 +67,62 @@ namespace HfSunSdr.App
         }
     }
 
+    /// <summary>Log QSO: dati del collegamento da mandare al programma di log (Log4OM) in ADIF.</summary>
+    public sealed class QsoWindow : Window
+    {
+        public QsoWindow(HfSunSdr.Logging.Qso q)
+        {
+            Title = "Log QSO";
+            Width = 340; SizeToContent = SizeToContent.Height;
+            FontSize = 12;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), Margin = new Thickness(12) };
+            int row = 0;
+            TextBox Add(string label, string value)
+            {
+                g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                var l = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 3, 8, 3) };
+                var t = new TextBox { Text = value, FontFamily = mono, Margin = new Thickness(0, 2) };
+                Grid.SetRow(l, row); Grid.SetRow(t, row); Grid.SetColumn(t, 1);
+                g.Children.Add(l); g.Children.Add(t);
+                row++;
+                return t;
+            }
+            var call = Add("Nominativo", q.Call);
+            var sent = Add("RST dato", q.RstSent);
+            var rcvd = Add("RST ricevuto", q.RstRcvd);
+            var name = Add("Nome", q.Name);
+            var comment = Add("Note", q.Comment);
+            string qrg = (q.FrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
+            string split = q.TxFrequencyHz > 0 && q.TxFrequencyHz != q.FrequencyHz ? $" (TX {(q.TxFrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture)})" : "";
+            var info = new TextBlock
+            {
+                Text = $"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · inizio {q.StartUtc:HH:mm} UTC, fine {q.EndUtc:HH:mm} UTC",
+                Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 0, 12, 8)
+            };
+            var ok = new Button { Content = "Log", IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
+            var cancel = new Button { Content = "Annulla", IsCancel = true };
+            ok.Click += (_, _) =>
+            {
+                q.Call = (call.Text ?? "").Trim().ToUpperInvariant();
+                q.RstSent = (sent.Text ?? "").Trim().ToUpperInvariant();
+                q.RstRcvd = (rcvd.Text ?? "").Trim().ToUpperInvariant();
+                q.Name = (name.Text ?? "").Trim();
+                q.Comment = (comment.Text ?? "").Trim();
+                if (q.Call.Length == 0) { call.Focus(); return; }
+                Close(true);
+            };
+            cancel.Click += (_, _) => Close(false);
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(12, 0, 12, 12) };
+            buttons.Children.AddRange(new Control[] { ok, cancel });
+            var root = new StackPanel();
+            root.Children.AddRange(new Control[] { g, info, buttons });
+            Content = root;
+            Opened += (_, _) => { (call.Text?.Length > 0 ? rcvd : call).Focus(); };
+        }
+    }
+
     /// <summary>Impostazioni: collegamento TCI, decodificatore, skimmer, dati dell'operatore.</summary>
     public sealed class SettingsWindow : Window
     {
@@ -110,6 +166,14 @@ namespace HfSunSdr.App
             var rst = Add("Rapporto {RST}", new TextBox { Text = s.Rst });
             var nr = Add("Numero {NR}", Num(s.Nr, 1, 99999, 1));
             var ptt = Add("Ritardo PTT → CW (ms)", Num(s.PttDelayMs, 0, 1000, 5));
+
+            Head("Log QSO (Log4OM)");
+            var logUdp = Add("Invio UDP", new CheckBox { IsChecked = s.LogUdpOn, Content = "manda il QSO in ADIF al programma di log" });
+            ToolTip.SetTip(logUdp, "In Log4OM: Impostazioni › Configurazione programma › Connessioni software › UDP in ingresso: aggiungi una connessione di tipo «ADIF message» sulla stessa porta");
+            var logHost = Add("Indirizzo", new TextBox { Text = s.LogUdpHost });
+            var logPort = Add("Porta UDP", Num(s.LogUdpPort, 1, 65535, 1));
+            var logFile = Add("File ADIF", new TextBox { Text = s.LogFile, Watermark = "Documenti › HF-Sun-CW › hfsun-cw.adi" });
+            ToolTip.SetTip(logFile, "Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato");
             ToolTip.SetTip(ptt, "Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (CW_MACROS_DELAY di ExpertSDR3)");
 
             Head("Decodificatore");
@@ -152,6 +216,10 @@ namespace HfSunSdr.App
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
                 s.PttDelayMs = (int)(ptt.Value ?? 30);
+                s.LogUdpOn = logUdp.IsChecked == true;
+                s.LogUdpHost = string.IsNullOrWhiteSpace(logHost.Text) ? "127.0.0.1" : logHost.Text.Trim();
+                s.LogUdpPort = (int)(logPort.Value ?? 2237);
+                s.LogFile = (logFile.Text ?? "").Trim().Trim('"');
                 s.PitchHz = (double)(pitch.Value ?? 600);
                 s.UseDeep = deep.IsChecked == true;
                 s.AutoPitch = autoPitch.IsChecked == true;

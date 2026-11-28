@@ -56,9 +56,9 @@ jobs:
           name: HF-Sun-CW-win-x64
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.6-beta
+          tag_name: v0.2.7-beta
           target_commitish: ${{ github.sha }}
-          name: HF Sun CW 0.2.6 beta
+          name: HF Sun CW 0.2.7 beta
           prerelease: true
           make_latest: false
           body: |
@@ -77,6 +77,8 @@ jobs:
             0.2.5: doppio clic su un segnale dello skimmer: la radio va lì, si passa alla decodifica e il testo già decodificato
             dallo skimmer compare in cima (lo skimmer resta acceso dietro); secondo banco di 8 macro con Maiusc + F1…F8.
             0.2.6: ritardo tra PTT e primo segno CW (30 ms, impostabile in ⚙), per i relè di amplificatore e antenna.
+            0.2.7: tasto «Log QSO» (Ctrl + Invio) che manda il QSO in ADIF a Log4OM via UDP (porta 2237, regolabile in ⚙) e lo aggiunge
+            a Documenti › HF-Sun-CW › hfsun-cw.adi; tasto «✕ Pulisci» più visibile (Ctrl + Canc) per lo schermo di decodifica.
             Windows avvisa che il programma non è firmato: «Ulteriori informazioni» › «Esegui comunque».
             Per provare senza radio: hfsun-cw.exe simulate
           files: |
