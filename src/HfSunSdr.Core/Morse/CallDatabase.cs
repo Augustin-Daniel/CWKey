@@ -107,7 +107,18 @@ namespace HfSunSdr.Morse
             {
                 try { var db = Load(p); if (db != null) return db; } catch { }
             }
-            return null;
+            // nessun file: si usa lo SCP.DB che viene con SunKey, copiato nella cartella delle impostazioni
+            try
+            {
+                using var res = typeof(CallDatabase).Assembly.GetManifestResourceStream("Scp.SCP.DB");
+                if (res == null) return null;
+                Directory.CreateDirectory(app);
+                string target = System.IO.Path.Combine(app, "SCP.DB");
+                using (var f = File.Create(target + ".tmp")) res.CopyTo(f);
+                File.Move(target + ".tmp", target, true);
+                return Load(target);
+            }
+            catch { return null; }
         }
 
         private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";

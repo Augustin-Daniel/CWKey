@@ -29,5 +29,13 @@ namespace HfSunSdr.Tests
             }
             finally { File.Delete(path); }
         }
+
+        [Fact]
+        public void BundledScpIsEmbedded()
+        {
+            using var res = typeof(CallDatabase).Assembly.GetManifestResourceStream("Scp.SCP.DB");
+            Assert.NotNull(res);
+            Assert.True(res!.Length > 100_000);
+        }
     }
 }

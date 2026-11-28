@@ -24,7 +24,7 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 
 - Decodifica con **DeepCW** o con il decodificatore classico. Velocità e rapporto linea/punto si adattano da soli.
 - Cascata orizzontale con le lettere sotto i segni. I nominativi decodificati sono in verde, quelli del **DX cluster** (via Log4OM) in azzurro.
-- Nel testo i nominativi del database **MASTER.SCP / MASTER.DTA** sono in arancione: un clic e vanno nella casella del nominativo.
+- Database nominativi **SCP.DB** già incluso. Nel testo i nominativi del database sono in arancione: un clic e vanno nella casella del nominativo.
 - Doppio clic su un nominativo nel testo: SunKey lo controlla con **cty.dat** e, se è valido, lo copia nella casella del nominativo e in Log4OM.
 - **Skimmer** su tutta la banda, fino a 192 kHz. Resta acceso anche mentre decodifichi, così gli spot continuano ad arrivare. Con un doppio clic su un segnale la radio va su quella stazione e ritrovi il testo già decodificato.
 - Lo schermo si pulisce da solo quando cambi frequenza.

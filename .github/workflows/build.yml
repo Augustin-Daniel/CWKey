@@ -115,11 +115,17 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Controllo dei dati che devono esserci (database nominativi e cty.dat)
+        run: |
+          for f in data/SCP.DB data/cty.dat; do
+            test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
+          done
+          test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.4
+          tag_name: v0.5.5
           target_commitish: ${{ github.sha }}
-          name: SunKey 0.5.4
+          name: SunKey 0.5.5
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md

@@ -13,5 +13,7 @@
     <EmbeddedResource Include="..\..\models\model_narrow.onnx" LogicalName="DeepCw.model_narrow.onnx" />
     <!-- prefissi DXCC (cty.dat di AD1C, country-files.com) per controllare i nominativi -->
     <EmbeddedResource Include="..\..\data\cty.dat" LogicalName="Cty.cty.dat" />
+    <!-- database nominativi (Super Check Partial) dato da IZ0JNY: alla prima partenza va nella cartella delle impostazioni -->
+    <EmbeddedResource Include="..\..\data\SCP.DB" LogicalName="Scp.SCP.DB" />
   </ItemGroup>
 </Project>
