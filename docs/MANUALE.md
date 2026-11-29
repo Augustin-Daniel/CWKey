@@ -2,34 +2,80 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR via TCI**
 
-Versione 0.5 · Sviluppato da IZ0JNY con IC8TEM · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Versione 0.5.6 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
----
+![SunKey in decodifica](manual/it/decode.png)
+
+<div class="toc" markdown="1">
+
+**Indice**
+
+1. Cos'è SunKey
+2. Come si collega: lo schema
+3. Installazione
+4. Prima configurazione, passo per passo
+5. Le impostazioni (⚙) una per una
+6. La schermata Decodifica: tutti i pulsanti
+7. La cascata
+8. Il nominativo: doppio clic, clic sull'arancione, casella
+9. Lo skimmer: tutti i pulsanti
+10. Pileup e split: XIT e frecce del 599
+11. Gli spot sul panorama di ExpertSDR3
+12. Trasmissione e macro
+13. Un QSO completo, passo per passo
+14. Log4OM: nominativo e Log QSO
+15. DX cluster sulla cascata
+16. Database dei nominativi (SCP) e cty.dat
+17. Finestra trasparente sopra ExpertSDR3
+18. Aggiornamenti e crediti
+19. Tasti rapidi
+20. Problemi comuni
+
+</div>
+
+<div class="pb"></div>
 
 ## 1. Cos'è SunKey
 
-SunKey è un programma leggero per il CW con le radio **SunSDR** (e le altre radio con **ExpertSDR3**). Si collega a ExpertSDR3 con il **TCI**, quindi non servono cavi audio, schede audio virtuali o porte seriali. In un'unica finestra hai:
+SunKey è un programma leggero per il CW con le radio **SunSDR** e con le altre radio gestite da **ExpertSDR3** (per esempio MB1). Si collega a ExpertSDR3 con il **TCI**, quindi non servono cavi audio, schede audio virtuali, porte seriali o CAT. In un'unica piccola finestra, che può stare trasparente sopra il panorama di ExpertSDR3, hai:
 
 - la **decodifica** del segnale che stai ascoltando, con la rete neurale **DeepCW** o con un decodificatore classico;
 - una **cascata orizzontale** con le lettere sotto i segni e i nominativi accanto ai segnali;
-- lo **skimmer**, che decodifica tutta la banda visibile;
-- il **keyer** con 16 macro, la riga per scrivere a mano e l'XIT per i pileup;
-- il **Log QSO** verso Log4OM e su un file ADIF.
+- lo **skimmer**, che decodifica in parallelo tutti i segnali CW della banda visibile;
+- il **keyer** con 16 macro, la riga per scrivere a mano e l'**XIT** (split vero su VFO B) per i pileup;
+- gli **spot** dei nominativi e dei «599» direttamente sul panorama di ExpertSDR3;
+- il **Log QSO** verso Log4OM (come fa JTDX) e su un file ADIF.
 
-SunKey non cambia mai la tua ricezione: legge il pitch dalla radio e il decodificatore insegue da solo la stazione.
+SunKey **non cambia mai la tua ricezione** da solo: legge il pitch dalla radio e il decodificatore insegue da solo la stazione. La radio si muove solo quando sei tu a chiederlo (clic sulla cascata, sullo skimmer, XIT, AFC).
 
-## 2. Installazione
+### Come decodifica DeepCW
+
+![Come lavora DeepCW](manual/it/ill-deepcw.png)
+
+DeepCW (di e04) non conta le lunghezze di punti e linee come i decodificatori classici: trasforma l'audio in un'immagine (spettrogramma) e una rete neurale la «legge». Per questo sbaglia molto meno con rumore, QSB, manipolazione a mano irregolare e stazioni vicine. Il prezzo è un ritardo di circa **2 secondi**: le ultime lettere compaiono prima in grigio e poi diventano bianche quando sono sicure. Se preferisci la risposta immediata puoi passare al motore **classico** in ⚙.
+
+## 2. Come si collega: lo schema
+
+![Schema dei collegamenti](manual/it/ill-schema.png)
+
+- **ExpertSDR3 ↔ SunKey (TCI, porta 40001)**: è l'unico collegamento indispensabile. Da qui arrivano l'audio di ricezione, il flusso IQ per lo skimmer, frequenza, modo e pitch. Nella direzione opposta SunKey manda il CW da trasmettere, lo split (XIT) e gli spot da disegnare sul panorama.
+- **SunKey → Log4OM (UDP 2237)**: facoltativo. Manda il nominativo che stai lavorando e i QSO registrati, con lo stesso protocollo di WSJT-X e JTDX.
+- **Log4OM → SunKey (telnet 7373)**: facoltativo. Gli spot del DX cluster compaiono sulla cascata.
+- **SunKey → altri programmi (telnet localhost:7300)**: facoltativo. SunKey fa da piccolo DX cluster con le stazioni trovate dallo skimmer.
+- **sunkey.adi**: ogni QSO registrato finisce anche in questo file, in Documenti › SunKey.
+
+## 3. Installazione
 
 Tutti i file si scaricano dalla pagina **Releases**: <https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest>
 
 ### Windows 10 e 11 (64 bit)
 
-Hai due possibilità:
-
-- **SunKey-Setup.exe** (consigliato): è l'installer. All'inizio chiede la lingua (italiano o inglese), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop. Installa anche questo manuale.
+- **SunKey-Setup.exe** (consigliato): è l'installer. All'inizio chiede la lingua (italiano o inglese), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
 - **SunKey.exe**: è il programma in un file solo, senza installazione. Mettilo in una cartella qualunque e avvialo con un doppio clic.
 
 Il programma non è firmato digitalmente, quindi Windows SmartScreen può avvisare «Windows ha protetto il PC». Scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+Il database dei nominativi (SCP.DB) e l'elenco dei prefissi (cty.dat) sono già dentro il programma: non devi scaricare altro.
 
 ### Linux (x86_64)
 
@@ -41,144 +87,254 @@ Il programma non è firmato digitalmente, quindi Windows SmartScreen può avvisa
 
 1. Scarica **SunKey-macOS-AppleSilicon.zip** per i Mac con chip M1, M2, M3 o M4, oppure **SunKey-macOS-Intel.zip** per i Mac con processore Intel.
 2. Scompatta lo zip e trascina **SunKey** nella cartella Applicazioni.
-3. L'app non è firmata da Apple (è software libero, senza il certificato a pagamento), quindi la prima volta macOS la blocca e può dire che è «danneggiata» o «corrotta». Non lo è: è solo la quarantena di macOS. Apri il Terminale (Applicazioni › Utility › Terminale), scrivi questo comando e premi Invio:
+3. L'app non è firmata da Apple, quindi la prima volta macOS la blocca e può dire che è «danneggiata» o «corrotta». Non lo è: è la quarantena di macOS. Apri il Terminale (Applicazioni › Utility › Terminale), scrivi questo comando e premi Invio:
     `xattr -cr /Applications/SunKey.app`
 4. Avvia SunKey. Se compare ancora un avviso, vai in **Impostazioni di Sistema › Privacy e sicurezza** e in fondo premi **Apri comunque**.
 
-Le stesse istruzioni sono nel file **LEGGIMI - README.txt** dentro lo zip.
+ExpertSDR3 gira su Windows. Su Linux e macOS SunKey si collega in rete al PC Windows dove gira ExpertSDR3 (vedi il passo 3 del capitolo 4).
 
-ExpertSDR3 gira su Windows. Su Linux e macOS SunKey si collega in rete al PC Windows dove gira ExpertSDR3 (vedi il paragrafo 4).
+## 4. Prima configurazione, passo per passo
 
-## 3. Preparare ExpertSDR3
+Segui questi passi una volta sola, la prima volta che usi SunKey. Servono circa cinque minuti.
 
-1. In ExpertSDR3 apri **Options › TCI** e attiva il server TCI. La porta di solito è **40001**.
-2. Se SunKey gira su un altro computer, il TCI deve accettare collegamenti dalla rete. Annota l'indirizzo IP del PC con ExpertSDR3.
-3. Metti la radio in **CW** (CWU o CWL). SunKey legge da solo frequenza, modo e pitch.
-4. Il **pitch** viene preso dal filtro di ricezione di ExpertSDR3. Se SunKey non lo riconosce, impostalo in ⚙ uguale a quello della radio.
+### Passo 1 — Attiva il TCI in ExpertSDR3
 
-## 4. Primo avvio e impostazioni (⚙)
+1. In ExpertSDR3 apri **Options › TCI**.
+2. Attiva il server TCI (**Enable**). La porta di serie è **40001**: lasciala così.
+3. Se SunKey girerà su un altro computer, il TCI deve accettare collegamenti dalla rete: annota l'indirizzo IP del PC con ExpertSDR3 (per esempio `192.168.1.20`).
 
-Al primo avvio SunKey si collega da solo a `127.0.0.1:40001`, cioè a ExpertSDR3 sullo stesso PC. Il pallino in alto a sinistra diventa **verde** quando la radio risponde. Apri le impostazioni con il tasto **⚙** in alto a destra.
+### Passo 2 — Metti la radio in CW
+
+Scegli il modo **CW** (CWU o CWL) e un filtro CW normale. SunKey legge da solo frequenza, modo e **pitch**, che viene preso dal centro del filtro di ricezione di ExpertSDR3.
+
+### Passo 3 — Avvia SunKey e controlla il pallino
+
+Al primo avvio SunKey si collega da solo a `127.0.0.1:40001`, cioè a ExpertSDR3 sullo stesso PC. Guarda il **pallino** in alto a sinistra:
+
+| Pallino | Significato | Cosa fare |
+|---|---|---|
+| **verde** | radio collegata e in CW | niente, è tutto a posto |
+| **arancione** | collegata, ma non in CW (o ancora in attesa dello stato) | metti la radio in CW |
+| **rosso** | stai trasmettendo | — |
+| **grigio** | non collegata | controlla il TCI e, se usi due PC, indirizzo IP e firewall |
+
+Se ExpertSDR3 è su un altro PC, apri **⚙** e in **Collegamento TCI** scrivi l'indirizzo IP annotato al passo 1, poi **Salva**.
+
+### Passo 4 — Scrivi i tuoi dati
+
+Apri **⚙** (in alto a destra) e compila la sezione **Operatore**: il tuo **nominativo**, il **nome**, il **rapporto** (di solito 599) e il **numero progressivo** per i contest. Le macro li usano al posto di `{MYCALL}`, `{NAME}`, `{RST}` e `{NR}`. Premi **Salva**.
+
+### Passo 5 — Prova la decodifica
+
+Sintonizza una stazione CW e portala sulla **riga blu** della cascata: puoi farlo con la manopola di ExpertSDR3 oppure con **un clic sulla traccia** nella cascata di SunKey. Dopo un paio di secondi il testo compare sotto. In alto vedi la velocità (WPM), il rapporto linea/punto e il segnale/rumore.
+
+### Passo 6 — Prova la trasmissione (con calma)
+
+Metti la potenza bassa o un carico fittizio. Scrivi `TEST` nella riga in basso e premi **Invio**: la radio va in trasmissione e il testo scorre in arancione mentre esce. **Esc** o **Stop** fermano subito. Se l'amplificatore o il relè d'antenna commutano in ritardo, aumenta **Ritardo PTT → CW** in ⚙ (di serie 30 ms).
+
+### Passo 7 — (facoltativo) Log4OM e DX cluster
+
+Se usi Log4OM segui il capitolo 14 per il nominativo e il Log QSO e il capitolo 15 per gli spot del cluster. Se non usi Log4OM, i QSO restano comunque nel file `Documenti\SunKey\sunkey.adi`.
+
+### Passo 8 — Sistema la finestra
+
+Ridimensiona la finestra e mettila sopra il panorama di ExpertSDR3. Con **◐** regoli la trasparenza dello sfondo e con **📌** la tieni sempre in primo piano (capitolo 17). Posizione e dimensioni vengono ricordate.
+
+## 5. Le impostazioni (⚙) una per una
+
+Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: qui sotto è divisa in tre parti. Le modifiche valgono dopo **Salva**.
 
 ![Impostazioni, prima parte](manual/it/settings-1.png)
 
-- **Lingua / Language**: italiano, inglese o automatica, cioè quella scelta nell'installer o, se manca, quella del sistema. La nuova lingua vale dal prossimo avvio.
-- **Collegamento TCI**: indirizzo e porta di ExpertSDR3. Usa `127.0.0.1` se è sullo stesso PC, altrimenti l'IP del PC con la radio. Con **Ricevitore** scegli TRX 0 o 1.
-- **Operatore**: il tuo nominativo, il nome, il rapporto e il numero progressivo usati dalle macro.
-- **Ritardo PTT → CW**: il tempo tra la commutazione in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna. Parte da 30 ms.
-- **Log QSO (Log4OM)**: vedi il paragrafo 8.
+- **Lingua / Language**: italiano, inglese o automatica, cioè quella scelta nell'installer o, se manca, quella del sistema. Vale dal prossimo avvio.
+- **Collegamento TCI**: indirizzo e porta di ExpertSDR3. `127.0.0.1` se è sullo stesso PC, altrimenti l'IP del PC con la radio. Con **Ricevitore** scegli TRX 0 o 1 (il primo o il secondo ricevitore di ExpertSDR3).
+- **Operatore**: nominativo, nome, rapporto e numero progressivo usati dalle macro.
+- **Ritardo PTT → CW**: il tempo tra la commutazione in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna. Di serie 30 ms.
+- **Log QSO (Log4OM)**: invio UDP, formato, indirizzo, porta e file ADIF (capitolo 14).
 
 ![Impostazioni, seconda parte](manual/it/settings-2.png)
 
 - **Decodificatore**:
-    - Motore **DeepCW**: è la rete neurale e sbaglia molto meno con rumore, QSB e stazioni vicine. Il testo arriva con circa 2 secondi di ritardo.
-    - Motore **classico**: risponde subito, ma è meno robusto.
-- **Pitch dalla radio** e **Aggancio automatico**: lasciali accesi.
-- **Autocentratura (AFC)**: è spenta di serie. Se la accendi, SunKey sposta il VFO per tenere il segnale sul pitch.
-- **Intensità**, **Bianco dei segnali forti** e **Zoom interfaccia**: servono a regolare la cascata e la dimensione della finestra. Lo zoom è utile sugli schermi grandi ad alta risoluzione.
-- **Skimmer**: la larghezza di banda del flusso IQ (48, 96 o 192 kHz) e quanti segnali decodificare con DeepCW.
+    - motore **DeepCW**: rete neurale, sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo;
+    - motore **classico**: risponde subito, ma è meno robusto.
+- **Pitch dalla radio** e **Aggancio automatico**: lasciali accesi. Il primo legge il pitch da ExpertSDR3, il secondo fa inseguire al decodificatore la stazione anche se è qualche decina di Hz fuori.
+- **Autocentratura (AFC)**: spenta di serie. Se la accendi, SunKey sposta il VFO per tenere il segnale sul pitch.
+- **Intensità**, **Bianco dei segnali forti** e **Zoom interfaccia**: regolano la cascata e la dimensione di testi e pulsanti. Lo zoom è utile sugli schermi grandi ad alta risoluzione.
+- **Skimmer**: la larghezza di banda del flusso IQ (48, 96 o 192 kHz) e quanti segnali decodificare con DeepCW. Più banda e più segnali chiedono più CPU.
 
 ![Impostazioni, terza parte](manual/it/settings-3.png)
 
-- **Nominativi decodificati** e **Ultimo e penultimo 599**: scegli dove vederli, **solo su SunKey**, **solo su ExpertSDR3** o **su entrambi** (di serie: entrambi). Su ExpertSDR3 arrivano come spot sul panorama: i nominativi in verde, il 599 come «599-NOMINATIVO» in rosso (l'ultimo) e in arancione (il penultimo).
-- **Spot ai programmi di log**: SunKey fa da piccolo DX cluster su `telnet://localhost:7300` con le stazioni trovate dallo skimmer.
-- **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (vedi il paragrafo 9).
-- **Cambio di frequenza**: pulisce lo schermo quando cambi frequenza.
+- **Nominativi decodificati** e **Ultimo e penultimo 599**: dove vederli, **solo su SunKey**, **solo su ExpertSDR3** o **su entrambi** (di serie: entrambi). Vedi il capitolo 11.
+- **Spot ai programmi di log**: il piccolo DX cluster di SunKey su `telnet://localhost:7300` con le stazioni dello skimmer.
+- **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (di serie `127.0.0.1:7373`, capitolo 15).
+- **Cambio di frequenza**: pulisce lo schermo di decodifica quando cambi frequenza.
 - **Aggiornamenti**: controllo delle nuove versioni all'avvio e poi ogni 2 ore.
-- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA (vedi il paragrafo 10).
+- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA da usare (capitolo 16). Vuoto = SunKey usa quello che ha già dentro.
 
-Premi **Salva** per confermare.
+## 6. La schermata Decodifica: tutti i pulsanti
 
-## 5. La schermata Decodifica
+![Schermata Decodifica con i numeri](manual/it/ann-decode.png)
 
-![Schermata Decodifica](manual/it/decode.png)
+| N. | Pulsante o zona | A cosa serve |
+|---|---|---|
+| 1 | **Pallino, frequenza e modo** | Stato del collegamento (verde, arancione, rosso, grigio: vedi capitolo 4) e frequenza del VFO A. Compaiono **SPLIT** quando è attivo lo split e **TX** in trasmissione. |
+| 2 | **XIT** | Piccolo split in trasmissione per i pileup, fino a ±50 Hz. Clic: acceso/spento. Rotella: ±10 Hz. Maiusc + rotella: ±1 Hz. Clic destro: cambia il segno. Dettagli nel capitolo 10. |
+| 3 | **WPM, rapporto, S/N** | Velocità della stazione ricevuta, rapporto linea/punto (si adatta da 2:1 a 4:1) e segnale/rumore in dB. |
+| 4 | **Decodifica / Skimmer / Macro** | Le tre schede del programma. Quando lo skimmer lavora dietro, la sua scheda mostra un pallino (**Skimmer ●**). |
+| 5 | **◐ 📌 © ⚙** | ◐ trasparenza della finestra; 📌 sempre in primo piano (blu = acceso); © crediti e controllo aggiornamenti; ⚙ impostazioni. Quando c'è una nuova versione compare anche il tasto verde **⬆**. |
+| 6 | **Cascata** | Il segnale nel tempo, da sinistra (passato) a destra (presente). La scala a sinistra è in Hz audio. Vedi capitolo 7. |
+| 7 | **Riga blu (pitch)** | La frequenza audio su cui il decodificatore ascolta. Clic su un'altra traccia: la radio la porta qui. |
+| 8 | **Lettere sotto i segni** | Ogni lettera compare sotto i segni che l'hanno prodotta: bianca se sicura, grigia mentre DeepCW ci lavora. |
+| 9 | **Nominativi a destra** | In verde i nominativi decodificati, in azzurro con ◆ quelli del DX cluster, all'altezza della loro frequenza. |
+| 10 | **☀ (cursore)** | Quanto diventano bianchi i segnali forti nella cascata. Utile con stazioni molto forti. |
+| 11 | **Cluster · AFC · ● Rec · ✕ Pulisci** | Cluster: mostra o nasconde gli spot del cluster. AFC: autocentratura del VFO. ● Rec: salva l'ultimo minuto di audio in un WAV in Documenti › SunKey. ✕ Pulisci (Ctrl + Canc): svuota lo schermo. |
+| 12 | **Testo decodificato** | I nominativi presenti nel database diventano **arancioni**: un clic li copia nella casella Nominativo. Doppio clic su una parola: controllo con cty.dat (capitolo 8). |
+| 13 | **F1 … F8** | Le macro del primo banco. Con Maiusc premuto i tasti mostrano il secondo banco (Maiusc + F1 … F8). |
+| 14 | **Riga di testo** | Scrivi e premi **Invio** per trasmettere quello che hai scritto. |
+| 15 | **Nominativo** | Il nominativo della stazione che stai lavorando. Va nelle macro al posto di `{CALL}` e anche in Log4OM. |
+| 16 | **WPM** | La tua velocità di trasmissione. Rotella o frecce su/giù per cambiarla. |
+| 17 | **Log QSO · Stop** | Log QSO (Ctrl + Invio): apre la finestra del QSO da registrare. Stop (o Esc): ferma subito la trasmissione. |
 
-### Barra in alto
+Sotto il testo, il **bordo grigio** tra cascata e testo si trascina con il mouse per allargare o stringere la cascata.
 
-- **Pallino**: verde se la radio è collegata e in CW, rosso mentre trasmetti, arancione se è collegata ma non in CW (o se SunKey aspetta ancora la radio), grigio se non è collegata.
-- **Frequenza e modo** del VFO A. Diventano **SPLIT** e **TX** quando servono.
-- **XIT**: è un piccolo split in trasmissione per entrare nei pileup, al massimo ±50 Hz. SunKey mette il VFO B a pochi Hz dal VFO A e accende lo SPLIT di ExpertSDR3; quando giri la manopola, il VFO B segue il VFO A.
-    - Clic: lo accende e lo spegne.
-    - Rotella: ±10 Hz. Maiusc + rotella: ±1 Hz.
-    - Clic destro: cambia il segno.
-- **WPM, rapporto linea/punto e S/N** della stazione decodificata. Il rapporto si adatta da solo da 2:1 a 4:1.
-- **Decodifica / Skimmer / Macro**: le tre schede.
-- **◐**: trasparenza della finestra. **📌**: sempre in primo piano. **©**: crediti e aggiornamenti. **⚙**: impostazioni.
+## 7. La cascata
 
-### Cascata
+![La cascata spiegata](manual/it/ill-cascata.png)
 
-La cascata scorre da sinistra a destra. Il presente è a destra e la scala a sinistra è in Hz audio.
+La cascata di SunKey è **orizzontale**: il tempo scorre da sinistra a destra e la frequenza audio è in verticale. Così le lettere decodificate possono stare proprio sotto i punti e le linee che le hanno prodotte, e vedi subito se il decodificatore sta seguendo la stazione giusta.
 
-- La **riga blu** è il pitch. Le **lettere** compaiono sotto i segni che le hanno prodotte: bianche quando sono sicure, grigie mentre DeepCW ci sta ancora lavorando.
-- I **nominativi decodificati** sono in **verde**. Quelli del **DX cluster** sono in **azzurro** con ◆, nella colonna a destra.
-- **Clic su una traccia**: la radio va su quel segnale e lo porta sul pitch.
-- **Rotella**: velocità di scorrimento. **Ctrl + rotella**: intensità. **Maiusc + rotella**: quanto diventano bianchi i segnali forti. Lo stesso si fa con il cursore **☀**.
-- Il **bordo sotto la cascata** si trascina per allargarla.
+- **Clic su una traccia**: la radio va su quel segnale e lo porta sulla riga del pitch.
+- **Rotella**: velocità di scorrimento (in alto a destra compare quanti secondi copre la cascata).
+- **Ctrl + rotella**: intensità.
+- **Maiusc + rotella**: quanto diventano bianchi i segnali forti (lo stesso del cursore ☀).
+- I nominativi a destra: **verdi** quelli decodificati da SunKey, **azzurri con ◆** quelli del DX cluster.
 
-### Strumenti sopra il testo
+## 8. Il nominativo: doppio clic, clic sull'arancione, casella
 
-- **Cluster**: accende e spegne i nominativi del DX cluster sulla cascata.
-- **AFC**: autocentratura del VFO.
-- **● Rec**: salva l'ultimo minuto di audio in un WAV in Documenti › SunKey. È utile per segnalare un segnale che non si decodifica bene.
-- **✕ Pulisci** (Ctrl + Canc): svuota lo schermo di decodifica.
+La casella **Nominativo** in basso è il «centro» del QSO: le macro la usano al posto di `{CALL}`, il Log QSO la registra e Log4OM la riceve subito e cerca i dati della stazione. Ci sono tre modi per riempirla.
 
-### Doppio clic su un nominativo
+### Un clic su un nominativo arancione
 
-Fai doppio clic su una parola del testo decodificato. SunKey la controlla con **cty.dat**, l'elenco dei prefissi DXCC usato anche da N1MM+, Log4OM e WSJT-X:
-
-- se è un **nominativo valido**, va nella casella **Nominativo** in basso e anche in Log4OM. In alto compare il paese con ✓;
-
-![Nominativo valido](manual/it/dclick-ok.png)
-
-- se **non è un nominativo**, viene scartato e in alto compare un avviso in **rosso** con il motivo.
-
-![Parola scartata](manual/it/dclick-no.png)
-
-### Nominativi del database in arancione
-
-Se hai un database dei nominativi (**MASTER.SCP**, **MASTER.DTA** o **SCP.DB**, vedi il paragrafo 10), ogni parola del testo decodificato che è un nominativo del database diventa **arancione**. Basta **un clic** su una parola arancione e quel nominativo, e solo quello, va nella casella **Nominativo** e in Log4OM.
+Quando nel testo decodificato compare un nominativo che si trova nel **database** (SCP), è scritto in **arancione**. Basta **un clic**: quel nominativo, e solo quello, va nella casella.
 
 ![Clic su un nominativo arancione](manual/it/scp-click.png)
 
+### Doppio clic su una parola qualunque
+
+Il doppio clic su una parola la controlla con **cty.dat**, l'elenco dei prefissi DXCC usato anche da N1MM+, Log4OM e WSJT-X:
+
+- se è un **nominativo valido**, va nella casella e in alto compare il paese con ✓;
+
+![Nominativo valido](manual/it/dclick-ok.png)
+
+- se **non è un nominativo** (per esempio «CQ», «TEST», «5NN»), viene scartato e in alto compare un avviso in **rosso** con il motivo.
+
+![Parola scartata](manual/it/dclick-no.png)
+
+### A mano
+
+Scrivi direttamente nella casella. Anche così il nominativo arriva a Log4OM.
+
 ### Cambio di frequenza
 
-Quando giri la manopola o cambi banda, lo schermo di decodifica si pulisce da solo. Conta uno spostamento di almeno 300 Hz, a manopola ferma. Se vai su un segnale che lo **skimmer** stava già seguendo, lo schermo riparte con il testo che lo skimmer aveva decodificato. I clic sulla cascata non puliscono lo schermo. L'opzione si spegne in ⚙ › Cambio di frequenza.
+Quando giri la manopola o cambi banda, lo schermo di decodifica si pulisce da solo (spostamenti di almeno 300 Hz, a manopola ferma). Se vai su un segnale che lo **skimmer** stava già seguendo, lo schermo riparte con il testo che lo skimmer aveva decodificato. I clic sulla cascata non puliscono lo schermo. L'opzione si spegne in ⚙ › Cambio di frequenza.
 
-## 6. Lo skimmer
+## 9. Lo skimmer: tutti i pulsanti
 
-![Skimmer](manual/it/skimmer.png)
+Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flusso IQ del TCI (48, 96 o 192 kHz), mentre tu continui a lavorare.
 
-Lo skimmer decodifica tutti i segnali CW della banda ricevuta con il flusso IQ del TCI, fino a 192 kHz.
+![Skimmer con i numeri](manual/it/ann-skimmer.png)
 
-- La **striscia** in alto mostra lo spettro, i VFO A e B e i segnali trovati. I nominativi del cluster sono in azzurro.
-    - Clic: ascolto sul VFO A.
-    - Clic destro: trasmissione in split sul VFO B.
-    - Rotella: zoom.
-    - Le **frecce** rossa e arancione segnano l'ultimo e il penultimo «599» decodificato: in un pileup ti dicono chi ha appena avuto il QSO.
-- L'**elenco** mostra per ogni segnale la frequenza, il nominativo (in giallo), la velocità e il testo.
-- Gli stessi nominativi e i due 599 compaiono anche sul **panorama di ExpertSDR3**, come spot. In ⚙ scegli se vederli solo su SunKey, solo su ExpertSDR3 o su entrambi.
-- **Doppio clic** su una riga: la radio va su quel segnale e SunKey passa alla decodifica, con in cima il testo che lo skimmer aveva già decodificato. Lo skimmer continua a lavorare dietro.
-- Lo skimmer si accende quando apri la sua scheda e **resta acceso** anche quando passi alla decodifica o alle macro: l'elenco, gli spot verdi e i 599 continuano ad arrivare, anche su ExpertSDR3. Sulla scheda compare un pallino (**Skimmer ●**). Per spegnerlo usa il tasto **Skimmer acceso** in alto a destra.
+| N. | Pulsante o zona | A cosa serve |
+|---|---|---|
+| 1 | **Riga di stato** | Quante stazioni ha trovato, la larghezza di banda e quanti segnali sta decodificando con DeepCW. |
+| 2 | **Skimmer acceso** | Accende e spegne lo skimmer. Resta acceso anche quando passi a Decodifica o Macro. |
+| 3 | **Striscia della banda** | Spettro della banda con frequenze, VFO e nominativi trovati (in azzurro quelli del cluster). Clic: ascolto su VFO A. Clic destro: trasmissione in split su VFO B. Rotella: zoom. |
+| 4 | **Frecce rossa (1) e arancione (2)** | Ultimo e penultimo «599/5NN» decodificato: nei pileup ti dicono dove ascolta il DX (capitolo 10). |
+| 5 | **Linea tratteggiata TX** | Dove trasmetti tu quando sei in split. |
+| 6 | **▶ a sinistra delle righe** | Segna le righe che contengono il 599 (rossa l'ultima, arancione la penultima). |
+| 7 | **Frequenza** | Frequenza di ogni segnale. |
+| 8 | **Nominativo** | Il nominativo riconosciuto, in giallo. Con il database SCP lo skimmer corregge i nominativi sbagliati di un solo punto o linea. |
+| 9 | **WPM** | Velocità di quella stazione. |
+| 10 | **Testo** | Quello che la stazione sta trasmettendo, aggiornato in continuo. |
+
+**Doppio clic su una riga**: la radio va su quel segnale e SunKey passa alla scheda Decodifica, con in cima il testo che lo skimmer aveva già decodificato. Lo skimmer continua a lavorare dietro.
 
 ![Dallo skimmer alla decodifica](manual/it/from-skimmer.png)
 
-## 7. Trasmissione e macro
+## 10. Pileup e split: XIT e frecce del 599
+
+### XIT: lo split per un pileup «stretto»
+
+![XIT come split su VFO B](manual/it/ill-xit.png)
+
+Quando molti chiamano sulla stessa frequenza, spostarsi di 20–30 Hz basta spesso per farsi sentire. L'**XIT** di SunKey fa proprio questo, ed è uno **split vero**: SunKey mette il **VFO B** a pochi Hz dal VFO A e accende lo **SPLIT** di ExpertSDR3. Tu continui ad ascoltare su A; la tua chiamata esce da B. Quando giri la manopola, il VFO B segue il VFO A mantenendo lo scarto.
+
+- **Clic** su XIT: acceso/spento.
+- **Rotella**: ±10 Hz. **Maiusc + rotella**: ±1 Hz. Massimo ±50 Hz.
+- **Clic destro**: cambia il segno (+20 ↔ −20).
+
+### Le frecce del 599 per uno split «largo»
+
+![Come si leggono le frecce del 599](manual/it/ill-pileup.png)
+
+Nei pileup DX con «UP», il DX ascolta una stazione alla volta su una frequenza diversa. Lo skimmer decodifica anche i chiamanti e riconosce chi manda «599» o «5NN»: quella è la stazione che il DX **ha appena collegato**, quindi il DX in questo momento ascolta lì.
+
+1. Apri la scheda **Skimmer** e guarda le frecce: la **rossa (1)** è l'ultimo 599, l'**arancione (2)** il penultimo.
+2. Se le frecce si spostano sempre nella stessa direzione, il DX sta «salendo» o «scendendo»: anticipalo di poco.
+3. **Clic destro** sulla striscia nel punto scelto: il VFO B va lì e trasmetti in split.
+4. Chiama con **F2** (il tuo nominativo) e guarda la decodifica: se il DX ti risponde, vedrai il tuo nominativo nel testo.
+
+## 11. Gli spot sul panorama di ExpertSDR3
+
+SunKey può disegnare i suoi risultati **direttamente sul panorama di ExpertSDR3**, come spot. Così tieni gli occhi sul panorama e SunKey può anche stare ridotta.
+
+![Spot di SunKey su ExpertSDR3 (simulato)](manual/it/ill-panorama.png)
+
+- I **nominativi decodificati** dallo skimmer compaiono come spot **verdi**.
+- L'**ultimo 599** compare come «599-NOMINATIVO» in **rosso**, il **penultimo** in **arancione**.
+- Un clic sullo spot in ExpertSDR3 porta la radio su quella stazione, come fai di solito con gli spot.
+
+In ⚙ scegli, separatamente per i nominativi e per i 599, se vederli **solo su SunKey**, **solo su ExpertSDR3** o **su entrambi** (di serie entrambi).
+
+## 12. Trasmissione e macro
 
 In basso ci sono i tasti delle macro **F1–F8**, la riga per scrivere a mano, la casella **Nominativo**, la velocità in WPM, **Log QSO** e **Stop**.
 
 - **Riga di testo**: scrivi e premi **Invio** per trasmettere.
 - **Velocità**: rotella o frecce su e giù sulla casella WPM.
 - **Esc** o **Stop**: ferma subito la trasmissione.
-- **Maiusc + F1…F8**: secondo banco di 8 macro. Tenendo premuto Maiusc, i tasti mostrano il secondo banco.
-- Il testo trasmesso scorre in **arancione** sotto, in sincrono con l'aria. Clic destro sulla riga per cancellarla.
+- **F1…F8**: primo banco di macro. **Maiusc + F1…F8**: secondo banco. Tenendo premuto Maiusc, i tasti mostrano i nomi del secondo banco.
+- Il testo trasmesso scorre in **arancione** sotto il testo ricevuto, in sincrono con quello che va in aria. Clic destro sulla riga arancione per cancellarla.
+
+### Le macro di serie
+
+| Tasto | Nome | Testo |
+|---|---|---|
+| F1 | CQ | `CQ CQ DE {MYCALL} {MYCALL} K` |
+| F2 | (tuo nominativo) | `{MYCALL}` |
+| F3 | 599 | `599 TU` |
+| F4 | 73 | `TU 73 \|SK\|` |
+| F5 | Risposta | `{CALL} DE {MYCALL} {MYCALL} K` |
+| F6 | Rapporto | `{CALL} DE {MYCALL} TNX FER CALL UR RST {RST} {RST} = OP {NAME} = HW? {CALL} DE {MYCALL} K` |
+| F7 | AGN? | `AGN?` |
+| F8 | QRZ? | `QRZ? DE {MYCALL} K` |
+| Maiusc + F1 | TEST | `TEST {MYCALL} {MYCALL}` |
+| Maiusc + F2 | Scambio | `{CALL} 5NN {NR}` |
+| Maiusc + F3 | TU | `TU` |
+| Maiusc + F4 | R | `R` |
+| Maiusc + F5 | NR? | `NR?` |
+| Maiusc + F6 | CALL? | `CL?` |
+| Maiusc + F7 | QRL? | `QRL?` |
+| Maiusc + F8 | Nome/QTH | `{CALL} DE {MYCALL} = NAME {NAME} = HW? {CALL} DE {MYCALL} KN` |
 
 ### Modificare le macro
 
-Apri la scheda **Macro**:
+Apri la scheda **Macro**. Ogni macro ha un nome, che compare sul tasto, e un testo. Le modifiche si salvano da sole.
 
 ![Macro, primo banco](manual/it/macro.png)
 
-Ogni macro ha un nome, che compare sul tasto, e un testo. Le modifiche si salvano da sole.
+![Macro, secondo banco (Maiusc)](manual/it/macro-shift.png)
 
 | Scrivi | Diventa |
 |---|---|
@@ -191,11 +347,24 @@ Ogni macro ha un nome, che compare sul tasto, e un testo. Le modifiche si salvan
 | `>` | da quel punto **+2 WPM** |
 | `<` | da quel punto **−2 WPM** |
 
-Con `>` e `<`, alla fine della macro la velocità torna a quella di base. Per esempio `5NN >TU<` manda «5NN» alla velocità normale e «TU» 2 WPM più veloce.
+### Cambiare velocità dentro una macro
 
-![Macro, secondo banco (Maiusc)](manual/it/macro-shift.png)
+![Velocità con > e <](manual/it/ill-speed.png)
 
-## 8. Log4OM: nominativo e Log QSO
+Con `>` e `<` puoi accelerare o rallentare un pezzo della macro. Alla fine della macro la velocità torna sempre a quella di base. Esempio: `5NN >TU<` manda «5NN» alla velocità normale e «TU» 2 WPM più veloce, come fanno molti contester.
+
+## 13. Un QSO completo, passo per passo
+
+![Un QSO in cinque passi (simulato)](manual/it/ill-qso.png)
+
+1. **Senti la stazione**: sintonizzala sulla riga blu (clic sulla traccia o doppio clic nello skimmer). Il testo compare sotto; se il nominativo è nel database è arancione.
+2. **Prendi il nominativo**: un clic sul nominativo arancione (o doppio clic sulla parola). Va nella casella e in Log4OM.
+3. **Rispondi** con **F5** (Risposta). Se c'è un pileup, accendi prima l'**XIT**.
+4. **Passa il rapporto** con **F6** (Rapporto) oppure, in un QSO veloce, con **F3** (599 TU).
+5. **Registra** con **Ctrl + Invio** (Log QSO): controlla i rapporti e premi **Log**. Il QSO va a Log4OM e nel file sunkey.adi.
+6. **Saluta** con **F4** (TU 73 SK) e passa alla stazione successiva: lo schermo si pulisce da solo quando cambi frequenza.
+
+## 14. Log4OM: nominativo e Log QSO
 
 SunKey parla con Log4OM con lo stesso protocollo UDP di **WSJT-X e JTDX**, quindi va bene la connessione che usi già per JTDX.
 
@@ -205,34 +374,52 @@ SunKey parla con Log4OM con lo stesso protocollo UDP di **WSJT-X e JTDX**, quind
 
 Il risultato:
 
-- Il **nominativo** che scrivi nella casella in basso, o che prendi con il doppio clic, compare anche nella casella del nominativo di Log4OM, che cerca i dati della stazione.
-- **Log QSO** (o **Ctrl + Invio**) apre la finestra del QSO. Controlla i rapporti e premi **Log**: il QSO va a Log4OM e si aggiunge anche al file `Documenti\SunKey\sunkey.adi`, che si importa in qualunque log.
+- il **nominativo** che scrivi o prendi con un clic compare anche in Log4OM, che cerca i dati della stazione;
+- **Log QSO** (o **Ctrl + Invio**) apre la finestra del QSO. Controlla i rapporti e premi **Log**: il QSO va a Log4OM e si aggiunge al file `Documenti\SunKey\sunkey.adi`, che si importa in qualunque log.
 
 ![Log QSO](manual/it/logqso.png)
 
-Se usi un altro programma di log, scegli il formato «ADIF in testo» e una connessione di tipo ADIF_MESSAGE. Altrimenti importa il file .adi.
+Se usi un altro programma di log, scegli il formato «ADIF in testo» e, in Log4OM, una connessione di tipo ADIF_MESSAGE. Altrimenti importa il file .adi.
 
-## 9. DX cluster sulla cascata
+## 15. DX cluster sulla cascata
 
-SunKey può mostrare sulla cascata e sulla striscia dello skimmer anche i nominativi del **DX cluster**:
+SunKey può mostrare sulla cascata e sulla striscia dello skimmer anche i nominativi del **DX cluster**, in azzurro con ◆:
 
-- **Con Log4OM**: nelle impostazioni del cluster di Log4OM attiva il **Cluster server** interno, che rimanda a SunKey gli spot ricevuti da Log4OM. Scrivi la sua porta in ⚙ › DX cluster; l'indirizzo è `127.0.0.1`.
+- **Con Log4OM**: nelle impostazioni del cluster di Log4OM attiva il **Cluster server** interno, che rimanda a SunKey gli spot ricevuti da Log4OM. Scrivi la sua porta in ⚙ › DX cluster (di serie 7373); l'indirizzo è `127.0.0.1`.
 - **Con un cluster in rete**: scrivi l'indirizzo e la porta telnet del cluster, per esempio un nodo DX Spider. Il login è il tuo nominativo.
 
 Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano validi 20 minuti.
 
-## 10. Nominativi: SCP e cty.dat
+Nella direzione opposta, SunKey è anche un piccolo cluster: i programmi di log o di contest (N1MM+, Log4OM e altri) possono collegarsi a `telnet://localhost:7300` e ricevere le stazioni trovate dallo skimmer.
 
-- **cty.dat** è già dentro SunKey e serve per il doppio clic sui nominativi. Per aggiornarlo, metti un `cty.dat` più recente (da <https://www.country-files.com>) accanto al programma o in Documenti › SunKey.
-- **Database nominativi** (Super Check Partial): SunKey ha già dentro un **SCP.DB** e lo usa da solo. Se preferisci il tuo file (SCP.DB, MASTER.SCP o MASTER.DTA), mettilo accanto al programma o in Documenti/SunKey, oppure sceglilo in ⚙. Con il database lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea, e nel testo decodificato i nominativi del database sono in arancione.
+## 16. Database dei nominativi (SCP) e cty.dat
 
-## 11. Aggiornamenti e crediti
+- **Database nominativi** (Super Check Partial): SunKey ha già dentro un **SCP.DB** e lo usa da solo. Se preferisci il tuo file (SCP.DB, MASTER.SCP o MASTER.DTA), mettilo accanto al programma o in Documenti › SunKey, oppure sceglilo in ⚙. Con il database:
+    - nel testo decodificato i nominativi noti sono **arancioni** e si copiano con un clic;
+    - lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
+- **cty.dat** è già dentro SunKey e serve per il doppio clic sui nominativi (paese e validità). Per aggiornarlo, metti un `cty.dat` più recente (da <https://www.country-files.com>) accanto al programma o in Documenti › SunKey.
+
+## 17. Finestra trasparente sopra ExpertSDR3
+
+![SunKey trasparente sopra il panorama (simulato)](manual/it/ill-trasparenza.png)
+
+SunKey è pensata per stare **sopra** ExpertSDR3 senza coprirlo:
+
+- **◐**: regola la trasparenza dello **sfondo**. Il testo, le lettere e i pulsanti restano pieni e leggibili; sotto si vede il panorama.
+- **📌**: tiene la finestra **sempre in primo piano** (blu = acceso), anche quando clicchi su ExpertSDR3.
+- **Zoom interfaccia** (⚙, oppure Ctrl + «+», Ctrl + «−», Ctrl + 0): ingrandisce o rimpicciolisce tutto, utile sugli schermi 4K.
+
+## 18. Aggiornamenti e crediti
+
+![Aggiornamento disponibile (simulato)](manual/it/ill-update.png)
+
+All'avvio, e poi **ogni 2 ore** finché resta aperto, SunKey controlla su GitHub se è uscita una nuova versione. L'avviso compare **una volta sola** per ogni versione nuova. Se la trova, in alto compare un tasto verde **⬆** con il numero della versione: un clic apre la pagina della release su GitHub, dove scegli il file per il tuo sistema (per esempio l'installer SunKey-Setup.exe). Le impostazioni e le macro restano quelle che avevi.
+
+Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il controllo automatico si spegne in ⚙ › Aggiornamenti.
 
 ![Crediti](manual/it/credits.png)
 
-All'avvio, e poi ogni 2 ore finché resta aperto, SunKey controlla su GitHub se è uscita una nuova versione. L'avviso compare una volta sola per ogni versione nuova. Se la trova, in alto compare un tasto verde **⬆** che apre la pagina della nuova versione su GitHub, dove scegli il file che preferisci (per esempio l'installer SunKey-Setup.exe). Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il controllo automatico si spegne in ⚙ › Aggiornamenti.
-
-## 12. Tasti rapidi
+## 19. Tasti rapidi
 
 | Tasto | Cosa fa |
 |---|---|
@@ -245,16 +432,24 @@ All'avvio, e poi ogni 2 ore finché resta aperto, SunKey controlla su GitHub se 
 | Ctrl + «+» / «−» / 0 | zoom dell'interfaccia |
 | Rotella sulla cascata | velocità (Ctrl: intensità, Maiusc: bianco) |
 | Rotella su XIT | ±10 Hz (Maiusc: ±1 Hz) |
+| Clic destro su XIT | cambia il segno dello split |
+| Clic sulla striscia dello skimmer | ascolto su VFO A |
+| Clic destro sulla striscia | trasmissione in split su VFO B |
+| Doppio clic su una riga dello skimmer | va su quella stazione e apre la decodifica |
 
-## 13. Problemi comuni
+## 20. Problemi comuni
 
-- **Il pallino resta grigio**: il TCI di ExpertSDR3 non è attivo, oppure indirizzo e porta in ⚙ non sono giusti. Controlla anche il firewall se SunKey gira su un altro PC.
+- **Il pallino resta grigio**: il TCI di ExpertSDR3 non è attivo, oppure indirizzo e porta in ⚙ non sono giusti. Se SunKey gira su un altro PC, controlla anche il firewall di Windows sulla porta 40001.
 - **Il pallino è arancione**: la radio non è in CW, oppure ExpertSDR3 non ha ancora mandato il suo stato.
-- **Non decodifica niente**: controlla che il segnale sia vicino alla riga del pitch e che il pitch in ⚙ corrisponda a quello della radio. Con **● Rec** puoi salvare l'audio e mandarlo per un'analisi.
+- **Non decodifica niente**: controlla che il segnale sia vicino alla riga blu e che il pitch in ⚙ corrisponda a quello della radio. Con **● Rec** puoi salvare l'audio e mandarlo per un'analisi.
+- **Le lettere arrivano in ritardo**: è normale con DeepCW (circa 2 s). Per la risposta immediata scegli il motore classico.
+- **La trasmissione taglia il primo punto**: aumenta **Ritardo PTT → CW** in ⚙.
+- **Lo skimmer rallenta il PC**: riduci la banda IQ (48 kHz) o il numero di segnali DeepCW in ⚙.
 - **Il QSO non arriva a Log4OM**: controlla che la connessione UDP 2237 di tipo JT_MESSAGE sia attiva in Log4OM e che in SunKey ci sia «Invio UDP». In ogni caso il QSO è salvato nel file .adi.
 - **Niente nominativi del cluster**: controlla che il Cluster server di Log4OM sia attivo, la porta in ⚙ e il tasto **Cluster**.
-- **macOS dice che l'app è danneggiata o corrotta**: usa il comando `xattr -cr /Applications/SunKey.app` del paragrafo 2.
+- **Niente spot su ExpertSDR3**: in ⚙ controlla che nominativi e 599 siano impostati su «ExpertSDR3» o «entrambi», e che lo skimmer sia acceso.
+- **macOS dice che l'app è danneggiata**: usa il comando `xattr -cr /Applications/SunKey.app` del capitolo 3.
 
 ---
 
-SunKey è software libero (GNU GPL 3.0) ed è fornito senza garanzie. DeepCW è di e04 (licenza MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat è di AD1C (<https://www.country-files.com>). Segnalazioni e idee: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>
+SunKey è software libero (GNU GPL 3.0) ed è fornito senza garanzie. Sviluppato da IZ0JNY con IC8TEM (parti da IP-TRX-CTRL). DeepCW è di e04 (licenza MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat è di AD1C (<https://www.country-files.com>). Le immagini indicate come «simulate» sono ricostruzioni dell'interfaccia: nominativi e versioni sono esempi. Segnalazioni e idee: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>

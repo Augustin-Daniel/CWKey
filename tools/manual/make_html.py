@@ -4,7 +4,7 @@ import sys, os, markdown
 src, out = sys.argv[1], sys.argv[2]
 base = os.path.abspath(os.path.dirname(src))
 md = open(src, encoding='utf-8').read()
-body = markdown.markdown(md, extensions=['tables'])
+body = markdown.markdown(md, extensions=['tables', 'md_in_html'])
 body = body.replace('src="manual/', f'src="file://{base}/manual/')
 css = """
 @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
@@ -22,6 +22,10 @@ code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 9.5pt; b
 hr { border: 0; border-top: 1px solid #c8cfd9; margin: 12pt 0; }
 a { color: #1c5fb8; text-decoration: none; }
 li { margin: 2pt 0; }
+.pb { page-break-after: always; }
+.toc { columns: 2; column-gap: 24pt; font-size: 10.5pt; margin-top: 10pt; }
+.toc ol { margin: 0; padding-left: 18pt; }
+h2 { page-break-before: auto; }
 """
 title = md.splitlines()[0].lstrip('# ').strip()
 html = f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title><style>{css}</style></head><body>{body}</body></html>"
