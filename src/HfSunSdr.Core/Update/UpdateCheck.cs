@@ -22,13 +22,26 @@ namespace HfSunSdr.Update
     {
         public const string Repo = "IZ0JNY/HF-Sun-SDR";
         public const string LatestApi = "https://api.github.com/repos/" + Repo + "/releases/latest";
-        public const string ReleasesPage = "https://github.com/" + Repo + "/releases/latest";
+        /// <summary>Elenco delle release: SunKeyMB1 cerca qui la sua più recente (tag «mb1-v…»), che non è la «latest» del repository.</summary>
+        public const string ListApi = "https://api.github.com/repos/" + Repo + "/releases?per_page=40";
+        public const string ReleasesPage = "https://github.com/" + Repo + (Brand.IsMB1 ? "/releases" : "/releases/latest");
+
+        /// <summary>Il tag è di questa edizione: «v0.5.6» per SunKey, «mb1-v0.5.6» per SunKeyMB1.</summary>
+        public static bool IsOwnTag(string? tag, string prefix = Brand.TagPrefix)
+        {
+            if (string.IsNullOrWhiteSpace(tag)) return false;
+            string t = tag.Trim();
+            bool mb1 = t.StartsWith("mb1-", StringComparison.OrdinalIgnoreCase);
+            return prefix.StartsWith("mb1-", StringComparison.OrdinalIgnoreCase) ? mb1 : !mb1;
+        }
 
         /// <summary>Versione da un tag come «v0.4.0» o «v0.3.2-beta»; null se non si legge.</summary>
         public static Version? ParseTag(string? tag)
         {
             if (string.IsNullOrWhiteSpace(tag)) return null;
-            string s = tag.Trim().TrimStart('v', 'V');
+            string s = tag.Trim();
+            if (s.StartsWith("mb1-", StringComparison.OrdinalIgnoreCase)) s = s[4..];
+            s = s.TrimStart('v', 'V');
             int dash = s.IndexOfAny(new[] { '-', '+' });
             if (dash >= 0) s = s[..dash];
             return Version.TryParse(s, out var v) ? new Version(v.Major, v.Minor, Math.Max(0, v.Build)) : null;
@@ -38,19 +51,36 @@ namespace HfSunSdr.Update
         public static string AssetFor(OSPlatform? os = null, Architecture? arch = null)
         {
             arch ??= RuntimeInformation.OSArchitecture;
-            if (os == OSPlatform.Linux || (os == null && OperatingSystem.IsLinux())) return "SunKey-x86_64.AppImage";
+            if (os == OSPlatform.Linux || (os == null && OperatingSystem.IsLinux())) return Brand.Name + "-x86_64.AppImage";
             if (os == OSPlatform.OSX || (os == null && OperatingSystem.IsMacOS()))
-                return arch == Architecture.Arm64 ? "SunKey-macOS-AppleSilicon.zip" : "SunKey-macOS-Intel.zip";
-            return "SunKey.exe";
+                return arch == Architecture.Arm64 ? Brand.Name + "-macOS-AppleSilicon.zip" : Brand.Name + "-macOS-Intel.zip";
+            return Brand.Name + ".exe";
         }
 
         /// <summary>Legge la risposta di «releases/latest»: null se non è più nuova di <paramref name="current"/>.</summary>
-        public static UpdateInfo? Parse(string json, Version current, string asset)
+        public static UpdateInfo? Parse(string json, Version current, string asset, string prefix = Brand.TagPrefix)
         {
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.Array)
+            {
+                // elenco delle release (SunKeyMB1): la più nuova con il tag di questa edizione
+                UpdateInfo? best = null;
+                foreach (var r in root.EnumerateArray())
+                {
+                    var u = Release(r, current, asset, prefix);
+                    if (u != null && (best == null || u.Version > best.Version)) best = u;
+                }
+                return best;
+            }
+            return Release(root, current, asset, prefix);
+        }
+
+        private static UpdateInfo? Release(JsonElement root, Version current, string asset, string prefix)
+        {
             if (root.TryGetProperty("draft", out var d) && d.ValueKind == JsonValueKind.True) return null;
             string tag = root.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
+            if (!IsOwnTag(tag, prefix)) return null;
             var v = ParseTag(tag);
             var cur = new Version(current.Major, current.Minor, Math.Max(0, current.Build));
             if (v == null || v <= cur) return null;
@@ -68,9 +98,9 @@ namespace HfSunSdr.Update
         public static async Task<UpdateInfo?> CheckAsync(Version current, CancellationToken ct = default)
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd($"SunKey/{current.ToString(3)}");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd($"{Brand.Name}/{current.ToString(3)}");
             http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
-            string json = await http.GetStringAsync(LatestApi, ct);
+            string json = await http.GetStringAsync(Brand.IsMB1 ? ListApi : LatestApi, ct);
             return Parse(json, current, AssetFor());
         }
     }

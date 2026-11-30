@@ -96,7 +96,7 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
-            Title = "SunKey";
+            Title = HfSunSdr.Brand.Name;
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;
@@ -138,6 +138,9 @@ namespace HfSunSdr.App
             gear.Click += async (_, _) =>
             {
                 var old = (_s.TciHost, _s.TciPort, _s.Receiver);
+#if MB1
+                var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
+#endif
                 string oldScp = _s.ScpPath, oldLang = _s.Language;
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
                 {
@@ -145,9 +148,15 @@ namespace HfSunSdr.App
                     ApplySpotPlaces();
                     if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
                     _engine.StartSpotServer();
+#if MB1
+            _engine.StartCat();
+#endif
+#if MB1
+                    if (oldCat != (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend)) _engine.StartCat();
+#endif
                     _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
                     if (oldScp != _s.ScpPath) _engine.LoadCalls();
-                    if (oldLang != _s.Language) Flash(Lang.T("Riavvia SunKey per la nuova lingua", "Restart SunKey for the new language"), 8);
+                    if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language"), 8);
                     _s.Save();
                 }
             };
@@ -238,7 +247,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙"));
             _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
             var rec = new Button { Content = "● Rec", Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = Brushes.IndianRed };
-            ToolTip.SetTip(rec, Lang.T("Salva l'ultimo minuto di audio in un file WAV (Documenti › SunKey): mandalo se qualcosa non decodifica bene", "Saves the last minute of audio to a WAV file (Documents › SunKey): send it if something does not decode well"));
+            ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well"));
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
@@ -774,7 +783,8 @@ namespace HfSunSdr.App
         private static string DefaultLogFile()
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string now = System.IO.Path.Combine(docs, "SunKey", "sunkey.adi"), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
+            string now = System.IO.Path.Combine(docs, HfSunSdr.Brand.DocsFolder, HfSunSdr.Brand.AdiFile), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
+            if (HfSunSdr.Brand.IsMB1) return now;
             return !System.IO.File.Exists(now) && System.IO.File.Exists(old) ? old : now;
         }
 
@@ -949,10 +959,10 @@ namespace HfSunSdr.App
                 bool fresh = _updateInfo == null || _updateInfo.Version != u.Version;   // si avvisa una volta sola per versione
                 _updateInfo = u;
                 _update.Content = $"⬆ {u.Version.ToString(3)}";
-                ToolTip.SetTip(_update, Lang.T($"È uscito SunKey {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"SunKey {u.Version.ToString(3)} is out: click to open the release page and pick the file"));
+                ToolTip.SetTip(_update, Lang.T($"È uscito {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} is out: click to open the release page and pick the file"));
                 _update.IsVisible = true;
                 if (!fresh) return;
-                Flash(Lang.T($"Nuova versione SunKey {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version SunKey {u.Version.ToString(3)}: click ⬆ at the top"), 8);
+                Flash(Lang.T($"Nuova versione {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: click ⬆ at the top"), 8);
                 Log(Lang.T($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}", $"Update available: {u.Tag} → {u.DownloadUrl}"));
             }
             catch (Exception ex) { Log(Lang.T("Controllo aggiornamenti non riuscito: ", "Update check failed: ") + ex.Message); }
@@ -987,13 +997,13 @@ namespace HfSunSdr.App
             {
                 var a = _engine.Receiver.LastAudio(60);
                 if (a.Length < 8000) { Log(Lang.T("Niente da registrare: manca l'audio della radio", "Nothing to record: no audio from the radio")); return; }
-                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
                 System.IO.Directory.CreateDirectory(dir);
                 long qrg = _engine.Tci?.FreqA ?? 0;
                 string path = System.IO.Path.Combine(dir, $"rx-{DateTime.Now:yyyyMMdd-HHmmss}-{qrg / 1000.0:0.00}kHz-pitch{_engine.Receiver.PitchHz:0}.wav".Replace(',', '.'));
                 HfSunSdr.Dsp.WavFile.WriteMono16(path, a, HfSunSdr.Dsp.CwReceiver.Rate);
                 Log(Lang.T($"Registrato: {path}", $"Recorded: {path}"));
-                _flash = Lang.T("Salvato in Documenti › SunKey: ", "Saved in Documents › SunKey: ") + System.IO.Path.GetFileName(path);
+                _flash = Lang.T($"Salvato in Documenti › {HfSunSdr.Brand.Name}: ", $"Saved in Documents › {HfSunSdr.Brand.Name}: ") + System.IO.Path.GetFileName(path);
                 _flashUntil = DateTime.UtcNow.AddSeconds(8);
                 _status.Text = _flash;
             }

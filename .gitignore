@@ -6,3 +6,5 @@ obj/
 *.wav
 !tests/**/*.wav
 publish/
+bin-mb1/
+obj-mb1/

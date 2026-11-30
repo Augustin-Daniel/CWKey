@@ -78,11 +78,11 @@ namespace HfSunSdr.App
         {
             try
             {
-                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
                 System.IO.Directory.CreateDirectory(dir);
                 string file = System.IO.Path.Combine(dir, "MASTER.SCP");
                 using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("SunKey/" + (typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "0"));
+                http.DefaultRequestHeaders.UserAgent.ParseAdd(HfSunSdr.Brand.Name + "/" + (typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "0"));
                 byte[] data = http.GetByteArrayAsync("https://www.supercheckpartial.com/MASTER.SCP").GetAwaiter().GetResult();
                 if (data.Length < 10000) return null;
                 System.IO.File.WriteAllBytes(file + ".tmp", data);
@@ -216,6 +216,39 @@ namespace HfSunSdr.App
             else { await Tci.StopIqAsync(); Skimmer = null; }
         }
 
-        public void Dispose() { Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose(); }
+#if MB1
+        /// <summary>SunKeyMB1: porta CAT Kenwood aperta (null se spenta o non aperta).</summary>
+        public CatSerial? Cat { get; private set; }
+        public string CatError { get; private set; } = "";
+
+        /// <summary>Apre (o riapre con le nuove impostazioni) la porta CAT Kenwood.</summary>
+        public void StartCat()
+        {
+            Cat?.Dispose();
+            Cat = null;
+            CatError = "";
+            if (!Settings.CatEnabled) return;
+            try
+            {
+                var c = new CatSerial(new Cat.TciCatRig(() => Tci), Settings.CatPort, Settings.CatBaud, Settings.CatId, Settings.CatAutoSend);
+                c.Log += l => LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
+                Cat = c;
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT Kenwood su {c.PortName} a {c.Baud} baud", $"{DateTime.Now:HH:mm:ss} Kenwood CAT on {c.PortName} at {c.Baud} baud"));
+            }
+            catch (Exception ex)
+            {
+                CatError = ex.Message;
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT: non riesco ad aprire {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: cannot open {Settings.CatPort} ({ex.Message})"));
+            }
+        }
+#endif
+
+        public void Dispose()
+        {
+            Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose();
+#if MB1
+            Cat?.Dispose();
+#endif
+        }
     }
 }

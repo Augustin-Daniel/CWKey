@@ -45,6 +45,8 @@ namespace HfSunSdr.Tci
         }
 
         public string Endpoint => $"{_host}:{_port}";
+        /// <summary>Ricevitore (TRX) a cui vanno i comandi.</summary>
+        public int ReceiverIndex => _receiver;
 
         // ================================================================ eventi
 
@@ -396,7 +398,7 @@ namespace HfSunSdr.Tci
         {
             string c = EscapeCw(call).Replace(" ", "");
             if (c.Length == 0 || hz <= 0) return Task.FromResult(false);
-            return SendAsync($"spot:{c},CW,{I(hz)},{argb.ToString(CultureInfo.InvariantCulture)},{(text.Length > 0 ? EscapeCw(text) : "SunKey")};");
+            return SendAsync($"spot:{c},CW,{I(hz)},{argb.ToString(CultureInfo.InvariantCulture)},{(text.Length > 0 ? EscapeCw(text) : Brand.Name)};");
         }
 
         /// <summary>Testo CW pronto per il TCI: maiuscolo, una riga, caratteri riservati sostituiti.</summary>

@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>SunKey</AssemblyName>
+    <AssemblyName Condition="'$(Edition)' == 'MB1'">SunKeyMB1</AssemblyName>
+    <AssemblyName Condition="'$(Edition)' != 'MB1'">SunKey</AssemblyName>
     <RootNamespace>HfSunSdr.App</RootNamespace>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
@@ -26,6 +27,10 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+  </ItemGroup>
+  <!-- SunKeyMB1: porta CAT Kenwood sulle COM del retro dell'MB1 -->
+  <ItemGroup Condition="'$(Edition)' == 'MB1'">
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\packaging\icon.png" LogicalName="SunKey.icon.png" />

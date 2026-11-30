@@ -9,4 +9,5 @@
     <Authors>IZ0JNY</Authors>
     <Copyright>Copyright (C) 2026 IZ0JNY; parti da IP-TRX-CTRL, Copyright (C) 2026 Costantino Cerrotta IC8TEM</Copyright>
   </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)Edition.props" />
 </Project>

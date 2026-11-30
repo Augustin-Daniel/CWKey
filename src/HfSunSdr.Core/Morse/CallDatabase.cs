@@ -98,8 +98,8 @@ namespace HfSunSdr.Morse
         {
             var list = new List<string>();
             if (!string.IsNullOrWhiteSpace(path)) list.Add(path);
-            string app = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HF-Sun-SDR");
-            string docs = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+            string app = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Brand.SettingsFolder);
+            string docs = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
             foreach (var dir in new[] { AppContext.BaseDirectory, app, docs })
                 foreach (var name in new[] { "SCP.DB", "scp.db", "MASTER.SCP", "master.scp", "MASTER.DTA", "master.dta" })
                     list.Add(System.IO.Path.Combine(dir, name));
