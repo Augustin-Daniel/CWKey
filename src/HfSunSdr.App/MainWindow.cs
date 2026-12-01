@@ -565,7 +565,13 @@ namespace HfSunSdr.App
             _skimList.FontFamily = f;
             _skimList.FontSize = Math.Clamp(_s.SkimFontSize, 8, 36);
             _tx.FontFamily = f;
-            foreach (var b in _macroButtons) if (b != null) { b.FontSize = Math.Clamp(_s.MacroFontSize, 8, 28); b.FontFamily = f; }
+            foreach (var b in _macroButtons)
+            {
+                if (b == null) continue;
+                b.FontSize = Math.Clamp(_s.MacroFontSize, 8, 28);
+                // i tasti restano col carattere dell'interfaccia finché non se ne sceglie uno
+                if (string.IsNullOrWhiteSpace(_s.TextFont)) b.ClearValue(Button.FontFamilyProperty); else b.FontFamily = f;
+            }
         }
 
         private void RefreshMacros()

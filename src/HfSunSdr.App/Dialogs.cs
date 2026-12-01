@@ -354,7 +354,7 @@ namespace HfSunSdr.App
                     row.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
                     items.Add(row);
                 }
-                return new ComboBox { ItemsSource = items, SelectedIndex = idx };
+                return new ComboBox { ItemsSource = items, SelectedIndex = idx, MinWidth = 170 };
             }
             static uint ColorOf(ComboBox c, uint fallback) => c.SelectedItem is Control { Tag: uint v } ? v : fallback;
 
