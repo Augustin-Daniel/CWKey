@@ -20,9 +20,20 @@ namespace HfSunSdr.App
     public sealed class MacroEditor : UserControl
     {
         public event Action? Changed;
+        private readonly AppSettings _s;
+        private readonly TextBox _my, _name, _rst;
+
+        /// <summary>Rilegge nominativo, nome e rapporto dalle impostazioni (cambiati in ⚙ mentre la scheda era già pronta).</summary>
+        public void Reload()
+        {
+            if (_my.Text != _s.MyCall) _my.Text = _s.MyCall;
+            if (_name.Text != _s.Name) _name.Text = _s.Name;
+            if (_rst.Text != _s.Rst) _rst.Text = _s.Rst;
+        }
 
         public MacroEditor(AppSettings s)
         {
+            _s = s;
             var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
             TextBox Box(string? text, double width = double.NaN, string watermark = "")
             {
@@ -33,6 +44,7 @@ namespace HfSunSdr.App
             var my = Box(s.MyCall, 90, "IZ0JNY");
             var name = Box(s.Name, 80, Lang.T("nome", "name"));
             var rst = Box(s.Rst, 50, "599");
+            _my = my; _name = name; _rst = rst;
             my.TextChanged += (_, _) => { s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
             name.TextChanged += (_, _) => { s.Name = (name.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
             rst.TextChanged += (_, _) => { s.Rst = (rst.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };

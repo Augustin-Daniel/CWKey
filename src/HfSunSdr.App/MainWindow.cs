@@ -71,7 +71,7 @@ namespace HfSunSdr.App
         private readonly ToggleButton _tabDecode, _tabSkim, _tabMacro, _pin;
         private readonly List<string> _sent599 = new();
         private readonly Panel _decodePanel, _skimPanel;
-        private readonly Control _macroPanel;
+        private readonly MacroEditor _macroPanel;
         private readonly BandStrip _strip = new() { Height = 64 };
         private readonly List<(long hz, string call, DateTime utc)> _reports = new();
         private readonly Button[] _macroButtons = new Button[8];
@@ -145,6 +145,7 @@ namespace HfSunSdr.App
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
                 {
                     ApplySettings();
+                    _macroPanel.Reload();
                     ApplySpotPlaces();
                     if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) _engine.Connect();
                     _engine.StartSpotServer();
