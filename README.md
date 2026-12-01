@@ -80,19 +80,19 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
 
 - **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/CWKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/CWKey-Manual.pdf)).
-- **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). In alternativa c'è `CWKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
+- **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
 - **Linux (x86_64)**: `CWKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x CWKey-x86_64.AppImage`) e avvialo con un doppio clic.
-- **macOS**: `CWKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `CWKey-macOS-Intel.zip`. Scompatta e trascina «CWKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/CWKey.app"`.
+- **macOS**: `CWKey-macOS.zip`, un'app sola per i Mac Apple Silicon (M1–M4) e Intel. Scompatta e trascina «CWKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/CWKey.app"`.
 
 ExpertSDR3 gira solo su Windows: su Linux e macOS si indica in ⚙ l'indirizzo del PC Windows con la radio (TCI in rete).
 
 ## Come si usa
 
 1. In ExpertSDR3 attiva il server TCI (Opzioni › TCI, porta di solito **40001**).
-2. Avvia **CWKey.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
+2. Avvia **CWKey**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
 3. Metti la radio in CW. **Decodifica**: il testo del segnale sul pitch. **Skimmer**: tutta la banda. **Macro**: i tuoi messaggi.
 4. In ⚙ imposta il tuo nominativo e la larghezza di banda dello skimmer. Il pitch lo prende dalla radio; se non lo riconosce, impostalo uguale a quello di ExpertSDR3.
-5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a CWKey.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
+5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto al programma, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
 
 6. **Doppio clic su un nominativo** nel testo decodificato: se il prefisso è in `cty.dat` (lo stesso di N1MM+, Log4OM e WSJT-X, una copia è dentro il programma) va nella casella del nominativo e in Log4OM; se non è un nominativo valido viene scartato con un avviso in rosso in alto. Un `cty.dat` più recente accanto al programma ha la precedenza.
 7. **Cambio di frequenza**: girando la manopola o cambiando banda (da 300 Hz in su, a manopola ferma) lo schermo di decodifica si pulisce; se vai su un segnale che lo skimmer stava già seguendo riparte dal testo dello skimmer. Si spegne in ⚙.
@@ -120,7 +120,7 @@ dotnet test                                                   # 102 test, anche 
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 
-La compilazione automatica su GitHub (Actions) prepara a ogni modifica l'eseguibile per Windows, l'AppImage per Linux (`packaging/linux`) e le app per macOS Apple Silicon e Intel (`packaging/macos`).
+La compilazione automatica su GitHub (Actions) prepara a ogni modifica l'installer per Windows, l'AppImage per Linux (`packaging/linux`) e l'app universale per macOS, Apple Silicon e Intel (`packaging/macos`).
 
 ## Riferimenti
 

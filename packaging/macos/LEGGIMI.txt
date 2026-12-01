@@ -14,7 +14,7 @@ quindi macOS lo blocca la prima volta e a volte dice che "e' danneggiato" o
 3. Avvia CWKey. Se compare ancora un avviso: Impostazioni di Sistema >
    Privacy e sicurezza > in fondo "Apri comunque".
 
-Scegli lo zip giusto: AppleSilicon per i Mac M1-M4, Intel per i Mac Intel.
+La stessa app va sui Mac Apple Silicon (M1-M4) e sui Mac Intel.
 
 
 CWKey for macOS - opening it the first time
@@ -31,4 +31,4 @@ it "is damaged". It is only the macOS quarantine.
 3. Start CWKey. If a warning still appears: System Settings >
    Privacy & Security > "Open Anyway".
 
-Pick the right zip: AppleSilicon for M1-M4 Macs, Intel for Intel Macs.
+The same app runs on Apple Silicon (M1-M4) and Intel Macs.
