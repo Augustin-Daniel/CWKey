@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName Condition="'$(Edition)' == 'MB1'">SunKeyMB1</AssemblyName>
-    <AssemblyName Condition="'$(Edition)' != 'MB1'">SunKey</AssemblyName>
+    <AssemblyName Condition="'$(Edition)' != 'MB1'">CWKey</AssemblyName>
     <RootNamespace>HfSunSdr.App</RootNamespace>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>

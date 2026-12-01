@@ -42,10 +42,10 @@ namespace HfSunSdr.Tests
         [Fact]
         public void File_per_sistema()
         {
-            Assert.Equal("SunKey.exe", UpdateCheck.AssetFor(OSPlatform.Windows, Architecture.X64));
-            Assert.Equal("SunKey-x86_64.AppImage", UpdateCheck.AssetFor(OSPlatform.Linux, Architecture.X64));
-            Assert.Equal("SunKey-macOS-AppleSilicon.zip", UpdateCheck.AssetFor(OSPlatform.OSX, Architecture.Arm64));
-            Assert.Equal("SunKey-macOS-Intel.zip", UpdateCheck.AssetFor(OSPlatform.OSX, Architecture.X64));
+            Assert.Equal("CWKey.exe", UpdateCheck.AssetFor(OSPlatform.Windows, Architecture.X64));
+            Assert.Equal("CWKey-x86_64.AppImage", UpdateCheck.AssetFor(OSPlatform.Linux, Architecture.X64));
+            Assert.Equal("CWKey-macOS-AppleSilicon.zip", UpdateCheck.AssetFor(OSPlatform.OSX, Architecture.Arm64));
+            Assert.Equal("CWKey-macOS-Intel.zip", UpdateCheck.AssetFor(OSPlatform.OSX, Architecture.X64));
         }
     }
 }

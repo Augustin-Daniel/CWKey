@@ -17,7 +17,7 @@ namespace HfSunSdr.Cli
     /// <summary>Strumenti a riga di comando: decodifica di file WAV, generatore di CW, radio simulata, prova di qualità.</summary>
     public static class Program
     {
-        private const string Help = @"sunkey-cli — strumenti del decodificatore CW di SunKey
+        private const string Help = @"sunkey-cli — strumenti del decodificatore CW di CWKey
 
   sunkey-cli decode <file.wav> [--pitch 600] [--width 100] [--no-track] [--wpm 0]
       decodifica una registrazione (qualunque frequenza di campionamento, mono o stereo)

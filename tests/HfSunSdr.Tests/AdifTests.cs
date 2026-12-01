@@ -56,7 +56,7 @@ namespace HfSunSdr.Tests
             Adif.AppendToFile(rec, path);
             string text = File.ReadAllText(path);
             File.Delete(path);
-            Assert.StartsWith("SunKey log", text);
+            Assert.StartsWith("CWKey log", text);
             Assert.Equal(1, CountOf(text, "<EOH>"));
             Assert.Equal(2, CountOf(text, "<EOR>"));
         }

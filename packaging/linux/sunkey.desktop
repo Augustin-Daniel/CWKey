@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=SunKey
-Comment=Decodificatore, skimmer e keyer CW per SunSDR via TCI
-Exec=SunKey
-Icon=sunkey
-Categories=HamRadio;AudioVideo;Utility;
-Terminal=false

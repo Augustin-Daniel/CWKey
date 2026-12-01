@@ -19,9 +19,21 @@ namespace HfSunSdr.Settings
     /// <summary>Impostazioni salvate in settings.json nella cartella dei dati (Windows: %APPDATA%\HF-Sun-SDR).</summary>
     public sealed class AppSettings
     {
+        /// <summary>Radio: «sunsdr» (ExpertSDR3 via TCI) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).</summary>
+        public string Radio { get; set; } = "sunsdr";
+        public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
+
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;
         public int Receiver { get; set; }
+
+        /// <summary>FlexRadio: indirizzo della radio (vuoto = trovata in rete) e porta dell'API (4992).</summary>
+        public string FlexHost { get; set; } = "";
+        public int FlexPort { get; set; } = 4992;
+        /// <summary>FlexRadio: slice seguita, 0 = quella di trasmissione, 1…8 = A…H.</summary>
+        public int FlexSlice { get; set; }
+        /// <summary>FlexRadio: canale DAX per l'audio del decodificatore (1…8) e per l'IQ dello skimmer (1…4).</summary>
+        public int DaxChannel { get; set; } = 1;
 
         public double PitchHz { get; set; } = 600;
         public double FilterHz { get; set; } = 100;

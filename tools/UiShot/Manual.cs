@@ -136,6 +136,14 @@ public static class Manual
         }
         set.Close();
 
+        // collegamento con un FlexRadio (API SmartSDR)
+        s.Radio = "flex";
+        var setFlex = new SettingsWindow(s) { Height = 520, SizeToContent = SizeToContent.Manual };
+        setFlex.Show();
+        Save(setFlex, dir, "settings-flex");
+        setFlex.Close();
+        s.Radio = "sunsdr";
+
         var cr = new CreditsWindow();
         cr.Show();
         Save(cr, dir, "credits");

@@ -113,7 +113,7 @@ namespace HfSunSdr.App
 
             // ---- riga di stato
             _dot = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = Brushes.Gray, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            _status = new TextBlock { Text = Lang.T("TCI non collegato", "TCI not connected"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
+            _status = new TextBlock { Text = Lang.T($"{HfSunSdr.Brand.Link} non collegato", $"{HfSunSdr.Brand.Link} not connected"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
             _rxInfo = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, Foreground = Brushes.LightGreen, Margin = new Thickness(6, 0) };
             _tabDecode = Seg(Lang.T("Decodifica", "Decode"), true);
             _tabSkim = Seg("Skimmer", false);
@@ -137,7 +137,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings"));
             gear.Click += async (_, _) =>
             {
-                var old = (_s.TciHost, _s.TciPort, _s.Receiver);
+                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel);
 #if MB1
                 var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
 #endif
@@ -146,7 +146,7 @@ namespace HfSunSdr.App
                 {
                     ApplySettings();
                     ApplySpotPlaces();
-                    if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
+                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) _engine.Connect();
                     _engine.StartSpotServer();
 #if MB1
             _engine.StartCat();
@@ -779,13 +779,16 @@ namespace HfSunSdr.App
             _flashError = error;
         }
 
-        /// <summary>Documenti › SunKey › sunkey.adi; il log delle versioni con il vecchio nome continua dov'era.</summary>
+        /// <summary>Documenti › CWKey › cwkey.adi; il log delle versioni con i vecchi nomi (SunKey, HF-Sun-CW) continua dov'era.</summary>
         private static string DefaultLogFile()
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             string now = System.IO.Path.Combine(docs, HfSunSdr.Brand.DocsFolder, HfSunSdr.Brand.AdiFile), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
-            if (HfSunSdr.Brand.IsMB1) return now;
-            return !System.IO.File.Exists(now) && System.IO.File.Exists(old) ? old : now;
+            if (HfSunSdr.Brand.IsSideEdition) return now;
+            if (System.IO.File.Exists(now)) return now;
+            string sunkey = System.IO.Path.Combine(docs, "SunKey", "sunkey.adi");
+            if (System.IO.File.Exists(sunkey)) return sunkey;
+            return System.IO.File.Exists(old) ? old : now;
         }
 
         // pulizia dello schermo quando si cambia frequenza (non per i piccoli ritocchi e non per i nostri spostamenti)
@@ -856,7 +859,7 @@ namespace HfSunSdr.App
         private DateTime _xitAt;
 
         /// <summary>Con l'XIT acceso il VFO B segue il VFO A; se lo split si spegne dalla radio, si spegne anche l'XIT.</summary>
-        private void WatchXit(HfSunSdr.Tci.TciClient t)
+        private void WatchXit(HfSunSdr.Rig.IRadio t)
         {
             if (!t.Ready) { _xitSent = false; return; }
             if (!_s.XitOn) return;
@@ -1087,13 +1090,13 @@ namespace HfSunSdr.App
             {
                 string mode = t.Modulation.ToUpperInvariant();
                 _status.Text = $"{Qrg(t.FreqA)} {mode}{(t.Split ? " SPLIT" : "")}{(t.Trx ? " TX" : "")}";
-                ToolTip.SetTip(_status, $"{t.Device} via TCI {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}") : ""));
+                ToolTip.SetTip(_status, $"{t.Device} via {t.LinkName} {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}") : ""));
                 _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
                 ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode"));
             }
             else
             {
-                _status.Text = t.Connected ? Lang.T("TCI collegato, attendo la radio", "TCI connected, waiting for the radio") : Lang.T($"TCI {t.Endpoint} non raggiungibile", $"TCI {t.Endpoint} not reachable");
+                _status.Text = t.Connected ? Lang.T($"{t.LinkName} collegato, attendo la radio", $"{t.LinkName} connected, waiting for the radio") : Lang.T($"{t.LinkName} {t.Endpoint} non raggiungibile", $"{t.LinkName} {t.Endpoint} not reachable");
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
             }

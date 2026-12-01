@@ -21,7 +21,7 @@ namespace HfSunSdr.Tci
     /// velocità CW, livello del segnale), riceve l'audio di ricezione e manda il testo CW al keyer della radio.
     /// Si ricollega da solo quando il collegamento cade.
     /// </summary>
-    public sealed class TciClient : IDisposable
+    public sealed class TciClient : Rig.IRadio
     {
         private readonly string _host;
         private readonly int _port;
@@ -45,6 +45,9 @@ namespace HfSunSdr.Tci
         }
 
         public string Endpoint => $"{_host}:{_port}";
+        public string LinkName => "TCI";
+        /// <summary>Il TCI non ha il pitch CW: si ricava dal filtro (vedi Engine.RadioPitch).</summary>
+        public int CwPitchHz => 0;
         /// <summary>Ricevitore (TRX) a cui vanno i comandi.</summary>
         public int ReceiverIndex => _receiver;
 
@@ -350,6 +353,9 @@ namespace HfSunSdr.Tci
             bool ok = await SendAsync($"xit_offset:{I(_receiver)},{I(hz)};");
             return await SendAsync($"xit_enable:{I(_receiver)},{(on ? "true" : "false")};") && ok;
         }
+
+        public Task<bool> SetModulationAsync(string mode) => SendAsync($"modulation:{I(_receiver)},{mode};");
+        public Task<bool> SetTrxAsync(bool tx) => SendAsync($"trx:{I(_receiver)},{(tx ? "true" : "false")};");
 
         public Task<bool> SetSplitAsync(bool on) => SendAsync($"split_enable:{I(_receiver)},{(on ? "true" : "false")};");
 

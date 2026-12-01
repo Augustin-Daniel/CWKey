@@ -24,23 +24,31 @@ namespace HfSunSdr.Update
         public const string LatestApi = "https://api.github.com/repos/" + Repo + "/releases/latest";
         /// <summary>Elenco delle release: SunKeyMB1 cerca qui la sua più recente (tag «mb1-v…»), che non è la «latest» del repository.</summary>
         public const string ListApi = "https://api.github.com/repos/" + Repo + "/releases?per_page=40";
-        public const string ReleasesPage = "https://github.com/" + Repo + (Brand.IsMB1 ? "/releases" : "/releases/latest");
+        public const string ReleasesPage = "https://github.com/" + Repo + (Brand.IsSideEdition ? "/releases" : "/releases/latest");
 
-        /// <summary>Il tag è di questa edizione: «v0.5.6» per SunKey, «mb1-v0.5.6» per SunKeyMB1.</summary>
+        /// <summary>Prefissi delle edizioni con release proprie: «mb1-v0.5.6» (SunKeyMB1), «flex-v0.5.6» (SunKey_Flex).</summary>
+        public static readonly string[] EditionPrefixes = { "mb1-", "flex-" };
+
+        /// <summary>Edizione di un tag: «mb1-», «flex-» o «» per SunKey.</summary>
+        public static string EditionOf(string tag)
+        {
+            foreach (var p in EditionPrefixes) if (tag.StartsWith(p, StringComparison.OrdinalIgnoreCase)) return p;
+            return "";
+        }
+
+        /// <summary>Il tag è di questa edizione: «v0.5.6» per SunKey, «mb1-v0.5.6» per SunKeyMB1, «flex-v0.5.6» per SunKey_Flex.</summary>
         public static bool IsOwnTag(string? tag, string prefix = Brand.TagPrefix)
         {
             if (string.IsNullOrWhiteSpace(tag)) return false;
-            string t = tag.Trim();
-            bool mb1 = t.StartsWith("mb1-", StringComparison.OrdinalIgnoreCase);
-            return prefix.StartsWith("mb1-", StringComparison.OrdinalIgnoreCase) ? mb1 : !mb1;
+            return string.Equals(EditionOf(tag.Trim()), EditionOf(prefix), StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Versione da un tag come «v0.4.0» o «v0.3.2-beta»; null se non si legge.</summary>
+        /// <summary>Versione da un tag come «v0.4.0», «v0.3.2-beta» o «flex-v0.5.6»; null se non si legge.</summary>
         public static Version? ParseTag(string? tag)
         {
             if (string.IsNullOrWhiteSpace(tag)) return null;
             string s = tag.Trim();
-            if (s.StartsWith("mb1-", StringComparison.OrdinalIgnoreCase)) s = s[4..];
+            s = s[EditionOf(s).Length..];
             s = s.TrimStart('v', 'V');
             int dash = s.IndexOfAny(new[] { '-', '+' });
             if (dash >= 0) s = s[..dash];
@@ -64,7 +72,7 @@ namespace HfSunSdr.Update
             var root = doc.RootElement;
             if (root.ValueKind == JsonValueKind.Array)
             {
-                // elenco delle release (SunKeyMB1): la più nuova con il tag di questa edizione
+                // elenco delle release (SunKeyMB1, SunKey_Flex): la più nuova con il tag di questa edizione
                 UpdateInfo? best = null;
                 foreach (var r in root.EnumerateArray())
                 {
@@ -100,7 +108,7 @@ namespace HfSunSdr.Update
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd($"{Brand.Name}/{current.ToString(3)}");
             http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
-            string json = await http.GetStringAsync(Brand.IsMB1 ? ListApi : LatestApi, ct);
+            string json = await http.GetStringAsync(Brand.IsSideEdition ? ListApi : LatestApi, ct);
             return Parse(json, current, AssetFor());
         }
     }
