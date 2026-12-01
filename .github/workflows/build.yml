@@ -31,16 +31,13 @@ jobs:
           if curl -fsSL --max-time 30 -o cty.new https://www.country-files.com/cty/cty.dat && grep -q "^Italy:" cty.new; then mv cty.new data/cty.dat; echo "cty.dat aggiornato"; fi
       - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish
       - run: dotnet publish src/HfSunSdr.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish
-      - name: Pacchetto zip
+      - name: File accanto al programma
         shell: pwsh
         run: |
-          Copy-Item README.md publish/LEGGIMI.md
           Copy-Item LICENSE publish/LICENSE.txt
           Copy-Item THIRD-PARTY-NOTICES.txt publish/
           Remove-Item publish/*.pdb -ErrorAction SilentlyContinue
           Remove-Item publish/*.lib -ErrorAction SilentlyContinue
-          Compress-Archive -Path publish/* -DestinationPath CWKey-win-x64.zip
-          Copy-Item publish/CWKey.exe CWKey.exe
       - name: Installer (Inno Setup, italiano e inglese)
         shell: pwsh
         run: |
@@ -54,8 +51,6 @@ jobs:
         with:
           name: CWKey-win-x64
           path: |
-            CWKey-win-x64.zip
-            CWKey.exe
             CWKey-Setup.exe
 
   linux:
@@ -80,7 +75,7 @@ jobs:
           chmod +x appimagetool
           sh packaging/linux/build-appimage.sh "$PWD/publish" "$PWD/appimagetool" "$PWD/CWKey-x86_64.AppImage"
           ls -la CWKey-x86_64.AppImage
-      - name: App per macOS (Apple Silicon e Intel), firmate ad hoc con rcodesign
+      - name: App universale per macOS (Apple Silicon e Intel), firmata ad hoc con rcodesign
         run: |
           VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           curl -fsSL -o rcodesign.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
@@ -92,15 +87,14 @@ jobs:
             rm -f pub-$a/*.pdb
             cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
           done
-          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$VER" "$SIGN" "$PWD/CWKey-macOS-AppleSilicon.zip"
-          sh packaging/macos/build-app-linux.sh "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS-Intel.zip"
+          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS.zip"
           ls -la *.zip
       - uses: actions/upload-artifact@v4
         with:
           name: CWKey-linux
           path: |
             CWKey-x86_64.AppImage
-            CWKey-macOS-*.zip
+            CWKey-macOS.zip
 
   # SunKeyMB1: SunKey per il PC interno dell'Expert Electronics MB1 (Windows) con la porta CAT Kenwood
   windows-mb1:
@@ -204,6 +198,9 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf; do
+            test -s "$f" || { echo "::error::manca $f"; exit 1; }
+          done
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.6.3
@@ -214,10 +211,7 @@ jobs:
           body_path: packaging/RELEASE_NOTES.md
           files: |
             dist/CWKey-Setup.exe
-            dist/CWKey.exe
-            dist/CWKey-win-x64.zip
             dist/CWKey-x86_64.AppImage
-            dist/CWKey-macOS-AppleSilicon.zip
-            dist/CWKey-macOS-Intel.zip
+            dist/CWKey-macOS.zip
             docs/CWKey-Manuale.pdf
             docs/CWKey-Manual.pdf
