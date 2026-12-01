@@ -515,6 +515,7 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 - **No spots on ExpertSDR3 or SmartSDR**: in ⚙ check that callsigns and 599 are set to the radio program or "both", and that the skimmer is on.
 - **Flex: the dot stays grey**: SmartSDR (or Maestro) must be open and connected to the radio. If the radio is not found automatically, enter its IP address in ⚙ › Radio. Make sure the firewall lets CWKey through (port 4992, TCP and UDP).
 - **Flex: macros do not transmit**: turn on break-in (QSK or semi) in SmartSDR and check that the followed slice is the one with TX.
+- **Flex: green dot but no audio or IQ (empty waterfall and skimmer)**: the Windows firewall is blocking the radio's UDP streams, usually because the network is set to "Public". In Windows Security › Firewall & network protection › Allow an app through firewall, add CWKey and tick both Private and Public (or set the network to Private).
 - **Flex: nothing decoded although the radio is connected**: the DAX channel chosen in ⚙ may already be used by another program; try another number.
 - **Flex: CWKey follows the wrong slice**: in ⚙ › Slice pick the right letter instead of "Automatic".
 - **macOS says the app is damaged**: use the `xattr -cr /Applications/CWKey.app` command from chapter 3.

@@ -12,7 +12,7 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 - Keyer: **CWX** della radio (`cwx send`, eco dei caratteri da `cwx sent=`); il break-in va acceso in SmartSDR. Pitch CW letto da `transmit pitch=`.
 - Skimmer: flusso `dax_iq` del panorama della slice a 48/96/192 kHz. Spot e 599 sul panorama di SmartSDR (`spot add`). L'XIT/split è l'XIT della slice (±99,999 kHz).
 - Il ritardo PTT → CW è il TX Delay di SmartSDR e CWKey non lo cambia.
-- Non ancora provato su una radio vera (solo con una radio simulata nei test).
+- Provato su un FLEX-8600. Su Windows, con la rete impostata come «Pubblica», il firewall può bloccare audio e IQ in arrivo dalla radio: aggiungi CWKey alle app consentite (Rete privata e pubblica).
 
 <p>
 <img src="docs/images/skimmer.png" width="420" alt="Skimmer con le frecce dei 599">
