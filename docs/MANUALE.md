@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio (SmartSDR)**
 
-Versione 0.6.3 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Versione 0.6.4 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey in decodifica](manual/it/decode.png)
 
@@ -93,9 +93,9 @@ Il database dei nominativi (SCP.DB) e l'elenco dei prefissi (cty.dat) sono già 
 2. Rendilo eseguibile: tasto destro › Proprietà › Permessi › «Consenti l'esecuzione», oppure dal terminale `chmod +x CWKey-x86_64.AppImage`.
 3. Avvialo con un doppio clic.
 
-### macOS (Apple Silicon e Intel, un solo file)
+### macOS (Apple Silicon e Intel)
 
-1. Scarica **CWKey-macOS.zip**. È un'app universale: va bene sia sui Mac con chip Apple (M1, M2, M3, M4) sia sui Mac Intel, e sceglie da sola la versione giusta.
+1. Scarica **CWKey-macOS-AppleSilicon.zip** per i Mac con chip Apple (M1, M2, M3 o M4), oppure **CWKey-macOS-Intel.zip** per i Mac con processore Intel. Se non sai quale hai: menu Apple › **Informazioni su questo Mac**, alla voce «Chip» (Apple M…) o «Processore» (Intel).
 2. Scompatta lo zip e trascina **CWKey** nella cartella Applicazioni.
 3. L'app non è firmata da Apple, quindi la prima volta macOS la blocca e può dire che è «danneggiata» o «corrotta». Non lo è: è la quarantena di macOS. Apri il Terminale (Applicazioni › Utility › Terminale), scrivi questo comando e premi Invio:
     `xattr -cr /Applications/CWKey.app`

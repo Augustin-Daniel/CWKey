@@ -32,7 +32,7 @@ const EN = {
   "Alla fine F4 «TU 73 SK». Se giri la manopola su un'altra stazione, lo schermo si pulisce da solo.": 'Finish with F4 "TU 73 SK". When you tune to another station the screen clears by itself.',
   'Immagine simulata: i nominativi sono esempi.': 'Simulated image: callsigns are examples.',
   'con velocità di base 22 WPM': 'with base speed 22 WPM', 'a fine macro torna sempre a 22': 'always back to 22 at the end of the macro',
-  'Decodifica': 'Decode', 'Nuova versione CWKey 0.6.1: clic su ⬆ in alto': 'New version CWKey 0.6.1: click ⬆ at the top',
+  'Decodifica': 'Decode', 'Nuova versione CWKey 0.6.5: clic su ⬆ in alto': 'New version CWKey 0.6.5: click ⬆ at the top',
   "CWKey controlla all'avvio e poi ogni 2 ore.": 'CWKey checks at startup and then every 2 hours.',
   "L'avviso compare una volta sola per versione.": 'The notice appears only once per version.',
   'Il tasto ⬆ apre la pagina della release:': 'The ⬆ button opens the release page:', 'scegli il file per il tuo sistema.': 'pick the file for your system.',

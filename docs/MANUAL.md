@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio (SmartSDR)**
 
-Version 0.6.3 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Version 0.6.4 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey decoding](manual/en/decode.png)
 
@@ -93,9 +93,9 @@ The callsign database (SCP.DB) and the prefix list (cty.dat) are built in: there
 2. Make it executable: right click › Properties › Permissions › "Allow executing", or in a terminal `chmod +x CWKey-x86_64.AppImage`.
 3. Double-click it.
 
-### macOS (Apple Silicon and Intel, one file)
+### macOS (Apple Silicon and Intel)
 
-1. Download **CWKey-macOS.zip**. It is a universal app: it works on Macs with Apple chips (M1, M2, M3, M4) and on Intel Macs, and picks the right version by itself.
+1. Download **CWKey-macOS-AppleSilicon.zip** for Macs with an Apple chip (M1, M2, M3 or M4), or **CWKey-macOS-Intel.zip** for Intel Macs. If you are not sure: Apple menu › **About This Mac**, look at "Chip" (Apple M…) or "Processor" (Intel).
 2. Unzip it and drag **CWKey** into Applications.
 3. The app is not signed by Apple, so the first time macOS blocks it and may say it is "damaged". It is not: it is macOS quarantine. Open Terminal (Applications › Utilities › Terminal), type this command and press Return:
     `xattr -cr /Applications/CWKey.app`

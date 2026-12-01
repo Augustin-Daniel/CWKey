@@ -75,7 +75,7 @@ jobs:
           chmod +x appimagetool
           sh packaging/linux/build-appimage.sh "$PWD/publish" "$PWD/appimagetool" "$PWD/CWKey-x86_64.AppImage"
           ls -la CWKey-x86_64.AppImage
-      - name: App universale per macOS (Apple Silicon e Intel), firmata ad hoc con rcodesign
+      - name: App per macOS (Apple Silicon e Intel), firmate ad hoc con rcodesign
         run: |
           VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           curl -fsSL -o rcodesign.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
@@ -87,14 +87,15 @@ jobs:
             rm -f pub-$a/*.pdb
             cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
           done
-          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS.zip"
+          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$VER" "$SIGN" "$PWD/CWKey-macOS-AppleSilicon.zip"
+          sh packaging/macos/build-app-linux.sh "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS-Intel.zip"
           ls -la *.zip
       - uses: actions/upload-artifact@v4
         with:
           name: CWKey-linux
           path: |
             CWKey-x86_64.AppImage
-            CWKey-macOS.zip
+            CWKey-macOS-*.zip
 
   # SunKeyMB1: SunKey per il PC interno dell'Expert Electronics MB1 (Windows) con la porta CAT Kenwood
   windows-mb1:
@@ -198,20 +199,25 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf; do
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
+      - name: Via l'app unica per macOS dalla 0.6.3 (si chiudeva all'avvio)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset v0.6.3 CWKey-macOS.zip -y -R "$GITHUB_REPOSITORY" || true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.3
+          tag_name: v0.6.4
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.6.3
+          name: CWKey 0.6.4
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
           files: |
             dist/CWKey-Setup.exe
             dist/CWKey-x86_64.AppImage
-            dist/CWKey-macOS.zip
+            dist/CWKey-macOS-AppleSilicon.zip
+            dist/CWKey-macOS-Intel.zip
             docs/CWKey-Manuale.pdf
             docs/CWKey-Manual.pdf

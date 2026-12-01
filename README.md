@@ -82,7 +82,7 @@ Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
 - **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/CWKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/CWKey-Manual.pdf)).
 - **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
 - **Linux (x86_64)**: `CWKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x CWKey-x86_64.AppImage`) e avvialo con un doppio clic.
-- **macOS**: `CWKey-macOS.zip`, un'app sola per i Mac Apple Silicon (M1–M4) e Intel. Scompatta e trascina «CWKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/CWKey.app"`.
+- **macOS**: `CWKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `CWKey-macOS-Intel.zip`. Scompatta e trascina «CWKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/CWKey.app"`.
 
 ExpertSDR3 gira solo su Windows: su Linux e macOS si indica in ⚙ l'indirizzo del PC Windows con la radio (TCI in rete).
 
@@ -120,7 +120,7 @@ dotnet test                                                   # 102 test, anche 
 dotnet publish src/HfSunSdr.App -c Release -r win-x64         # eseguibile unico per Windows
 ```
 
-La compilazione automatica su GitHub (Actions) prepara a ogni modifica l'installer per Windows, l'AppImage per Linux (`packaging/linux`) e l'app universale per macOS, Apple Silicon e Intel (`packaging/macos`).
+La compilazione automatica su GitHub (Actions) prepara a ogni modifica l'installer per Windows, l'AppImage per Linux (`packaging/linux`) e le app per macOS Apple Silicon e Intel (`packaging/macos`).
 
 ## Riferimenti
 
