@@ -150,7 +150,7 @@ namespace HfSunSdr.Morse
         public static CtyDat Load(string? path = null)
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            foreach (var p in new[] { path ?? "", Path.Combine(AppContext.BaseDirectory, "cty.dat"), Path.Combine(docs, "SunKey", "cty.dat"), Path.Combine(docs, "HF-Sun-CW", "cty.dat") })
+            foreach (var p in new[] { path ?? "", Path.Combine(AppContext.BaseDirectory, "cty.dat"), Path.Combine(docs, Brand.DocsFolder, "cty.dat"), Path.Combine(docs, "HF-Sun-CW", "cty.dat") })
             {
                 if (p.Length == 0 || !File.Exists(p)) continue;
                 try { using var r = new StreamReader(p, Encoding.Latin1); var c = Parse(r, p); if (c.EntityCount > 100) return c; }

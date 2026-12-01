@@ -7,6 +7,6 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(src), { waitUntil: 'load' });
   await p.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true,
     displayHeaderFooter: true, headerTemplate: '<span></span>',
-    footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888">SunKey · <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
+    footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888">CWKey · <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
   await b.close();
 })();

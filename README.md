@@ -1,13 +1,35 @@
-# HF-Sun-SDR · SunKey
+# HF-Sun-SDR · CWKey
 
-*English: SunKey is a lightweight CW decoder, skimmer and keyer for SunSDR via TCI, for Windows, Linux and macOS, with an Italian/English interface. See the [English manual](docs/MANUAL.md).*
+*English: CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR via TCI and for FlexRadio 6000/8000 series via the SmartSDR API, for Windows, Linux and macOS, with an Italian/English interface. See the [English manual](docs/MANUAL.md).*
 
-Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**: niente cavi audio, niente schede virtuali. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
+Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**, e per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4: niente cavi audio, niente schede virtuali. La radio si sceglie in ⚙ › Radio. Prima si chiamava **SunKey**. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
+
+### FlexRadio (API SmartSDR)
+
+- Indirizzo vuoto: la radio si trova in rete dal pacchetto di discovery (UDP 4992); comandi e stati su TCP 4992.
+- CWKey si lega (`client bind`) alla postazione di SmartSDR o Maestro aperta e segue la slice con la TX, oppure la slice A…H scelta.
+- Audio per il decodificatore: flusso `dax_rx` in rete (VITA-49, float32 a 24 kHz) sul canale DAX della slice o su quello scelto; non serve il programma DAX.
+- Keyer: **CWX** della radio (`cwx send`, eco dei caratteri da `cwx sent=`); il break-in va acceso in SmartSDR. Pitch CW letto da `transmit pitch=`.
+- Skimmer: flusso `dax_iq` del panorama della slice a 48/96/192 kHz. Spot e 599 sul panorama di SmartSDR (`spot add`). L'XIT/split è l'XIT della slice (±99,999 kHz).
+- Il ritardo PTT → CW è il TX Delay di SmartSDR e CWKey non lo cambia.
+- Provato su un FLEX-8600. Su Windows, con la rete impostata come «Pubblica», il firewall può bloccare audio e IQ in arrivo dalla radio: aggiungi CWKey alle app consentite (Rete privata e pubblica).
 
 <p>
 <img src="docs/images/skimmer.png" width="420" alt="Skimmer con le frecce dei 599">
 <img src="docs/images/decodifica.png" width="420" alt="Decodifica sul pitch">
 </p>
+
+<!-- cwkey-donate -->
+---
+
+### ☕ Offrimi un caffè / Buy me a coffee
+
+CWKey è gratuito per tutti. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con PayPal.  
+*CWKey is free for everyone. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via PayPal is appreciated.*
+
+[![PayPal 5 €](https://img.shields.io/badge/PayPal-5%20%E2%82%AC-8a949c?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=5&currency_code=EUR&item_name=CWKey) [![PayPal 10 €](https://img.shields.io/badge/PayPal-10%20%E2%82%AC-b5952f?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey) [![PayPal 25 €](https://img.shields.io/badge/PayPal-25%20%E2%82%AC-b87333?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=25&currency_code=EUR&item_name=CWKey) [![PayPal 50 €](https://img.shields.io/badge/PayPal-50%20%E2%82%AC-c9a227?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey) [![PayPal Offerta libera · Any amount](https://img.shields.io/badge/PayPal-Offerta%20libera%20%C2%B7%20Any%20amount-5f6b78?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey)
+
+---
 
 ## Cosa fa
 
@@ -18,10 +40,10 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 - **Rapporto linea/punto e peso adattivi** nel decodificatore classico: oltre alla velocità misura a parte punti, linee e pause tra gli elementi, così regge linee da 2:1 a 4:1 (bug, mano, keyer con peso) e il peso del keyer, che allunga i segni e accorcia le pause. In alto compaiono velocità e rapporto (per esempio «24 WPM 2,8:1»). DeepCW si adatta da solo: nelle prove da 2:1 a 4:1 e con peso da −30 % a +40 % sbaglia meno del 3 %.
 - **In ricezione la radio non si tocca**: il pitch si legge da ExpertSDR3 e non si cambia; è il decodificatore che insegue la stazione (±100 Hz attorno al pitch) e si adatta da solo. L'**autocentratura (AFC)**, che invece sposta il VFO A per rimettere il segnale sul pitch, è spenta di base e si accende col tasto AFC. Un clic su una traccia della cascata porta la radio su quel segnale.
 - **Testo subito**: DeepCW mostra in grigio quello che sta sentendo (ultimi 2 s, aggiornato ogni 250 ms) e lo conferma in bianco appena è sicuro.
-- **● Rec**: salva l'ultimo minuto di audio in un WAV (Documenti › SunKey), per riprovare un caso difficile con `sunkey-cli deepcw file.wav`.
+- **● Rec**: salva l'ultimo minuto di audio in un WAV (Documenti › CWKey), per riprovare un caso difficile con `sunkey-cli deepcw file.wav`.
 - **Skimmer** su tutta la banda del flusso IQ (48, 96 o 192 kHz): una FFT ogni 5 ms divide la banda in righe da 47 Hz, trova i segnali sopra il rumore e dà a ognuno il suo decodificatore. Elenco con frequenza, nominativo, velocità e testo; doppio clic porta la radio sul segnale e apre la decodifica, con in cima il testo che lo skimmer aveva già decodificato su quella frequenza (lo skimmer resta acceso dietro e l'elenco non si perde). **I 48 segnali più forti** (numero regolabile in ⚙) sono decodificati anche con **DeepCW**: ogni segnale viene estratto dal flusso IQ (conversione, CIC e FIR fino a 3200 Hz) e passato alla rete neurale; i calcoli si dividono sui core del PC.
 - **Funzione 599** per i pile-up in split: dove lo skimmer decodifica un 599 o un 5NN mette una **freccia rossa (l'ultimo)** e una **arancione (il penultimo)**, sulla striscia della banda e nell'elenco. Lì il DX sta ascoltando. Clic sinistro sulla striscia: ascolto (VFO A); clic destro: frequenza di trasmissione in split (VFO B, attiva lo split). Con «Spot su ExpertSDR» le frecce compaiono anche sul panorama della radio come spot «599-1» e «599-2».
-- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 16 messaggi tutti modificabili: F1–F8 e un secondo banco con **Maiusc + F1…F8** (tenendo premuto Maiusc i tasti mostrano il secondo banco; Maiusc + clic lo trasmette), variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, `>` e `<` per alzare o abbassare la velocità di 2 WPM da quel punto (come in N1MM), riga per scrivere a mano (Invio), **Esc** ferma subito. **Log QSO** (tasto o Ctrl + Invio): il QSO va a **Log4OM** via UDP con lo stesso protocollo di WSJT-X e JTDX (messaggio «Logged ADIF»), quindi basta la connessione UDP in ingresso che si usa già per JTDX (tipo JT_MESSAGE, porta 2237); in ⚙ si può scegliere anche l'ADIF in testo per una connessione ADIF_MESSAGE e si aggiunge anche a `Documenti\SunKey\sunkey.adi`, importabile in qualunque log. **✕ Pulisci** (o Ctrl + Canc) svuota lo schermo di decodifica. **XIT** in alto a sinistra, dopo frequenza e modo: split di trasmissione di al massimo ±50 Hz per entrare nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; usa l'XIT di ExpertSDR3 e segue il VFO). **Ritardo PTT → CW** impostabile in ⚙ (30 ms di partenza), per dare tempo ai relè di amplificatore e antenna. I caratteri trasmessi scorrono sotto in arancione, in sincrono con l'aria (`CW_MON`); clic destro sulla riga la cancella.
+- **Trasmissione CW** con il keyer di ExpertSDR3 (`CW_MACROS`): scheda **Macro** con 16 messaggi tutti modificabili: F1–F8 e un secondo banco con **Maiusc + F1…F8** (tenendo premuto Maiusc i tasti mostrano il secondo banco; Maiusc + clic lo trasmette), variabili `{MYCALL}` `{CALL}` `{RST}` `{NR}` `{NAME}`, abbreviazioni unite `|SK|` `|KN|`, `>` e `<` per alzare o abbassare la velocità di 2 WPM da quel punto (come in N1MM), riga per scrivere a mano (Invio), **Esc** ferma subito. **Log QSO** (tasto o Ctrl + Invio): il QSO va a **Log4OM** via UDP con lo stesso protocollo di WSJT-X e JTDX (messaggio «Logged ADIF»), quindi basta la connessione UDP in ingresso che si usa già per JTDX (tipo JT_MESSAGE, porta 2237); in ⚙ si può scegliere anche l'ADIF in testo per una connessione ADIF_MESSAGE e si aggiunge anche a `Documenti\CWKey\cwkey.adi`, importabile in qualunque log. **✕ Pulisci** (o Ctrl + Canc) svuota lo schermo di decodifica. **XIT** in alto a sinistra, dopo frequenza e modo: split di trasmissione di al massimo ±50 Hz per entrare nei pileup (clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; usa l'XIT di ExpertSDR3 e segue il VFO). **Ritardo PTT → CW** impostabile in ⚙ (30 ms di partenza), per dare tempo ai relè di amplificatore e antenna. I caratteri trasmessi scorrono sotto in arancione, in sincrono con l'aria (`CW_MON`); clic destro sulla riga la cancella.
 - **Finestra piccola** da mettere sopra ExpertSDR3: sempre in primo piano (📌) e **sfondo trasparente regolabile** (◐: clic per i passi, rotella per regolare fine). Il testo resta pieno, sotto si vedono cascata e segnali di ExpertSDR3.
 - **Nominativi sulla cascata**: quelli decodificati in verde e quelli del **DX cluster** in azzurro (◆), alla loro frequenza; anche sulla striscia di banda dello skimmer. Pulsante **Cluster** sì/no sopra il testo. Il cluster arriva da Log4OM: attiva il suo «Cluster server» interno e scrivi la porta in ⚙ › DX cluster (di partenza `127.0.0.1:7373`); va bene anche un qualunque DX cluster telnet, il login è il tuo nominativo. Il nominativo scritto a mano va anche nella casella di **Log4OM** (messaggio «Status» di WSJT-X, sulla stessa connessione UDP del Log QSO).
 - **Spot ai programmi di log**: server Telnet su `localhost:7300` in formato DX cluster («DX de IZ0JNY-#: …»), per N1MM+, Log4OM, DXLab e simili. Idea presa da SDC di UT4LW.
@@ -57,24 +79,24 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
 
-- **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/SunKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/SunKey-Manual.pdf)).
-- **Windows 10/11 (64 bit)**: `SunKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). In alternativa c'è `SunKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
-- **Linux (x86_64)**: `SunKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x SunKey-x86_64.AppImage`) e avvialo con un doppio clic.
-- **macOS**: `SunKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `SunKey-macOS-Intel.zip`. Scompatta e trascina «SunKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/SunKey.app"`.
+- **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/CWKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/CWKey-Manual.pdf)).
+- **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). In alternativa c'è `CWKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
+- **Linux (x86_64)**: `CWKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x CWKey-x86_64.AppImage`) e avvialo con un doppio clic.
+- **macOS**: `CWKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `CWKey-macOS-Intel.zip`. Scompatta e trascina «CWKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/CWKey.app"`.
 
 ExpertSDR3 gira solo su Windows: su Linux e macOS si indica in ⚙ l'indirizzo del PC Windows con la radio (TCI in rete).
 
 ## Come si usa
 
 1. In ExpertSDR3 attiva il server TCI (Opzioni › TCI, porta di solito **40001**).
-2. Avvia **SunKey.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
+2. Avvia **CWKey.exe**. Si collega da solo a `127.0.0.1:40001`; indirizzo e porta si cambiano in ⚙.
 3. Metti la radio in CW. **Decodifica**: il testo del segnale sul pitch. **Skimmer**: tutta la banda. **Macro**: i tuoi messaggi.
 4. In ⚙ imposta il tuo nominativo e la larghezza di banda dello skimmer. Il pitch lo prende dalla radio; se non lo riconosce, impostalo uguale a quello di ExpertSDR3.
-5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a SunKey.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
+5. **Database dei nominativi**: metti `SCP.DB` (o `MASTER.SCP`) accanto a CWKey.exe, oppure scegli il file in ⚙. Lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
 
 6. **Doppio clic su un nominativo** nel testo decodificato: se il prefisso è in `cty.dat` (lo stesso di N1MM+, Log4OM e WSJT-X, una copia è dentro il programma) va nella casella del nominativo e in Log4OM; se non è un nominativo valido viene scartato con un avviso in rosso in alto. Un `cty.dat` più recente accanto al programma ha la precedenza.
 7. **Cambio di frequenza**: girando la manopola o cambiando banda (da 300 Hz in su, a manopola ferma) lo schermo di decodifica si pulisce; se vai su un segnale che lo skimmer stava già seguendo riparte dal testo dello skimmer. Si spegne in ⚙.
-8. **©** in alto: autori, licenza e «Controlla aggiornamenti». All'avvio SunKey guarda da solo su GitHub se c'è una versione nuova e mostra un tasto verde **⬆** che scarica il file per il tuo sistema (si spegne in ⚙ › Aggiornamenti).
+8. **©** in alto: autori, licenza e «Controlla aggiornamenti». All'avvio CWKey guarda da solo su GitHub se c'è una versione nuova e mostra un tasto verde **⬆** che scarica il file per il tuo sistema (si spegne in ⚙ › Aggiornamenti).
 
 Per provare senza radio: `sunkey-cli simulate` fa da ExpertSDR3 finto su `127.0.0.1:40001`, con audio e flusso IQ pieni di stazioni CW.
 
