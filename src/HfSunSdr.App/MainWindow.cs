@@ -67,6 +67,9 @@ namespace HfSunSdr.App
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
         private readonly Border _dot;
+        private readonly Button _link;
+        private readonly ListBox _skimList;
+        private readonly SolidColorBrush _textBrush = new(Colors.White);
         private readonly ProgressBar _level;
         private readonly ToggleButton _tabDecode, _tabSkim, _tabMacro, _pin;
         private readonly List<string> _sent599 = new();
@@ -115,6 +118,13 @@ namespace HfSunSdr.App
             _dot = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = Brushes.Gray, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
             _status = new TextBlock { Text = Lang.T($"{HfSunSdr.Brand.Link} non collegato", $"{HfSunSdr.Brand.Link} not connected"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
             _rxInfo = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, Foreground = Brushes.LightGreen, Margin = new Thickness(6, 0) };
+            _link = new Button { Padding = new Thickness(5, 0), FontSize = 10, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            _link.Click += (_, _) =>
+            {
+                if (_engine.Tci != null) { _engine.Disconnect(); _sent599.Clear(); _spotted.Clear(); }
+                else _engine.Connect();
+                UpdateLink();
+            };
             _tabDecode = Seg(Lang.T("Decodifica", "Decode"), true);
             _tabSkim = Seg("Skimmer", false);
             _tabMacro = Seg("Macro", false);
@@ -148,7 +158,7 @@ namespace HfSunSdr.App
                     ApplySettings();
                     _macroPanel.Reload();
                     ApplySpotPlaces();
-                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) _engine.Connect();
+                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) { if (_engine.Tci != null) _engine.Connect(); }
                     // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
                     else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
                     _engine.StartSpotServer();
@@ -189,6 +199,7 @@ namespace HfSunSdr.App
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
+            DockPanel.SetDock(_link, Dock.Left);
             DockPanel.SetDock(_dot, Dock.Left);
             // la frequenza ha la precedenza: velocità e S/N si accorciano se manca spazio
             DockPanel.SetDock(_status, Dock.Left);
@@ -197,7 +208,7 @@ namespace HfSunSdr.App
             _xit.VerticalAlignment = VerticalAlignment.Center;
             _rxInfo.TextTrimming = TextTrimming.CharacterEllipsis;
             // in alto a sinistra: frequenza e modo, poi lo split di trasmissione, poi velocità e S/N
-            left.Children.AddRange(new Control[] { _dot, _status, _xit, _rxInfo });
+            left.Children.AddRange(new Control[] { _link, _dot, _status, _xit, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica
@@ -279,7 +290,7 @@ namespace HfSunSdr.App
             _decodePanel = dp;
 
             // ---- skimmer
-            var list = new ListBox { ItemsSource = _rows, FontFamily = Mono, FontSize = 12, Background = Brushes.Transparent };
+            var list = _skimList = new ListBox { ItemsSource = _rows, FontFamily = Mono, FontSize = 12, Background = Brushes.Transparent };
             list.ItemTemplate = new FuncDataTemplate<SkimmerRow>((r, _) =>
             {
                 var g = new Grid { ColumnDefinitions = new ColumnDefinitions("20,70,76,24,*") };
@@ -288,7 +299,7 @@ namespace HfSunSdr.App
                 g.Children.Add(Cell("Freq", 1, Brushes.LightSkyBlue));
                 g.Children.Add(Cell("Call", 2, Brushes.Gold));
                 g.Children.Add(Cell("Wpm", 3, Brushes.Gray));
-                g.Children.Add(Cell("Text", 4, Brushes.White));
+                g.Children.Add(Cell("Text", 4, _textBrush));
                 return g;
             });
             list.DoubleTapped += (_, _) => { if (list.SelectedItem is SkimmerRow r) OpenFromSkimmer(r); };
@@ -393,6 +404,7 @@ namespace HfSunSdr.App
 
             _opacityValue = s.BackgroundOpacity;
             ApplyOpacity();
+            ApplyLook();
             RefreshMacros();
             KeyDown += OnKey;
             AddHandler(KeyDownEvent, OnKeyTunnel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -402,6 +414,7 @@ namespace HfSunSdr.App
             var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (_, _) => Tick());
             timer.Start();
             _engine.Connect();
+            UpdateLink();
             _engine.StartSpotServer();
             _engine.StartCluster();
             _engine.LoadCalls();
@@ -525,7 +538,34 @@ namespace HfSunSdr.App
             ApplyZoom();
             _afc.IsChecked = _s.AutoCenter;
             if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
+            ApplyLook();
             RefreshMacros();
+        }
+
+        /// <summary>Tasto Collega / Scollega: testo e suggerimento secondo lo stato.</summary>
+        private void UpdateLink()
+        {
+            bool on = _engine.Tci != null;
+            _link.Content = on ? Lang.T("Scollega", "Disconnect") : Lang.T("Collega", "Connect");
+            ToolTip.SetTip(_link, on
+                ? Lang.T($"Chiude il collegamento con {HfSunSdr.Brand.RadioApp} senza chiudere {HfSunSdr.Brand.Name}", $"Closes the link to {HfSunSdr.Brand.RadioApp} without closing {HfSunSdr.Brand.Name}")
+                : Lang.T($"Si collega a {HfSunSdr.Brand.RadioApp} con le impostazioni di ⚙", $"Connects to {HfSunSdr.Brand.RadioApp} with the settings in ⚙"));
+            _link.Foreground = on ? Brushes.LightGray : Brushes.LightGreen;
+        }
+
+        /// <summary>Carattere, dimensioni e colore del testo scelti in ⚙ › Aspetto.</summary>
+        private void ApplyLook()
+        {
+            FontFamily f = Mono;
+            if (!string.IsNullOrWhiteSpace(_s.TextFont)) { try { f = new FontFamily(_s.TextFont + ", " + Mono.Name); } catch { } }
+            _rx.FontFamily = f;
+            _rx.FontSize = Math.Clamp(_s.DecodeFontSize, 8, 48);
+            _textBrush.Color = Color.FromUInt32(_s.TextColor | 0xFF000000u);
+            _rx.Foreground = _textBrush;
+            _skimList.FontFamily = f;
+            _skimList.FontSize = Math.Clamp(_s.SkimFontSize, 8, 36);
+            _tx.FontFamily = f;
+            foreach (var b in _macroButtons) if (b != null) { b.FontSize = Math.Clamp(_s.MacroFontSize, 8, 28); b.FontFamily = f; }
         }
 
         private void RefreshMacros()
@@ -1044,7 +1084,7 @@ namespace HfSunSdr.App
             for (int i = 0; i < _reports.Count; i++)
             {
                 string label = "599-" + (string.IsNullOrEmpty(_reports[i].call) ? (i + 1).ToString(CultureInfo.InvariantCulture) : _reports[i].call);
-                _ = t.SpotAsync(label, _reports[i].hz, i == 0 ? 0xFFFF4040u : 0xFFFFAA28u, i == 0 ? Lang.T("ultimo 599", "last 599") : Lang.T("penultimo 599", "previous 599"));
+                _ = t.SpotAsync(label, _reports[i].hz, i == 0 ? _s.Spot599LastColor : _s.Spot599PrevColor, i == 0 ? Lang.T("ultimo 599", "last 599") : Lang.T("penultimo 599", "previous 599"));
                 _sent599.Add(label);
             }
         }
@@ -1085,7 +1125,14 @@ namespace HfSunSdr.App
         {
             var t = _engine.Tci;
             while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
-            if (t == null) return;
+            if (t == null)
+            {
+                if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
+                else _status.Text = Lang.T("Radio scollegata (tasto Collega)", "Radio disconnected (Connect button)");
+                _dot.Background = Brushes.Gray;
+                ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected"));
+                return;
+            }
             var d = _engine.Receiver.Decoder;
             WatchXit(t);
             if (_flashError && DateTime.UtcNow >= _flashUntil) { _flashError = false; _status.ClearValue(TextBlock.ForegroundProperty); }
@@ -1180,7 +1227,7 @@ namespace HfSunSdr.App
                     // il nominativo si completa man mano (IK0A → IK0ABC): lo spot parziale si toglie
                     if (sc != null && !_spotted.Where(kv => kv.Key != c.Id).Any(kv => kv.Value == sc)) _ = _engine.Tci.SpotDeleteAsync(sc);
                     _spotted[c.Id] = call;
-                    _ = _engine.Tci.SpotAsync(call, c.FrequencyHz, 0xFF22A447, $"{c.Wpm:0}WPM");
+                    _ = _engine.Tci.SpotAsync(call, c.FrequencyHz, _s.SpotColor, $"{c.Wpm:0}WPM");
                 }
             }
             for (int i = _rows.Count - 1; i >= 0; i--)

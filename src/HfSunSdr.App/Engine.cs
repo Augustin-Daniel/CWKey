@@ -178,6 +178,16 @@ namespace HfSunSdr.App
         }
         private static readonly object LogLock = new();
 
+        /// <summary>Chiude il collegamento con la radio senza chiudere il programma (tasto Scollega).</summary>
+        public void Disconnect()
+        {
+            var t = Tci;
+            Tci = null;
+            Skimmer = null;
+            t?.Dispose();
+            LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Radio scollegata", $"{DateTime.Now:HH:mm:ss} Radio disconnected"));
+        }
+
         public void Connect()
         {
             Tci?.Dispose();

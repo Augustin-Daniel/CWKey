@@ -125,6 +125,19 @@ namespace HfSunSdr.Settings
         public int LogUdpPort { get; set; } = 2237;
         /// <summary>Log QSO: file .adi a cui si aggiungono i QSO; vuoto = Documenti\SunKey\sunkey.adi.</summary>
         public string LogFile { get; set; } = "";
+        // ---- aspetto del testo (⚙ › Aspetto)
+        /// <summary>Carattere del testo di decodifica, skimmer, macro e trasmissione; vuoto = monospazio predefinito.</summary>
+        public string TextFont { get; set; } = "";
+        public double DecodeFontSize { get; set; } = 15;
+        public double SkimFontSize { get; set; } = 12;
+        public double MacroFontSize { get; set; } = 11;
+        /// <summary>Colore del testo decodificato (ARGB).</summary>
+        public uint TextColor { get; set; } = 0xFFFFFFFF;
+        /// <summary>Colori degli spot mandati al programma della radio (ARGB): nominativi decodificati, ultimo e penultimo 599.</summary>
+        public uint SpotColor { get; set; } = 0xFF22A447;
+        public uint Spot599LastColor { get; set; } = 0xFFFF4040;
+        public uint Spot599PrevColor { get; set; } = 0xFFFFAA28;
+
         public string MyCall { get; set; } = "IZ0JNY";
         public string Call { get; set; } = "";
         public string Rst { get; set; } = "599";
