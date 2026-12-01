@@ -79,8 +79,7 @@ Download everything from the **Releases** page: <https://github.com/IZ0JNY/HF-Su
 
 ### Windows 10 and 11 (64-bit)
 
-- **CWKey-Setup.exe** (recommended): the installer. It first asks for the language (Italian or English), which is also the program's language. It creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
-- **CWKey.exe**: the program as a single file, no installation. Put it in any folder and double-click it.
+For Windows there is a single file, **CWKey-Setup.exe**: the installer. It first asks for the language (Italian or English), which is also the program's language. It creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
 
 The program is not digitally signed, so Windows SmartScreen may say "Windows protected your PC". Choose **More info** and then **Run anyway**.
 
@@ -94,9 +93,9 @@ The callsign database (SCP.DB) and the prefix list (cty.dat) are built in: there
 2. Make it executable: right click › Properties › Permissions › "Allow executing", or in a terminal `chmod +x CWKey-x86_64.AppImage`.
 3. Double-click it.
 
-### macOS (Apple Silicon and Intel)
+### macOS (Apple Silicon and Intel, one file)
 
-1. Download **CWKey-macOS-AppleSilicon.zip** for Macs with an M1, M2, M3 or M4 chip, or **CWKey-macOS-Intel.zip** for Intel Macs.
+1. Download **CWKey-macOS.zip**. It is a universal app: it works on Macs with Apple chips (M1, M2, M3, M4) and on Intel Macs, and picks the right version by itself.
 2. Unzip it and drag **CWKey** into Applications.
 3. The app is not signed by Apple, so the first time macOS blocks it and may say it is "damaged". It is not: it is macOS quarantine. Open Terminal (Applications › Utilities › Terminal), type this command and press Return:
     `xattr -cr /Applications/CWKey.app`

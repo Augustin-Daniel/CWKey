@@ -79,8 +79,7 @@ Tutti i file si scaricano dalla pagina **Releases**: <https://github.com/IZ0JNY/
 
 ### Windows 10 e 11 (64 bit)
 
-- **CWKey-Setup.exe** (consigliato): è l'installer. All'inizio chiede la lingua (italiano o inglese), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
-- **CWKey.exe**: è il programma in un file solo, senza installazione. Mettilo in una cartella qualunque e avvialo con un doppio clic.
+Per Windows c'è un solo file, **CWKey-Setup.exe**: è l'installer. All'inizio chiede la lingua (italiano o inglese), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
 
 Il programma non è firmato digitalmente, quindi Windows SmartScreen può avvisare «Windows ha protetto il PC». Scegli **Ulteriori informazioni** e poi **Esegui comunque**.
 
@@ -94,9 +93,9 @@ Il database dei nominativi (SCP.DB) e l'elenco dei prefissi (cty.dat) sono già 
 2. Rendilo eseguibile: tasto destro › Proprietà › Permessi › «Consenti l'esecuzione», oppure dal terminale `chmod +x CWKey-x86_64.AppImage`.
 3. Avvialo con un doppio clic.
 
-### macOS (Apple Silicon e Intel)
+### macOS (Apple Silicon e Intel, un solo file)
 
-1. Scarica **CWKey-macOS-AppleSilicon.zip** per i Mac con chip M1, M2, M3 o M4, oppure **CWKey-macOS-Intel.zip** per i Mac con processore Intel.
+1. Scarica **CWKey-macOS.zip**. È un'app universale: va bene sia sui Mac con chip Apple (M1, M2, M3, M4) sia sui Mac Intel, e sceglie da sola la versione giusta.
 2. Scompatta lo zip e trascina **CWKey** nella cartella Applicazioni.
 3. L'app non è firmata da Apple, quindi la prima volta macOS la blocca e può dire che è «danneggiata» o «corrotta». Non lo è: è la quarantena di macOS. Apri il Terminale (Applicazioni › Utility › Terminale), scrivi questo comando e premi Invio:
     `xattr -cr /Applications/CWKey.app`
