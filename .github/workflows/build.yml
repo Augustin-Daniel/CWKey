@@ -182,8 +182,8 @@ jobs:
             dist/SunKeyMB1-Setup.exe
             dist/SunKeyMB1.exe
             dist/SunKeyMB1-win-x64.zip
-            docs/SunKey-Manuale.pdf
-            docs/SunKey-Manual.pdf
+            docs/CWKey-Manuale.pdf
+            docs/CWKey-Manual.pdf
 
   # release scaricabile da GitHub, aggiornata a ogni modifica del ramo di sviluppo e di main
   release:
@@ -219,5 +219,5 @@ jobs:
             dist/CWKey-x86_64.AppImage
             dist/CWKey-macOS-AppleSilicon.zip
             dist/CWKey-macOS-Intel.zip
-            docs/SunKey-Manuale.pdf
-            docs/SunKey-Manual.pdf
+            docs/CWKey-Manuale.pdf
+            docs/CWKey-Manual.pdf

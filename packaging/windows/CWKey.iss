@@ -56,8 +56,8 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 Source: "{#SrcDir}\CWKey.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\docs\SunKey-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\..\docs\SunKey-Manual.pdf"; DestDir: "{app}"; Languages: en; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual.pdf"; DestDir: "{app}"; Languages: en; Flags: ignoreversion skipifsourcedoesntexist
 
 [INI]
 ; lingua scelta nell'installer: CWKey la usa finché non se ne sceglie un'altra in ⚙
@@ -65,8 +65,8 @@ Filename: "{app}\language.ini"; Section: "CWKey"; Key: "language"; String: "{lan
 
 [Icons]
 Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\SunKey-Manuale.pdf"; Languages: it
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\SunKey-Manual.pdf"; Languages: en
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manuale.pdf"; Languages: it
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual.pdf"; Languages: en
 Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; Tasks: desktopicon
 
 [Run]

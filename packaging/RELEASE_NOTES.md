@@ -4,7 +4,7 @@
 - **Nuovo nome: CWKey.** Chi aggiorna da SunKey ritrova impostazioni, macro e log ADIF. L'installer sostituisce SunKey.
 - **FlexRadio**: in ⚙ › Radio scegli «FlexRadio (SmartSDR)». Indirizzo vuoto = la radio si trova da sola in rete. Segue la slice con la TX (o la slice A…H che scegli), l'audio arriva come flusso DAX in rete (non serve aprire DAX), il keyer usa il **CWX** della radio (accendi il break-in in SmartSDR), lo skimmer usa il **DAX IQ** del panorama, spot e 599 vanno sul panorama di SmartSDR, l'XIT è quello della slice. SmartSDR o Maestro devono essere aperti.
 - ⚠️ La parte FlexRadio **non è ancora stata provata su una radio vera**: è stata provata con una radio simulata. Se qualcosa non va, mandaci il registro (passa il mouse sul pallino in alto).
-- Il manuale è ancora quello di SunKey: la parte Flex arriverà nel prossimo aggiornamento.
+- Manuale nuovo, CWKey-Manuale.pdf (in inglese CWKey-Manual.pdf), con il capitolo sul FlexRadio.
 
 Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU GPL 3.0**. Il riconoscimento CW usa la rete neurale **DeepCW** di e04 (licenza MIT).
 
@@ -17,8 +17,8 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 | Linux x86_64 | **CWKey-x86_64.AppImage** | Rendilo eseguibile con `chmod +x CWKey-x86_64.AppImage` (o da Proprietà › Permessi), poi doppio clic. |
 | macOS Apple Silicon (M1–M4) | **CWKey-macOS-AppleSilicon.zip** | Scompatta e trascina CWKey in Applicazioni. La prima volta usa clic destro › «Apri». Se macOS dice che è danneggiata o corrotta: nel Terminale `xattr -cr /Applications/CWKey.app` (istruzioni nel file LEGGIMI dentro lo zip). |
 | macOS Intel | **CWKey-macOS-Intel.zip** | Come sopra. |
-| Manuale in italiano | **SunKey-Manuale.pdf** | Installazione, configurazione di ExpertSDR3 e Log4OM, tutte le funzioni con le schermate. |
-| Manual in English | **SunKey-Manual.pdf** | The same manual in English. |
+| Manuale in italiano | **CWKey-Manuale.pdf** | Installazione, configurazione di ExpertSDR3 e Log4OM, tutte le funzioni con le schermate. |
+| Manual in English | **CWKey-Manual.pdf** | The same manual in English. |
 
 ## Come si collega
 
@@ -41,6 +41,6 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 
 ## In English
 
-CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR radios over TCI and, new in 0.6.0, FlexRadio 6000/8000 series over the SmartSDR API (choose the radio in ⚙; the Flex part is not yet tested on a real radio). It uses the DeepCW neural decoder, offers a band skimmer, 16 macros and Log4OM integration, and runs on Windows, Linux and macOS. Download **CWKey-Setup.exe** for Windows and choose English in the installer, or get the AppImage or the macOS zip. Then read **SunKey-Manual.pdf**.
+CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR radios over TCI and, new in 0.6.0, FlexRadio 6000/8000 series over the SmartSDR API (choose the radio in ⚙; the Flex part is not yet tested on a real radio). It uses the DeepCW neural decoder, offers a band skimmer, 16 macros and Log4OM integration, and runs on Windows, Linux and macOS. Download **CWKey-Setup.exe** for Windows and choose English in the installer, or get the AppImage or the macOS zip. Then read **CWKey-Manual.pdf**.
 
 Segnalazioni e idee / Issues and ideas: https://github.com/IZ0JNY/HF-Sun-SDR/issues

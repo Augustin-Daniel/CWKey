@@ -67,7 +67,7 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
 
-- **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/SunKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/SunKey-Manual.pdf)).
+- **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/CWKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/CWKey-Manual.pdf)).
 - **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). In alternativa c'è `CWKey.exe`, un file solo da avviare. Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
 - **Linux (x86_64)**: `CWKey-x86_64.AppImage`. Rendilo eseguibile (`chmod +x CWKey-x86_64.AppImage`) e avvialo con un doppio clic.
 - **macOS**: `CWKey-macOS-AppleSilicon.zip` (M1/M2/M3/M4) o `CWKey-macOS-Intel.zip`. Scompatta e trascina «CWKey» in Applicazioni. Il programma non è firmato da Apple: al primo avvio clic destro › «Apri» › «Apri»; se macOS dice che è danneggiato, dal Terminale `xattr -cr "/Applications/CWKey.app"`.
