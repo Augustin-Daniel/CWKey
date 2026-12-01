@@ -1,5 +1,5 @@
-; Installer di SunKey per Windows (Inno Setup 6): sceglie la lingua (italiano o inglese) e la scrive per il programma.
-; iscc /DMyVersion=0.5.0 /DSrcDir=..\..\publish packaging\windows\SunKey.iss
+; Installer di SunKeyMB1 (SunKey per Expert Electronics MB1) per Windows (Inno Setup 6): sceglie la lingua (italiano o inglese) e la scrive per il programma.
+; iscc /DMyVersion=0.5.0 /DSrcDir=..\..\publish packaging\windows\SunKeyMB1.iss
 
 #ifndef MyVersion
   #define MyVersion "0.0.0"
@@ -9,22 +9,22 @@
 #endif
 
 [Setup]
-AppId={{6C1B8E2A-4D5F-4B7A-9E3C-5A2F7D1E8B40}
-AppName=SunKey
+AppId={{E9B72FCF-4BC4-4143-A780-D25DE6049862}
+AppName=SunKeyMB1
 AppVersion={#MyVersion}
-AppVerName=SunKey {#MyVersion}
+AppVerName=SunKeyMB1 {#MyVersion}
 AppPublisher=IZ0JNY
 AppPublisherURL=https://github.com/IZ0JNY/HF-Sun-SDR
 AppSupportURL=https://github.com/IZ0JNY/HF-Sun-SDR/issues
 AppUpdatesURL=https://github.com/IZ0JNY/HF-Sun-SDR/releases
-DefaultDirName={autopf}\SunKey
-DefaultGroupName=SunKey
+DefaultDirName={autopf}\SunKeyMB1
+DefaultGroupName=SunKeyMB1
 DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir=..\..\dist-installer
-OutputBaseFilename=SunKey-Setup
+OutputBaseFilename=SunKeyMB1-Setup
 SetupIconFile=..\icon.ico
-UninstallDisplayIcon={app}\SunKey.exe
+UninstallDisplayIcon={app}\SunKeyMB1.exe
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -40,8 +40,8 @@ Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-it.LaunchApp=Avvia SunKey
-en.LaunchApp=Start SunKey
+it.LaunchApp=Avvia SunKeyMB1
+en.LaunchApp=Start SunKeyMB1
 it.DesktopIcon=Icona sul desktop
 en.DesktopIcon=Desktop icon
 it.Manual=Manuale di SunKey
@@ -51,24 +51,24 @@ en.Manual=SunKey manual
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
 [Files]
-Source: "{#SrcDir}\SunKey.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SrcDir}\SunKeyMB1.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\docs\SunKey-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\SunKey-Manual.pdf"; DestDir: "{app}"; Languages: en; Flags: ignoreversion skipifsourcedoesntexist
 
 [INI]
-; lingua scelta nell'installer: SunKey la usa finché non se ne sceglie un'altra in ⚙
-Filename: "{app}\language.ini"; Section: "SunKey"; Key: "language"; String: "{language}"; Flags: uninsdeletesection
+; lingua scelta nell'installer: SunKeyMB1 la usa finché non se ne sceglie un'altra in ⚙
+Filename: "{app}\language.ini"; Section: "SunKeyMB1"; Key: "language"; String: "{language}"; Flags: uninsdeletesection
 
 [Icons]
-Name: "{autoprograms}\SunKey"; Filename: "{app}\SunKey.exe"
+Name: "{autoprograms}\SunKeyMB1"; Filename: "{app}\SunKeyMB1.exe"
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\SunKey-Manuale.pdf"; Languages: it
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\SunKey-Manual.pdf"; Languages: en
-Name: "{autodesktop}\SunKey"; Filename: "{app}\SunKey.exe"; Tasks: desktopicon
+Name: "{autodesktop}\SunKeyMB1"; Filename: "{app}\SunKeyMB1.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\SunKey.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\SunKeyMB1.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: files; Name: "{app}\language.ini"

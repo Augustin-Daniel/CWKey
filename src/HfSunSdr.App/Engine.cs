@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using HfSunSdr.Dsp;
 using HfSunSdr.Settings;
+using HfSunSdr.Rig;
 using HfSunSdr.Tci;
 
 namespace HfSunSdr.App
@@ -18,7 +19,8 @@ namespace HfSunSdr.App
     public sealed class Engine : IDisposable
     {
         public AppSettings Settings { get; }
-        public TciClient? Tci { get; private set; }
+        /// <summary>La radio: TCI (SunKey, SunKeyMB1) o API SmartSDR (SunKey_Flex).</summary>
+        public IRadio? Tci { get; private set; }
         public CwReceiver Receiver { get; }
         public Skimmer? Skimmer { get; private set; }
 
@@ -78,11 +80,11 @@ namespace HfSunSdr.App
         {
             try
             {
-                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
                 System.IO.Directory.CreateDirectory(dir);
                 string file = System.IO.Path.Combine(dir, "MASTER.SCP");
                 using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("SunKey/" + (typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "0"));
+                http.DefaultRequestHeaders.UserAgent.ParseAdd(HfSunSdr.Brand.Name + "/" + (typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "0"));
                 byte[] data = http.GetByteArrayAsync("https://www.supercheckpartial.com/MASTER.SCP").GetAwaiter().GetResult();
                 if (data.Length < 10000) return null;
                 System.IO.File.WriteAllBytes(file + ".tmp", data);
@@ -138,6 +140,7 @@ namespace HfSunSdr.App
         public Engine(AppSettings s)
         {
             Settings = s;
+            HfSunSdr.Brand.Flex = s.IsFlex;
             try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
@@ -157,11 +160,10 @@ namespace HfSunSdr.App
         public void Connect()
         {
             Tci?.Dispose();
-            var t = new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver)
-            {
-                AudioWanted = true,
-                IqWanted = SkimmerOn ? Settings.IqRate : 0,
-            };
+            HfSunSdr.Brand.Flex = Settings.IsFlex;
+            IRadio t = Settings.IsFlex
+                ? new HfSunSdr.Flex.FlexClient(Settings.FlexHost, Settings.FlexPort, Settings.FlexSlice, Settings.DaxChannel) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
+                : new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };
             t.Log += l => LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
             t.RxAudio += (x, n, r) => Receiver.Process(x, n, r);
             t.IqData += OnIq;
@@ -194,13 +196,19 @@ namespace HfSunSdr.App
         {
             source = "";
             var t = Tci;
-            if (t != null && t.Ready && t.RxFilterKnown && t.IsCw)
+            if (t != null && t.Ready && t.IsCw && t.CwPitchHz is >= 200 and <= 1500)
+            {
+                // SmartSDR dice il pitch CW (transmit pitch=)
+                source = Lang.T($"pitch CW di {t.LinkName}", $"{t.LinkName} CW pitch");
+                return t.CwPitchHz;
+            }
+            if (t != null && t.Ready && t.RxFilterKnown && t.IsCw && t is TciClient)
             {
                 int lo = t.RxFilterLo, hi = t.RxFilterHi;
                 if ((lo > 0 && hi > 0) || (lo < 0 && hi < 0))
                 {
                     double c = Math.Abs((lo + hi) / 2.0);
-                    if (c >= 200 && c <= 1500) { source = Lang.T("filtro di ExpertSDR3", "ExpertSDR3 filter"); return Math.Round(c); }
+                    if (c >= 200 && c <= 1500) { source = Lang.T($"filtro di {HfSunSdr.Brand.RadioApp}", $"{HfSunSdr.Brand.RadioApp} filter"); return Math.Round(c); }
                 }
             }
             double p = Receiver.Passband.CenterHz;
@@ -216,6 +224,39 @@ namespace HfSunSdr.App
             else { await Tci.StopIqAsync(); Skimmer = null; }
         }
 
-        public void Dispose() { Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose(); }
+#if MB1
+        /// <summary>SunKeyMB1: porta CAT Kenwood aperta (null se spenta o non aperta).</summary>
+        public CatSerial? Cat { get; private set; }
+        public string CatError { get; private set; } = "";
+
+        /// <summary>Apre (o riapre con le nuove impostazioni) la porta CAT Kenwood.</summary>
+        public void StartCat()
+        {
+            Cat?.Dispose();
+            Cat = null;
+            CatError = "";
+            if (!Settings.CatEnabled) return;
+            try
+            {
+                var c = new CatSerial(new Cat.TciCatRig(() => Tci), Settings.CatPort, Settings.CatBaud, Settings.CatId, Settings.CatAutoSend);
+                c.Log += l => LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
+                Cat = c;
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT Kenwood su {c.PortName} a {c.Baud} baud", $"{DateTime.Now:HH:mm:ss} Kenwood CAT on {c.PortName} at {c.Baud} baud"));
+            }
+            catch (Exception ex)
+            {
+                CatError = ex.Message;
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT: non riesco ad aprire {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: cannot open {Settings.CatPort} ({ex.Message})"));
+            }
+        }
+#endif
+
+        public void Dispose()
+        {
+            Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose();
+#if MB1
+            Cat?.Dispose();
+#endif
+        }
     }
 }

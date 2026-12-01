@@ -19,9 +19,21 @@ namespace HfSunSdr.Settings
     /// <summary>Impostazioni salvate in settings.json nella cartella dei dati (Windows: %APPDATA%\HF-Sun-SDR).</summary>
     public sealed class AppSettings
     {
+        /// <summary>Radio: «sunsdr» (ExpertSDR3 via TCI) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).</summary>
+        public string Radio { get; set; } = "sunsdr";
+        public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
+
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;
         public int Receiver { get; set; }
+
+        /// <summary>FlexRadio: indirizzo della radio (vuoto = trovata in rete) e porta dell'API (4992).</summary>
+        public string FlexHost { get; set; } = "";
+        public int FlexPort { get; set; } = 4992;
+        /// <summary>FlexRadio: slice seguita, 0 = quella di trasmissione, 1…8 = A…H.</summary>
+        public int FlexSlice { get; set; }
+        /// <summary>FlexRadio: canale DAX per l'audio del decodificatore (1…8) e per l'IQ dello skimmer (1…4).</summary>
+        public int DaxChannel { get; set; } = 1;
 
         public double PitchHz { get; set; } = 600;
         public double FilterHz { get; set; } = 100;
@@ -58,6 +70,17 @@ namespace HfSunSdr.Settings
         public int SpotsWhere { get; set; } = ShowBoth;
         /// <summary>Dove si vedono l'ultimo e il penultimo 599: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT rosso/arancione), 2 entrambi.</summary>
         public int Where599 { get; set; } = ShowBoth;
+
+        // ---- CAT Kenwood su porta seriale (solo SunKeyMB1: amplificatore sulle COM del retro dell'MB1)
+        /// <summary>Porta CAT accesa all'avvio.</summary>
+        public bool CatEnabled { get; set; }
+        /// <summary>Porta seriale del CAT (COM1…COM4 sul retro dell'MB1).</summary>
+        public string CatPort { get; set; } = "COM1";
+        public int CatBaud { get; set; } = 4800;
+        /// <summary>Identità Kenwood restituita a ID; (019 TS-2000, 020 TS-480, 021 TS-590S, 023 TS-590SG).</summary>
+        public string CatId { get; set; } = "019";
+        /// <summary>Manda la frequenza da solo a ogni cambio (per chi ascolta senza chiedere), oltre a rispondere alle domande.</summary>
+        public bool CatAutoSend { get; set; } = true;
         public const int ShowSunKey = 0, ShowExpert = 1, ShowBoth = 2;
         public static bool InSunKey(int where) => where != ShowExpert;
         public static bool InExpert(int where) => where != ShowSunKey;
@@ -158,7 +181,7 @@ namespace HfSunSdr.Settings
         {
             get
             {
-                string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "HF-Sun-SDR");
+                string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), Brand.SettingsFolder);
                 Directory.CreateDirectory(f);
                 return f;
             }

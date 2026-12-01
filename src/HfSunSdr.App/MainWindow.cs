@@ -96,7 +96,7 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
-            Title = "SunKey";
+            Title = HfSunSdr.Brand.Name;
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;
@@ -113,7 +113,7 @@ namespace HfSunSdr.App
 
             // ---- riga di stato
             _dot = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = Brushes.Gray, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            _status = new TextBlock { Text = Lang.T("TCI non collegato", "TCI not connected"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
+            _status = new TextBlock { Text = Lang.T($"{HfSunSdr.Brand.Link} non collegato", $"{HfSunSdr.Brand.Link} not connected"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
             _rxInfo = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, Foreground = Brushes.LightGreen, Margin = new Thickness(6, 0) };
             _tabDecode = Seg(Lang.T("Decodifica", "Decode"), true);
             _tabSkim = Seg("Skimmer", false);
@@ -137,17 +137,26 @@ namespace HfSunSdr.App
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings"));
             gear.Click += async (_, _) =>
             {
-                var old = (_s.TciHost, _s.TciPort, _s.Receiver);
+                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel);
+#if MB1
+                var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
+#endif
                 string oldScp = _s.ScpPath, oldLang = _s.Language;
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
                 {
                     ApplySettings();
                     ApplySpotPlaces();
-                    if (old != (_s.TciHost, _s.TciPort, _s.Receiver)) _engine.Connect();
+                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) _engine.Connect();
                     _engine.StartSpotServer();
+#if MB1
+            _engine.StartCat();
+#endif
+#if MB1
+                    if (oldCat != (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend)) _engine.StartCat();
+#endif
                     _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
                     if (oldScp != _s.ScpPath) _engine.LoadCalls();
-                    if (oldLang != _s.Language) Flash(Lang.T("Riavvia SunKey per la nuova lingua", "Restart SunKey for the new language"), 8);
+                    if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language"), 8);
                     _s.Save();
                 }
             };
@@ -238,7 +247,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙"));
             _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
             var rec = new Button { Content = "● Rec", Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = Brushes.IndianRed };
-            ToolTip.SetTip(rec, Lang.T("Salva l'ultimo minuto di audio in un file WAV (Documenti › SunKey): mandalo se qualcosa non decodifica bene", "Saves the last minute of audio to a WAV file (Documents › SunKey): send it if something does not decode well"));
+            ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well"));
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
@@ -770,12 +779,16 @@ namespace HfSunSdr.App
             _flashError = error;
         }
 
-        /// <summary>Documenti › SunKey › sunkey.adi; il log delle versioni con il vecchio nome continua dov'era.</summary>
+        /// <summary>Documenti › CWKey › cwkey.adi; il log delle versioni con i vecchi nomi (SunKey, HF-Sun-CW) continua dov'era.</summary>
         private static string DefaultLogFile()
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string now = System.IO.Path.Combine(docs, "SunKey", "sunkey.adi"), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
-            return !System.IO.File.Exists(now) && System.IO.File.Exists(old) ? old : now;
+            string now = System.IO.Path.Combine(docs, HfSunSdr.Brand.DocsFolder, HfSunSdr.Brand.AdiFile), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
+            if (HfSunSdr.Brand.IsSideEdition) return now;
+            if (System.IO.File.Exists(now)) return now;
+            string sunkey = System.IO.Path.Combine(docs, "SunKey", "sunkey.adi");
+            if (System.IO.File.Exists(sunkey)) return sunkey;
+            return System.IO.File.Exists(old) ? old : now;
         }
 
         // pulizia dello schermo quando si cambia frequenza (non per i piccoli ritocchi e non per i nostri spostamenti)
@@ -846,7 +859,7 @@ namespace HfSunSdr.App
         private DateTime _xitAt;
 
         /// <summary>Con l'XIT acceso il VFO B segue il VFO A; se lo split si spegne dalla radio, si spegne anche l'XIT.</summary>
-        private void WatchXit(HfSunSdr.Tci.TciClient t)
+        private void WatchXit(HfSunSdr.Rig.IRadio t)
         {
             if (!t.Ready) { _xitSent = false; return; }
             if (!_s.XitOn) return;
@@ -949,10 +962,10 @@ namespace HfSunSdr.App
                 bool fresh = _updateInfo == null || _updateInfo.Version != u.Version;   // si avvisa una volta sola per versione
                 _updateInfo = u;
                 _update.Content = $"⬆ {u.Version.ToString(3)}";
-                ToolTip.SetTip(_update, Lang.T($"È uscito SunKey {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"SunKey {u.Version.ToString(3)} is out: click to open the release page and pick the file"));
+                ToolTip.SetTip(_update, Lang.T($"È uscito {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} is out: click to open the release page and pick the file"));
                 _update.IsVisible = true;
                 if (!fresh) return;
-                Flash(Lang.T($"Nuova versione SunKey {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version SunKey {u.Version.ToString(3)}: click ⬆ at the top"), 8);
+                Flash(Lang.T($"Nuova versione {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: click ⬆ at the top"), 8);
                 Log(Lang.T($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}", $"Update available: {u.Tag} → {u.DownloadUrl}"));
             }
             catch (Exception ex) { Log(Lang.T("Controllo aggiornamenti non riuscito: ", "Update check failed: ") + ex.Message); }
@@ -987,13 +1000,13 @@ namespace HfSunSdr.App
             {
                 var a = _engine.Receiver.LastAudio(60);
                 if (a.Length < 8000) { Log(Lang.T("Niente da registrare: manca l'audio della radio", "Nothing to record: no audio from the radio")); return; }
-                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SunKey");
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
                 System.IO.Directory.CreateDirectory(dir);
                 long qrg = _engine.Tci?.FreqA ?? 0;
                 string path = System.IO.Path.Combine(dir, $"rx-{DateTime.Now:yyyyMMdd-HHmmss}-{qrg / 1000.0:0.00}kHz-pitch{_engine.Receiver.PitchHz:0}.wav".Replace(',', '.'));
                 HfSunSdr.Dsp.WavFile.WriteMono16(path, a, HfSunSdr.Dsp.CwReceiver.Rate);
                 Log(Lang.T($"Registrato: {path}", $"Recorded: {path}"));
-                _flash = Lang.T("Salvato in Documenti › SunKey: ", "Saved in Documents › SunKey: ") + System.IO.Path.GetFileName(path);
+                _flash = Lang.T($"Salvato in Documenti › {HfSunSdr.Brand.Name}: ", $"Saved in Documents › {HfSunSdr.Brand.Name}: ") + System.IO.Path.GetFileName(path);
                 _flashUntil = DateTime.UtcNow.AddSeconds(8);
                 _status.Text = _flash;
             }
@@ -1077,13 +1090,13 @@ namespace HfSunSdr.App
             {
                 string mode = t.Modulation.ToUpperInvariant();
                 _status.Text = $"{Qrg(t.FreqA)} {mode}{(t.Split ? " SPLIT" : "")}{(t.Trx ? " TX" : "")}";
-                ToolTip.SetTip(_status, $"{t.Device} via TCI {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}") : ""));
+                ToolTip.SetTip(_status, $"{t.Device} via {t.LinkName} {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}") : ""));
                 _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
                 ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode"));
             }
             else
             {
-                _status.Text = t.Connected ? Lang.T("TCI collegato, attendo la radio", "TCI connected, waiting for the radio") : Lang.T($"TCI {t.Endpoint} non raggiungibile", $"TCI {t.Endpoint} not reachable");
+                _status.Text = t.Connected ? Lang.T($"{t.LinkName} collegato, attendo la radio", $"{t.LinkName} connected, waiting for the radio") : Lang.T($"{t.LinkName} {t.Endpoint} non raggiungibile", $"{t.LinkName} {t.Endpoint} not reachable");
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
             }

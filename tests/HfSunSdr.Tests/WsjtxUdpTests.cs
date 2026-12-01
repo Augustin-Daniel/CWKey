@@ -34,7 +34,7 @@ namespace HfSunSdr.Tests
             Assert.Equal(0xADBCCBDAu, r.U32());
             Assert.Equal(2u, r.U32());
             Assert.Equal(12u, r.U32());
-            Assert.Equal("SunKey", r.Utf8());
+            Assert.Equal("CWKey", r.Utf8());
             string adif = r.Utf8();
             Assert.True(r.End);
             Assert.Contains("<EOH>", adif);
@@ -48,7 +48,7 @@ namespace HfSunSdr.Tests
             var r = new Reader(WsjtxUdp.QsoLogged(Sample()));
             Assert.Equal(0xADBCCBDAu, r.U32()); r.U32();
             Assert.Equal(5u, r.U32());
-            Assert.Equal("SunKey", r.Utf8());
+            Assert.Equal("CWKey", r.Utf8());
             Assert.Equal(new DateTime(2026, 11, 28, 8, 33, 0, DateTimeKind.Utc), r.When());
             Assert.Equal("IK0ABC", r.Utf8());
             Assert.Equal("", r.Utf8());
@@ -69,7 +69,7 @@ namespace HfSunSdr.Tests
         {
             var r = new Reader(WsjtxUdp.Status(7_025_000, "ik0abc", "IZ0JNY"));
             Assert.Equal(0xADBCCBDAu, r.U32()); Assert.Equal(2u, r.U32()); Assert.Equal(1u, r.U32());
-            Assert.Equal("SunKey", r.Utf8());
+            Assert.Equal("CWKey", r.Utf8());
             Assert.Equal(7_025_000ul, r.U64());
             Assert.Equal("CW", r.Utf8());
             Assert.Equal("IK0ABC", r.Utf8());
@@ -80,7 +80,7 @@ namespace HfSunSdr.Tests
             Assert.Equal("", r.Utf8()); Assert.Equal("", r.Utf8());
             Assert.Equal(0, r.U8()); Assert.Equal("", r.Utf8()); Assert.Equal(0, r.U8()); Assert.Equal(0, r.U8());
             Assert.Equal(uint.MaxValue, r.U32()); Assert.Equal(uint.MaxValue, r.U32());
-            Assert.Equal("SunKey", r.Utf8()); Assert.Equal("", r.Utf8());
+            Assert.Equal("CWKey", r.Utf8()); Assert.Equal("", r.Utf8());
             Assert.True(r.End);
         }
     }
