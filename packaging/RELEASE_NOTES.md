@@ -23,15 +23,6 @@
 
 Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU GPL 3.0**. Il riconoscimento CW usa la rete neurale **DeepCW** di e04 (licenza MIT).
 
-<!-- cwkey-donate -->
----
-
-### ☕ Offrimi un caffè / Buy me a coffee
-
-CWKey è gratuito per tutti. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con PayPal.  
-*CWKey is free for everyone. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via PayPal is appreciated.*
-
-[![PayPal 5 €](https://img.shields.io/badge/PayPal-5%20%E2%82%AC-8a949c?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=5&currency_code=EUR&item_name=CWKey) [![PayPal 10 €](https://img.shields.io/badge/PayPal-10%20%E2%82%AC-b5952f?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey) [![PayPal 25 €](https://img.shields.io/badge/PayPal-25%20%E2%82%AC-b87333?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=25&currency_code=EUR&item_name=CWKey) [![PayPal 50 €](https://img.shields.io/badge/PayPal-50%20%E2%82%AC-c9a227?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey) [![PayPal Offerta libera · Any amount](https://img.shields.io/badge/PayPal-Offerta%20libera%20%C2%B7%20Any%20amount-5f6b78?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey)
 
 ## Download
 
