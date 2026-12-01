@@ -48,7 +48,7 @@ const EN = {
   '← radio: XIT della slice (split)': '← radio: slice XIT (split)', '← SmartSDR: spot e 599 sul panorama': '← SmartSDR: spots, 599 on panadapter',
   'Il break-in (QSK o semi) va acceso': 'Break-in (QSK or semi) must be on', 'in SmartSDR, se no il CWX non trasmette.': 'in SmartSDR, or CWX will not transmit.',
   'CWKey può girare sullo stesso PC di SmartSDR': 'CWKey can run on the SmartSDR PC', 'o su un altro PC della stessa rete.': 'or on another PC on the same network.',
-  'App consentite': 'Allowed apps', 'Consenti alle app di comunicare attraverso Windows Defender Firewall': 'Allow apps to communicate through Windows Defender Firewall',
+  '📄 CWKey-Manuale.pdf': '📄 CWKey-Manual.pdf', 'App consentite': 'Allowed apps', 'Consenti alle app di comunicare attraverso Windows Defender Firewall': 'Allow apps to communicate through Windows Defender Firewall',
   '🛡 Modifica impostazioni': '🛡 Change settings', 'App e funzionalità consentite:': 'Allowed apps and features:', 'Nome': 'Name', 'Privata': 'Private', 'Pubblica': 'Public',
   'Condivisione file e stampanti': 'File and Printer Sharing', 'Desktop remoto': 'Remote Desktop', 'Strumentazione gestione Windows': 'Windows Management Instrumentation',
   "Consenti un'altra app…": 'Allow another app…', 'Annulla': 'Cancel', 'Modifica impostazioni': 'Change settings', "(serve l'amministratore)": '(administrator needed)',
