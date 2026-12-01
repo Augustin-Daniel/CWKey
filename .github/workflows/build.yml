@@ -82,12 +82,13 @@ jobs:
           tar xzf rcodesign.tgz
           SIGN="$(find "$PWD" -name rcodesign -type f | head -1)"
           python3 -m pip install --quiet pillow
+          ls /usr/bin/llvm-lipo* >/dev/null 2>&1 || command -v llvm-lipo >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q llvm; }
           for a in arm64 x64; do
             dotnet publish src/HfSunSdr.App -c Release -r osx-$a -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -o pub-$a
             rm -f pub-$a/*.pdb
             cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
           done
-          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS.zip"
+          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS.zip" "$(command -v llvm-lipo || ls /usr/bin/llvm-lipo-* | sort -V | tail -1)"
           ls -la *.zip
       - uses: actions/upload-artifact@v4
         with:

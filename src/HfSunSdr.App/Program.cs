@@ -14,8 +14,13 @@ namespace HfSunSdr.App
     public static class Program
     {
         [STAThread]
-        public static void Main(string[] args) =>
-            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        public static void Main(string[] args)
+        {
+            // un errore all'avvio (per esempio su macOS) finisce nel registro Documenti/CWKey/cwkey-log.txt
+            AppDomain.CurrentDomain.UnhandledException += (_, e) => Engine.LogToFile("ERRORE: " + e.ExceptionObject);
+            try { BuildAvaloniaApp().StartWithClassicDesktopLifetime(args); }
+            catch (Exception ex) { Engine.LogToFile("ERRORE all'avvio: " + ex); throw; }
+        }
 
         public static AppBuilder BuildAvaloniaApp() =>
             AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
@@ -25,6 +30,7 @@ namespace HfSunSdr.App
     {
         public override void Initialize()
         {
+            Name = HfSunSdr.Brand.Name;
             Styles.Add(new FluentTheme());
             RequestedThemeVariant = ThemeVariant.Dark;
         }
