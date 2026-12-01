@@ -142,12 +142,15 @@ namespace HfSunSdr.App
                 var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
 #endif
                 string oldScp = _s.ScpPath, oldLang = _s.Language;
+                int oldIq = _s.IqRate;
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
                 {
                     ApplySettings();
                     _macroPanel.Reload();
                     ApplySpotPlaces();
                     if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) _engine.Connect();
+                    // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
+                    else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
                     _engine.StartSpotServer();
 #if MB1
             _engine.StartCat();
