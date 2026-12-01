@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio (SmartSDR)**
 
-Versione 0.6.0 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Versione 0.6.3 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey in decodifica](manual/it/decode.png)
 
@@ -31,6 +31,7 @@ Versione 0.6.0 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · 
 19. Aggiornamenti e crediti
 20. Tasti rapidi
 21. Problemi comuni
+22. Offrimi un caffè
 
 </div>
 
@@ -105,7 +106,7 @@ ExpertSDR3 e SmartSDR girano su Windows. Su Linux e macOS CWKey si collega in re
 
 ## 4. Prima configurazione con un SunSDR
 
-Segui questi passi una volta sola, la prima volta che usi CWKey. Servono circa cinque minuti. **Se hai un FlexRadio**, fai i passi del capitolo 5 al posto dei passi 1–3 e poi torna qui dal passo 4: tutto il resto è uguale.
+Segui questi passi una volta sola, la prima volta che usi CWKey. Servono circa cinque minuti. **Se hai un FlexRadio**, fai i passi del capitolo 5 al posto dei passi 1–3 (compreso il firewall di Windows) e poi torna qui dal passo 4: tutto il resto è uguale.
 
 ### Passo 1 — Attiva il TCI in ExpertSDR3
 
@@ -156,16 +157,33 @@ Dalla versione 0.6 CWKey funziona anche con i **FlexRadio serie 6000 e 8000** (F
 
 ![Come si collega CWKey a un FlexRadio](manual/it/ill-schema-flex.png)
 
+Le procedure qui sotto sono quelle provate su un **FLEX-8600** con **SmartSDR v4.2**.
+
 ### Passo 1 — Prepara SmartSDR
 
 1. Accendi la radio e apri **SmartSDR** (o usa il **Maestro**). Deve restare aperto: CWKey non è una postazione completa, si «lega» alla postazione di SmartSDR o Maestro e lavora sulle sue slice.
-2. Metti in **CW** la slice che vuoi usare. Di solito è quella con la **TX** (la trasmissione).
+2. Metti in **CW** la slice che vuoi usare. Di solito è quella con la **TX**: in SmartSDR la scritta TX della slice è **rossa**.
 3. Accendi il **break-in** (QSK o semi break-in) nel pannello CW di SmartSDR. CWKey trasmette con il **CWX** della radio e senza break-in il CWX non va in trasmissione.
 4. Imposta in SmartSDR il **pitch CW** che preferisci: CWKey lo legge da lì.
 
-Non serve aprire il programma **DAX** e non servono cavi o schede audio: CWKey chiede alla radio i flussi audio e IQ direttamente in rete.
+Non serve aprire il programma **SmartSDR DAX** e non servono cavi o schede audio: CWKey chiede alla radio i flussi audio e IQ direttamente in rete. Anzi, se SmartSDR DAX è aperto può occupare il **canale DAX 1**: in quel caso chiudilo, oppure in ⚙ scegli il canale DAX **2** (passo 3).
 
-### Passo 2 — Scegli la radio in CWKey
+### Passo 2 — Abilita CWKey nel firewall di Windows (obbligatorio)
+
+Questo passo è **obbligatorio** sul PC Windows dove gira CWKey. L'audio e l'IQ del Flex arrivano in **UDP**, e quando la rete di Windows è impostata come **Pubblica** il firewall li blocca: il pallino diventa verde, ma cascata e skimmer restano vuoti.
+
+![Consentire CWKey nel firewall di Windows (simulato)](manual/it/ill-firewall.png)
+
+1. Trova dove si trova **CWKey.exe**: clic destro sull'icona di CWKey (desktop o menu Start) › **Apri percorso file**. Lascia aperta quella cartella.
+2. Premi **Start**, scrivi **Consenti app attraverso Windows Firewall** e apri il risultato.
+3. Premi **Modifica impostazioni** (serve l'amministratore).
+4. Premi **Consenti un'altra app…** › **Sfoglia…**, scegli **CWKey.exe** nella cartella del punto 1 e premi **Aggiungi**.
+5. Nell'elenco trova **CWKey** e spunta **tutte e due** le caselle: **Privata** e **Pubblica**.
+6. Premi **OK** e **riavvia CWKey**.
+
+Se al primo avvio Windows mostra da solo l'avviso «Windows Defender Firewall ha bloccato alcune funzionalità», spunta reti private **e** pubbliche e premi **Consenti accesso**: è lo stesso risultato.
+
+### Passo 3 — Scegli la radio in CWKey
 
 Apri **⚙** e, in **Radio › Tipo di radio**, scegli **FlexRadio (SmartSDR)**. Le righe del TCI spariscono e compaiono quelle di SmartSDR:
 
@@ -173,16 +191,50 @@ Apri **⚙** e, in **Radio › Tipo di radio**, scegli **FlexRadio (SmartSDR)**.
 
 | Impostazione | A cosa serve |
 |---|---|
-| **Indirizzo della radio** | Lascialo **vuoto**: CWKey trova da solo la radio sulla rete di casa. Scrivi l'indirizzo IP (lo vedi nella finestra di scelta della radio di SmartSDR) solo se la radio è su un'altra rete o non viene trovata. |
-| **Porta** | 4992, la porta dell'API di SmartSDR. Non cambiarla. |
+| **Indirizzo della radio** | Lascialo **vuoto**: CWKey trova da solo la radio sulla rete di casa (scoperta automatica). Scrivi l'indirizzo IP (lo vedi nella finestra di scelta della radio di SmartSDR) solo se la radio è su un'altra rete o non viene trovata. |
+| **Porta** | **4992**, la porta dell'API di SmartSDR. Non cambiarla. |
 | **Slice** | **Automatica** segue la slice con la TX: se in SmartSDR sposti la TX su un'altra slice, CWKey la segue. Oppure scegli una slice fissa da A a H. |
-| **Canale DAX** | Il canale DAX su cui CWKey riceve l'audio della slice, se la slice non ne ha già uno. Lo skimmer usa il DAX IQ con lo stesso numero (da 1 a 4). Di solito va bene 1; cambialo solo se quel canale è già usato da un altro programma (per esempio WSJT-X). |
+| **Canale DAX** | Il canale DAX su cui CWKey riceve l'audio della slice. Lo skimmer usa il DAX IQ con lo stesso numero (da 1 a 4). Se il canale 1 è occupato dal programma SmartSDR DAX o da un altro programma (per esempio WSJT-X), metti **2**. |
 
-Premi **Salva**. Il pallino in alto diventa **verde** quando CWKey è legato a SmartSDR e la slice è in CW. Passando il mouse sul pallino vedi lo stato del collegamento (radio trovata, slice seguita).
+Scorri fino in fondo alla finestra di ⚙ e premi **Salva**: senza Salva le modifiche non valgono.
 
-### Passo 3 — Prova
+### Passo 4 — Controlla il pallino
 
-Sintonizza una stazione CW in SmartSDR: il testo compare in CWKey. Per la prova di trasmissione segui il passo 6 del capitolo 4.
+| Pallino | Significato con un Flex | Cosa fare |
+|---|---|---|
+| **grigio** | radio non trovata o SmartSDR non raggiungibile | controlla che SmartSDR sia aperto, l'indirizzo in ⚙ e il firewall (passo 2) |
+| **arancione** | collegato a SmartSDR, ma la slice non è in CW (o CWKey aspetta ancora la radio) | metti la slice in CW |
+| **verde** | collegato e slice in CW | tutto a posto |
+| **rosso** | stai trasmettendo | — |
+
+**Passa il mouse sul pallino**: il suggerimento che compare spiega il motivo (per esempio «radio trovata», la slice seguita, oppure l'ultimo errore).
+
+### Passo 5 — Prova la ricezione e lo skimmer
+
+1. Sintonizza una stazione CW in SmartSDR: nella cascata di CWKey compare la traccia e sotto il testo decodificato.
+2. Apri la scheda **Skimmer**: lo skimmer usa il **DAX IQ** del panorama di SmartSDR ed è **centrato sul centro del panorama** di SmartSDR, non sulla frequenza della slice. Se sposti il panorama, si sposta anche lo skimmer.
+3. La larghezza si sceglie in **⚙ › Skimmer (flusso IQ) › Larghezza di banda**: **48, 96 o 192 kHz**. Dalla 0.6.3 la nuova larghezza vale subito dopo **Salva**; con la 0.6.2 o precedenti spegni e riaccendi lo skimmer (tasto **Skimmer acceso**).
+
+Se la cascata o lo skimmer restano vuoti con il pallino verde, torna al passo 2 (firewall) e controlla il canale DAX (passo 3).
+
+### Passo 6 — Prova la trasmissione
+
+Metti la potenza bassa o un carico fittizio, scrivi `TEST` nella riga in basso e premi **Invio**. Se la radio non va in trasmissione, controlla in SmartSDR:
+
+- il **break-in** acceso nel pannello CW (passo 1);
+- la slice con la **TX rossa** è quella seguita da CWKey;
+- in **Settings › Radio Setup › TX**: che **TX Inhibit** sia spento e che gli ingressi di interlock (**TX REQ**) non blocchino la trasmissione, per esempio un amplificatore spento collegato all'interlock;
+- la **potenza RF** non è a zero.
+
+Il ritardo tra PTT e primo segno si regola in SmartSDR, **Settings › Radio Setup › TX › TX Delay**.
+
+### Passo 7 — Nominativo e macro
+
+Scrivi il tuo nominativo in **⚙ › Operatore** e premi **Salva**: dalla 0.6.3 le macro e la scheda Macro usano subito il nominativo nuovo. Con la 0.6.2 o precedenti **riavvia CWKey** dopo averlo cambiato.
+
+### Il registro: cwkey-log.txt
+
+CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita, flussi audio e IQ, pacchetti ricevuti, errori) nel file **Documenti › CWKey › cwkey-log.txt**. Se qualcosa non va, è il file da mandare con la segnalazione.
 
 ### Cosa cambia con il Flex
 
@@ -198,7 +250,7 @@ Sintonizza una stazione CW in SmartSDR: il testo compare in CWKey. Per la prova 
 | Abbreviazioni unite | tutte (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) | solo `\|AR\|` e `\|BT\|`; `\|SK\|` e `\|KN\|` partono come lettere separate |
 | Spot e 599 | sul panorama di ExpertSDR3 | sul panadapter di SmartSDR |
 
-**Nota**: la parte FlexRadio è nuova e finora è stata provata con una radio simulata. Se qualcosa non va, passa il mouse sul pallino, copia quello che c'è scritto e mandalo con la segnalazione (capitolo 21).
+Se qualcosa non va, passa il mouse sul pallino per leggere il motivo e manda il file **cwkey-log.txt** con la segnalazione (capitolo 21).
 
 ## 6. Le impostazioni (⚙) una per una
 
@@ -513,12 +565,22 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 - **Il QSO non arriva a Log4OM**: controlla che la connessione UDP 2237 di tipo JT_MESSAGE sia attiva in Log4OM e che in CWKey ci sia «Invio UDP». In ogni caso il QSO è salvato nel file .adi.
 - **Niente nominativi del cluster**: controlla che il Cluster server di Log4OM sia attivo, la porta in ⚙ e il tasto **Cluster**.
 - **Niente spot su ExpertSDR3 o SmartSDR**: in ⚙ controlla che nominativi e 599 siano impostati sul programma della radio o su «entrambi», e che lo skimmer sia acceso.
-- **Flex: il pallino resta grigio**: SmartSDR (o Maestro) deve essere aperto e collegato alla radio. Se la radio non viene trovata da sola, scrivi il suo indirizzo IP in ⚙ › Radio. Controlla che il firewall lasci passare CWKey (porta 4992, TCP e UDP).
+- **Flex: il pallino resta grigio**: SmartSDR (o Maestro) deve essere aperto e collegato alla radio. Se la radio non viene trovata da sola, scrivi il suo indirizzo IP in ⚙ › Radio. Controlla il firewall di Windows come nel passo 2 del capitolo 5.
 - **Flex: le macro non trasmettono**: accendi il break-in (QSK o semi) in SmartSDR e controlla che la slice seguita sia quella con la TX.
-- **Flex: pallino verde ma niente audio o IQ (cascata e skimmer vuoti)**: il firewall di Windows blocca i flussi UDP della radio, di solito perché la rete è impostata come «Pubblica». In Sicurezza di Windows › Firewall e protezione della rete › Consenti app attraverso il firewall, aggiungi CWKey e spunta sia Privata sia Pubblica (oppure imposta la rete come Privata).
-- **Flex: niente decodifica ma la radio è collegata**: il canale DAX scelto in ⚙ può essere già usato da un altro programma; prova un altro numero.
+- **Flex: pallino verde ma niente audio o IQ (cascata e skimmer vuoti)**: il firewall di Windows blocca i flussi UDP della radio, di solito perché la rete è impostata come «Pubblica». Segui il passo 2 del capitolo 5: aggiungi CWKey.exe in «Consenti app attraverso Windows Firewall» con Privata **e** Pubblica spuntate, poi riavvia CWKey.
+- **Flex: niente decodifica ma la radio è collegata**: il canale DAX scelto in ⚙ può essere già usato dal programma SmartSDR DAX o da un altro programma; chiudilo o metti il canale 2.
+- **Flex: le macro trasmettono il nominativo vecchio**: con la 0.6.2 o precedenti riavvia CWKey dopo aver cambiato il nominativo in ⚙.
+- **Flex: la radio non va in trasmissione**: vedi il passo 6 del capitolo 5 (break-in, TX Inhibit, interlock TX REQ, potenza RF, slice con la TX rossa).
 - **Flex: CWKey segue la slice sbagliata**: in ⚙ › Slice scegli la lettera giusta invece di «Automatica».
 - **macOS dice che l'app è danneggiata**: usa il comando `xattr -cr /Applications/CWKey.app` del capitolo 3.
+
+## 22. Offrimi un caffè
+
+CWKey è **gratuito per tutti**. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con **PayPal**. Basta un clic su uno dei pulsanti qui sotto (nel PDF sono collegamenti attivi):
+
+<div class="donate"><a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=5&currency_code=EUR&item_name=CWKey">PayPal · 5 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey">PayPal · 10 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=25&currency_code=EUR&item_name=CWKey">PayPal · 25 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey">PayPal · 50 €</a> <a class="pp free" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey">PayPal · offerta libera</a></div>
+
+Grazie! 73 de IZ0JNY.
 
 ---
 
