@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio (SmartSDR)**
 
-Version 0.6.0 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Version 0.6.3 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey decoding](manual/en/decode.png)
 
@@ -31,6 +31,7 @@ Version 0.6.0 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW dec
 19. Updates and credits
 20. Keyboard shortcuts
 21. Troubleshooting
+22. Buy me a coffee
 
 </div>
 
@@ -105,7 +106,7 @@ ExpertSDR3 and SmartSDR run on Windows. On Linux and macOS CWKey connects over t
 
 ## 4. First setup with a SunSDR
 
-Do these steps once, the first time you use CWKey. They take about five minutes. **If you have a FlexRadio**, do the steps in chapter 5 instead of steps 1–3, then come back here from step 4: everything else is the same.
+Do these steps once, the first time you use CWKey. They take about five minutes. **If you have a FlexRadio**, do the steps in chapter 5 instead of steps 1–3 (including the Windows firewall), then come back here from step 4: everything else is the same.
 
 ### Step 1 — Turn on TCI in ExpertSDR3
 
@@ -156,16 +157,33 @@ From version 0.6 CWKey also works with **FlexRadio 6000 and 8000 series** (FLEX-
 
 ![How CWKey connects to a FlexRadio](manual/en/ill-schema-flex.png)
 
+The procedures below are the ones tested on a **FLEX-8600** with **SmartSDR v4.2**.
+
 ### Step 1 — Prepare SmartSDR
 
 1. Turn on the radio and open **SmartSDR** (or use the **Maestro**). It must stay open: CWKey is not a full station, it "binds" to the SmartSDR or Maestro station and works on its slices.
-2. Put the slice you want to use in **CW**. Usually it is the one with **TX** (transmit).
+2. Put the slice you want to use in **CW**. Usually it is the one with **TX**: in SmartSDR that slice's TX label is **red**.
 3. Turn on **break-in** (QSK or semi break-in) in the SmartSDR CW panel. CWKey transmits with the radio's **CWX**, and without break-in CWX does not key the transmitter.
 4. Set the **CW pitch** you like in SmartSDR: CWKey reads it from there.
 
-You do not need to open the **DAX** program, and you need no cables or sound cards: CWKey asks the radio for the audio and IQ streams straight over the network.
+You do not need the **SmartSDR DAX** program, and you need no cables or sound cards: CWKey asks the radio for the audio and IQ streams straight over the network. In fact, if SmartSDR DAX is open it may hold **DAX channel 1**: close it, or choose DAX channel **2** in ⚙ (step 3).
 
-### Step 2 — Choose the radio in CWKey
+### Step 2 — Allow CWKey through the Windows firewall (required)
+
+This step is **required** on the Windows PC running CWKey. Flex audio and IQ arrive over **UDP**, and when the Windows network is set to **Public** the firewall blocks them: the dot turns green, but the waterfall and the skimmer stay empty.
+
+![Allowing CWKey through the Windows firewall (simulated)](manual/en/ill-firewall.png)
+
+1. Find where **CWKey.exe** is: right-click the CWKey icon (desktop or Start menu) › **Open file location**. Leave that folder open.
+2. Press **Start**, type **Allow an app through Windows Firewall** and open it.
+3. Press **Change settings** (administrator needed).
+4. Press **Allow another app…** › **Browse…**, pick **CWKey.exe** in the folder from point 1 and press **Add**.
+5. Find **CWKey** in the list and tick **both** boxes: **Private** and **Public**.
+6. Press **OK** and **restart CWKey**.
+
+If at first start Windows shows "Windows Defender Firewall has blocked some features" by itself, tick private **and** public networks and press **Allow access**: same result.
+
+### Step 3 — Choose the radio in CWKey
 
 Open **⚙** and under **Radio › Radio type** choose **FlexRadio (SmartSDR)**. The TCI rows disappear and the SmartSDR rows appear:
 
@@ -173,16 +191,50 @@ Open **⚙** and under **Radio › Radio type** choose **FlexRadio (SmartSDR)**.
 
 | Setting | What it is for |
 |---|---|
-| **Radio address** | Leave it **empty**: CWKey finds the radio on your home network by itself. Enter the IP address (shown in SmartSDR's radio chooser) only if the radio is on another network or is not found. |
-| **Port** | 4992, the SmartSDR API port. Do not change it. |
+| **Radio address** | Leave it **empty**: CWKey finds the radio on your home network by itself (automatic discovery). Enter the IP address (shown in SmartSDR's radio chooser) only if the radio is on another network or is not found. |
+| **Port** | **4992**, the SmartSDR API port. Do not change it. |
 | **Slice** | **Automatic** follows the slice with TX: if you move TX to another slice in SmartSDR, CWKey follows. Or pick a fixed slice from A to H. |
-| **DAX channel** | The DAX channel CWKey receives the slice audio on, if the slice has none yet. The skimmer uses DAX IQ with the same number (1 to 4). 1 is usually fine; change it only if that channel is already used by another program (for example WSJT-X). |
+| **DAX channel** | The DAX channel CWKey receives the slice audio on. The skimmer uses DAX IQ with the same number (1 to 4). If channel 1 is held by the SmartSDR DAX program or another program (for example WSJT-X), use **2**. |
 
-Press **Save**. The dot at the top turns **green** when CWKey is bound to SmartSDR and the slice is in CW. Hover over the dot to see the connection state (radio found, slice followed).
+Scroll to the bottom of the ⚙ window and press **Save**: without Save the changes do not apply.
 
-### Step 3 — Try it
+### Step 4 — Check the dot
 
-Tune a CW station in SmartSDR: the text appears in CWKey. For the transmit test follow step 6 of chapter 4.
+| Dot | Meaning with a Flex | What to do |
+|---|---|---|
+| **grey** | radio not found or SmartSDR not reachable | check that SmartSDR is open, the address in ⚙ and the firewall (step 2) |
+| **orange** | connected to SmartSDR but the slice is not in CW (or CWKey is still waiting for the radio) | put the slice in CW |
+| **green** | connected and slice in CW | all good |
+| **red** | you are transmitting | — |
+
+**Hover over the dot**: the tooltip tells you why (for example "radio found", the slice followed, or the last error).
+
+### Step 5 — Try receiving and the skimmer
+
+1. Tune a CW station in SmartSDR: the trace shows up in the CWKey waterfall with the decoded text below.
+2. Open the **Skimmer** tab: the skimmer uses the **DAX IQ** of the SmartSDR panadapter and is **centred on the centre of the SmartSDR panadapter**, not on the slice frequency. If you move the panadapter, the skimmer moves with it.
+3. Choose the width in **⚙ › Skimmer (IQ stream) › Bandwidth**: **48, 96 or 192 kHz**. From 0.6.3 the new width applies as soon as you press **Save**; with 0.6.2 or earlier, turn the skimmer off and on again (**Skimmer on** button).
+
+If the waterfall or the skimmer stay empty with a green dot, go back to step 2 (firewall) and check the DAX channel (step 3).
+
+### Step 6 — Try transmitting
+
+Use low power or a dummy load, type `TEST` in the bottom line and press **Enter**. If the radio does not transmit, check in SmartSDR:
+
+- **break-in** is on in the CW panel (step 1);
+- the slice with the **red TX** is the one CWKey follows;
+- in **Settings › Radio Setup › TX**: **TX Inhibit** is off and the interlock inputs (**TX REQ**) are not holding transmit, for example an amplifier that is off but wired to the interlock;
+- **RF power** is not at zero.
+
+The delay between PTT and the first element is set in SmartSDR, **Settings › Radio Setup › TX › TX Delay**.
+
+### Step 7 — Callsign and macros
+
+Enter your callsign in **⚙ › Operator** and press **Save**: from 0.6.3 the macros and the Macro tab use the new callsign at once. With 0.6.2 or earlier, **restart CWKey** after changing it.
+
+### The log: cwkey-log.txt
+
+CWKey writes everything that happens with the radio (radio found, slice followed, audio and IQ streams, packets received, errors) to **Documents › CWKey › cwkey-log.txt**. If something goes wrong, that is the file to send with your report.
 
 ### What is different with a Flex
 
@@ -198,7 +250,7 @@ Tune a CW station in SmartSDR: the text appears in CWKey. For the transmit test 
 | Joined prosigns | all (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) | only `\|AR\|` and `\|BT\|`; `\|SK\|` and `\|KN\|` go out as separate letters |
 | Spots and 599 | on the ExpertSDR3 panorama | on the SmartSDR panadapter |
 
-**Note**: the FlexRadio support is new and so far has been tested with a simulated radio. If something does not work, hover over the dot, copy what it says and send it with your report (chapter 21).
+If something does not work, hover over the dot to read why and send the **cwkey-log.txt** file with your report (chapter 21).
 
 ## 6. The settings (⚙) one by one
 
@@ -513,12 +565,22 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 - **The QSO does not reach Log4OM**: check that the UDP 2237 JT_MESSAGE connection is enabled in Log4OM and that "UDP sending" is on in CWKey. The QSO is saved in the .adi file anyway.
 - **No cluster callsigns**: check that Log4OM's Cluster server is on, the port in ⚙ and the **Cluster** button.
 - **No spots on ExpertSDR3 or SmartSDR**: in ⚙ check that callsigns and 599 are set to the radio program or "both", and that the skimmer is on.
-- **Flex: the dot stays grey**: SmartSDR (or Maestro) must be open and connected to the radio. If the radio is not found automatically, enter its IP address in ⚙ › Radio. Make sure the firewall lets CWKey through (port 4992, TCP and UDP).
+- **Flex: the dot stays grey**: SmartSDR (or Maestro) must be open and connected to the radio. If the radio is not found automatically, enter its IP address in ⚙ › Radio. Check the Windows firewall as in step 2 of chapter 5.
 - **Flex: macros do not transmit**: turn on break-in (QSK or semi) in SmartSDR and check that the followed slice is the one with TX.
-- **Flex: green dot but no audio or IQ (empty waterfall and skimmer)**: the Windows firewall is blocking the radio's UDP streams, usually because the network is set to "Public". In Windows Security › Firewall & network protection › Allow an app through firewall, add CWKey and tick both Private and Public (or set the network to Private).
-- **Flex: nothing decoded although the radio is connected**: the DAX channel chosen in ⚙ may already be used by another program; try another number.
+- **Flex: green dot but no audio or IQ (empty waterfall and skimmer)**: the Windows firewall is blocking the radio's UDP streams, usually because the network is set to "Public". Follow step 2 of chapter 5: add CWKey.exe in "Allow an app through Windows Firewall" with both Private **and** Public ticked, then restart CWKey.
+- **Flex: nothing decoded although the radio is connected**: the DAX channel chosen in ⚙ may already be used by the SmartSDR DAX program or another program; close it or use channel 2.
+- **Flex: macros send the old callsign**: with 0.6.2 or earlier restart CWKey after changing the callsign in ⚙.
+- **Flex: the radio does not transmit**: see step 6 of chapter 5 (break-in, TX Inhibit, TX REQ interlock, RF power, slice with red TX).
 - **Flex: CWKey follows the wrong slice**: in ⚙ › Slice pick the right letter instead of "Automatic".
 - **macOS says the app is damaged**: use the `xattr -cr /Applications/CWKey.app` command from chapter 3.
+
+## 22. Buy me a coffee
+
+CWKey is **free for everyone**. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via **PayPal** is appreciated. Just click one of the buttons below (they are live links in the PDF):
+
+<div class="donate"><a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=5&currency_code=EUR&item_name=CWKey">PayPal · 5 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey">PayPal · 10 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=25&currency_code=EUR&item_name=CWKey">PayPal · 25 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey">PayPal · 50 €</a> <a class="pp free" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey">PayPal · any amount</a></div>
+
+Thank you! 73 de IZ0JNY.
 
 ---
 

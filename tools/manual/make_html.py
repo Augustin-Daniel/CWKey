@@ -23,6 +23,9 @@ hr { border: 0; border-top: 1px solid #c8cfd9; margin: 12pt 0; }
 a { color: #1c5fb8; text-decoration: none; }
 li { margin: 2pt 0; }
 .pb { page-break-after: always; }
+.donate { margin: 10pt 0 14pt; }
+.donate a.pp { display: inline-block; margin: 3pt 4pt 3pt 0; padding: 6pt 12pt; border-radius: 16pt; background: #0070ba; color: #fff; font-weight: bold; font-size: 11pt; }
+.donate a.free { background: #003087; }
 .toc { columns: 2; column-gap: 24pt; font-size: 10.5pt; margin-top: 10pt; }
 .toc ol { margin: 0; padding-left: 18pt; }
 h2 { page-break-before: auto; }
