@@ -24,8 +24,8 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 
 ### ☕ Offrimi un caffè / Buy me a coffee
 
-CWKey è gratuito e ha richiesto molte ore di sviluppo. Chi vuole dare un piccolo riconoscimento per questo lavoro può farlo con PayPal.  
-*CWKey is free and took many hours of development. If you would like to give a small acknowledgement for this work, you can do so with PayPal.*
+CWKey è gratuito per tutti. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con PayPal.  
+*CWKey is free for everyone. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via PayPal is appreciated.*
 
 [![PayPal 10 €](https://img.shields.io/badge/PayPal-10%20%E2%82%AC-8a949c?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey) [![PayPal 20 €](https://img.shields.io/badge/PayPal-20%20%E2%82%AC-b87333?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=20&currency_code=EUR&item_name=CWKey) [![PayPal 30 €](https://img.shields.io/badge/PayPal-30%20%E2%82%AC-7d8a99?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=30&currency_code=EUR&item_name=CWKey) [![PayPal 40 €](https://img.shields.io/badge/PayPal-40%20%E2%82%AC-c9a227?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=40&currency_code=EUR&item_name=CWKey) [![PayPal 50 €](https://img.shields.io/badge/PayPal-50%20%E2%82%AC-5f6b78?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey)
 
