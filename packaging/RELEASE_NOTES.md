@@ -1,5 +1,10 @@
 **CWKey** (prima si chiamava SunKey) è un decodificatore, skimmer e keyer CW leggero per **SunSDR2 DX** e le altre radio con **ExpertSDR3** (collegamento **TCI**) e, da questa versione, anche per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4. Niente cavi audio e niente schede virtuali.
 
+### Novità della 0.6.1
+- FlexRadio: lo skimmer accetta il flusso DAX IQ anche se l'identificativo è diverso da quello atteso e, se il centro del panorama non è ancora noto, usa la frequenza della slice (prima i dati IQ potevano essere scartati senza avviso).
+- FlexRadio: messaggi chiari quando il DAX IQ non parte o non arriva nulla sulla porta UDP (con il conteggio dei pacchetti audio e IQ ricevuti).
+- Registro del collegamento in **Documenti › CWKey › cwkey-log.txt**: è il file da mandare se qualcosa non va.
+
 ### Novità della 0.6.0
 - **Nuovo nome: CWKey.** Chi aggiorna da SunKey ritrova impostazioni, macro e log ADIF. L'installer sostituisce SunKey.
 - **FlexRadio**: in ⚙ › Radio scegli «FlexRadio (SmartSDR)». Indirizzo vuoto = la radio si trova da sola in rete. Segue la slice con la TX (o la slice A…H che scegli), l'audio arriva come flusso DAX in rete (non serve aprire DAX), il keyer usa il **CWX** della radio (accendi il break-in in SmartSDR), lo skimmer usa il **DAX IQ** del panorama, spot e 599 vanno sul panorama di SmartSDR, l'XIT è quello della slice. SmartSDR o Maestro devono essere aperti.

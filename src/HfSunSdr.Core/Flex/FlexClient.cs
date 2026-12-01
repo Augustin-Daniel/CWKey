@@ -617,9 +617,11 @@ namespace HfSunSdr.Flex
         public async Task StartIqAsync(int rate)
         {
             IqWanted = rate;
-            if (S is not { } s || s.Pan.Length == 0) return;
+            if (S is not { } s) { Write(Lang.T("SmartSDR: skimmer in attesa, nessuna slice", "SmartSDR: skimmer waiting, no slice")); return; }
+            if (s.Pan.Length == 0) { Write(Lang.T($"SmartSDR: la slice {SliceLetter} non dice su quale panorama sta: niente DAX IQ", $"SmartSDR: slice {SliceLetter} does not report its panadapter: no DAX IQ")); return; }
             int ch = Math.Clamp(_daxChannel, 1, 4);
-            await Ok($"display pan set {s.Pan} daxiq_channel={ch.ToString(CultureInfo.InvariantCulture)}");
+            var pr = await CommandAsync($"display pan set {s.Pan} daxiq_channel={ch.ToString(CultureInfo.InvariantCulture)}");
+            if (pr.code != 0) Write(Lang.T($"SmartSDR: panorama {s.Pan} su DAX IQ {ch} rifiutato (codice {pr.code:X8} {pr.body})", $"SmartSDR: panadapter {s.Pan} on DAX IQ {ch} refused (code {pr.code:X8} {pr.body})"));
             if (_iqStream == 0)
             {
                 var r = await CommandAsync($"stream create type=dax_iq daxiq_channel={ch.ToString(CultureInfo.InvariantCulture)}");
@@ -630,9 +632,24 @@ namespace HfSunSdr.Flex
                 }
                 _iqStream = id;
             }
-            await Ok($"stream set 0x{_iqStream:X8} daxiq_rate={rate.ToString(CultureInfo.InvariantCulture)}");
-            Write(Lang.T($"SmartSDR: DAX IQ {ch} avviato ({rate / 1000} kHz)", $"SmartSDR: DAX IQ {ch} started ({rate / 1000} kHz)"));
+            var rr = await CommandAsync($"stream set 0x{_iqStream:X8} daxiq_rate={rate.ToString(CultureInfo.InvariantCulture)}");
+            if (rr.code != 0) Write(Lang.T($"SmartSDR: velocità DAX IQ {rate} rifiutata (codice {rr.code:X8} {rr.body})", $"SmartSDR: DAX IQ rate {rate} refused (code {rr.code:X8} {rr.body})"));
+            Write(Lang.T($"SmartSDR: DAX IQ {ch} avviato (flusso 0x{_iqStream:X8}, panorama {s.Pan}, {rate / 1000} kHz)", $"SmartSDR: DAX IQ {ch} started (stream 0x{_iqStream:X8}, panadapter {s.Pan}, {rate / 1000} kHz)"));
+            // controllo: dopo 4 s deve essere arrivato qualcosa sulla porta UDP
+            long iqBefore = Interlocked.Read(ref _iqPackets);
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(4000);
+                if (IqWanted == 0 || Interlocked.Read(ref _iqPackets) > iqBefore) return;
+                Write(Lang.T($"SmartSDR: nessun pacchetto IQ in 4 s (UDP {UdpPort}: audio {Interlocked.Read(ref _audioPackets)}, altri {Interlocked.Read(ref _otherPackets)}). Se anche l'audio è 0: firewall di Windows su CWKey (rete privata e pubblica)",
+                             $"SmartSDR: no IQ packet in 4 s (UDP {UdpPort}: audio {Interlocked.Read(ref _audioPackets)}, other {Interlocked.Read(ref _otherPackets)}). If audio is 0 too: Windows firewall for CWKey (private and public networks)"));
+            });
         }
+
+        private long _iqPackets, _audioPackets, _otherPackets;
+        private bool _centerNoted;
+        /// <summary>Porta UDP locale su cui arrivano i flussi DAX.</summary>
+        public int UdpPort => _udp?.Client.LocalEndPoint is IPEndPoint ep ? ep.Port : 0;
 
         public async Task<bool> StopIqAsync()
         {
@@ -660,18 +677,27 @@ namespace HfSunSdr.Flex
             var payload = d.AsSpan(p.PayloadOffset, p.PayloadLength);
             if (p.ClassCode is Vita49.DaxAudio or Vita49.DaxAudioReduced)
             {
-                if (_daxStream != 0 && p.StreamId != _daxStream) return;
+                // sulla nostra porta UDP arrivano solo i flussi creati da noi: non si scarta per identificativo
+                Interlocked.Increment(ref _audioPackets);
                 int n = Vita49.DaxToMono(payload, p.ClassCode, ref _mono);
                 if (n > 0) { try { RxAudio?.Invoke(_mono, n, 24000); } catch { } }
                 return;
             }
             int rate = Vita49.IqRate(p.ClassCode);
+            if (rate == 0) { Interlocked.Increment(ref _otherPackets); return; }
             if (rate > 0)
             {
-                if (_iqStream == 0 || p.StreamId != _iqStream || IqData == null) return;
+                Interlocked.Increment(ref _iqPackets);
+                if (IqWanted == 0 || IqData == null) return;
                 int pairs = Vita49.IqToFloats(payload, ref _iqBuf);
                 IqRate = rate;
                 long center = PanCenterHz;
+                if (center <= 0)
+                {
+                    // centro del panorama non ancora noto: si usa la frequenza della slice
+                    center = FreqA;
+                    if (!_centerNoted) { _centerNoted = true; Write(Lang.T("SmartSDR: centro del panorama non noto, uso la frequenza della slice", "SmartSDR: panadapter centre unknown, using the slice frequency")); }
+                }
                 if (pairs > 0 && center > 0) { try { IqData?.Invoke(_iqBuf, pairs, rate, center); } catch { } }
             }
         }

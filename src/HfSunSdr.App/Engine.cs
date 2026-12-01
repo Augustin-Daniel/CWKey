@@ -157,6 +157,27 @@ namespace HfSunSdr.App
             if (ModelError != null) LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico", $"{DateTime.Now:HH:mm:ss} DeepCW not available ({ModelError}): using the classic decoder"));
         }
 
+        /// <summary>
+        /// Registro del collegamento con la radio in Documenti › CWKey › cwkey-log.txt (si riparte da capo oltre 1 MB):
+        /// è il file da mandare quando qualcosa non va.
+        /// </summary>
+        public static void LogToFile(string line)
+        {
+            try
+            {
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
+                System.IO.Directory.CreateDirectory(dir);
+                string f = System.IO.Path.Combine(dir, HfSunSdr.Brand.Name.ToLowerInvariant() + "-log.txt");
+                lock (LogLock)
+                {
+                    if (System.IO.File.Exists(f) && new System.IO.FileInfo(f).Length > 1_000_000) System.IO.File.Delete(f);
+                    System.IO.File.AppendAllText(f, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}");
+                }
+            }
+            catch { }
+        }
+        private static readonly object LogLock = new();
+
         public void Connect()
         {
             Tci?.Dispose();
@@ -164,7 +185,7 @@ namespace HfSunSdr.App
             IRadio t = Settings.IsFlex
                 ? new HfSunSdr.Flex.FlexClient(Settings.FlexHost, Settings.FlexPort, Settings.FlexSlice, Settings.DaxChannel) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
                 : new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };
-            t.Log += l => LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
+            t.Log += l => { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}"); LogToFile(l); };
             t.RxAudio += (x, n, r) => Receiver.Process(x, n, r);
             t.IqData += OnIq;
             t.CwMonitor += c => TxEcho.Enqueue(c);
