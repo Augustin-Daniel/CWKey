@@ -206,9 +206,9 @@ jobs:
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.1
+          tag_name: v0.6.2
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.6.1
+          name: CWKey 0.6.2
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md

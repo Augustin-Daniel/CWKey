@@ -78,6 +78,9 @@ namespace HfSunSdr.Flex
         public event Action<float[], int, int, long>? IqData;
         public event Action<string>? CwMonitor;
         public event Action? CwQueueEmpty;
+        /// <summary>Righe di dettaglio (comandi, risposte, pacchetti) solo per il file di registro.</summary>
+        public event Action<string>? Trace;
+        private void TraceLine(string s) { try { Trace?.Invoke(s); } catch { } }
 
         // ================================================================ stato
 
@@ -208,11 +211,12 @@ namespace HfSunSdr.Flex
             Write(Lang.T($"SmartSDR collegato a {Endpoint}", $"SmartSDR connected to {Endpoint}"));
             Changed();
 
-            // UDP per i flussi DAX: prima la porta 4991 come FlexLib, se è occupata una qualsiasi
-            try { _udp = new UdpClient(new IPEndPoint(IPAddress.Any, 4991)); }
-            catch { _udp = new UdpClient(new IPEndPoint(IPAddress.Any, 0)); }
+            // UDP per i flussi DAX: una porta libera scelta dal sistema (la 4991 la usano SmartSDR e DAX sullo stesso PC)
+            _udp = new UdpClient(new IPEndPoint(IPAddress.Any, 0));
+            TraceLine($"TCP {tcp.Client.LocalEndPoint} -> {tcp.Client.RemoteEndPoint}, UDP locale {_udp.Client.LocalEndPoint}");
             _udp.Client.ReceiveBufferSize = 1 << 20;
             _ = Task.Run(() => UdpLoopAsync(_udp, ct));
+            _ = Task.Run(() => KeepaliveAsync(_udp, ip, ct));
 
             using var reader = new StreamReader(_stream, Encoding.ASCII, false, 8192, leaveOpen: true);
             var session = Task.Run(() => SetupAsync(ct));
@@ -238,10 +242,19 @@ namespace HfSunSdr.Flex
                 await CommandAsync("sub " + sub);
             // legame alla postazione di SmartSDR o Maestro: CWX e DAX sono quelli di quella postazione
             for (int i = 0; i < 30 && _guis.IsEmpty && !ct.IsCancellationRequested; i++) await Task.Delay(100, ct);
-            if (_guis.Values.FirstOrDefault() is { id.Length: > 0 } gui)
+            // la postazione con interfaccia: SmartSDR o Maestro, non i programmi CAT e DAX
+            var guiList = _guis.Values.Where(g => g.id.Length > 0).ToList();
+            foreach (var g in guiList) TraceLine($"postazione: {g.program} {g.station} {g.id}");
+            bool Has(string prg, string w) => prg.Contains(w, StringComparison.OrdinalIgnoreCase);
+            var order = guiList.Where(g => Has(g.program, "SmartSDR") && !Has(g.program, "CAT") && !Has(g.program, "DAX"))
+                .Concat(guiList.Where(g => Has(g.program, "Maestro")))
+                .Concat(guiList.Where(g => !Has(g.program, "CAT") && !Has(g.program, "DAX"))).ToList();
+            var pick = order.Count > 0 ? order[0] : default;
+            if (pick is { id.Length: > 0 } gui)
             {
                 var b = await CommandAsync("client bind client_id=" + gui.id);
                 if (b.code == 0) { _boundId = gui.id; Write(Lang.T($"SmartSDR: legato a {gui.program} {gui.station}", $"SmartSDR: bound to {gui.program} {gui.station}").Trim()); }
+                else Write(Lang.T($"SmartSDR: legame a {gui.program} rifiutato (codice {b.code:X8} {b.body})", $"SmartSDR: bind to {gui.program} refused (code {b.code:X8} {b.body})"));
             }
             else Write(Lang.T($"SmartSDR: nessuna postazione aperta (SmartSDR o Maestro): {Brand.Name} segue comunque le slice", $"SmartSDR: no station open (SmartSDR or Maestro): {Brand.Name} follows the slices anyway"));
             await CommandAsync("slice list");
@@ -253,6 +266,12 @@ namespace HfSunSdr.Flex
             Changed();
             await StartAudioAsync();
             if (IqWanted > 0) await StartIqAsync(IqWanted);
+            // nel primo minuto, ogni 10 s: quanti pacchetti sono arrivati sulla porta UDP
+            for (int i = 0; i < 6 && !ct.IsCancellationRequested; i++)
+            {
+                await Task.Delay(10_000, ct);
+                TraceLine($"UDP {UdpPort}: audio {Interlocked.Read(ref _audioPackets)}, IQ {Interlocked.Read(ref _iqPackets)}, altri {Interlocked.Read(ref _otherPackets)}");
+            }
         }
 
         // ================================================================ righe ricevute
@@ -274,12 +293,14 @@ namespace HfSunSdr.Flex
                             && _pending.TryRemove(seq, out var tcs))
                         {
                             int code = int.TryParse(p[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int c) ? c : -1;
+                            TraceLine("<- " + line);
                             tcs.TrySetResult((code, p.Length > 2 ? p[2] : ""));
                         }
                         break;
                     }
                 case 'S':
                     {
+                        if (line.Contains("|slice ") || line.Contains("|stream ") || line.Contains("|display pan") || line.Contains("|client ") || line.Contains("|dax") || line.Contains("|interlock")) TraceLine("<- " + line);
                         int bar = line.IndexOf('|');
                         if (bar > 0) OnStatus(line[(bar + 1)..]);
                         break;
@@ -410,6 +431,7 @@ namespace HfSunSdr.Flex
             var st = _stream;
             if (st == null) return (-1, "");
             int seq = Interlocked.Increment(ref _seq);
+            TraceLine($"-> C{seq}|{command}");
             var tcs = new TaskCompletionSource<(int, string)>(TaskCreationOptions.RunContinuationsAsynchronously);
             _pending[seq] = tcs;
             await _sendLock.WaitAsync();
@@ -608,7 +630,7 @@ namespace HfSunSdr.Flex
             if (r.code == 0 && TryHex(r.body.Trim(), out uint id))
             {
                 _daxStream = id; _daxStreamChannel = ch;
-                Write(Lang.T($"SmartSDR: audio DAX {ch} della slice {SliceLetter} avviato", $"SmartSDR: DAX {ch} audio of slice {SliceLetter} started"));
+                Write(Lang.T($"SmartSDR: audio DAX {ch} della slice {SliceLetter} avviato (flusso 0x{id:X8})", $"SmartSDR: DAX {ch} audio of slice {SliceLetter} started (stream 0x{id:X8})"));
             }
             else Write(Lang.T($"SmartSDR: flusso audio DAX {ch} non creato (codice {r.code:X8} {r.body})", $"SmartSDR: DAX {ch} audio stream not created (code {r.code:X8} {r.body})"));
         }
@@ -641,12 +663,13 @@ namespace HfSunSdr.Flex
             {
                 await Task.Delay(4000);
                 if (IqWanted == 0 || Interlocked.Read(ref _iqPackets) > iqBefore) return;
-                Write(Lang.T($"SmartSDR: nessun pacchetto IQ in 4 s (UDP {UdpPort}: audio {Interlocked.Read(ref _audioPackets)}, altri {Interlocked.Read(ref _otherPackets)}). Se anche l'audio è 0: firewall di Windows su CWKey (rete privata e pubblica)",
+                Write(Lang.T($"SmartSDR: nessun pacchetto IQ in 4 s (UDP {UdpPort}: audio {Interlocked.Read(ref _audioPackets)}, altri {Interlocked.Read(ref _otherPackets)}). Se anche l'audio è 0: firewall di Windows o antivirus su CWKey (rete privata e pubblica)",
                              $"SmartSDR: no IQ packet in 4 s (UDP {UdpPort}: audio {Interlocked.Read(ref _audioPackets)}, other {Interlocked.Read(ref _otherPackets)}). If audio is 0 too: Windows firewall for CWKey (private and public networks)"));
             });
         }
 
         private long _iqPackets, _audioPackets, _otherPackets;
+        private readonly HashSet<ulong> _seenClasses = new();
         private bool _centerNoted;
         /// <summary>Porta UDP locale su cui arrivano i flussi DAX.</summary>
         public int UdpPort => _udp?.Client.LocalEndPoint is IPEndPoint ep ? ep.Port : 0;
@@ -657,6 +680,28 @@ namespace HfSunSdr.Flex
             if (_iqStream == 0) return true;
             uint id = _iqStream; _iqStream = 0;
             return await Ok($"stream remove 0x{id:X8}");
+        }
+
+        /// <summary>
+        /// La radio manda i flussi VITA-49 dalla sua porta UDP 4993. Un byte mandato ogni 5 s dalla nostra porta a
+        /// radio:4993 tiene aperto il ritorno nei firewall «con stato» (Windows Defender, ufw): senza, l'audio e l'IQ
+        /// arrivano come traffico non richiesto e vengono scartati, mentre il TCP dei comandi funziona.
+        /// </summary>
+        private static async Task KeepaliveAsync(UdpClient udp, string radioIp, CancellationToken ct)
+        {
+            if (!IPAddress.TryParse(radioIp, out var addr))
+            {
+                try { addr = (await Dns.GetHostAddressesAsync(radioIp, ct)).FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); }
+                catch { return; }
+                if (addr == null) return;
+            }
+            var ep = new IPEndPoint(addr, 4993);
+            var ping = new byte[1];
+            while (!ct.IsCancellationRequested)
+            {
+                try { await udp.SendAsync(ping, ep, ct); } catch (ObjectDisposedException) { break; } catch { }
+                try { await Task.Delay(5000, ct); } catch { break; }
+            }
         }
 
         private async Task UdpLoopAsync(UdpClient udp, CancellationToken ct)
@@ -673,7 +718,9 @@ namespace HfSunSdr.Flex
         /// <summary>Un pacchetto VITA-49 arrivato sulla porta UDP (pubblico per i test).</summary>
         public void OnPacket(byte[] d)
         {
-            if (!Vita49.TryParse(d, out var p)) return;
+            if (!Vita49.TryParse(d, out var p)) { TraceLine($"UDP: pacchetto non VITA-49 di {d.Length} byte"); return; }
+            if (_seenClasses.Add(((ulong)p.ClassCode << 32) | p.StreamId))
+                TraceLine($"UDP: primo pacchetto classe 0x{p.ClassCode:X4} flusso 0x{p.StreamId:X8} ({d.Length} byte)");
             var payload = d.AsSpan(p.PayloadOffset, p.PayloadLength);
             if (p.ClassCode is Vita49.DaxAudio or Vita49.DaxAudioReduced)
             {
