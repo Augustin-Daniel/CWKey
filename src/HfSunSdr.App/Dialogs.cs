@@ -318,8 +318,8 @@ namespace HfSunSdr.App
             p.Children.Add(new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                Text = Lang.T($"Noi radioamatori spendiamo migliaia di euro per le radio. Se trovi {HfSunSdr.Brand.Name} bello e utile, considera di sostenerne lo sviluppo con un contributo volontario, della cifra che preferisci.",
-                    $"We radio amateurs spend thousands of euros on radios. If you find {HfSunSdr.Brand.Name} nice and useful, please consider supporting its development with a voluntary contribution of any amount you like."),
+                Text = Lang.T($"{HfSunSdr.Brand.Name} è gratuito e nasce dalla passione per il CW. Se ti è utile in radio e vuoi sostenerne lo sviluppo, puoi lasciare un contributo libero: anche un piccolo gesto aiuta a farlo crescere.",
+                    $"{HfSunSdr.Brand.Name} is free and was born from a passion for CW. If it helps you on the air and you'd like to support its development, you can leave a contribution of any amount: even a small gesture helps it grow."),
             });
             var main = new Button
             {
@@ -339,7 +339,7 @@ namespace HfSunSdr.App
             bottom.Children.Add(cont);
             bottom.Children.Add(never);
             p.Children.Add(bottom);
-            p.Children.Add(new TextBlock { Text = Lang.T("Grazie! 73 de IZ0JNY", "Thank you! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 11 });
+            p.Children.Add(new TextBlock { Text = Lang.T("Grazie e buoni DX! 73 de IZ0JNY", "Thank you and good DX! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 11 });
             Content = p;
         }
     }

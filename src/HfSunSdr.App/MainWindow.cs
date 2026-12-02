@@ -1533,23 +1533,34 @@ namespace HfSunSdr.App
                 Add("PILE UP  ", Brushes.Orange, true);
                 Add($"{(pi.DxCall.Length > 0 ? pi.DxCall + " " : "DX ")}{Qrg(pi.DxHz)}  ", Brushes.Gold, true);
                 Add(pi.Up ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN"), Brushes.LightGreen, true);
-                if (pi.LastWorked.Length > 0) Add(Lang.T("   passato ", "   through ") + pi.LastWorked, Brushes.LightGreen);
                 if (_reports.Count > 0) Add("   ·   ", Brushes.Gray);
             }
             if (_reports.Count > 0)
             {
-                Add("599 ", Brushes.Gray);
+                if (_reports.Count > 1)
+                {
+                    Add(Lang.T("penultimo ", "previous "), Brushes.Gray);
+                    Add(Qrg(_reports[1].hz), BandStrip.PrevBrush, true);
+                    Add("   ·   ", Brushes.Gray);
+                }
+                Add(Lang.T("ultimo ", "last "), Brushes.Gray);
                 Add(Qrg(_reports[0].hz), BandStrip.LastBrush, true);
                 if (_reports.Count > 1)
                 {
                     long d = _reports[0].hz - _reports[1].hz;
-                    Add($" ({(d >= 0 ? "+" : "−")}{(Math.Abs(d) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', dec)})", Brushes.White);
+                    string delta = (Math.Abs(d) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', dec);
+                    if (Math.Abs(d) < HfSunSdr.Spots.Pileup599.SameHz) Add(Lang.T("   ·   = fermo", "   ·   = same"), Brushes.LightGray, true);
+                    else
+                    {
+                        Add("   ·   " + (d > 0 ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN")), d > 0 ? Brushes.LightGreen : Brushes.Orange, true);
+                        Add($" {(d > 0 ? "+" : "−")}{delta} kHz", Brushes.White, true);
+                    }
                 }
                 var (pat, _, next) = _pile.Analyze();
-                if (pat == HfSunSdr.Spots.PileupPattern.Fixed) Add(Lang.T("   sempre lì", "   same spot"), Brushes.LightGray);
+                if (pat == HfSunSdr.Spots.PileupPattern.Fixed) Add(Lang.T("   ·   sempre lì", "   ·   same spot"), Brushes.LightGray);
                 else if (next > 0)
                 {
-                    Add(Lang.T("   prossimo ≈ ", "   next ≈ "), BandStrip.NextBrush);
+                    Add(Lang.T("   ·   prossimo ≈ ", "   ·   next ≈ "), BandStrip.NextBrush);
                     Add(Qrg(next), BandStrip.NextBrush, true);
                     _strip.NextHz = next;
                 }
