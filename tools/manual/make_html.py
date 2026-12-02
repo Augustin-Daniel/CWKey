@@ -13,7 +13,7 @@ h1 { font-size: 24pt; color: #0b2a5c; margin: 0 0 4pt; }
 h1 + p strong { font-size: 13pt; color: #2c4a7a; }
 h2 { font-size: 15pt; color: #0b2a5c; border-bottom: 2px solid #3c8de0; padding-bottom: 2pt; margin-top: 18pt; page-break-after: avoid; }
 h3 { font-size: 12pt; color: #2c4a7a; margin-top: 12pt; page-break-after: avoid; }
-img { max-width: 100%; max-height: 120mm; display: block; margin: 8pt auto; border: 1px solid #c8cfd9; border-radius: 4px; page-break-inside: avoid; }
+img { max-width: 100%; max-height: 95mm; display: block; margin: 8pt auto; border: 1px solid #c8cfd9; border-radius: 4px; page-break-inside: avoid; }
 p:has(img) { page-break-inside: avoid; text-align: center; }
 table { border-collapse: collapse; margin: 6pt 0; page-break-inside: avoid; }
 th, td { border: 1px solid #c8cfd9; padding: 3pt 8pt; text-align: left; vertical-align: top; }

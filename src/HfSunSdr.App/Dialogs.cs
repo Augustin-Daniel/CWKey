@@ -428,7 +428,10 @@ namespace HfSunSdr.App
         private static readonly (string name, uint argb)[] BackPalette =
         {
             (Lang.T("Nero", "Black"), 0xFF000000), (Lang.T("Grigio antracite", "Charcoal"), 0xFF0A0E14), (Lang.T("Grigio scuro", "Dark grey"), 0xFF1E2126),
-            (Lang.T("Blu notte", "Midnight blue"), 0xFF0A1428), (Lang.T("Verde scuro", "Dark green"), 0xFF0A1E14), (Lang.T("Bordeaux scuro", "Dark burgundy"), 0xFF22090E),
+            (Lang.T("Grigio ardesia", "Slate grey"), 0xFF2B3138), (Lang.T("Grigio medio", "Medium grey"), 0xFF3A3F46),
+            (Lang.T("Blu notte", "Midnight blue"), 0xFF0A1428), (Lang.T("Blu scuro", "Dark blue"), 0xFF0E2244), (Lang.T("Blu marino", "Navy blue"), 0xFF14305A),
+            (Lang.T("Petrolio", "Teal"), 0xFF0A2A30), (Lang.T("Verde scuro", "Dark green"), 0xFF0A1E14), (Lang.T("Verde bosco", "Forest green"), 0xFF143820),
+            (Lang.T("Viola scuro", "Dark purple"), 0xFF1E1030), (Lang.T("Bordeaux scuro", "Dark burgundy"), 0xFF22090E), (Lang.T("Marrone scuro", "Dark brown"), 0xFF2A1A0E),
         };
         private static readonly (string name, uint argb)[] Palette =
         {

@@ -177,9 +177,10 @@ public static class Manual
     }
 
     /// <summary>Anteprima delle novità 0.6.6: colori dei lavorati, CQ e paese nello skimmer, schema dei 599, contest, testo grande, prima apertura.</summary>
-    public static void Preview(string dir)
+    public static void Preview(string dir, string lang = "it")
     {
         Directory.CreateDirectory(dir);
+        Lang.English = lang == "en";
         int port = 40779;
         using var sim = new TciSimulator(port) { Text = "CQ TEST DE OH2BH OH2BH", Wpm = 26, PitchHz = 640, SnrDb = 16 };
         // un DX che lavora in split: dice UP e fa QSO brevi (lo skimmer accende da solo Pile Up)
@@ -212,6 +213,23 @@ public static class Manual
             Save(w, dir, "anteprima-xit-acceso");
             onClick.Invoke(xit, null); Run(1.5);
             Save(w, dir, "anteprima-xit-spento2");
+        }
+        // decodifica senza contest (macro normali)
+        {
+            var sset = F<AppSettings>(w, "_s");
+            sset.ContestMode = false;
+            F<Avalonia.Controls.Primitives.ToggleButton>(w, "_contest").IsChecked = false;
+            typeof(MainWindow).GetMethod("UpdateContestLook", Bf)!.Invoke(w, null);
+            typeof(MainWindow).GetMethod("RefreshMacros", Bf)!.Invoke(w, null);
+            F<TextBox>(w, "_call").Text = "OH2BH";
+            Run(1);
+            Save(w, dir, "anteprima-decode-normale");
+            sset.ContestMode = true;
+            F<Avalonia.Controls.Primitives.ToggleButton>(w, "_contest").IsChecked = true;
+            typeof(MainWindow).GetMethod("UpdateContestLook", Bf)!.Invoke(w, null);
+            typeof(MainWindow).GetMethod("RefreshMacros", Bf)!.Invoke(w, null);
+            F<TextBox>(w, "_call").Text = "CT9/DK6SP";
+            Run(0.5);
         }
         // skimmer con i colori, il paese e i CQ; poi una serie di 599 che sale di circa 1,1 kHz
         typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
@@ -269,10 +287,14 @@ public static class Manual
         typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 2 });
         Run(0.5);
         Save(w, dir, "anteprima-macro");
+        typeof(MainWindow).GetMethod("SetShiftBank", Bf)!.Invoke(w, new object[] { true });
+        Save(w, dir, "anteprima-macro-shift");
+        typeof(MainWindow).GetMethod("SetShiftBank", Bf)!.Invoke(w, new object[] { false });
         // impostazioni a schede
         var set = new SettingsWindow(s);
         set.Show();
         Run(0.5);
+        set.Height = 760; Run(0.3);   // senza schermo vero la finestra non si misura da sola
         var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
         string[] names = { "stazione", "connessione", "visualizzazione", "decodifica", "skimmer", "contest", "log" };
         for (int i = 0; i < names.Length; i++) { tc.SelectedIndex = i; Run(0.4); Save(set, dir, "anteprima-impostazioni-" + names[i]); }
@@ -281,6 +303,8 @@ public static class Manual
         var radioBox = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
         radioBox.SelectedIndex = 1; Run(0.4);
         Save(set, dir, "anteprima-impostazioni-mb1");
+        radioBox.SelectedIndex = 2; Run(0.4);
+        Save(set, dir, "anteprima-impostazioni-flex");
         set.Close();
         var sup = new SupportWindow();
         sup.Show();

@@ -1,4 +1,24 @@
-**CWKey** (prima si chiamava SunKey) è un decodificatore, skimmer e keyer CW leggero per **SunSDR2 DX** e le altre radio con **ExpertSDR3** (collegamento **TCI**) e, da questa versione, anche per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4. Niente cavi audio e niente schede virtuali.
+**CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.7 è **un solo programma per tre radio**: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore, prima era il programma separato SunKeyMB1) e **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR. Niente cavi audio e niente schede virtuali.
+
+Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in italiano (**CWKey-Manuale.pdf**) e in inglese (**CWKey-Manual.pdf**).
+
+### Novità della 0.7
+- **Una sola versione per SunSDR, MB1 e Flex**: la radio si sceglie nella finestra di benvenuto o in ⚙ › Collegamento. Chi usava SunKeyMB1 ritrova le sue impostazioni.
+- **Finestra di benvenuto** al primo avvio: tipo di radio, nominativo (zone CQ e ITU automatiche), lingua.
+- **Lingua** automatica, italiano o inglese in ⚙ › Stazione.
+- Nuovi tasti **DX Alert**, **Pile Up** e **Contest** nella riga sotto il panorama (decodifica e skimmer).
+- **Pile Up** automatico o manuale, con una riga che indica dove trasmettere (su +1,10 kHz, penultimo e ultimo 599, prossimo previsto).
+- **Contest**: numero progressivo 001, numeri tagliati, flusso con Invio come N1MM, macro dedicate e doppi segnalati.
+- Nominativi **lavorati e doppi colorati** (verde, giallo, grigio).
+- **DX Alert**: avviso quando il DX scelto compare in decodifica o nello skimmer.
+- Filtri dello skimmer per **paese** e **solo CQ / solo nuovi**; tasti larghezza banda **48 / 96 / 192 kHz**.
+- **Freccette e rotella del mouse** su XIT e WPM; il riquadro XIT non si sposta più quando compare SPLIT.
+- **Colore dello sfondo** a scelta (14 colori) con la trasparenza applicata sopra; i colori scelti in ⚙ si vedono subito, Annulla torna indietro.
+- Impostazioni divise in schede con **Salva** e **Annulla**.
+- Filtro del **rumore e dei beacon automatici**: le righe ripetute senza nominativo non compaiono più.
+- Panorama e waterfall più puliti, senza consumare più CPU.
+- Casella del nominativo più compatta e centrata.
+- Manuale nuovo, molto più dettagliato, diviso per modalità operative, in italiano e in inglese.
 
 ### Novità della 0.6.5
 - **Aspetto del testo** in ⚙: carattere, dimensione del testo decodificato, dell'elenco dello skimmer e dei tasti macro, colore del testo.
