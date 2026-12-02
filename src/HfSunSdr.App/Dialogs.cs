@@ -146,6 +146,17 @@ namespace HfSunSdr.App
                 catch (Exception ex) { result.Text = Lang.T("GitHub non risponde: ", "GitHub is not answering: ") + ex.Message; }
                 check.IsEnabled = true;
             };
+            var pay = new Button
+            {
+                Content = Lang.T("Contributo con PayPal (a piacere)", "Contribute with PayPal (as you wish)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(10, 6), FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)), Margin = new Thickness(0, 8, 0, 0),
+            };
+            pay.Click += (_, _) => Open(this, SupportWindow.PayPal);
+            var payText = T(Lang.T($"Se {HfSunSdr.Brand.Name} ti piace e lo usi regolarmente, considera di mandare un piccolo contributo a chi lo ha sviluppato.", $"If you like {HfSunSdr.Brand.Name} and use it regularly, please consider sending a small contribution to its developer."));
+            payText.Margin = new Thickness(0, 8, 0, 0);
+            p.Children.Add(payText);
+            pay.Margin = new Thickness(0, 2, 0, 0);
+            p.Children.Add(pay);
             var ok = new Button { Content = Lang.T("Chiudi", "Close"), IsDefault = true, IsCancel = true };
             ok.Click += (_, _) => Close();
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
@@ -234,8 +245,8 @@ namespace HfSunSdr.App
         public FirstRunWindow(AppSettings s)
         {
             Title = Lang.T($"Benvenuto in {HfSunSdr.Brand.Name}", $"Welcome to {HfSunSdr.Brand.Name}");
-            Width = 420; SizeToContent = SizeToContent.Height;
-            FontSize = 13;
+            Width = 500; SizeToContent = SizeToContent.Height;
+            FontSize = 15;
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
@@ -243,7 +254,7 @@ namespace HfSunSdr.App
             p.Children.Add(new TextBlock { Text = Lang.T("1. Il tuo nominativo (va nelle macro e nel log)", "1. Your callsign (used in the macros and the log)") });
             var call = new TextBox { Text = s.MyCall, Watermark = Lang.T("per esempio IK0ABC", "for example IK0ABC"), FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Width = 160, HorizontalAlignment = HorizontalAlignment.Left };
             p.Children.Add(call);
-            var zones = new TextBlock { Foreground = Brushes.Gray, FontSize = 12 };
+            var zones = new TextBlock { Foreground = Brushes.Gray, FontSize = 14 };
             void ShowZones()
             {
                 var z = Zones(call.Text ?? "");
@@ -255,7 +266,7 @@ namespace HfSunSdr.App
             p.Children.Add(new TextBlock { Text = Lang.T("2. La tua radio", "2. Your radio") });
             var radio = new ComboBox { ItemsSource = AppSettings.RadioNames, SelectedIndex = s.RadioIndex, MinWidth = 300 };
             p.Children.Add(radio);
-            var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 12 };
+            var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 14 };
             p.Children.Add(help);
             var portRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             portRow.Children.Add(new TextBlock { Text = Lang.T("Porta TCI", "TCI port"), VerticalAlignment = VerticalAlignment.Center });
@@ -290,7 +301,7 @@ namespace HfSunSdr.App
                 Close(true);
             };
             p.Children.Add(ok);
-            p.Children.Add(new TextBlock { Text = Lang.T("Tutto si può cambiare dopo con il tasto ⚙.", "You can change everything later with the ⚙ button."), Foreground = Brushes.Gray, FontSize = 11 });
+            p.Children.Add(new TextBlock { Text = Lang.T("Tutto si può cambiare dopo con il tasto ⚙.", "You can change everything later with the ⚙ button."), Foreground = Brushes.Gray, FontSize = 13 });
             Content = p;
             Opened += (_, _) => call.Focus();
         }
@@ -304,7 +315,7 @@ namespace HfSunSdr.App
     {
         /// <summary>Spuntato «Non mostrare più».</summary>
         public bool DontShowAgain { get; private set; }
-        private const string PayPal = "https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=" + HfSunSdr.Brand.Name;
+        internal const string PayPal = "https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=" + HfSunSdr.Brand.Name;
 
         public SupportWindow()
         {
@@ -364,8 +375,8 @@ namespace HfSunSdr.App
         public SettingsWindow(AppSettings s)
         {
             Title = Lang.T("Impostazioni", "Settings");
-            Width = 660; Height = 620;
-            FontSize = 12;
+            Width = 780; Height = 620;
+            FontSize = 14;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             // schede: ogni gruppo di impostazioni ha la sua (Stazione, Connessione, Visualizzazione, Decodifica, Skimmer e spot, Log e aggiornamenti)
             var tabs = new TabControl { Margin = new Thickness(6, 4, 6, 0) };
@@ -376,9 +387,9 @@ namespace HfSunSdr.App
                 ("decode", Lang.T("Decodifica", "Decoding")), ("skim", Lang.T("Skimmer e spot", "Skimmer & spots")), ("log", Lang.T("Log e aggiornamenti", "Log & updates")),
             })
             {
-                var gr = new Grid { ColumnDefinitions = new ColumnDefinitions("180,*"), Margin = new Thickness(8, 8, 12, 8) };
+                var gr = new Grid { ColumnDefinitions = new ColumnDefinitions("220,*"), Margin = new Thickness(8, 8, 12, 8) };
                 grids[key] = (gr, 0);
-                tabs.Items.Add(new TabItem { Header = new TextBlock { Text = title, FontSize = 12 }, Content = new ScrollViewer { Content = gr, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } });
+                tabs.Items.Add(new TabItem { Header = new TextBlock { Text = title, FontSize = 14 }, Content = new ScrollViewer { Content = gr, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } });
             }
             var g = grids["station"].grid;
             int row = 0;
@@ -725,6 +736,27 @@ namespace HfSunSdr.App
             root.Children.Add(buttons);
             root.Children.Add(tabs);
             Content = root;
+            // altezza fissa, presa dalla scheda più lunga (Connessione con le righe dell'MB1): nessuna scheda scorre
+            Opened += (_, _) =>
+            {
+                int selTab = tabs.SelectedIndex, selRadio = radio.SelectedIndex;
+                bool catWas = catOn.IsChecked == true;
+                radio.SelectedIndex = 1;
+                double need = 0;
+                for (int i = 0; i < tabs.ItemCount; i++)
+                {
+                    tabs.SelectedIndex = i;
+                    tabs.UpdateLayout();
+                    if (tabs.Items[i] is TabItem { Content: ScrollViewer sv }) need = Math.Max(need, sv.Extent.Height - sv.Viewport.Height);
+                }
+                radio.SelectedIndex = selRadio; catOn.IsChecked = catWas;
+                tabs.SelectedIndex = selTab;
+                if (need > 0)
+                {
+                    double max = (Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } sc ? sc.WorkingArea.Height / sc.Scaling - 40 : 1000;
+                    Height = Math.Min(max, Height + need + 8);
+                }
+            };
         }
     }
 }

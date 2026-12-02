@@ -1504,9 +1504,8 @@ namespace HfSunSdr.App
             bool on = _s.ContestMode;
             _contest.IsChecked = on;
             _contest.Foreground = on ? Brushes.Gold : Brushes.LightGray;
-            // con il contest acceso il tasto mostra il progressivo che partirà con {NR}
-            _contest.Content = on ? $"Contest {_s.SerialText()}" : "Contest";
-            _call.Watermark = on ? $"Nr {_s.SerialText()}" : Lang.T("Nominativo", "Callsign");
+            _contest.Content = "Contest";
+            _call.Watermark = Lang.T("Nominativo", "Callsign");
             UpdateCallHint();
         }
 
