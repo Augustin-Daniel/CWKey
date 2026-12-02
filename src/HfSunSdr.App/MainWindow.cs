@@ -101,6 +101,7 @@ namespace HfSunSdr.App
         private bool PileAuto => _pileInfo != null && DateTime.UtcNow - _pileSeen < TimeSpan.FromSeconds(60);
         private bool PileActive => _pileManual ?? PileAuto;
         private bool _blinkOn;
+        private List<(ToggleButton b, int rate)> _bwButtons = new();
         private static readonly IBrush PileRed = new SolidColorBrush(Color.FromRgb(220, 40, 40));
         private static readonly IBrush PileRedDim = new SolidColorBrush(Color.FromRgb(90, 20, 20));
         private readonly TextBlock _callHint = new() { FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0) };
@@ -198,6 +199,7 @@ namespace HfSunSdr.App
                     if (oldScp != _s.ScpPath) _engine.LoadCalls();
                     if (oldLog != LogFilePath()) ReloadWorked();
                     UpdateContestLook(); UpdateLabels(); UpdateSkimmer();
+                    foreach (var (bb, rr) in _bwButtons) bb.IsChecked = rr == _s.IqRate;
                     if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language"), 8);
                     _s.Save();
                 }
@@ -387,6 +389,24 @@ namespace HfSunSdr.App
             DockPanel.SetDock(_onlyCq, Dock.Right);
             skBar.Children.Add(_onlyNew);
             skBar.Children.Add(_onlyCq);
+            // larghezza di banda dello skimmer: un clic e riparte con la nuova larghezza
+            var bwButtons = new List<(ToggleButton b, int rate)>();
+            foreach (int rate in new[] { 192000, 96000, 48000 })
+            {
+                var b = new ToggleButton { Content = $"{rate / 1000} kHz", IsChecked = _s.IqRate == rate, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
+                ToolTip.SetTip(b, Lang.T("Larghezza di banda dello skimmer", "Skimmer bandwidth"));
+                int r = rate;
+                b.Click += (_, _) =>
+                {
+                    _s.IqRate = r; _dirty = true;
+                    foreach (var (bb, rr) in bwButtons) bb.IsChecked = rr == r;
+                    if (_engine.SkimmerOn) _engine.SetSkimmer(true);
+                };
+                bwButtons.Add((b, rate));
+                DockPanel.SetDock(b, Dock.Right);
+                skBar.Children.Add(b);
+            }
+            _bwButtons = bwButtons;
             skBar.Children.Add(skimInfo);
             var sp = new DockPanel { IsVisible = false };
             DockPanel.SetDock(skBar, Dock.Top);

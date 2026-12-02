@@ -244,10 +244,10 @@ public static class Manual
         set.Show();
         Run(0.5);
         var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
-        string[] names = { "stazione", "contest", "connessione", "visualizzazione", "decodifica", "skimmer", "log" };
+        string[] names = { "stazione", "connessione", "visualizzazione", "decodifica", "skimmer", "contest", "log" };
         for (int i = 0; i < names.Length; i++) { tc.SelectedIndex = i; Run(0.4); Save(set, dir, "anteprima-impostazioni-" + names[i]); }
         // connessione con la radio MB1 scelta
-        tc.SelectedIndex = 2; Run(0.2);
+        tc.SelectedIndex = 1; Run(0.2);
         var radioBox = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
         radioBox.SelectedIndex = 1; Run(0.4);
         Save(set, dir, "anteprima-impostazioni-mb1");

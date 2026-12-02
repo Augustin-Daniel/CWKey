@@ -421,8 +421,8 @@ namespace HfSunSdr.App
             var grids = new Dictionary<string, (Grid grid, int row)>();
             foreach (var (key, title) in new[]
             {
-                ("station", Lang.T("Stazione", "Station")), ("contest", "Contest"), ("radio", Lang.T("Connessione", "Connection")), ("look", Lang.T("Visualizzazione", "Display")),
-                ("decode", Lang.T("Decodifica", "Decoding")), ("skim", Lang.T("Skimmer e spot", "Skimmer & spots")), ("log", Lang.T("Log e aggiornamenti", "Log & updates")),
+                ("station", Lang.T("Stazione", "Station")), ("radio", Lang.T("Connessione", "Connection")), ("look", Lang.T("Visualizzazione", "Display")),
+                ("decode", Lang.T("Decodifica", "Decoding")), ("skim", Lang.T("Skimmer e spot", "Skimmer & spots")), ("contest", "Contest"), ("log", Lang.T("Log e aggiornamenti", "Log & updates")),
             })
             {
                 var gr = new Grid { ColumnDefinitions = new ColumnDefinitions("220,*"), Margin = new Thickness(8, 8, 12, 8) };
