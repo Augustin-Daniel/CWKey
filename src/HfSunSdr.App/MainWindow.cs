@@ -481,8 +481,13 @@ namespace HfSunSdr.App
             // prima apertura: nominativo e radio, così nessuno trasmette col nominativo di un altro
             Opened += async (_, _) =>
             {
+#if PROVA
+                await ShowFirstRunAsync();
+                await ShowSupportAsync();
+#else
                 if (_s.FirstRunDone && _s.MyCall.Length > 0) return;
                 await ShowFirstRunAsync();
+#endif
             };
 
             _opacityValue = s.BackgroundOpacity;
@@ -1340,7 +1345,11 @@ namespace HfSunSdr.App
                 string? call0 = Callsign.Find(text0.Trim(), _engine.Calls);
                 if (call0 != null) stationCalls[c.Id] = call0;
                 // righe di solo rumore («I EI EEE EE IE»): non si mostrano
-                if (call0 == null && HfSunSdr.Morse.NoiseText.IsNoise(text0.Length > 60 ? text0[^60..] : text0)) continue;
+                {
+                    string tail = (text0.Length > 60 ? text0[^60..] : text0);
+                    if (call0 != null) tail = tail.Replace(call0, " ");
+                    if (HfSunSdr.Morse.NoiseText.IsNoise(tail, call0 != null)) { stationCalls.Remove(c.Id); continue; }
+                }
                 bool isCq = IsCq(text0);
                 // filtri «solo CQ» e «solo nuovi» (i doppi su questa banda spariscono)
                 if (_s.SkimOnlyCq && !isCq) continue;
@@ -1520,7 +1529,7 @@ namespace HfSunSdr.App
         {
             // l'analisi dei 599 si vede con il tasto Pile Up acceso (da solo o a mano)
             var pi = PileAuto ? _pileInfo : null;
-            bool show = PileActive && AppSettings.InSunKey(_s.Where599) && (_reports.Count > 0 || pi != null);
+            bool show = PileActive && AppSettings.InSunKey(_s.Where599);
             _info599.IsVisible = show;
             _strip.NextHz = 0;
             if (!show) return;
@@ -1535,6 +1544,9 @@ namespace HfSunSdr.App
                 Add(pi.Up ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN"), Brushes.LightGreen, true);
                 if (_reports.Count > 0) Add("   ·   ", Brushes.Gray);
             }
+            else Add("PILE UP  ", Brushes.Orange, true);
+            if (_reports.Count == 0)
+                Add(Lang.T("in ascolto: ancora nessun 599 decodificato", "listening: no 599 decoded yet"), Brushes.LightGray);
             if (_reports.Count > 0)
             {
                 if (_reports.Count > 1)

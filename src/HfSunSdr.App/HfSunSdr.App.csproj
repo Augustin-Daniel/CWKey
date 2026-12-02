@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- versione di prova (dotnet publish -p:Prova=1): configurazione iniziale e contributo a ogni avvio -->
+  <PropertyGroup Condition="'$(Prova)' == '1'">
+    <DefineConstants>$(DefineConstants);PROVA</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName Condition="'$(Edition)' == 'MB1'">CWKeyMB1</AssemblyName>

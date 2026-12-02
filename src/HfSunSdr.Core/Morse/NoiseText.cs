@@ -3,32 +3,49 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 
 namespace HfSunSdr.Morse
 {
     /// <summary>
     /// Riconosce il «testo» che il decodificatore tira fuori dal rumore o dai disturbi: righe fatte quasi solo di segni
-    /// brevissimi (E I T S A N M), tipo «I EI EEE EE IE EE». Queste righe non si mostrano nello skimmer.
+    /// brevissimi (E I T S A N M), di lettere sparse una alla volta, o di uno stesso pezzetto ripetuto all'infinito
+    /// (le portanti: «ESIESIESIE», «NSNSNSNS»). Queste righe non si mostrano nello skimmer.
     /// </summary>
     public static class NoiseText
     {
-        private const string Short = "EITSANM";
+        private const string Short = "EITSANM*";
 
-        public static bool IsNoise(string? text)
+        /// <param name="hasCall">nella riga c'è un nominativo: allora bastano meno parole per tenerla</param>
+        public static bool IsNoise(string? text, bool hasCall = false)
         {
             if (string.IsNullOrWhiteSpace(text)) return true;
-            int chars = 0, shortChars = 0, words = 0;
-            bool inWord = false;
-            foreach (char ch in text)
+            var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            int chars = 0, shortChars = 0, single = 0;
+            foreach (var w in words)
             {
-                if (char.IsWhiteSpace(ch)) { inWord = false; continue; }
-                if (!inWord) { words++; inWord = true; }
-                chars++;
-                if (Short.IndexOf(char.ToUpperInvariant(ch)) >= 0) shortChars++;
+                chars += w.Length;
+                if (w.Length == 1) single++;
+                foreach (char ch in w) if (Short.IndexOf(char.ToUpperInvariant(ch)) >= 0) shortChars++;
             }
+            if (!hasCall && chars < 5) return true;
             if (chars < 3) return true;
-            double avgWord = (double)chars / Math.Max(1, words);
-            return shortChars >= chars * 0.75 && avgWord <= 2.6;
+            double avgWord = (double)chars / words.Length;
+            // quasi solo segni brevi, in parole corte
+            if (shortChars >= chars * 0.75 && avgWord <= 2.6) return true;
+            // lettere sparse: più di metà delle parole è una lettera sola
+            if (words.Length >= 3 && single * 2 > words.Length) return true;
+            // portante: lo stesso pezzetto ripetuto (poche sequenze di tre lettere diverse)
+            if (Repetitive(string.Concat(words))) return true;
+            return false;
+        }
+
+        private static bool Repetitive(string s)
+        {
+            if (s.Length < 14) return false;
+            var tri = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i + 3 <= s.Length; i++) tri.Add(s.Substring(i, 3));
+            return tri.Count < (s.Length - 2) * 0.3;
         }
     }
 }

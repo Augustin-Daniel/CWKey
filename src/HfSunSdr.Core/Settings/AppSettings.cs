@@ -99,7 +99,7 @@ namespace HfSunSdr.Settings
         public bool SpotServerOn { get; set; } = true;
         public int SpotServerPort { get; set; } = 7300;
         /// <summary>Opacità dello sfondo della finestra (0,15–1): il testo resta pieno, sotto si vede ExpertSDR3.</summary>
-        public double BackgroundOpacity { get; set; } = 0.85;
+        public double BackgroundOpacity { get; set; } = 1.0;
         public bool Topmost { get; set; } = true;
         public double WinX { get; set; } = double.NaN;
         public double WinY { get; set; } = double.NaN;

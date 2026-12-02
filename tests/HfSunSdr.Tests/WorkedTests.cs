@@ -126,6 +126,10 @@ namespace HfSunSdr.Tests
         [Xunit.InlineData("ES E E EEI EE EI I E EE E E E EE EEI E EEE I E I IE IE IE IE")]
         [Xunit.InlineData("N A T TIE")]
         [Xunit.InlineData("T T M T")]
+        [Xunit.InlineData("ESIESIESIESIEDIESIESIESIESIEDIESIESIESIESIEDIESI E I E E SIE")]
+        [Xunit.InlineData("ISNEINUNSNSNSNUNSNSNSNSNSNSNSNSNSNSNUNSNSNSNSNSNSNSNSNI E ET")]
+        [Xunit.InlineData("T D A *E T")]
+        [Xunit.InlineData("UN M")]
         [Xunit.InlineData("I I I I E EE EI UE E E IE EE E EE E EE ES I E I E EEE EI E E")]
         public void Noise_IsHidden(string t) => Xunit.Assert.True(HfSunSdr.Morse.NoiseText.IsNoise(t));
 
@@ -136,6 +140,15 @@ namespace HfSunSdr.Tests
         [Xunit.InlineData("TKT DF3T DUE3KT J RRROK5NNNE")]
         [Xunit.InlineData("SM5ANA TEST")]
         [Xunit.InlineData("TNX ES 73")]
+        [Xunit.InlineData("M0 TKS TSSO BT 73")]
+        [Xunit.InlineData("K R7OIT R7OITDEF8GGVGETSUR55TE 55N 55N OP MISHO MISHO HW?BK")]
+        [Xunit.InlineData("RQ CQ CQ CQ CQ CQ DE G0 GSY G0 G0GSY G0 GSY PSE K ME")]
         public void RealText_IsKept(string t) => Xunit.Assert.False(HfSunSdr.Morse.NoiseText.IsNoise(t));
+
+        [Xunit.Fact]
+        public void ShortWithCall_IsKept() => Xunit.Assert.False(HfSunSdr.Morse.NoiseText.IsNoise("R TU", hasCall: true));
+
+        [Xunit.Fact]
+        public void BogusCallInNoise_IsHidden() => Xunit.Assert.True(HfSunSdr.Morse.NoiseText.IsNoise("* T *S S EE E E  T G E EAE ET E E EEN N A T T M", hasCall: true));
     }
 }
