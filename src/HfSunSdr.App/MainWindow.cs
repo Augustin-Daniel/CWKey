@@ -821,7 +821,7 @@ namespace HfSunSdr.App
             catch (Exception ex) { Log("File ADIF: " + ex.Message); }
             // subito nei colori dei nominativi (anche se il file non si è potuto scrivere)
             _worked.Add(q.Call, HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz));
-            if (_s.ContestMode) { _s.Nr++; _dirty = true; }
+            if (_s.ContestMode) { _s.Nr++; _dirty = true; UpdateContestLook(); }
             _contestStep = 0;
             if (_s.LogUdpOn)
             {
@@ -1464,6 +1464,8 @@ namespace HfSunSdr.App
             bool on = _s.ContestMode;
             _contest.IsChecked = on;
             _contest.Foreground = on ? Brushes.Gold : Brushes.LightGray;
+            // con il contest acceso il tasto mostra il progressivo che partirà con {NR}
+            _contest.Content = on ? $"Contest {_s.SerialText()}" : "Contest";
             _call.Watermark = on ? $"Nr {_s.SerialText()}" : Lang.T("Nominativo", "Callsign");
             UpdateCallHint();
         }
