@@ -221,7 +221,12 @@ namespace HfSunSdr.App
             {
                 _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook();
                 // a ogni accensione: CWKey è gratuito, chi vuole può sostenerlo (non blocca il contest)
-                if (_s.ContestMode) await new SupportWindow().ShowDialog(this);
+                // solo dopo 5 usi del contest o dopo un mese di utilizzo
+                if (_s.ContestMode)
+                {
+                    _s.ContestUses++;
+                    if (_s.SupportDue(DateTime.UtcNow)) await new SupportWindow().ShowDialog(this);
+                }
             };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
