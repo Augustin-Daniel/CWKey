@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -200,6 +202,18 @@ namespace HfSunSdr.App
     /// <summary>Impostazioni: collegamento TCI, decodificatore, skimmer, dati dell'operatore.</summary>
     public sealed class SettingsWindow : Window
     {
+        /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
+        private static readonly (string name, uint argb)[] Palette =
+        {
+            (Lang.T("Bianco", "White"), 0xFFFFFFFF), (Lang.T("Grigio chiaro", "Light grey"), 0xFFC8C8C8),
+            (Lang.T("Verde", "Green"), 0xFF22A447), (Lang.T("Verde chiaro", "Light green"), 0xFF7CFC00),
+            (Lang.T("Giallo", "Yellow"), 0xFFFFE135), (Lang.T("Oro", "Gold"), 0xFFFFD700),
+            (Lang.T("Arancione", "Orange"), 0xFFFFAA28), (Lang.T("Rosso", "Red"), 0xFFFF4040),
+            (Lang.T("Rosa", "Pink"), 0xFFFF77C8), (Lang.T("Viola", "Purple"), 0xFFB070FF),
+            (Lang.T("Blu", "Blue"), 0xFF3C8CFF), (Lang.T("Azzurro", "Light blue"), 0xFF87CEFA),
+            (Lang.T("Ciano", "Cyan"), 0xFF00E5FF), (Lang.T("Ambra", "Amber"), 0xFFFFBF00),
+        };
+
         public SettingsWindow(AppSettings s)
         {
             Title = Lang.T("Impostazioni", "Settings");
@@ -326,6 +340,38 @@ namespace HfSunSdr.App
             var zoom = Add(Lang.T("Zoom interfaccia", "Interface zoom"), new ComboBox { ItemsSource = new[] { Lang.T("Automatico", "Automatic"), "100 %", "125 %", "150 %", "175 %", "200 %", "250 %" }, SelectedIndex = s.UiScale switch { <= 0 => 0, < 1.13 => 1, < 1.38 => 2, < 1.63 => 3, < 1.88 => 4, < 2.25 => 5, _ => 6 } });
             ToolTip.SetTip(zoom, Lang.T("Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0", "For large high-resolution screens; also with Ctrl + \"+\", Ctrl + \"−\" and Ctrl + 0"));
 
+            // colori a scelta: un quadratino del colore e il nome; un colore fuori elenco resta come «attuale»
+            ComboBox ColorBox(uint current)
+            {
+                var list = new List<(string name, uint argb)>(Palette);
+                int idx = list.FindIndex(x => (x.argb | 0xFF000000u) == (current | 0xFF000000u));
+                if (idx < 0) { list.Add((Lang.T("attuale", "current"), current)); idx = list.Count - 1; }
+                var items = new List<Control>();
+                foreach (var (name, argb) in list)
+                {
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Tag = argb };
+                    row.Children.Add(new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(2), Background = new SolidColorBrush(Color.FromUInt32(argb | 0xFF000000u)), BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) });
+                    row.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
+                    items.Add(row);
+                }
+                return new ComboBox { ItemsSource = items, SelectedIndex = idx, MinWidth = 170 };
+            }
+            static uint ColorOf(ComboBox c, uint fallback) => c.SelectedItem is Control { Tag: uint v } ? v : fallback;
+
+            Head(Lang.T("Aspetto del testo", "Text appearance"));
+            var fonts = new List<string> { Lang.T("Predefinito (monospazio)", "Default (monospace)") };
+            try { foreach (var ff in Avalonia.Media.FontManager.Current.SystemFonts) fonts.Add(ff.Name); } catch { }
+            fonts = fonts.Take(1).Concat(fonts.Skip(1).Distinct().OrderBy(x => x, StringComparer.OrdinalIgnoreCase)).ToList();
+            int fi = string.IsNullOrWhiteSpace(s.TextFont) ? 0 : fonts.FindIndex(x => string.Equals(x, s.TextFont, StringComparison.OrdinalIgnoreCase));
+            if (fi < 0) { fonts.Add(s.TextFont); fi = fonts.Count - 1; }
+            var font = Add(Lang.T("Carattere", "Font"), new ComboBox { ItemsSource = fonts, SelectedIndex = fi, MaxDropDownHeight = 400 });
+            ToolTip.SetTip(font, Lang.T("Per il testo decodificato, l'elenco dello skimmer, i tasti delle macro e la casella di trasmissione. Un carattere monospazio tiene allineate le colonne", "For the decoded text, the skimmer list, the macro buttons and the transmit box. A monospaced font keeps the columns aligned"));
+            var decSize = Add(Lang.T("Dimensione decodifica", "Decode size"), Num(s.DecodeFontSize, 8, 48, 1));
+            var skimSize = Add(Lang.T("Dimensione skimmer", "Skimmer size"), Num(s.SkimFontSize, 8, 36, 1));
+            var macroSize = Add(Lang.T("Dimensione tasti macro", "Macro button size"), Num(s.MacroFontSize, 8, 28, 1));
+            var textColor = Add(Lang.T("Colore del testo", "Text colour"), ColorBox(s.TextColor));
+            ToolTip.SetTip(textColor, Lang.T("Testo decodificato e testo dell'elenco dello skimmer", "Decoded text and the text in the skimmer list"));
+
             Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)"));
             var iq = Add(Lang.T("Larghezza di banda", "Bandwidth"), new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
             var det = Add(Lang.T("Soglia di rilevamento (dB)", "Detection threshold (dB)"), Num(s.SkimmerDetectDb, 4, 20, 1));
@@ -337,6 +383,10 @@ namespace HfSunSdr.App
             ToolTip.SetTip(spotsWhere, Lang.T($"{HfSunSdr.Brand.Name}: in verde sulla cascata. {HfSunSdr.Brand.RadioApp}: spot verdi sul panorama della radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: in green on the waterfall. {HfSunSdr.Brand.RadioApp}: green spots on the radio panorama (via {HfSunSdr.Brand.Link})"));
             var where599 = Add(Lang.T("Ultimo e penultimo 599", "Last and previous 599"), new ComboBox { ItemsSource = where, SelectedIndex = s.Where599 });
             ToolTip.SetTip(where599, Lang.T($"{HfSunSdr.Brand.Name}: frecce rossa e arancione nello skimmer. {HfSunSdr.Brand.RadioApp}: spot «599-NOMINATIVO» rosso e arancione sul panorama", $"{HfSunSdr.Brand.Name}: red and orange arrows in the skimmer. {HfSunSdr.Brand.RadioApp}: red and orange \"599-CALL\" spots on the panorama"));
+            var spotColor = Add(Lang.T($"Colore spot su {HfSunSdr.Brand.RadioApp}", $"Spot colour on {HfSunSdr.Brand.RadioApp}"), ColorBox(s.SpotColor));
+            ToolTip.SetTip(spotColor, Lang.T($"Colore dei nominativi decodificati sul panorama di {HfSunSdr.Brand.RadioApp}. Carattere e dimensione li decide {HfSunSdr.Brand.RadioApp}", $"Colour of the decoded callsigns on the {HfSunSdr.Brand.RadioApp} panorama. Font and size are set by {HfSunSdr.Brand.RadioApp}"));
+            var last599Color = Add(Lang.T("Colore ultimo 599", "Last 599 colour"), ColorBox(s.Spot599LastColor));
+            var prev599Color = Add(Lang.T("Colore penultimo 599", "Previous 599 colour"), ColorBox(s.Spot599PrevColor));
             var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost") });
             var spotPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.SpotServerPort, 1, 65535, 1));
             Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)"));
@@ -347,6 +397,18 @@ namespace HfSunSdr.App
             var qsyClear = Add(Lang.T("Cambio di frequenza", "Frequency change"), new CheckBox { IsChecked = s.ClearOnQsy, Content = Lang.T("pulisci lo schermo di decodifica", "clear the decode screen") });
             ToolTip.SetTip(qsyClear, Lang.T("Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer", "When you turn the knob or change band (moves of 300 Hz or more, once the knob stops) the decoded text is cleared. Clicks on the waterfall and skimmer double-clicks do not count"));
             var upd = Add(Lang.T("Aggiornamenti", "Updates"), new CheckBox { IsChecked = s.CheckUpdates, Content = Lang.T("controlla su GitHub all'avvio e ogni 2 ore", "check GitHub at startup and every 2 hours") });
+            var logBtn = new Button { Content = Lang.T("Apri la cartella del registro", "Open the log folder"), Padding = new Thickness(8, 2) };
+            ToolTip.SetTip(logBtn, Lang.T($"Se qualcosa non va, manda allo sviluppatore il file {System.IO.Path.GetFileName(Engine.LogPath)} che trovi in questa cartella ({Engine.LogFolder})", $"If something goes wrong, send the developer the file {System.IO.Path.GetFileName(Engine.LogPath)} found in this folder ({Engine.LogFolder})"));
+            logBtn.Click += (_, _) =>
+            {
+                try
+                {
+                    System.IO.Directory.CreateDirectory(Engine.LogFolder);
+                    _ = Avalonia.Platform.Storage.LauncherExtensions.LaunchDirectoryInfoAsync(Launcher, new System.IO.DirectoryInfo(Engine.LogFolder));
+                }
+                catch { }
+            };
+            Add(Lang.T("Registro per lo sviluppatore", "Log for the developer"), logBtn);
             var scp = Add(Lang.T("Database nominativi", "Callsign database"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)") });
             ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones"));
 
@@ -404,6 +466,14 @@ namespace HfSunSdr.App
                 s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", _ => "" };
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);
+                s.TextFont = font.SelectedIndex <= 0 ? "" : font.SelectedItem as string ?? "";
+                s.DecodeFontSize = (double)(decSize.Value ?? 15);
+                s.SkimFontSize = (double)(skimSize.Value ?? 12);
+                s.MacroFontSize = (double)(macroSize.Value ?? 11);
+                s.TextColor = ColorOf(textColor, s.TextColor);
+                s.SpotColor = ColorOf(spotColor, s.SpotColor);
+                s.Spot599LastColor = ColorOf(last599Color, s.Spot599LastColor);
+                s.Spot599PrevColor = ColorOf(prev599Color, s.Spot599PrevColor);
                 Close(true);
             };
             cancel.Click += (_, _) => Close(false);

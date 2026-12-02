@@ -121,6 +121,16 @@ public static class Manual
         typeof(MainWindow).GetMethod("SetShiftBank", Bf)!.Invoke(w, new object[] { false });
         typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
 
+        // aspetto del testo (⚙ › Aspetto del testo): caratteri grandi e colore ambra
+        if (typeof(MainWindow).GetMethod("ApplyLook", Bf) is { } look)
+        {
+            s.DecodeFontSize = 26; s.MacroFontSize = 15; s.TextColor = 0xFFFFB000;
+            look.Invoke(w, null);
+            Save(w, dir, "look-big");
+            s.DecodeFontSize = 15; s.MacroFontSize = 11; s.TextColor = 0xFFFFFFFF;
+            look.Invoke(w, null);
+        }
+
         // impostazioni in tre parti (si scorre la finestra)
         var set = new SettingsWindow(s) { Height = 760, SizeToContent = SizeToContent.Manual };
         set.Show();

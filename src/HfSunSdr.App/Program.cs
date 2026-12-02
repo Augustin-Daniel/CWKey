@@ -30,7 +30,6 @@ namespace HfSunSdr.App
     {
         public override void Initialize()
         {
-            Name = HfSunSdr.Brand.Name;
             Styles.Add(new FluentTheme());
             RequestedThemeVariant = ThemeVariant.Dark;
         }
