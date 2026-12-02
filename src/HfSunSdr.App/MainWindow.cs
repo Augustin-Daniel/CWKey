@@ -1494,8 +1494,8 @@ namespace HfSunSdr.App
         private void UpdatePileLook()
         {
             _pileBtn.IsChecked = PileActive;
-            _pileBtn.Foreground = PileAuto ? Brushes.Orange : _pileManual == true ? Brushes.White : Brushes.LightGray;
-            _pileBtn.Content = PileAuto && _pileManual != false ? "PILE UP" : "Pile Up";
+            // il tasto resta «Pile Up»: acceso o spento lo dice solo il colore, come gli altri tasti
+            _pileBtn.Content = "Pile Up";
         }
 
         /// <summary>Tasto Contest: colore e casella del nominativo.</summary>
