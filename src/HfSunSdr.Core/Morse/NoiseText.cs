@@ -36,7 +36,24 @@ namespace HfSunSdr.Morse
             // lettere sparse: più di metà delle parole è una lettera sola
             if (words.Length >= 3 && single * 2 > words.Length) return true;
             // portante: lo stesso pezzetto ripetuto (poche sequenze di tre lettere diverse)
-            if (Repetitive(string.Concat(words))) return true;
+            string joined = string.Concat(words);
+            if (Repetitive(joined)) return true;
+            // senza nominativo: lo stesso blocco ripetuto uguale (beacon automatici, o l'altro tono di un beacon FSK
+            // che esce come lettere a caso ma sempre uguali). Un CQ vero ha il nominativo e resta.
+            if (!hasCall && Periodic(joined)) return true;
+            return false;
+        }
+
+        /// <summary>Il testo è un blocco di 6–60 caratteri ripetuto almeno due volte (quasi) uguale.</summary>
+        internal static bool Periodic(string s)
+        {
+            if (s.Length < 20) return false;
+            for (int p = 6; p <= Math.Min(60, s.Length / 2); p++)
+            {
+                int n = s.Length - p, same = 0;
+                for (int i = 0; i < n; i++) if (s[i] == s[i + p]) same++;
+                if (same >= n * 0.85) return true;
+            }
             return false;
         }
 

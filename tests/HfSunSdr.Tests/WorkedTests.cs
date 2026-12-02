@@ -117,6 +117,16 @@ public class PileupDetectorTests
     }
 
     [Fact]
+        public void RepeatedBeaconBlock_WithoutCall_IsHidden()
+        {
+            Assert.True(HfSunSdr.Morse.NoiseText.IsNoise("EEXV KWEITEEN STRTUITEEEEXV KWEITEEN STRTUITEEEEXV KWEITEENE"));
+            Assert.True(HfSunSdr.Morse.NoiseText.IsNoise("HI DE QO1 0 0 QRA DK 0SB HI DE QO1 0 0 QRA DK 0SB HI DE QO1"));
+            // un CQ ripetuto con il nominativo resta
+            Assert.False(HfSunSdr.Morse.NoiseText.IsNoise("CQ DE IK0ABC IK0ABC K CQ DE IK0ABC IK0ABC K", hasCall: true));
+            Assert.False(HfSunSdr.Morse.NoiseText.IsNoise("CQ TEST DL1XYZ CQ TEST DL1XYZ D CQ TEST"));
+        }
+
+        [Fact]
     public void LoneUpInNoise_IsNotAPileup()
     {
         // dalla schermata di Ivan: un «UP» in mezzo a lettere a caso, nessun pile-up vero
