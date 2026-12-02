@@ -212,6 +212,8 @@ public static class Manual
             on599.Invoke(w, new object[] { hz, "" });
         Run(1);
         Save(w, dir, "anteprima-skimmer-599");
+        Run(0.5);
+        Save(w, dir, "anteprima-skimmer-599-b");
         F<HfSunSdr.Spots.Pileup599>(w, "_pile").Clear();
         foreach (long hz in new long[] { 7_026_300, 7_028_600, 7_026_400, 7_028_500 })
             on599.Invoke(w, new object[] { hz, "" });
@@ -242,10 +244,10 @@ public static class Manual
         set.Show();
         Run(0.5);
         var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
-        string[] names = { "stazione", "connessione", "visualizzazione", "decodifica", "skimmer", "log" };
+        string[] names = { "stazione", "contest", "connessione", "visualizzazione", "decodifica", "skimmer", "log" };
         for (int i = 0; i < names.Length; i++) { tc.SelectedIndex = i; Run(0.4); Save(set, dir, "anteprima-impostazioni-" + names[i]); }
         // connessione con la radio MB1 scelta
-        tc.SelectedIndex = 1; Run(0.2);
+        tc.SelectedIndex = 2; Run(0.2);
         var radioBox = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
         radioBox.SelectedIndex = 1; Run(0.4);
         Save(set, dir, "anteprima-impostazioni-mb1");
@@ -254,6 +256,11 @@ public static class Manual
         sup.Show();
         Run(0.5);
         Save(sup, dir, "anteprima-contributo");
+        var cr2 = new CreditsWindow();
+        cr2.Show();
+        Run(0.5);
+        Save(cr2, dir, "anteprima-credits");
+        cr2.Close();
         // prima apertura
         var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY" });
         fr.Show();

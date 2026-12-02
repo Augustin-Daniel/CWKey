@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -205,11 +206,39 @@ namespace HfSunSdr.Settings
             new() { Name = "Nome/QTH", Text = "{CALL} DE {MYCALL} = NAME {NAME} = HW? {CALL} DE {MYCALL} KN" },
         };
 
+        /// <summary>Macro del contest: con il tasto Contest acceso prendono il posto di quelle normali (F1 CQ, F2 scambio, F3 TU per Invio).</summary>
+        public List<CwMacro> ContestMacros { get; set; } = DefaultContestMacros();
+
+        /// <summary>Le macro in uso adesso: quelle del contest con il tasto Contest acceso, se no quelle normali.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<CwMacro> ActiveMacros => ContestMode ? ContestMacros : Macros;
+
+        public static List<CwMacro> DefaultContestMacros() => new()
+        {
+            new() { Name = "CQ", Text = "CQ TEST {MYCALL} {MYCALL}" },
+            new() { Name = "Scambio", Text = "{CALL} 5NN {NR}" },
+            new() { Name = "TU", Text = "TU {MYCALL}" },
+            new() { Name = "{MYCALL}", Text = "{MYCALL}" },
+            new() { Name = "Suo call", Text = "{CALL}" },
+            new() { Name = "AGN?", Text = "AGN?" },
+            new() { Name = "NR?", Text = "NR?" },
+            new() { Name = "CALL?", Text = "CL?" },
+            new() { Name = "NR", Text = "{NR} {NR}" },
+            new() { Name = "5NN", Text = "5NN {NR}" },
+            new() { Name = "QRZ?", Text = "QRZ? {MYCALL}" },
+            new() { Name = "R", Text = "R" },
+            new() { Name = "", Text = "" },
+            new() { Name = "", Text = "" },
+            new() { Name = "", Text = "" },
+            new() { Name = "", Text = "" },
+        };
+
         /// <summary>Nomi di partenza delle macro nella lingua scelta (quelli cambiati dall'utente restano com'erano).</summary>
         public void LocalizeMacroNames()
         {
             var pairs = new[] { ("Risposta", "Answer"), ("Rapporto", "Report"), ("Scambio", "Exchange"), ("Nome/QTH", "Name/QTH") };
-            foreach (var m in Macros)
+            pairs = pairs.Append(("Suo call", "His call")).ToArray();
+            foreach (var m in Macros.Concat(ContestMacros))
                 foreach (var (it, en) in pairs)
                     if (m.Name == it || m.Name == en) m.Name = Lang.T(it, en);
         }
@@ -316,6 +345,10 @@ namespace HfSunSdr.Settings
             var def = DefaultMacros();
             while (s.Macros.Count < MacroCount) s.Macros.Add(def[s.Macros.Count]);
             if (s.Macros.Count > MacroCount) s.Macros.RemoveRange(MacroCount, s.Macros.Count - MacroCount);
+            s.ContestMacros ??= DefaultContestMacros();
+            var defC = DefaultContestMacros();
+            while (s.ContestMacros.Count < MacroCount) s.ContestMacros.Add(defC[s.ContestMacros.Count]);
+            if (s.ContestMacros.Count > MacroCount) s.ContestMacros.RemoveRange(MacroCount, s.ContestMacros.Count - MacroCount);
             if (s.SettingsVersion < 2)
             {
                 // 0.2: con DeepCW lo skimmer trova e decodifica segnali più deboli (soglia da 8 a 5 dB)

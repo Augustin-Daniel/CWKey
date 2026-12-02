@@ -100,6 +100,9 @@ namespace HfSunSdr.App
         private DateTime _pileSeen = DateTime.MinValue;
         private bool PileAuto => _pileInfo != null && DateTime.UtcNow - _pileSeen < TimeSpan.FromSeconds(60);
         private bool PileActive => _pileManual ?? PileAuto;
+        private bool _blinkOn;
+        private static readonly IBrush PileRed = new SolidColorBrush(Color.FromRgb(220, 40, 40));
+        private static readonly IBrush PileRedDim = new SolidColorBrush(Color.FromRgb(90, 20, 20));
         private readonly TextBlock _callHint = new() { FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0) };
         /// <summary>Modo contest: 0 = si aspetta un nominativo, 1 = scambio mandato (il prossimo Invio manda TU e registra).</summary>
         private int _contestStep;
@@ -222,7 +225,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before"));
             _contest.Click += async (_, _) =>
             {
-                _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook();
+                _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook(); RefreshMacros();
                 // contributo volontario: dopo 5 usi del contest o un mese, finché non si spunta «Non mostrare più»; non blocca nulla
                 if (_s.ContestMode)
                 {
@@ -233,6 +236,16 @@ namespace HfSunSdr.App
             _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: si accende da solo quando lo skimmer riconosce un DX che lavora in split (dice UP o fa QSO brevi con tante stazioni che chiamano accanto). Acceso, sotto la striscia dello skimmer vedi il DX, chi è appena passato e dove, se ascolta su o giù, la distanza e lo schema con la frequenza dove chiamare. Clic: acceso o spento a mano; clic destro: di nuovo automatico", "Pile Up: lights up by itself when the skimmer recognises a DX working split (says UP or makes short QSOs with many stations calling nearby). On, below the skimmer strip you see the DX, who just got through and where, whether it listens up or down, the spacing and the pattern with the frequency to call on. Click: on or off by hand; right-click: automatic again"));
             _pileBtn.Click += (_, _) => { _pileManual = _pileBtn.IsChecked == true; UpdatePileLook(); Update599Info(); };
+            // pile-up riconosciuto da solo: la targhetta lampeggia per dire che c'è un DX; accesa a mano resta ferma
+            new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) =>
+            {
+                bool blink = _pileManual == null && PileAuto;
+                _blinkOn = blink && !_blinkOn;
+                // riconosciuto da solo: lampeggia rosso; acceso a mano: il solito blu
+                var keys = new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed" };
+                if (blink) foreach (var k in keys) _pileBtn.Resources[k] = _blinkOn ? PileRed : PileRedDim;
+                else foreach (var k in keys) _pileBtn.Resources.Remove(k);
+            }).Start();
             _pileBtn.PointerPressed += (_, e) => { if (e.GetCurrentPoint(_pileBtn).Properties.IsRightButtonPressed) { _pileManual = null; e.Handled = true; UpdatePileLook(); Update599Info(); } };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
@@ -462,6 +475,7 @@ namespace HfSunSdr.App
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
+            editor.Done += ok => { if (ok) _s.Save(); ShowTab(_tabBeforeMacro); };
             _macroPanel = editor;
             var center = new Grid { Margin = new Thickness(6, 0) };
             center.Children.Add(_decodePanel);
@@ -591,8 +605,11 @@ namespace HfSunSdr.App
             _rxScroll.ScrollToEnd();
         }
 
+        private int _tabBeforeMacro;
+
         private void ShowTab(int tab)
         {
+            if (tab == 2 && !_macroPanel.IsVisible) { _tabBeforeMacro = _skimPanel.IsVisible ? 1 : 0; _macroPanel.BeginEdit(); }
             _tabDecode.IsChecked = tab == 0;
             _tabSkim.IsChecked = tab == 1;
             _tabMacro.IsChecked = tab == 2;
@@ -610,7 +627,7 @@ namespace HfSunSdr.App
             _dirty = true;
             if (_engine.SkimmerOn != on) _engine.SetSkimmer(on);
             if (_skimOn != null) _skimOn.IsChecked = on;
-            _tabSkim.Content = on ? Lang.T("Skimmer ●", "Skimmer ●") : "Skimmer";
+            _tabSkim.Content = "Skimmer";
         }
 
         private bool _dirty;
@@ -682,8 +699,8 @@ namespace HfSunSdr.App
             // tenendo premuto Maiusc i tasti mostrano il secondo banco (Maiusc + F1…F8)
             for (int i = 0; i < 8; i++)
             {
-                var m = _s.Macros[_shiftBank ? i + 8 : i];
-                var other = _s.Macros[_shiftBank ? i : i + 8];
+                var m = _s.ActiveMacros[_shiftBank ? i + 8 : i];
+                var other = _s.ActiveMacros[_shiftBank ? i : i + 8];
                 string Label(CwMacro x) => _s.ToFriendly(x.Name);
                 _macroButtons[i].Content = $"{(_shiftBank ? "⇧" : "")}F{i + 1} {Label(m)}";
                 _macroButtons[i].Foreground = _shiftBank ? Brushes.LightSkyBlue : Brushes.White;
@@ -746,7 +763,7 @@ namespace HfSunSdr.App
 
         private void SendMacro(int i)
         {
-            var m = _s.Macros[i];
+            var m = _s.ActiveMacros[i];
             if (string.IsNullOrWhiteSpace(m.Text)) return;
             if (_s.MyCall.Length == 0 && m.Text.Contains("{MYCALL}", StringComparison.OrdinalIgnoreCase))
             {
@@ -1517,8 +1534,9 @@ namespace HfSunSdr.App
         {
             string c = (_call.Text ?? "").Trim();
             if (c.Length == 0) { _contestStep = 0; SendMacro(0); return; }
-            if (_contestStep == 0) { SendMacro(9); _contestStep = 1; return; }
-            SendMacro(10);
+            // macro del contest: F2 scambio, F3 TU
+            if (_contestStep == 0) { SendMacro(1); _contestStep = 1; return; }
+            SendMacro(2);
             await LogQsoAsync(true);
             UpdateContestLook();
         }

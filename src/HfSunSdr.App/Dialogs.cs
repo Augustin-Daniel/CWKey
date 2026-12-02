@@ -22,7 +22,17 @@ namespace HfSunSdr.App
     public sealed class MacroEditor : UserControl
     {
         public event Action? Changed;
+        /// <summary>Salva o Annulla: si torna alla schermata di prima.</summary>
+        public event Action<bool>? Done;
         private readonly AppSettings _s;
+        private (string name, string text)[] _saved = Array.Empty<(string, string)>();
+
+        /// <summary>Ricorda le macro com'erano all'apertura, per Annulla.</summary>
+        public void BeginEdit()
+        {
+            _saved = new (string, string)[AppSettings.MacroCount];
+            for (int i = 0; i < AppSettings.MacroCount; i++) _saved[i] = (_s.Macros[i].Name, _s.Macros[i].Text);
+        }
         private readonly TextBox[] _names = new TextBox[AppSettings.MacroCount], _texts = new TextBox[AppSettings.MacroCount];
         private bool _loading;
 
@@ -87,9 +97,26 @@ namespace HfSunSdr.App
                        Lang.T("⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto. ", "⇧F1–⇧F8: second bank, with Shift + F1…F8 or Shift + click on the key. ") +
                        Lang.T("|SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM da quel punto (5NN >TU<).", "|SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM from that point (5NN >TU<).")
             };
+            var save = new Button { Content = Lang.T("Salva", "Save"), Padding = new Thickness(14, 4), FontSize = 13 };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), Padding = new Thickness(14, 4), FontSize = 13 };
+            save.Click += (_, _) => Done?.Invoke(true);
+            cancel.Click += (_, _) =>
+            {
+                if (_saved.Length == AppSettings.MacroCount)
+                    for (int i = 0; i < AppSettings.MacroCount; i++) { _s.Macros[i].Name = _saved[i].name; _s.Macros[i].Text = _saved[i].text; }
+                Reload();
+                Changed?.Invoke();
+                Done?.Invoke(false);
+            };
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 6) };
+            buttons.Children.Add(save); buttons.Children.Add(cancel);
             var root = new StackPanel();
             root.Children.AddRange(new Control[] { bar, g, help });
-            Content = new ScrollViewer { Content = root };
+            var dock = new DockPanel();
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            dock.Children.Add(buttons);
+            dock.Children.Add(new ScrollViewer { Content = root });
+            Content = dock;
         }
     }
 
@@ -117,7 +144,7 @@ namespace HfSunSdr.App
             TextBlock T(string s, double size = 12, FontWeight w = FontWeight.Normal, IBrush? fg = null) =>
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
-            p.Children.Add(T($"{HfSunSdr.Brand.Name} {ver}", 18, FontWeight.Bold));
+            p.Children.Add(SupportWindow.Header(this, ver));
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL."), 12, FontWeight.SemiBold));
             p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR")));
@@ -146,17 +173,9 @@ namespace HfSunSdr.App
                 catch (Exception ex) { result.Text = Lang.T("GitHub non risponde: ", "GitHub is not answering: ") + ex.Message; }
                 check.IsEnabled = true;
             };
-            var pay = new Button
-            {
-                Content = Lang.T("Contributo con PayPal (a piacere)", "Contribute with PayPal (as you wish)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
-                Padding = new Thickness(10, 6), FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)), Margin = new Thickness(0, 8, 0, 0),
-            };
-            pay.Click += (_, _) => Open(this, SupportWindow.PayPal);
-            var payText = T(Lang.T($"Se {HfSunSdr.Brand.Name} ti piace e lo usi regolarmente, considera di mandare un piccolo contributo a chi lo ha sviluppato.", $"If you like {HfSunSdr.Brand.Name} and use it regularly, please consider sending a small contribution to its developer."));
-            payText.Margin = new Thickness(0, 8, 0, 0);
-            p.Children.Add(payText);
-            pay.Margin = new Thickness(0, 2, 0, 0);
-            p.Children.Add(pay);
+            var payPanel = SupportWindow.Panel(this);
+            payPanel.Margin = new Thickness(0, 10, 0, 0);
+            p.Children.Add(payPanel);
             var ok = new Button { Content = Lang.T("Chiudi", "Close"), IsDefault = true, IsCancel = true };
             ok.Click += (_, _) => Close();
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
@@ -317,6 +336,40 @@ namespace HfSunSdr.App
         public bool DontShowAgain { get; private set; }
         internal const string PayPal = "https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=" + HfSunSdr.Brand.Name;
 
+        /// <summary>Intestazione grande: nome del programma, chi l'ha sviluppato e il sito (uguale nel contributo e nei credits).</summary>
+        internal static StackPanel Header(Visual owner, string? version = null)
+        {
+            var h = new StackPanel { Spacing = 2 };
+            h.Children.Add(new TextBlock { Text = HfSunSdr.Brand.Name + (version != null ? " " + version : ""), FontSize = 26, FontWeight = FontWeight.Bold });
+            h.Children.Add(new TextBlock { Text = Lang.T("sviluppato da IZ0JNY", "developed by IZ0JNY"), FontSize = 17, FontWeight = FontWeight.SemiBold });
+            var site = new Button { Content = "www.iz0jny.it/cwkey", Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Brushes.LightSkyBlue, FontSize = 14, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
+            site.Click += (_, _) => CreditsWindow.Open(owner, "https://www.iz0jny.it/cwkey/");
+            h.Children.Add(site);
+            return h;
+        }
+
+        /// <summary>Testo e tasto PayPal del contributo (uguale nel contributo e nei credits).</summary>
+        internal static StackPanel Panel(Visual owner)
+        {
+            var p = new StackPanel { Spacing = 8 };
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap, FontSize = 13,
+                Text = Lang.T($"{HfSunSdr.Brand.Name} è gratuito e nasce dalla passione per il CW. Se ti piace e lo usi regolarmente, considera di mandare un piccolo contributo a chi lo ha sviluppato: anche un piccolo gesto aiuta a farlo crescere.",
+                    $"{HfSunSdr.Brand.Name} is free and was born from a passion for CW. If you like it and use it regularly, please consider sending a small contribution to its developer: even a small gesture helps it grow."),
+            });
+            var main = new Button
+            {
+                Content = Lang.T("Contributo con PayPal (a piacere)", "Contribute with PayPal (as you wish)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
+            };
+            main.Click += (_, _) => CreditsWindow.Open(owner, PayPal);
+            p.Children.Add(main);
+            p.Children.Add(new TextBlock { Text = Lang.T("Pagamento PayPal a: ivan.decesaris@gmail.com", "PayPal payment to: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = Lang.T("Grazie e buoni DX! 73 de IZ0JNY", "Thank you and good DX! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 12 });
+            return p;
+        }
+
         public SupportWindow()
         {
             Title = Lang.T($"Contributo volontario per {HfSunSdr.Brand.Name}", $"Voluntary contribution to {HfSunSdr.Brand.Name}");
@@ -325,22 +378,8 @@ namespace HfSunSdr.App
             FontSize = 13;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
-            p.Children.Add(new TextBlock { Text = Lang.T($"☕ {HfSunSdr.Brand.Name} è gratuito", $"☕ {HfSunSdr.Brand.Name} is free"), FontSize = 16, FontWeight = FontWeight.SemiBold });
-            p.Children.Add(new TextBlock
-            {
-                TextWrapping = TextWrapping.Wrap,
-                Text = Lang.T($"{HfSunSdr.Brand.Name} è gratuito e nasce dalla passione per il CW. Se ti è utile in radio e vuoi sostenerne lo sviluppo, puoi lasciare un contributo libero: anche un piccolo gesto aiuta a farlo crescere.",
-                    $"{HfSunSdr.Brand.Name} is free and was born from a passion for CW. If it helps you on the air and you'd like to support its development, you can leave a contribution as you wish: even a small gesture helps it grow."),
-            });
-            var main = new Button
-            {
-                Content = Lang.T("Contributo con PayPal (a piacere)", "Contribute with PayPal (as you wish)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
-                Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
-            };
-            main.Click += (_, _) => CreditsWindow.Open(this, PayPal);
-            p.Children.Add(main);
-            p.Children.Add(new TextBlock { Text = Lang.T("Pagamento PayPal a: ivan.decesaris@gmail.com", "PayPal payment to: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
-            p.Children.Add(new TextBlock { Text = Lang.T("È un contributo volontario: il programma resta gratuito e funziona tutto anche senza.", "It is a voluntary contribution: the program stays free and everything works without it."), Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(Header(this));
+            p.Children.Add(Panel(this));
             var never = new CheckBox { Content = Lang.T("Non mostrare più", "Don't show again"), FontSize = 12 };
             never.IsCheckedChanged += (_, _) => DontShowAgain = never.IsChecked == true;
             var cont = new Button { Content = Lang.T("Continua", "Continue"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
@@ -350,7 +389,6 @@ namespace HfSunSdr.App
             bottom.Children.Add(cont);
             bottom.Children.Add(never);
             p.Children.Add(bottom);
-            p.Children.Add(new TextBlock { Text = Lang.T("Grazie e buoni DX! 73 de IZ0JNY", "Thank you and good DX! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 11 });
             Content = p;
         }
     }
@@ -375,7 +413,7 @@ namespace HfSunSdr.App
         public SettingsWindow(AppSettings s)
         {
             Title = Lang.T("Impostazioni", "Settings");
-            Width = 780; Height = 620;
+            Width = 900; Height = 620;
             FontSize = 14;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             // schede: ogni gruppo di impostazioni ha la sua (Stazione, Connessione, Visualizzazione, Decodifica, Skimmer e spot, Log e aggiornamenti)
@@ -383,7 +421,7 @@ namespace HfSunSdr.App
             var grids = new Dictionary<string, (Grid grid, int row)>();
             foreach (var (key, title) in new[]
             {
-                ("station", Lang.T("Stazione", "Station")), ("radio", Lang.T("Connessione", "Connection")), ("look", Lang.T("Visualizzazione", "Display")),
+                ("station", Lang.T("Stazione", "Station")), ("contest", "Contest"), ("radio", Lang.T("Connessione", "Connection")), ("look", Lang.T("Visualizzazione", "Display")),
                 ("decode", Lang.T("Decodifica", "Decoding")), ("skim", Lang.T("Skimmer e spot", "Skimmer & spots")), ("log", Lang.T("Log e aggiornamenti", "Log & updates")),
             })
             {
@@ -504,6 +542,7 @@ namespace HfSunSdr.App
             my.TextChanged += (_, _) => { if (FirstRunWindow.Zones(my.Text ?? "") is { } z) { cqz.Text = z.cq; ituz.Text = z.itu; } };
             var name = Add(Lang.T("Il mio nome", "My name"), new TextBox { Text = s.Name });
             var rst = Add(Lang.T("Rapporto", "Report"), new TextBox { Text = s.Rst });
+            Tab("contest");
             Head("Contest");
             var nr = Add(Lang.T("Numero progressivo", "Serial number"), Num(s.Nr, 1, 99999, 1));
             ToolTip.SetTip(nr, Lang.T("Numero progressivo del contest, mandato con tre cifre: 001, 002… (dopo 999 diventa 1000). Sale di uno a ogni QSO registrato in modo contest", "Contest serial number, sent with three digits: 001, 002… (after 999 it becomes 1000). Goes up by one for every QSO logged in contest mode"));
@@ -512,6 +551,53 @@ namespace HfSunSdr.App
             Add(Lang.T("Nuovo contest", "New contest"), nrReset);
             var cut = Add(Lang.T("Numeri tagliati", "Cut numbers"), new CheckBox { IsChecked = s.CutNumbers, Content = Lang.T("nel progressivo 0 → T e 9 → N (007 → TT7)", "in the serial 0 → T and 9 → N (007 → TT7)") });
             ToolTip.SetTip(cut, Lang.T("Vale solo per {NR} con il tasto Contest acceso; il rapporto 599 diventa comunque 5NN solo se lo scrivi così nella macro", "Only for {NR} with the Contest button on; the 599 report becomes 5NN only if you write it that way in the macro"));
+            // macro del contest: con il tasto Contest acceso prendono il posto di F1–F8 e ⇧F1–⇧F8
+            Head(Lang.T("Macro del contest (al posto di quelle normali con il tasto Contest acceso)", "Contest macros (replace the normal ones with the Contest button on)"));
+            var cNames = new TextBox[AppSettings.MacroCount];
+            var cTexts = new TextBox[AppSettings.MacroCount];
+            TextBox? cLast = null;
+            var cMono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var insRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            foreach (var (label, field) in new[] { (Lang.T("nominativo del corrispondente", "the other station's call"), AppSettings.CallField), (Lang.T("numero progressivo", "serial number"), AppSettings.SerialField) })
+            {
+                var b = new Button { Content = "+ " + label, Padding = new Thickness(6, 1), FontSize = 12 };
+                b.Click += (_, _) =>
+                {
+                    var box = cLast ?? cTexts[0];
+                    int at = Math.Clamp(box.CaretIndex, 0, (box.Text ?? "").Length);
+                    string txt = box.Text ?? "";
+                    string ins = (at > 0 && txt[at - 1] != ' ' ? " " : "") + field + " ";
+                    box.Text = txt.Insert(at, ins);
+                    box.CaretIndex = at + ins.Length;
+                    box.Focus();
+                };
+                insRow.Children.Add(b);
+            }
+            Add(Lang.T("Aggiungi nel messaggio", "Add to the message"), insRow);
+            // due colonne: F1–F8 a sinistra, ⇧F1–⇧F8 a destra, così la scheda non scorre
+            var mg = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,84,*,14,Auto,84,*"), Margin = new Thickness(0, 4, 0, 0) };
+            for (int r = 0; r < 8; r++) mg.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            for (int i = 0; i < AppSettings.MacroCount; i++)
+            {
+                var m = s.ContestMacros[i];
+                int col = i < 8 ? 0 : 4, r = i % 8;
+                var key = new TextBlock { Text = i < 8 ? $"F{i + 1}" : $"⇧F{i - 7}", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), Foreground = i < 8 ? Brushes.White : Brushes.LightSkyBlue };
+                var n = cNames[i] = new TextBox { Text = s.ToFriendly(m.Name), FontFamily = cMono, FontSize = 13, Padding = new Thickness(4, 1), MinHeight = 24, Margin = new Thickness(0, 2, 4, 2) };
+                var t = cTexts[i] = new TextBox { Text = s.ToFriendly(m.Text), FontFamily = cMono, FontSize = 13, Padding = new Thickness(4, 1), MinHeight = 24, Margin = new Thickness(0, 2) };
+                t.GotFocus += (_, _) => cLast = t;
+                Grid.SetRow(key, r); Grid.SetRow(n, r); Grid.SetRow(t, r);
+                Grid.SetColumn(key, col); Grid.SetColumn(n, col + 1); Grid.SetColumn(t, col + 2);
+                mg.Children.Add(key); mg.Children.Add(n); mg.Children.Add(t);
+            }
+            g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Grid.SetRow(mg, row); Grid.SetColumnSpan(mg, 2);
+            g.Children.Add(mg);
+            row++;
+            g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            var enterNote = new TextBlock { Text = Lang.T("Invio con il Contest acceso: F1 CQ, poi F2 scambio, poi F3 TU e registra il QSO.", "Enter with Contest on: F1 CQ, then F2 exchange, then F3 TU and log the QSO."), Foreground = Brushes.Gray, FontSize = 12, Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
+            Grid.SetRow(enterNote, row); Grid.SetColumnSpan(enterNote, 2);
+            g.Children.Add(enterNote);
+            row++;
             Tab("radio");
             Head(Lang.T("Trasmissione CW", "CW transmit"));
             var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
@@ -725,6 +811,11 @@ namespace HfSunSdr.App
                 s.WorkedBandColor = ColorOf(bandColor, s.WorkedBandColor);
                 s.WorkedDupeColor = ColorOf(dupeColor, s.WorkedDupeColor);
                 s.CutNumbers = cut.IsChecked == true;
+                for (int i = 0; i < AppSettings.MacroCount; i++)
+                {
+                    s.ContestMacros[i].Name = s.FromFriendly(cNames[i].Text ?? "").Trim();
+                    s.ContestMacros[i].Text = s.FromFriendly(cTexts[i].Text ?? "");
+                }
                 Close(true);
             };
             cancel.Click += (_, _) => Close(false);
