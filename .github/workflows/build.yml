@@ -167,6 +167,13 @@ jobs:
       - name: Versione
         id: ver
         run: echo "v=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Il manuale di SunKeyMB1 al posto di quello di CWKey
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in CWKey-Manuale.pdf CWKey-Manual.pdf SunKeyMB1.exe SunKeyMB1-win-x64.zip; do
+            gh release delete-asset "mb1-v${{ steps.ver.outputs.v }}" "$f" -y -R "$GITHUB_REPOSITORY" || true
+          done
       # tag «mb1-v…» e mai «latest»: la release più recente del repository resta quella di CWKey
       - uses: softprops/action-gh-release@v2
         with:
@@ -178,8 +185,8 @@ jobs:
           body_path: packaging/RELEASE_NOTES_MB1.md
           files: |
             dist/SunKeyMB1-Setup.exe
-            docs/CWKey-Manuale.pdf
-            docs/CWKey-Manual.pdf
+            docs/SunKeyMB1-Manuale.pdf
+            docs/SunKeyMB1-Manual.pdf
 
   # release scaricabile da GitHub, aggiornata a ogni modifica del ramo di sviluppo e di main
   release:

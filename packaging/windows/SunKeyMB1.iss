@@ -44,8 +44,8 @@ it.LaunchApp=Avvia SunKeyMB1
 en.LaunchApp=Start SunKeyMB1
 it.DesktopIcon=Icona sul desktop
 en.DesktopIcon=Desktop icon
-it.Manual=Manuale di SunKey
-en.Manual=SunKey manual
+it.Manual=Manuale di SunKeyMB1
+en.Manual=SunKeyMB1 manual
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
@@ -54,8 +54,8 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 Source: "{#SrcDir}\SunKeyMB1.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\docs\CWKey-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\..\docs\CWKey-Manual.pdf"; DestDir: "{app}"; Languages: en; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\SunKeyMB1-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\SunKeyMB1-Manual.pdf"; DestDir: "{app}"; Languages: en; Flags: ignoreversion skipifsourcedoesntexist
 
 [INI]
 ; lingua scelta nell'installer: SunKeyMB1 la usa finché non se ne sceglie un'altra in ⚙
@@ -63,8 +63,8 @@ Filename: "{app}\language.ini"; Section: "SunKeyMB1"; Key: "language"; String: "
 
 [Icons]
 Name: "{autoprograms}\SunKeyMB1"; Filename: "{app}\SunKeyMB1.exe"
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manuale.pdf"; Languages: it
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual.pdf"; Languages: en
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\SunKeyMB1-Manuale.pdf"; Languages: it
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\SunKeyMB1-Manual.pdf"; Languages: en
 Name: "{autodesktop}\SunKeyMB1"; Filename: "{app}\SunKeyMB1.exe"; Tasks: desktopicon
 
 [Run]
