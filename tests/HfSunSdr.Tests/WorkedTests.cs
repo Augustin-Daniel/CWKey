@@ -116,3 +116,26 @@ public class PileupDetectorTests
         Assert.Null(HfSunSdr.Spots.PileupDetector.Detect(new System.Collections.Generic.List<(long, string, string?)> { (7_010_000, "CQ DE F5XX", "F5XX"), (7_012_000, "CQ TEST DL1AA", "DL1AA") }));
     }
 }
+
+namespace HfSunSdr.Tests
+{
+    public class NoiseTextTests
+    {
+        [Xunit.Theory]
+        [Xunit.InlineData("I EI EEE EE IE EE")]
+        [Xunit.InlineData("ES E E EEI EE EI I E EE E E E EE EEI E EEE I E I IE IE IE IE")]
+        [Xunit.InlineData("N A T TIE")]
+        [Xunit.InlineData("T T M T")]
+        [Xunit.InlineData("I I I I E EE EI UE E E IE EE E EE E EE ES I E I E EEE EI E E")]
+        public void Noise_IsHidden(string t) => Xunit.Assert.True(HfSunSdr.Morse.NoiseText.IsNoise(t));
+
+        [Xunit.Theory]
+        [Xunit.InlineData("CQ DE IK0ABC IK0ABC K")]
+        [Xunit.InlineData("R TU 5NN")]
+        [Xunit.InlineData("WK 9N CALL AGN CALL KN")]
+        [Xunit.InlineData("TKT DF3T DUE3KT J RRROK5NNNE")]
+        [Xunit.InlineData("SM5ANA TEST")]
+        [Xunit.InlineData("TNX ES 73")]
+        public void RealText_IsKept(string t) => Xunit.Assert.False(HfSunSdr.Morse.NoiseText.IsNoise(t));
+    }
+}

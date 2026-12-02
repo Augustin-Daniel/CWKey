@@ -358,6 +358,9 @@ namespace HfSunSdr.App
             (Lang.T("Ciano", "Cyan"), 0xFF00E5FF), (Lang.T("Ambra", "Amber"), 0xFFFFBF00),
         };
 
+        /// <summary>Finestra da aprire dopo la chiusura ("firstrun", "support" o vuoto).</summary>
+        public string ShowAfter { get; private set; } = "";
+
         public SettingsWindow(AppSettings s)
         {
             Title = Lang.T("Impostazioni", "Settings");
@@ -630,6 +633,14 @@ namespace HfSunSdr.App
             var logRow = new StackPanel { Orientation = Orientation.Horizontal };
             logRow.Children.Add(logBtn); logRow.Children.Add(copyBtn);
             Add(Lang.T("Registro per lo sviluppatore", "Log for the developer"), logRow);
+            // per rivedere le finestre che compaiono da sole una volta sola (prima apertura, contributo)
+            var firstBtn = new Button { Content = Lang.T("Configurazione iniziale…", "First-run setup…"), Padding = new Thickness(8, 2) };
+            firstBtn.Click += (_, _) => { ShowAfter = "firstrun"; Close(false); };
+            var supBtn = new Button { Content = Lang.T("Finestra contributo…", "Contribution window…"), Padding = new Thickness(8, 2), Margin = new Thickness(6, 0, 0, 0) };
+            supBtn.Click += (_, _) => { ShowAfter = "support"; Close(false); };
+            var againRow = new StackPanel { Orientation = Orientation.Horizontal };
+            againRow.Children.Add(firstBtn); againRow.Children.Add(supBtn);
+            Add(Lang.T("Rivedi le finestre", "Show again"), againRow);
             Tab("decode");
             var scp = Add(Lang.T("Database nominativi", "Callsign database"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)") });
             ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones"));

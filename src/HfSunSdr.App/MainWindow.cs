@@ -177,7 +177,11 @@ namespace HfSunSdr.App
                 var oldCat = (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
                 string oldScp = _s.ScpPath, oldLang = _s.Language, oldLog = LogFilePath();
                 int oldIq = _s.IqRate;
-                if (await new SettingsWindow(_s).ShowDialog<bool>(this))
+                var sw = new SettingsWindow(_s);
+                bool ok = await sw.ShowDialog<bool>(this);
+                if (sw.ShowAfter == "firstrun") { await ShowFirstRunAsync(); return; }
+                if (sw.ShowAfter == "support") { await ShowSupportAsync(); return; }
+                if (ok)
                 {
                     ApplySettings();
                     _macroPanel.Reload();
@@ -223,12 +227,7 @@ namespace HfSunSdr.App
                 if (_s.ContestMode)
                 {
                     _s.ContestUses++;
-                    if (_s.SupportDue(DateTime.UtcNow))
-                    {
-                        var w = new SupportWindow();
-                        await w.ShowDialog(this);
-                        if (w.DontShowAgain) _s.SupportHidden = true;
-                    }
+                    if (_s.SupportDue(DateTime.UtcNow)) await ShowSupportAsync();
                 }
             };
             _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
@@ -483,13 +482,7 @@ namespace HfSunSdr.App
             Opened += async (_, _) =>
             {
                 if (_s.FirstRunDone && _s.MyCall.Length > 0) return;
-                var oldRadio = (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost);
-                await new FirstRunWindow(_s).ShowDialog(this);
-                _s.Save();
-                RefreshMacros();
-                _macroPanel.Reload();
-                if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost)) { _engine.Connect(); UpdateLink(); }
-                _engine.StartCat();
+                await ShowFirstRunAsync();
             };
 
             _opacityValue = s.BackgroundOpacity;
@@ -1239,6 +1232,8 @@ namespace HfSunSdr.App
         /// <summary>Nuovo 599: diventa l'ultimo; il precedente diventa il penultimo (se su un'altra frequenza).</summary>
         private void On599(long hz, string call)
         {
+            // in un pile-up riconosciuto contano solo i 599 dalla parte dove il DX ascolta (non quelli del DX stesso o dall'altra parte)
+            if (PileAuto && _pileInfo is { } pi && (pi.Up ? hz <= pi.DxHz + HfSunSdr.Spots.PileupDetector.NearHz : hz >= pi.DxHz - HfSunSdr.Spots.PileupDetector.NearHz)) return;
             _pile.Add(hz, DateTime.UtcNow);
             if (_reports.Count > 0 && Math.Abs(_reports[0].hz - hz) < 80) _reports[0] = (hz, call, DateTime.UtcNow);
             else
@@ -1344,6 +1339,8 @@ namespace HfSunSdr.App
                 string text0 = c.Text;
                 string? call0 = Callsign.Find(text0.Trim(), _engine.Calls);
                 if (call0 != null) stationCalls[c.Id] = call0;
+                // righe di solo rumore («I EI EEE EE IE»): non si mostrano
+                if (call0 == null && HfSunSdr.Morse.NoiseText.IsNoise(text0.Length > 60 ? text0[^60..] : text0)) continue;
                 bool isCq = IsCq(text0);
                 // filtri «solo CQ» e «solo nuovi» (i doppi su questa banda spariscono)
                 if (_s.SkimOnlyCq && !isCq) continue;
@@ -1529,44 +1526,53 @@ namespace HfSunSdr.App
             if (!show) return;
             var inl = new Avalonia.Controls.Documents.InlineCollection();
             void Add(string t, IBrush b, bool bold = false) => inl.Add(new Avalonia.Controls.Documents.Run(t) { Foreground = b, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal });
+            // una riga sola, poche cose: chi, dove, da che parte ascolta, chi è passato, ultimo 599, prossimo
+            char dec = Lang.T(",", ".")[0];
             if (pi != null)
             {
-                Add("PILE UP ", Brushes.Orange, true);
-                Add($"{(pi.DxCall.Length > 0 ? pi.DxCall + " " : "DX ")}{Qrg(pi.DxHz)} ", Brushes.Gold, true);
-                Add((pi.Up ? Lang.T("ascolta ↑ SU", "listens ↑ UP") : Lang.T("ascolta ↓ GIÙ", "listens ↓ DOWN")) + Lang.T($" · {pi.Callers} chiamano", $" · {pi.Callers} calling"), Brushes.LightGray);
-                if (pi.LastWorked.Length > 0) Add(Lang.T("  · passato ", "  · got through ") + pi.LastWorked, Brushes.LightGreen, true);
-                if (_reports.Count == 0) { _info599.Inlines = inl; return; }
-                inl.Add(new Avalonia.Controls.Documents.LineBreak());
+                Add("PILE UP  ", Brushes.Orange, true);
+                Add($"{(pi.DxCall.Length > 0 ? pi.DxCall + " " : "DX ")}{Qrg(pi.DxHz)}  ", Brushes.Gold, true);
+                Add(pi.Up ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN"), Brushes.LightGreen, true);
+                if (pi.LastWorked.Length > 0) Add(Lang.T("   passato ", "   through ") + pi.LastWorked, Brushes.LightGreen);
+                if (_reports.Count > 0) Add("   ·   ", Brushes.Gray);
             }
-            Add("599 ", Brushes.Gray);
-            Add("▶ " + Qrg(_reports[0].hz), BandStrip.LastBrush, true);
-            if (_reports.Count > 1)
+            if (_reports.Count > 0)
             {
-                Add("  ▶ " + Qrg(_reports[1].hz), BandStrip.PrevBrush, true);
-                long d = _reports[0].hz - _reports[1].hz;
-                string dir = Math.Abs(d) < HfSunSdr.Spots.Pileup599.SameHz ? Lang.T("= fermo", "= same") : d > 0 ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN");
-                Add($"   {(d >= 0 ? "+" : "−")}{Math.Abs(d) / 1000.0:0.00} kHz ".Replace('.', Lang.T(",", ".")[0]), Brushes.White, true);
-                Add(dir, d > 0 ? Brushes.LightGreen : d < 0 ? Brushes.Orange : Brushes.LightGray, true);
-            }
-            var (pat, step, next) = _pile.Analyze();
-            string kHz = (step / 1000.0).ToString("0.0", CultureInfo.InvariantCulture).Replace('.', Lang.T(",", ".")[0]);
-            string? text = pat switch
-            {
-                HfSunSdr.Spots.PileupPattern.Fixed => Lang.T("ascolta sempre lì", "always listens there"),
-                HfSunSdr.Spots.PileupPattern.StepUp => Lang.T($"sale di ~{kHz} kHz a QSO", $"moves up ~{kHz} kHz per QSO"),
-                HfSunSdr.Spots.PileupPattern.StepDown => Lang.T($"scende di ~{kHz} kHz a QSO", $"moves down ~{kHz} kHz per QSO"),
-                HfSunSdr.Spots.PileupPattern.ZigZag => Lang.T("va avanti e indietro", "goes back and forth"),
-                HfSunSdr.Spots.PileupPattern.Random => Lang.T("nessuno schema", "no pattern"),
-                _ => null,
-            };
-            if (text != null) Add("   · " + text, Brushes.LightGray);
-            if (next > 0 && pat != HfSunSdr.Spots.PileupPattern.Fixed)
-            {
-                Add(Lang.T("  → dopo ≈ ", "  → next ≈ "), BandStrip.NextBrush);
-                Add(Qrg(next), BandStrip.NextBrush, true);
-                _strip.NextHz = next;
+                Add("599 ", Brushes.Gray);
+                Add(Qrg(_reports[0].hz), BandStrip.LastBrush, true);
+                if (_reports.Count > 1)
+                {
+                    long d = _reports[0].hz - _reports[1].hz;
+                    Add($" ({(d >= 0 ? "+" : "−")}{(Math.Abs(d) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', dec)})", Brushes.White);
+                }
+                var (pat, _, next) = _pile.Analyze();
+                if (pat == HfSunSdr.Spots.PileupPattern.Fixed) Add(Lang.T("   sempre lì", "   same spot"), Brushes.LightGray);
+                else if (next > 0)
+                {
+                    Add(Lang.T("   prossimo ≈ ", "   next ≈ "), BandStrip.NextBrush);
+                    Add(Qrg(next), BandStrip.NextBrush, true);
+                    _strip.NextHz = next;
+                }
             }
             _info599.Inlines = inl;
+        }
+
+        private async System.Threading.Tasks.Task ShowFirstRunAsync()
+        {
+            var oldRadio = (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost);
+            await new FirstRunWindow(_s).ShowDialog(this);
+            _s.Save();
+            RefreshMacros();
+            _macroPanel.Reload();
+            if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost)) { _engine.Connect(); UpdateLink(); }
+            _engine.StartCat();
+        }
+
+        private async System.Threading.Tasks.Task ShowSupportAsync()
+        {
+            var w = new SupportWindow();
+            await w.ShowDialog(this);
+            if (w.DontShowAgain) { _s.SupportHidden = true; _s.Save(); }
         }
 
         /// <summary>La stazione chiama CQ (o TEST, nei contest) negli ultimi caratteri decodificati.</summary>
