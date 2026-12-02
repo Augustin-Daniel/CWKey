@@ -48,7 +48,7 @@ namespace HfSunSdr.App
         private static int[] BuildGamma()
         {
             var g = new int[256];
-            for (int i = 0; i < 256; i++) g[i] = (int)Math.Round(255 * Math.Pow(i / 255.0, 1.4));
+            for (int i = 0; i < 256; i++) g[i] = (int)Math.Round(255 * Math.Pow(i / 255.0, 1.7));
             return g;
         }
         private readonly List<(string text, double t)> _chars = new();
@@ -170,13 +170,24 @@ namespace HfSunSdr.App
                     for (int i = 0; i < 256; i++) lut[i] = _palette[_gamma[i] * cap / 255];
                     _lutCap = cap;
                 }
+                // immagine meno sgranata: ogni punto è la media pesata (1-2-1) con i vicini in tempo e frequenza;
+                // il rumore a puntini si spiana, i segni del CW restano netti
                 for (int y = 0; y < Bins; y++)
                 {
                     int k = Bins - 1 - y;
+                    int k0 = Math.Max(0, k - 1), k2 = Math.Min(Bins - 1, k + 1);
                     for (int x = 0; x < cols; x++)
                     {
                         int c = (_head - cols + x + Cap) % Cap;
-                        float v = (_db[c * Bins + k] - offset) * scale;
+                        int cp = x > 0 ? (c - 1 + Cap) % Cap : c, cn = x < cols - 1 ? (c + 1) % Cap : c;
+                        float s0 = _db[cp * Bins + k0] + 2 * _db[cp * Bins + k] + _db[cp * Bins + k2];
+                        float s1 = _db[c * Bins + k0] + 2 * _db[c * Bins + k] + _db[c * Bins + k2];
+                        float s2 = _db[cn * Bins + k0] + 2 * _db[cn * Bins + k] + _db[cn * Bins + k2];
+                        float m = (s0 + 2 * s1 + s2) / 16f;
+                        // il rumore si spiana con la media, il segnale resta nitido: sopra la soglia si usa il valore vero
+                        float raw = _db[c * Bins + k];
+                        float val = m - offset > range * 0.3f ? Math.Max(raw, m) : m;
+                        float v = (val - offset) * scale;
                         _line[x] = lut[v <= 0 ? 0 : v >= 255 ? 255 : (int)v];
                     }
                     Marshal.Copy(_line, 0, fb.Address + y * fb.RowBytes, cols);

@@ -1083,8 +1083,7 @@ namespace HfSunSdr.App
             }
             _xitSent = true;
             _xitAt = DateTime.UtcNow;
-            if (quiet) return;
-            Flash(_s.XitOn ? Lang.T($"XIT acceso: trasmetto a {_s.XitHz:+0;-0;0} Hz (split su VFO B)", $"XIT on: transmitting at {_s.XitHz:+0;-0;0} Hz (split on VFO B)") : Lang.T("XIT spento", "XIT off"), 3);
+            // niente scritta lunga al posto della frequenza: lo stato lo dice il tasto XIT stesso (acceso/spento), che così non si sposta
         }
         private long _xitBase;
         private bool _xitSplit;
