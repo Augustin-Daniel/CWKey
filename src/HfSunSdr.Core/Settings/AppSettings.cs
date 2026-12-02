@@ -137,8 +137,26 @@ namespace HfSunSdr.Settings
         public uint SpotColor { get; set; } = 0xFF22A447;
         public uint Spot599LastColor { get; set; } = 0xFFFF4040;
         public uint Spot599PrevColor { get; set; } = 0xFFFFAA28;
+        // ---- nominativi già collegati (dal proprio file .adi, in memoria)
+        /// <summary>Colora i nominativi decodificati secondo il log: nuovo, collegato su un'altra banda, doppio su questa banda.</summary>
+        public bool WorkedColorsOn { get; set; } = true;
+        public uint WorkedNewColor { get; set; } = 0xFF7CFC00;
+        public uint WorkedBandColor { get; set; } = 0xFFFFE135;
+        public uint WorkedDupeColor { get; set; } = 0xFF8A929A;
+        /// <summary>Testo grande: lettere, cascata e contrasto più grandi per chi vede poco o usa un monitor lontano.</summary>
+        public bool BigText { get; set; }
+        /// <summary>Skimmer: mostra solo chi chiama CQ / solo i nominativi mai collegati.</summary>
+        public bool SkimOnlyCq { get; set; }
+        public bool SkimOnlyNew { get; set; }
+        /// <summary>Modo contest: Invio manda la macro giusta (CQ → scambio → TU e log), il progressivo sale dopo il log.</summary>
+        public bool ContestMode { get; set; }
+        /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>
+        public bool CutNumbers { get; set; } = true;
+        /// <summary>La finestra della prima apertura (nominativo e radio) è già stata confermata.</summary>
+        public bool FirstRunDone { get; set; }
 
-        public string MyCall { get; set; } = "IZ0JNY";
+        /// <summary>Il proprio nominativo; vuoto finché non lo si scrive alla prima apertura.</summary>
+        public string MyCall { get; set; } = "";
         public string Call { get; set; } = "";
         public string Rst { get; set; } = "599";
         public int Nr { get; set; } = 1;
@@ -185,9 +203,16 @@ namespace HfSunSdr.Settings
                 .Replace("{MYCALL}", MyCall, StringComparison.OrdinalIgnoreCase)
                 .Replace("{CALL}", Call, StringComparison.OrdinalIgnoreCase)
                 .Replace("{RST}", Rst, StringComparison.OrdinalIgnoreCase)
-                .Replace("{NR}", Nr.ToString("D3"), StringComparison.OrdinalIgnoreCase)
+                .Replace("{NR}", SerialText(), StringComparison.OrdinalIgnoreCase)
                 .Replace("{NAME}", Name, StringComparison.OrdinalIgnoreCase)
                 .ToUpperInvariant();
+        }
+
+        /// <summary>Il progressivo come si trasmette: tre cifre (001…999, poi 1000); in modo contest con i numeri tagliati 0 → T e 9 → N.</summary>
+        public string SerialText()
+        {
+            string n = Math.Max(1, Nr).ToString("D3", System.Globalization.CultureInfo.InvariantCulture);
+            return ContestMode && CutNumbers ? n.Replace('0', 'T').Replace('9', 'N') : n;
         }
 
         public static string Folder

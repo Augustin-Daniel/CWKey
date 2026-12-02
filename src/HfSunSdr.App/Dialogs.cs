@@ -200,12 +200,122 @@ namespace HfSunSdr.App
     }
 
     /// <summary>Impostazioni: collegamento TCI, decodificatore, skimmer, dati dell'operatore.</summary>
+    /// <summary>
+    /// Prima apertura: il proprio nominativo, il nome e la radio, con le parole più semplici possibili. Si può cambiare
+    /// tutto dopo in ⚙.
+    /// </summary>
+    public sealed class FirstRunWindow : Window
+    {
+        public FirstRunWindow(AppSettings s)
+        {
+            Title = Lang.T($"Benvenuto in {HfSunSdr.Brand.Name}", $"Welcome to {HfSunSdr.Brand.Name}");
+            Width = 420; SizeToContent = SizeToContent.Height;
+            FontSize = 13;
+            CanResize = false;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
+            p.Children.Add(new TextBlock { Text = Lang.T("Prima di cominciare, tre cose:", "Before you start, three things:"), FontWeight = FontWeight.SemiBold });
+            p.Children.Add(new TextBlock { Text = Lang.T("1. Il tuo nominativo (va nelle macro e nel log)", "1. Your callsign (used in the macros and the log)") });
+            var call = new TextBox { Text = s.MyCall, Watermark = Lang.T("per esempio IK0ABC", "for example IK0ABC"), FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Width = 160, HorizontalAlignment = HorizontalAlignment.Left };
+            p.Children.Add(call);
+            p.Children.Add(new TextBlock { Text = Lang.T("2. Il tuo nome (facoltativo, per la macro {NAME})", "2. Your name (optional, for the {NAME} macro)") });
+            var name = new TextBox { Text = s.Name, Width = 160, HorizontalAlignment = HorizontalAlignment.Left };
+            p.Children.Add(name);
+            p.Children.Add(new TextBlock { Text = Lang.T("3. La tua radio", "3. Your radio") });
+            var radio = new ComboBox { ItemsSource = new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)"), "FlexRadio (SmartSDR)" }, SelectedIndex = s.IsFlex ? 1 : 0, MinWidth = 260 };
+            p.Children.Add(radio);
+            var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 12 };
+            p.Children.Add(help);
+            var portRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            portRow.Children.Add(new TextBlock { Text = Lang.T("Porta TCI", "TCI port"), VerticalAlignment = VerticalAlignment.Center });
+            var port = new NumericUpDown { Value = s.TciPort, Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 130 };
+            portRow.Children.Add(port);
+            p.Children.Add(portRow);
+            void Help()
+            {
+                bool flex = radio.SelectedIndex == 1;
+                portRow.IsVisible = !flex;
+                help.Text = flex
+                    ? Lang.T($"Accendi il Flex e apri SmartSDR: {HfSunSdr.Brand.Name} trova la radio da solo in rete. Su Windows, se te lo chiede, consenti {HfSunSdr.Brand.Name} nel firewall per le reti private e pubbliche.", $"Switch on the Flex and open SmartSDR: {HfSunSdr.Brand.Name} finds the radio on the network by itself. On Windows, if asked, allow {HfSunSdr.Brand.Name} through the firewall for private and public networks.")
+                    : Lang.T("In ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable». La porta di solito è 40001: deve essere la stessa qui sotto.", "In ExpertSDR3 go to Options › TCI and tick \"Enable\". The port is usually 40001: it must be the same as below.");
+            }
+            radio.SelectionChanged += (_, _) => Help();
+            Help();
+            var err = new TextBlock { Foreground = Brushes.OrangeRed, IsVisible = false, Text = Lang.T("Scrivi il tuo nominativo", "Enter your callsign") };
+            p.Children.Add(err);
+            var ok = new Button { Content = Lang.T("Comincia", "Start"), IsDefault = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4), Margin = new Thickness(0, 6, 0, 0) };
+            ok.Click += (_, _) =>
+            {
+                string c = (call.Text ?? "").Trim().ToUpperInvariant();
+                if (c.Length < 3) { err.IsVisible = true; call.Focus(); return; }
+                s.MyCall = c;
+                s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
+                s.Radio = radio.SelectedIndex == 1 ? "flex" : "sunsdr";
+                s.TciPort = (int)(port.Value ?? 40001);
+                s.FirstRunDone = true;
+                Close(true);
+            };
+            p.Children.Add(ok);
+            p.Children.Add(new TextBlock { Text = Lang.T("Tutto si può cambiare dopo con il tasto ⚙.", "You can change everything later with the ⚙ button."), Foreground = Brushes.Gray, FontSize = 11 });
+            Content = p;
+            Opened += (_, _) => call.Focus();
+        }
+    }
+
+    /// <summary>
+    /// Ogni volta che si accende il modo contest: CWKey è gratuito, e chi lo trova utile può sostenerne lo sviluppo con PayPal
+    /// (25 € in evidenza, gli altri importi facoltativi). Non blocca nulla: «Continua» chiude e il contest resta acceso.
+    /// </summary>
+    public sealed class SupportWindow : Window
+    {
+        private const string PayPal = "https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=" + HfSunSdr.Brand.Name;
+
+        public SupportWindow()
+        {
+            Title = Lang.T($"Sostieni {HfSunSdr.Brand.Name}", $"Support {HfSunSdr.Brand.Name}");
+            Width = 440; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(new TextBlock { Text = Lang.T($"☕ {HfSunSdr.Brand.Name} è gratuito", $"☕ {HfSunSdr.Brand.Name} is free"), FontSize = 16, FontWeight = FontWeight.SemiBold });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T($"Noi radioamatori spendiamo migliaia di euro per le radio. Se trovi {HfSunSdr.Brand.Name} bello e utile, considera di sostenerne lo sviluppo con 25\u00a0€.",
+                    $"We radio amateurs spend thousands of euros on radios. If you find {HfSunSdr.Brand.Name} nice and useful, please consider supporting its development with €25."),
+            });
+            var main = new Button
+            {
+                Content = Lang.T("Sostieni con 25 € (PayPal)", "Support with €25 (PayPal)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
+            };
+            main.Click += (_, _) => CreditsWindow.Open(this, PayPal + "&amount=25");
+            p.Children.Add(main);
+            var other = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
+            other.Children.Add(new TextBlock { Text = Lang.T("oppure", "or"), Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center });
+            foreach (var (label, amount) in new[] { ("5 €", "5"), ("10 €", "10"), ("50 €", "50"), (Lang.T("offerta libera", "any amount"), "") })
+            {
+                var b = new Button { Content = label, Padding = new Thickness(8, 2), FontSize = 12 };
+                string url = PayPal + (amount.Length > 0 ? "&amount=" + amount : "");
+                b.Click += (_, _) => CreditsWindow.Open(this, url);
+                other.Children.Add(b);
+            }
+            p.Children.Add(other);
+            var cont = new Button { Content = Lang.T("Continua", "Continue"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
+            cont.Click += (_, _) => Close();
+            p.Children.Add(cont);
+            p.Children.Add(new TextBlock { Text = Lang.T("Grazie! 73 de IZ0JNY", "Thank you! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 11 });
+            Content = p;
+        }
+    }
+
     public sealed class SettingsWindow : Window
     {
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
         private static readonly (string name, uint argb)[] Palette =
         {
-            (Lang.T("Bianco", "White"), 0xFFFFFFFF), (Lang.T("Grigio chiaro", "Light grey"), 0xFFC8C8C8),
+            (Lang.T("Bianco", "White"), 0xFFFFFFFF), (Lang.T("Grigio chiaro", "Light grey"), 0xFFC8C8C8), (Lang.T("Grigio", "Grey"), 0xFF8A929A),
             (Lang.T("Verde", "Green"), 0xFF22A447), (Lang.T("Verde chiaro", "Light green"), 0xFF7CFC00),
             (Lang.T("Giallo", "Yellow"), 0xFFFFE135), (Lang.T("Oro", "Gold"), 0xFFFFD700),
             (Lang.T("Arancione", "Orange"), 0xFFFFAA28), (Lang.T("Rosso", "Red"), 0xFFFF4040),
@@ -310,6 +420,12 @@ namespace HfSunSdr.App
             var name = Add(Lang.T("Il mio nome", "My name"), new TextBox { Text = s.Name });
             var rst = Add(Lang.T("Rapporto {RST}", "Report {RST}"), new TextBox { Text = s.Rst });
             var nr = Add(Lang.T("Numero {NR}", "Serial {NR}"), Num(s.Nr, 1, 99999, 1));
+            ToolTip.SetTip(nr, Lang.T("Numero progressivo del contest, mandato con tre cifre: 001, 002… (dopo 999 diventa 1000). Sale di uno a ogni QSO registrato in modo contest", "Contest serial number, sent with three digits: 001, 002… (after 999 it becomes 1000). Goes up by one for every QSO logged in contest mode"));
+            var nrReset = new Button { Content = Lang.T("Riporta a 001", "Reset to 001"), Padding = new Thickness(8, 2) };
+            nrReset.Click += (_, _) => nr.Value = 1;
+            Add(Lang.T("Nuovo contest", "New contest"), nrReset);
+            var cut = Add(Lang.T("Numeri tagliati", "Cut numbers"), new CheckBox { IsChecked = s.CutNumbers, Content = Lang.T("nel progressivo 0 → T e 9 → N (007 → TT7)", "in the serial 0 → T and 9 → N (007 → TT7)") });
+            ToolTip.SetTip(cut, Lang.T("Vale solo per {NR} con il tasto Contest acceso; il rapporto 599 diventa comunque 5NN solo se lo scrivi così nella macro", "Only for {NR} with the Contest button on; the 599 report becomes 5NN only if you write it that way in the macro"));
             var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
 
             Head("Log QSO (Log4OM)");
@@ -371,6 +487,15 @@ namespace HfSunSdr.App
             var macroSize = Add(Lang.T("Dimensione tasti macro", "Macro button size"), Num(s.MacroFontSize, 8, 28, 1));
             var textColor = Add(Lang.T("Colore del testo", "Text colour"), ColorBox(s.TextColor));
             ToolTip.SetTip(textColor, Lang.T("Testo decodificato e testo dell'elenco dello skimmer", "Decoded text and the text in the skimmer list"));
+            var bigText = Add(Lang.T("Testo grande", "Large text"), new CheckBox { IsChecked = s.BigText, Content = Lang.T("testo, lettere e nominativi più grandi", "larger text, letters and callsigns") });
+            ToolTip.SetTip(bigText, Lang.T("Una sola scelta per chi vede poco o tiene il monitor lontano: lettere sotto la cascata e nominativi più grandi (in grassetto), cascata più alta, testo decodificato almeno a 22 punti e skimmer almeno a 16. Toglila per tornare alle dimensioni scelte sopra", "One switch for those who see poorly or sit far from the monitor: larger letters under the waterfall and larger callsigns (bold), taller waterfall, decoded text at least 22 points and skimmer at least 16. Untick it to go back to the sizes chosen above"));
+
+            Head(Lang.T("Nominativi già collegati", "Callsigns already worked"));
+            var workedOn = Add(Lang.T("Colori dal mio log", "Colours from my log"), new CheckBox { IsChecked = s.WorkedColorsOn, Content = Lang.T($"usa {HfSunSdr.Brand.AdiFile}", $"use {HfSunSdr.Brand.AdiFile}") });
+            ToolTip.SetTip(workedOn, Lang.T($"{HfSunSdr.Brand.Name} legge una volta sola, all'avvio, il suo file dei QSO ({HfSunSdr.Brand.AdiFile}, quello di Log QSO) e lo tiene in memoria; ogni QSO registrato si aggiunge subito. Non legge i log di altri programmi e non rallenta la decodifica", $"{HfSunSdr.Brand.Name} reads its own QSO file ({HfSunSdr.Brand.AdiFile}, the Log QSO one) once at startup and keeps it in memory; every QSO you log is added at once. It does not read other programs' logs and does not slow down decoding"));
+            var newColor = Add(Lang.T("Mai collegato", "Never worked"), ColorBox(s.WorkedNewColor));
+            var bandColor = Add(Lang.T("Collegato su altra banda", "Worked on another band"), ColorBox(s.WorkedBandColor));
+            var dupeColor = Add(Lang.T("Doppio (questa banda)", "Dupe (this band)"), ColorBox(s.WorkedDupeColor));
 
             Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)"));
             var iq = Add(Lang.T("Larghezza di banda", "Bandwidth"), new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
@@ -408,7 +533,20 @@ namespace HfSunSdr.App
                 }
                 catch { }
             };
-            Add(Lang.T("Registro per lo sviluppatore", "Log for the developer"), logBtn);
+            var copyBtn = new Button { Content = Lang.T("Copia rapporto", "Copy report"), Padding = new Thickness(8, 2), Margin = new Thickness(6, 0, 0, 0) };
+            ToolTip.SetTip(copyBtn, Lang.T("Copia negli appunti versione, sistema, radio e ultime righe del registro: incollale in un messaggio o in una e-mail allo sviluppatore (Ctrl + V)", "Copies version, system, radio and the last log lines to the clipboard: paste them into a message or e-mail to the developer (Ctrl + V)"));
+            copyBtn.Click += async (_, _) =>
+            {
+                try
+                {
+                    if (Clipboard != null) await Clipboard.SetTextAsync(Engine.Report(s));
+                    copyBtn.Content = Lang.T("Copiato ✓", "Copied ✓");
+                }
+                catch { copyBtn.Content = Lang.T("Non riuscito", "Failed"); }
+            };
+            var logRow = new StackPanel { Orientation = Orientation.Horizontal };
+            logRow.Children.Add(logBtn); logRow.Children.Add(copyBtn);
+            Add(Lang.T("Registro per lo sviluppatore", "Log for the developer"), logRow);
             var scp = Add(Lang.T("Database nominativi", "Callsign database"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)") });
             ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones"));
 
@@ -432,6 +570,7 @@ namespace HfSunSdr.App
                 s.CatAutoSend = catAuto.IsChecked == true;
 #endif
                 s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant();
+                if (s.MyCall.Length > 0) s.FirstRunDone = true;
                 s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
@@ -474,6 +613,12 @@ namespace HfSunSdr.App
                 s.SpotColor = ColorOf(spotColor, s.SpotColor);
                 s.Spot599LastColor = ColorOf(last599Color, s.Spot599LastColor);
                 s.Spot599PrevColor = ColorOf(prev599Color, s.Spot599PrevColor);
+                s.BigText = bigText.IsChecked == true;
+                s.WorkedColorsOn = workedOn.IsChecked == true;
+                s.WorkedNewColor = ColorOf(newColor, s.WorkedNewColor);
+                s.WorkedBandColor = ColorOf(bandColor, s.WorkedBandColor);
+                s.WorkedDupeColor = ColorOf(dupeColor, s.WorkedDupeColor);
+                s.CutNumbers = cut.IsChecked == true;
                 Close(true);
             };
             cancel.Click += (_, _) => Close(false);

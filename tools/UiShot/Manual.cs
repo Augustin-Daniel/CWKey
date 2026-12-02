@@ -64,7 +64,7 @@ public static class Manual
         });
         var s = new AppSettings
         {
-            TciPort = port, MyCall = "IZ0JNY", Name = "IVAN", IqRate = 48000, ClusterHost = "127.0.0.1", ClusterPort = 7398,
+            TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, Name = "IVAN", IqRate = 48000, ClusterHost = "127.0.0.1", ClusterPort = 7398,
             ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, XitOn = true, XitHz = 20, CheckUpdates = false, UiScale = 1,
         };
         s.LocalizeMacroNames();
@@ -173,6 +173,72 @@ public static class Manual
         Run(4);
         foreach (var r in sim.Received) if (r.StartsWith("cw_macros", StringComparison.Ordinal) || r.StartsWith("spot", StringComparison.Ordinal)) Console.WriteLine("  sim: " + r);
         Console.WriteLine("ok " + lang);
+        Environment.Exit(0);
+    }
+
+    /// <summary>Anteprima delle novità 0.6.6: colori dei lavorati, CQ e paese nello skimmer, schema dei 599, contest, testo grande, prima apertura.</summary>
+    public static void Preview(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40779;
+        using var sim = new TciSimulator(port) { Text = "CQ TEST DE OH2BH OH2BH", Wpm = 26, PitchHz = 640, SnrDb = 16 };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        // log finto: DL1XYZ già fatto su 40 m (doppio), I0JX e OH2BH su 20 m (altra banda)
+        string adi = Path.Combine(Path.GetTempPath(), "cwkey-preview.adi");
+        File.WriteAllText(adi, HfSunSdr.Logging.Adif.Header
+            + HfSunSdr.Logging.Adif.Record(new HfSunSdr.Logging.Qso { Call = "DL1XYZ", FrequencyHz = 7_018_000 }) + "\n"
+            + HfSunSdr.Logging.Adif.Record(new HfSunSdr.Logging.Qso { Call = "I0JX", FrequencyHz = 14_025_000 }) + "\n"
+            + HfSunSdr.Logging.Adif.Record(new HfSunSdr.Logging.Qso { Call = "OH2BH", FrequencyHz = 14_030_000 }) + "\n");
+        var s = new AppSettings
+        {
+            TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, Name = "IVAN", IqRate = 48000, ClusterOn = false,
+            ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1,
+            LogFile = adi, ContestMode = true, Nr = 7,
+        };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(14);
+        Save(w, dir, "anteprima-decodifica");
+        // skimmer con i colori, il paese e i CQ; poi una serie di 599 che sale di circa 1,1 kHz
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+        Run(24);
+        var on599 = typeof(MainWindow).GetMethod("On599", Bf)!;
+        F<HfSunSdr.Spots.Pileup599>(w, "_pile").Clear();
+        foreach (long hz in new long[] { 7_026_300, 7_027_400, 7_028_500 })
+            on599.Invoke(w, new object[] { hz, "" });
+        Run(1);
+        Save(w, dir, "anteprima-skimmer-599");
+        F<HfSunSdr.Spots.Pileup599>(w, "_pile").Clear();
+        foreach (long hz in new long[] { 7_026_300, 7_028_600, 7_026_400, 7_028_500 })
+            on599.Invoke(w, new object[] { hz, "" });
+        Run(1);
+        Save(w, dir, "anteprima-599-avanti-indietro");
+        // contest: nominativo scritto a metà, suggerimenti e doppio
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
+        F<TextBox>(w, "_call").Text = "DL1X";
+        Run(0.5);
+        Save(w, dir, "anteprima-contest-parziale");
+        F<TextBox>(w, "_call").Text = "DL1XYZ";
+        Run(0.5);
+        Save(w, dir, "anteprima-contest-doppio");
+        F<TextBox>(w, "_call").Text = "";
+        // testo grande
+        s.BigText = true;
+        typeof(MainWindow).GetMethod("ApplyLook", Bf)!.Invoke(w, null);
+        Run(3);
+        Save(w, dir, "anteprima-testo-grande");
+        var sup = new SupportWindow();
+        sup.Show();
+        Run(0.5);
+        Save(sup, dir, "anteprima-contest-sostegno");
+        // prima apertura
+        var fr = new FirstRunWindow(new AppSettings());
+        fr.Show();
+        Run(0.5);
+        Save(fr, dir, "anteprima-prima-apertura");
+        Console.WriteLine("ok anteprima");
         Environment.Exit(0);
     }
 }

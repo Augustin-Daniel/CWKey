@@ -18,6 +18,9 @@ namespace HfSunSdr.App
         {
             // un errore all'avvio (per esempio su macOS) finisce nel registro Documenti/CWKey/cwkey-log.txt
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Engine.LogToFile("ERRORE: " + e.ExceptionObject);
+            // anche gli errori dei lavori in sottofondo (collegamento, skimmer, aggiornamenti) finiscono nel registro
+            System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) => { Engine.LogToFile("ERRORE in sottofondo: " + e.Exception); e.SetObserved(); };
+            Engine.LogToFile("Avvio · " + Engine.SystemLine());
             try { BuildAvaloniaApp().StartWithClassicDesktopLifetime(args); }
             catch (Exception ex) { Engine.LogToFile("ERRORE all'avvio: " + ex); throw; }
         }
@@ -38,6 +41,8 @@ namespace HfSunSdr.App
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d)
             {
+                // un errore nell'interfaccia si registra e il programma resta aperto
+                Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) => { Engine.LogToFile("ERRORE nell'interfaccia: " + e.Exception); e.Handled = true; };
                 var s = Settings.AppSettings.Load();
                 Lang.Init(s.Language);
                 s.LocalizeMacroNames();

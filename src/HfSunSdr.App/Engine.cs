@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Linq;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using HfSunSdr.Dsp;
@@ -180,6 +181,34 @@ namespace HfSunSdr.App
             catch { }
         }
         private static readonly object LogLock = new();
+
+        /// <summary>Versione, sistema e radio scelta: la prima riga del registro e del rapporto.</summary>
+        public static string SystemLine(Settings.AppSettings? s = null)
+        {
+            string ver = typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "?";
+            string radio = s == null ? "" : s.IsFlex ? $" · Flex {(string.IsNullOrWhiteSpace(s.FlexHost) ? "auto" : s.FlexHost)}" : $" · SunSDR TCI {s.TciHost}:{s.TciPort}";
+            return $"{HfSunSdr.Brand.Name} {ver} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription} · {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture} · .NET {Environment.Version}{radio}";
+        }
+
+        /// <summary>Rapporto da incollare in un messaggio allo sviluppatore: versione, sistema e ultime righe del registro.</summary>
+        public static string Report(Settings.AppSettings s, int lines = 80)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine(SystemLine(s));
+            sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Lang.T("registro", "log")}: {LogPath}");
+            sb.AppendLine("----");
+            try
+            {
+                if (System.IO.File.Exists(LogPath))
+                {
+                    string[] all;
+                    lock (LogLock) all = System.IO.File.ReadAllLines(LogPath);
+                    foreach (var l in all.Skip(Math.Max(0, all.Length - lines))) sb.AppendLine(l);
+                }
+            }
+            catch (Exception ex) { sb.AppendLine(ex.Message); }
+            return sb.ToString();
+        }
 
         /// <summary>Chiude il collegamento con la radio senza chiudere il programma (tasto Scollega).</summary>
         public void Disconnect()

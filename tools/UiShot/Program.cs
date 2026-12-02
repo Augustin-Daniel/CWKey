@@ -13,6 +13,7 @@ public static class Shot
     public static void Main(string[] args)
     {
         if (args.Length >= 3 && args[0] == "manual") { Manual.Make(args[1], args[2]); return; }
+        if (args.Length >= 2 && args[0] == "preview") { Manual.Preview(args[1]); return; }
         string outDir = args.Length > 0 ? args[0] : ".";
         int port = 40777;
         double snr = args.Length > 1 ? double.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 14;
@@ -32,7 +33,7 @@ public static class Shot
                 await st.WriteAsync(System.Text.Encoding.ASCII.GetBytes($"DX de IK0XYZ:   {f}  {call}   CQ   0930Z\r\n"));
             await System.Threading.Tasks.Task.Delay(60000);
         });
-        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", IqRate = 48000, ClusterHost = "127.0.0.1", ClusterPort = 7399 };
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterHost = "127.0.0.1", ClusterPort = 7399 };
         // terzo e quarto argomento facoltativi: bianco della cascata (0…100) e zoom dell'interfaccia
         if (args.Length > 2) s.WaterfallWhite = double.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture);
         if (args.Length > 3) s.UiScale = double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);

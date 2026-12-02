@@ -33,6 +33,11 @@ namespace HfSunSdr.App
         public List<(long hz, string call)> ClusterSpots { get; } = new();
         /// <summary>Ultimi rapporti 599: [0] l'ultimo, [1] il penultimo.</summary>
         public List<(long hz, string call, DateTime utc)> Reports { get; } = new();
+        /// <summary>Dove probabilmente il DX ascolterà dopo (schema dei 599); 0 = nessuna previsione.</summary>
+        public long NextHz { get; set; }
+        /// <summary>Colore di un nominativo secondo il proprio log; null = colore di sempre.</summary>
+        public Func<string, IBrush?>? CallColor { get; set; }
+        public static readonly IBrush NextBrush = new SolidColorBrush(Color.FromRgb(0, 229, 255));
         public event Action<long>? LeftClicked;
         public event Action<long>? RightClicked;
 
@@ -86,10 +91,12 @@ namespace HfSunSdr.App
             }
             // stazioni
             var stPen = new Pen(new SolidColorBrush(Color.FromArgb(160, 140, 230, 255)), 1);
-            foreach (var (hz, _) in Stations)
+            foreach (var (hz, call) in Stations)
             {
                 double x = X(hz);
-                if (x >= 0 && x <= w) ctx.DrawLine(stPen, new Point(x, h - 6), new Point(x, h));
+                if (x < 0 || x > w) continue;
+                var cb = call.Length > 0 ? CallColor?.Invoke(call) : null;
+                ctx.DrawLine(cb != null ? new Pen(cb, 2) : stPen, new Point(x, h - (cb != null ? 9 : 6)), new Point(x, h));
             }
             // VFO
             void Vfo(long hz, IBrush b, string label)
@@ -125,6 +132,28 @@ namespace HfSunSdr.App
                     string label = $"{(i == 0 ? "1" : "2")} {call}".Trim();
                     var ft = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 10, b);
                     ctx.DrawText(ft, new Point(Math.Min(x + 8, w - ft.Width), 3));
+                }
+            }
+            // previsione: freccia vuota tratteggiata dove il DX ascolterà probabilmente dopo
+            if (NextHz > 0 && Reports.Count > 0)
+            {
+                double x = X(NextHz);
+                if (x >= -10 && x <= w + 10)
+                {
+                    var arrow = new StreamGeometry();
+                    using (var g = arrow.Open())
+                    {
+                        g.BeginFigure(new Point(x, 16), true);
+                        g.LineTo(new Point(x - 6, 4));
+                        g.LineTo(new Point(x + 6, 4));
+                        g.EndFigure(true);
+                    }
+                    ctx.DrawGeometry(null, new Pen(NextBrush, 1.5), arrow);
+                    ctx.DrawLine(new Pen(NextBrush, 1.2, new DashStyle(new double[] { 3, 3 }, 0)), new Point(x, 16), new Point(x, h));
+                    var ft = new FormattedText(Lang.T("dopo?", "next?"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 10, NextBrush);
+                    // sopra una freccia del 599 la scritta scende, così non si sovrappone
+                    bool busy = Reports.Take(2).Any(r => Math.Abs(X(r.hz) - x) < 40);
+                    ctx.DrawText(ft, new Point(Math.Min(x + 8, w - ft.Width), busy ? 20 : 3));
                 }
             }
             // spot del cluster: rombo azzurro e nominativo
