@@ -1,5 +1,12 @@
 **SunKeyMB1** è SunKey per il PC interno dell'**Expert Electronics MB1**: tutto quello che fa SunKey (decodifica DeepCW, skimmer, macro, 599, spot, log) più una **porta CAT Kenwood** su una delle COM del retro dell'MB1, per pilotare un amplificatore (per esempio SPE Expert 1K / 1.5K).
 
+### Novità della 0.6.5
+- Allineata a CWKey 0.6.5: stesse funzioni di decodifica, skimmer e macro di CWKey, con il manuale di CWKey.
+- **Aspetto del testo** in ⚙: carattere, dimensione del testo decodificato, dell'elenco dello skimmer e dei tasti macro, colore del testo.
+- **Colori degli spot** su ExpertSDR3 in ⚙ › Skimmer: nominativi decodificati, ultimo e penultimo 599.
+- Tasto **Collega / Scollega** in alto a sinistra: chiude o riapre il collegamento TCI senza chiudere il programma.
+- La larghezza di banda dello skimmer e il nominativo cambiati in ⚙ valgono subito.
+
 ### Porta CAT Kenwood (⚙ Impostazioni › CAT Kenwood su porta COM)
 - Porta COM1…COM4 (predefinita COM1) e velocità 1200…115200 baud (predefinita 4800), 8N1 senza controllo di flusso.
 - Emula una radio Kenwood (TS-2000, TS-480, TS-590S o TS-590SG): risponde a FA, FB, IF, MD, ID, TX/RX, FT/FR, AI, KS, KY, SM, PS.

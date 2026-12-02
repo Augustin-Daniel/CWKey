@@ -1,5 +1,11 @@
 **CWKey** (prima si chiamava SunKey) è un decodificatore, skimmer e keyer CW leggero per **SunSDR2 DX** e le altre radio con **ExpertSDR3** (collegamento **TCI**) e, da questa versione, anche per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4. Niente cavi audio e niente schede virtuali.
 
+### Novità della 0.6.5
+- **Aspetto del testo** in ⚙: carattere, dimensione del testo decodificato, dell'elenco dello skimmer e dei tasti macro, colore del testo.
+- **Colori degli spot** sul panorama di ExpertSDR3 o SmartSDR, in ⚙ › Skimmer: nominativi decodificati, ultimo e penultimo 599 (carattere e dimensione li decide il programma della radio).
+- Tasto **Collega / Scollega** in alto a sinistra: chiude o riapre il collegamento con la radio senza chiudere CWKey.
+- Manuale aggiornato con questi comandi.
+
 ### Novità della 0.6.4
 - macOS: di nuovo due app, **CWKey-macOS-AppleSilicon.zip** per i Mac M1–M4 e **CWKey-macOS-Intel.zip** per i Mac Intel. L'app unica della 0.6.3 si chiudeva all'avvio.
 - macOS: nella barra dei menu e negli avvisi il programma si chiama CWKey (non più «Avalonia Application»). Un eventuale errore all'avvio finisce nel registro Documenti › CWKey › cwkey-log.txt.
