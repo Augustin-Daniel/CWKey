@@ -161,13 +161,16 @@ namespace HfSunSdr.App
         /// Registro del collegamento con la radio in Documenti › CWKey › cwkey-log.txt (si riparte da capo oltre 1 MB):
         /// è il file da mandare quando qualcosa non va.
         /// </summary>
+        public static string LogFolder => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
+        public static string LogPath => System.IO.Path.Combine(LogFolder, HfSunSdr.Brand.Name.ToLowerInvariant() + "-log.txt");
+
         public static void LogToFile(string line)
         {
             try
             {
-                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
+                string dir = LogFolder;
                 System.IO.Directory.CreateDirectory(dir);
-                string f = System.IO.Path.Combine(dir, HfSunSdr.Brand.Name.ToLowerInvariant() + "-log.txt");
+                string f = LogPath;
                 lock (LogLock)
                 {
                     if (System.IO.File.Exists(f) && new System.IO.FileInfo(f).Length > 1_000_000) System.IO.File.Delete(f);
