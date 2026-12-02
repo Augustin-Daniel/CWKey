@@ -250,6 +250,10 @@ public static class Manual
         radioBox.SelectedIndex = 1; Run(0.4);
         Save(set, dir, "anteprima-impostazioni-mb1");
         set.Close();
+        var sup = new SupportWindow();
+        sup.Show();
+        Run(0.5);
+        Save(sup, dir, "anteprima-contributo");
         // prima apertura
         var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY" });
         fr.Show();

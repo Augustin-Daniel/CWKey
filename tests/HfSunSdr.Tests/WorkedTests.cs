@@ -54,6 +54,17 @@ public class WorkedTests
     }
 
     [Fact]
+    public void SupportWindowTiming()
+    {
+        var now = DateTime.UtcNow;
+        var s = new AppSettings { FirstUseUtc = now };
+        for (int i = 1; i <= 5; i++) { s.ContestUses = i; Assert.False(s.SupportDue(now)); }
+        s.ContestUses = 6; Assert.True(s.SupportDue(now));
+        s.ContestUses = 1; Assert.True(s.SupportDue(now.AddDays(31)));
+        s.SupportHidden = true; Assert.False(s.SupportDue(now.AddDays(31)));
+    }
+
+    [Fact]
     public void PileupPatterns()
     {
         var t = DateTime.UtcNow;

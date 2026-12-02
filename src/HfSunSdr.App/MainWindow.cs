@@ -216,7 +216,21 @@ namespace HfSunSdr.App
             };
             _contest = new ToggleButton { Content = "Contest", IsChecked = s.ContestMode, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before"));
-            _contest.Click += (_, _) => { _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook(); };
+            _contest.Click += async (_, _) =>
+            {
+                _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook();
+                // contributo volontario: dopo 5 usi del contest o un mese, finché non si spunta «Non mostrare più»; non blocca nulla
+                if (_s.ContestMode)
+                {
+                    _s.ContestUses++;
+                    if (_s.SupportDue(DateTime.UtcNow))
+                    {
+                        var w = new SupportWindow();
+                        await w.ShowDialog(this);
+                        if (w.DontShowAgain) _s.SupportHidden = true;
+                    }
+                }
+            };
             _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: si accende da solo quando lo skimmer riconosce un DX che lavora in split (dice UP o fa QSO brevi con tante stazioni che chiamano accanto). Acceso, sotto la striscia dello skimmer vedi il DX, chi è appena passato e dove, se ascolta su o giù, la distanza e lo schema con la frequenza dove chiamare. Clic: acceso o spento a mano; clic destro: di nuovo automatico", "Pile Up: lights up by itself when the skimmer recognises a DX working split (says UP or makes short QSOs with many stations calling nearby). On, below the skimmer strip you see the DX, who just got through and where, whether it listens up or down, the spacing and the pattern with the frequency to call on. Click: on or off by hand; right-click: automatic again"));
             _pileBtn.Click += (_, _) => { _pileManual = _pileBtn.IsChecked == true; UpdatePileLook(); Update599Info(); };

@@ -296,6 +296,54 @@ namespace HfSunSdr.App
         }
     }
 
+    /// <summary>
+    /// Dopo 5 accensioni del modo contest o un mese di utilizzo: CWKey è gratuito, e chi lo trova utile può sostenerne lo sviluppo con PayPal
+    /// (25 € in evidenza, gli altri importi facoltativi). Non blocca nulla: «Continua» chiude e il contest resta acceso; «Non mostrare più» la spegne per sempre.
+    /// </summary>
+    public sealed class SupportWindow : Window
+    {
+        /// <summary>Spuntato «Non mostrare più».</summary>
+        public bool DontShowAgain { get; private set; }
+        private const string PayPal = "https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=" + HfSunSdr.Brand.Name;
+
+        public SupportWindow()
+        {
+            Title = Lang.T($"Contributo volontario per {HfSunSdr.Brand.Name}", $"Voluntary contribution to {HfSunSdr.Brand.Name}");
+            Width = 440; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(new TextBlock { Text = Lang.T($"☕ {HfSunSdr.Brand.Name} è gratuito", $"☕ {HfSunSdr.Brand.Name} is free"), FontSize = 16, FontWeight = FontWeight.SemiBold });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T($"Noi radioamatori spendiamo migliaia di euro per le radio. Se trovi {HfSunSdr.Brand.Name} bello e utile, considera di sostenerne lo sviluppo con un contributo volontario, della cifra che preferisci.",
+                    $"We radio amateurs spend thousands of euros on radios. If you find {HfSunSdr.Brand.Name} nice and useful, please consider supporting its development with a voluntary contribution of any amount you like."),
+            });
+            var main = new Button
+            {
+                Content = Lang.T("Contributo con PayPal (cifra a piacere)", "Contribute with PayPal (any amount)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
+            };
+            main.Click += (_, _) => CreditsWindow.Open(this, PayPal);
+            p.Children.Add(main);
+            p.Children.Add(new TextBlock { Text = Lang.T("Pagamento PayPal a: ivan.decesaris@gmail.com", "PayPal payment to: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = Lang.T("È un contributo volontario: il programma resta gratuito e funziona tutto anche senza.", "It is a voluntary contribution: the program stays free and everything works without it."), Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center });
+            var never = new CheckBox { Content = Lang.T("Non mostrare più", "Don't show again"), FontSize = 12 };
+            never.IsCheckedChanged += (_, _) => DontShowAgain = never.IsChecked == true;
+            var cont = new Button { Content = Lang.T("Continua", "Continue"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
+            cont.Click += (_, _) => Close();
+            var bottom = new DockPanel();
+            DockPanel.SetDock(cont, Dock.Right);
+            bottom.Children.Add(cont);
+            bottom.Children.Add(never);
+            p.Children.Add(bottom);
+            p.Children.Add(new TextBlock { Text = Lang.T("Grazie! 73 de IZ0JNY", "Thank you! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 11 });
+            Content = p;
+        }
+    }
+
     public sealed class SettingsWindow : Window
     {
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>

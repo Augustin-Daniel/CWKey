@@ -163,6 +163,14 @@ namespace HfSunSdr.Settings
         /// <summary>Zona CQ e zona ITU della propria stazione, per {CQZ} e {ITUZ}: si riconoscono dal nominativo (cty.dat) e si possono correggere.</summary>
         public string CqZone { get; set; } = "";
         public string ItuZone { get; set; } = "";
+        /// <summary>Quante volte è stato acceso il modo contest.</summary>
+        public int ContestUses { get; set; }
+        /// <summary>Primo avvio (con questa versione o successive): da qui si conta il mese per la finestra del contributo.</summary>
+        public DateTime? FirstUseUtc { get; set; }
+        /// <summary>Spuntato «Non mostrare più» nella finestra del contributo.</summary>
+        public bool SupportHidden { get; set; }
+        /// <summary>La finestra del contributo compare all'accensione del contest dopo 5 usi o un mese di utilizzo, finché non si spunta «Non mostrare più».</summary>
+        public bool SupportDue(DateTime nowUtc) => !SupportHidden && (ContestUses > 5 || (FirstUseUtc is { } f && nowUtc - f >= TimeSpan.FromDays(30)));
         /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>
         public bool CutNumbers { get; set; } = true;
         /// <summary>La finestra della prima apertura (nominativo e radio) è già stata confermata.</summary>
@@ -327,6 +335,7 @@ namespace HfSunSdr.Settings
                 s.Where599 = ShowBoth;
                 s.SettingsVersion = 4;
             }
+            s.FirstUseUtc ??= DateTime.UtcNow;
             s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);
