@@ -28,8 +28,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
   </ItemGroup>
-  <!-- SunKeyMB1: porta CAT Kenwood sulle COM del retro dell'MB1 -->
-  <ItemGroup Condition="'$(Edition)' == 'MB1'">
+  <!-- radio MB1: porta CAT Kenwood sulle COM del retro dell'MB1 (per l'amplificatore) -->
+  <ItemGroup>
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>

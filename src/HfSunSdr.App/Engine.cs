@@ -288,8 +288,7 @@ namespace HfSunSdr.App
             else { await Tci.StopIqAsync(); Skimmer = null; }
         }
 
-#if MB1
-        /// <summary>SunKeyMB1: porta CAT Kenwood aperta (null se spenta o non aperta).</summary>
+        /// <summary>Radio MB1: porta CAT Kenwood aperta (null se spenta o non aperta).</summary>
         public CatSerial? Cat { get; private set; }
         public string CatError { get; private set; } = "";
 
@@ -299,7 +298,7 @@ namespace HfSunSdr.App
             Cat?.Dispose();
             Cat = null;
             CatError = "";
-            if (!Settings.CatEnabled) return;
+            if (!Settings.CatActive) return;
             try
             {
                 var c = new CatSerial(new Cat.TciCatRig(() => Tci), Settings.CatPort, Settings.CatBaud, Settings.CatId, Settings.CatAutoSend);
@@ -313,14 +312,11 @@ namespace HfSunSdr.App
                 LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT: non riesco ad aprire {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: cannot open {Settings.CatPort} ({ex.Message})"));
             }
         }
-#endif
 
         public void Dispose()
         {
             Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose();
-#if MB1
             Cat?.Dispose();
-#endif
         }
     }
 }

@@ -93,7 +93,13 @@ namespace HfSunSdr.App
         // nominativi già collegati, dal proprio file .adi (in memoria)
         private readonly HfSunSdr.Logging.WorkedLog _worked = new();
         private readonly SolidColorBrush _newBrush = new(Colors.LawnGreen), _bandBrush = new(Colors.Yellow), _dupeBrush = new(Colors.Gray);
-        private readonly ToggleButton _contest, _onlyCq, _onlyNew;
+        private readonly ToggleButton _contest, _onlyCq, _onlyNew, _pileBtn;
+        // pile-up: riconosciuto dallo skimmer (si spegne da solo un minuto dopo) oppure acceso/spento a mano col tasto
+        private bool? _pileManual;
+        private HfSunSdr.Spots.PileupInfo? _pileInfo;
+        private DateTime _pileSeen = DateTime.MinValue;
+        private bool PileAuto => _pileInfo != null && DateTime.UtcNow - _pileSeen < TimeSpan.FromSeconds(60);
+        private bool PileActive => _pileManual ?? PileAuto;
         private readonly TextBlock _callHint = new() { FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0) };
         /// <summary>Modo contest: 0 = si aspetta un nominativo, 1 = scambio mandato (il prossimo Invio manda TU e registra).</summary>
         private int _contestStep;
@@ -168,9 +174,7 @@ namespace HfSunSdr.App
             gear.Click += async (_, _) =>
             {
                 var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel);
-#if MB1
-                var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
-#endif
+                var oldCat = (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
                 string oldScp = _s.ScpPath, oldLang = _s.Language, oldLog = LogFilePath();
                 int oldIq = _s.IqRate;
                 if (await new SettingsWindow(_s).ShowDialog<bool>(this))
@@ -182,12 +186,7 @@ namespace HfSunSdr.App
                     // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
                     else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
                     _engine.StartSpotServer();
-#if MB1
-            _engine.StartCat();
-#endif
-#if MB1
-                    if (oldCat != (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend)) _engine.StartCat();
-#endif
+                    if (oldCat != (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend)) _engine.StartCat();
                     _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
                     if (oldScp != _s.ScpPath) _engine.LoadCalls();
                     if (oldLog != LogFilePath()) ReloadWorked();
@@ -218,9 +217,13 @@ namespace HfSunSdr.App
             _contest = new ToggleButton { Content = "Contest", IsChecked = s.ContestMode, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before"));
             _contest.Click += (_, _) => { _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook(); };
+            _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
+            ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: si accende da solo quando lo skimmer riconosce un DX che lavora in split (dice UP o fa QSO brevi con tante stazioni che chiamano accanto). Acceso, sotto la striscia dello skimmer vedi il DX, chi è appena passato e dove, se ascolta su o giù, la distanza e lo schema con la frequenza dove chiamare. Clic: acceso o spento a mano; clic destro: di nuovo automatico", "Pile Up: lights up by itself when the skimmer recognises a DX working split (says UP or makes short QSOs with many stations calling nearby). On, below the skimmer strip you see the DX, who just got through and where, whether it listens up or down, the spacing and the pattern with the frequency to call on. Click: on or off by hand; right-click: automatic again"));
+            _pileBtn.Click += (_, _) => { _pileManual = _pileBtn.IsChecked == true; UpdatePileLook(); Update599Info(); };
+            _pileBtn.PointerPressed += (_, e) => { if (e.GetCurrentPoint(_pileBtn).Properties.IsRightButtonPressed) { _pileManual = null; e.Handled = true; UpdatePileLook(); Update599Info(); } };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _update, _contest, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
+            right.Children.AddRange(new Control[] { _update, _pileBtn, _contest, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
@@ -343,15 +346,15 @@ namespace HfSunSdr.App
             ToolTip.SetTip(list, Lang.T("Doppio clic: la radio va sul segnale e si passa alla decodifica, con il testo che lo skimmer aveva già decodificato", "Double-click: the radio goes to the signal and switches to Decode, with the text the skimmer had already decoded"));
             var skimInfo = new TextBlock { Name = "skimInfo", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
             var skBar = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
-            _skimOn = new ToggleButton { Content = Lang.T("Skimmer acceso", "Skimmer on"), IsChecked = true, FontSize = 10, Padding = new Thickness(6, 1) };
+            _skimOn = new ToggleButton { Content = "Skimmer ON", IsChecked = true, FontSize = 10, Padding = new Thickness(6, 1) };
             ToolTip.SetTip(_skimOn, Lang.T("Lo skimmer continua a lavorare anche quando passi alla decodifica o alle macro (spot verdi e 599 compresi). Spegnilo qui se non ti serve", "The skimmer keeps working when you switch to Decode or Macros (green spots and 599s included). Turn it off here when you don't need it"));
             _skimOn.Click += (_, _) => SetSkimmerOn(_skimOn.IsChecked == true);
             DockPanel.SetDock(_skimOn, Dock.Right);
             skBar.Children.Add(_skimOn);
-            _onlyNew = new ToggleButton { Content = Lang.T("solo nuovi", "new only"), IsChecked = s.SkimOnlyNew, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
+            _onlyNew = new ToggleButton { Content = Lang.T("Solo nuovi", "New only"), IsChecked = s.SkimOnlyNew, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
             ToolTip.SetTip(_onlyNew, Lang.T("Mostra solo i nominativi mai collegati e quelli collegati su un'altra banda (niente doppi), secondo il tuo log", "Shows only callsigns never worked and those worked on another band (no dupes), from your log"));
             _onlyNew.Click += (_, _) => { _s.SkimOnlyNew = _onlyNew.IsChecked == true; _dirty = true; UpdateSkimmer(); };
-            _onlyCq = new ToggleButton { Content = Lang.T("solo CQ", "CQ only"), IsChecked = s.SkimOnlyCq, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
+            _onlyCq = new ToggleButton { Content = Lang.T("Solo CQ", "CQ only"), IsChecked = s.SkimOnlyCq, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
             ToolTip.SetTip(_onlyCq, Lang.T("Mostra solo le stazioni che chiamano CQ (o TEST)", "Shows only stations calling CQ (or TEST)"));
             _onlyCq.Click += (_, _) => { _s.SkimOnlyCq = _onlyCq.IsChecked == true; _dirty = true; UpdateSkimmer(); };
             DockPanel.SetDock(_onlyNew, Dock.Right);
@@ -472,6 +475,7 @@ namespace HfSunSdr.App
                 RefreshMacros();
                 _macroPanel.Reload();
                 if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost)) { _engine.Connect(); UpdateLink(); }
+                _engine.StartCat();
             };
 
             _opacityValue = s.BackgroundOpacity;
@@ -488,6 +492,7 @@ namespace HfSunSdr.App
             _engine.Connect();
             UpdateLink();
             _engine.StartSpotServer();
+            _engine.StartCat();
             _engine.StartCluster();
             _engine.LoadCalls();
             _engine.LoadCty();
@@ -667,11 +672,11 @@ namespace HfSunSdr.App
             {
                 var m = _s.Macros[_shiftBank ? i + 8 : i];
                 var other = _s.Macros[_shiftBank ? i : i + 8];
-                string Label(CwMacro x) => x.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase);
+                string Label(CwMacro x) => _s.ToFriendly(x.Name);
                 _macroButtons[i].Content = $"{(_shiftBank ? "⇧" : "")}F{i + 1} {Label(m)}";
                 _macroButtons[i].Foreground = _shiftBank ? Brushes.LightSkyBlue : Brushes.White;
-                ToolTip.SetTip(_macroButtons[i], (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)") : m.Text) +
-                    $"\n{(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)") : other.Text)}");
+                ToolTip.SetTip(_macroButtons[i], (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)") : _s.ToFriendly(m.Text)) +
+                    $"\n{(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)") : _s.ToFriendly(other.Text))}");
             }
         }
 
@@ -736,7 +741,7 @@ namespace HfSunSdr.App
                 Flash(Lang.T("Scrivi prima il tuo nominativo in ⚙ › Operatore", "First enter your callsign in ⚙ › Operator"), 6, error: true);
                 return;
             }
-            if (_engine.Cty?.Lookup(_s.MyCall) is { } me) { _s.CqZone = me.CqZone.ToString("D2", CultureInfo.InvariantCulture); _s.ItuZone = me.ItuZone.ToString("D2", CultureInfo.InvariantCulture); }
+            if ((_s.CqZone.Length == 0 || _s.ItuZone.Length == 0) && _engine.Cty?.Lookup(_s.MyCall) is { } me) { _s.CqZone = me.CqZone.ToString("D2", CultureInfo.InvariantCulture); _s.ItuZone = me.ItuZone.ToString("D2", CultureInfo.InvariantCulture); }
             SendText(_s.Expand(m.Text));
             // in modo contest il progressivo sale solo quando il QSO si registra
             if (!_s.ContestMode && m.Text.Contains("{NR}", StringComparison.OrdinalIgnoreCase)) _s.Nr++;
@@ -1371,6 +1376,12 @@ namespace HfSunSdr.App
             }
             _strip.Stations.Clear();
             foreach (var c in chans) _strip.Stations.Add((c.FrequencyHz, stationCalls.TryGetValue(c.Id, out var sc2) ? sc2 : ""));
+            // pile-up riconosciuto dai segnali dello skimmer
+            var pile = HfSunSdr.Spots.PileupDetector.Detect(chans.Select(c => (c.FrequencyHz, c.Text, stationCalls.TryGetValue(c.Id, out var pc) ? pc : (string?)null)).ToList());
+            bool wasActive = PileActive;
+            if (pile != null) { _pileInfo = pile; _pileSeen = DateTime.UtcNow; }
+            UpdatePileLook();
+            if (pile != null || wasActive != PileActive) Update599Info();
             _strip.ClusterSpots.Clear();
             if (_s.ClusterOn && _engine.Cluster is { } cl)
                 foreach (var sp in cl.Spots(sk.CenterHz - sk.SampleRate / 2, sk.CenterHz + sk.SampleRate / 2)) _strip.ClusterSpots.Add((sp.FrequencyHz, sp.Call));
@@ -1459,6 +1470,14 @@ namespace HfSunSdr.App
             _callHint.Foreground = st == HfSunSdr.Logging.WorkedStatus.Dupe ? Brushes.OrangeRed : Brushes.Gray;
         }
 
+        /// <summary>Tasto Pile Up: acceso (da solo o a mano) e colore arancione quando l'ha riconosciuto lo skimmer.</summary>
+        private void UpdatePileLook()
+        {
+            _pileBtn.IsChecked = PileActive;
+            _pileBtn.Foreground = PileAuto ? Brushes.Orange : _pileManual == true ? Brushes.White : Brushes.LightGray;
+            _pileBtn.Content = PileAuto && _pileManual != false ? "PILE UP" : "Pile Up";
+        }
+
         /// <summary>Tasto Contest: colore e casella del nominativo.</summary>
         private void UpdateContestLook()
         {
@@ -1488,12 +1507,23 @@ namespace HfSunSdr.App
         /// <summary>Riga dei 599 sotto la striscia: ultimi due, spaziatura, direzione e schema riconosciuto.</summary>
         private void Update599Info()
         {
-            bool show = AppSettings.InSunKey(_s.Where599) && _reports.Count > 0;
+            // l'analisi dei 599 si vede con il tasto Pile Up acceso (da solo o a mano)
+            var pi = PileAuto ? _pileInfo : null;
+            bool show = PileActive && AppSettings.InSunKey(_s.Where599) && (_reports.Count > 0 || pi != null);
             _info599.IsVisible = show;
             _strip.NextHz = 0;
             if (!show) return;
             var inl = new Avalonia.Controls.Documents.InlineCollection();
             void Add(string t, IBrush b, bool bold = false) => inl.Add(new Avalonia.Controls.Documents.Run(t) { Foreground = b, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal });
+            if (pi != null)
+            {
+                Add("PILE UP ", Brushes.Orange, true);
+                Add($"{(pi.DxCall.Length > 0 ? pi.DxCall + " " : "DX ")}{Qrg(pi.DxHz)} ", Brushes.Gold, true);
+                Add((pi.Up ? Lang.T("ascolta ↑ SU", "listens ↑ UP") : Lang.T("ascolta ↓ GIÙ", "listens ↓ DOWN")) + Lang.T($" · {pi.Callers} chiamano", $" · {pi.Callers} calling"), Brushes.LightGray);
+                if (pi.LastWorked.Length > 0) Add(Lang.T("  · passato ", "  · got through ") + pi.LastWorked, Brushes.LightGreen, true);
+                if (_reports.Count == 0) { _info599.Inlines = inl; return; }
+                inl.Add(new Avalonia.Controls.Documents.LineBreak());
+            }
             Add("599 ", Brushes.Gray);
             Add("▶ " + Qrg(_reports[0].hz), BandStrip.LastBrush, true);
             if (_reports.Count > 1)

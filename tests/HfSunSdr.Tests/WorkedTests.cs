@@ -41,6 +41,19 @@ public class WorkedTests
     }
 
     [Fact]
+    public void MacroFriendlyText()
+    {
+        HfSunSdr.Lang.English = false;
+        var s = new AppSettings { MyCall = "IZ0JNY", Rst = "599", CqZone = "15" };
+        Assert.Equal("«NOMINATIVO» DE IZ0JNY 599 «NUMERO» 15 «MIO NOME»", s.ToFriendly("{CALL} DE {MYCALL} {RST} {NR} {CQZ} {NAME}"));
+        Assert.Equal("{CALL} DE {MYCALL} 5NN {NR} 15", s.FromFriendly("«nominativo» de iz0jny 5nn «NUMERO» 15"));
+        Assert.Equal("CQ IZ0JNY/P", s.FromFriendly("CQ IZ0JNY/P"));
+        Assert.Equal(1, new AppSettings { Radio = "mb1" }.RadioIndex);
+        Assert.True(new AppSettings { Radio = "mb1", CatEnabled = true }.CatActive);
+        Assert.False(new AppSettings { Radio = "sunsdr", CatEnabled = true }.CatActive);
+    }
+
+    [Fact]
     public void PileupPatterns()
     {
         var t = DateTime.UtcNow;
@@ -69,5 +82,26 @@ public class WorkedTests
         // dopo 10 minuti la storia ricomincia
         p.Add(14_030_000, t.AddMinutes(11));
         Assert.Single(p.History);
+    }
+}
+
+public class PileupDetectorTests
+{
+    [Fact]
+    public void FindsDxWorkingUp()
+    {
+        var ch = new System.Collections.Generic.List<(long, string, string?)>
+        {
+            (7_021_660, "9A44A UP 5NN TU 9A44A UP IK0ABC 5NN TU", "IK0ABC"),
+            (7_023_100, "DL1AA DL1AA", "DL1AA"), (7_024_000, "OH2BH", "OH2BH"), (7_025_200, "K1ABC K1ABC", "K1ABC"), (7_026_700, "IK0ABC 5NN", "IK0ABC"),
+            (7_010_000, "CQ DE F5XX", "F5XX"),
+        };
+        var p = HfSunSdr.Spots.PileupDetector.Detect(ch);
+        Assert.NotNull(p);
+        Assert.Equal(7_021_660, p!.DxHz);
+        Assert.True(p.Up);
+        Assert.Equal("9A44A", p.DxCall);
+        Assert.Equal("IK0ABC", p.LastWorked);
+        Assert.Null(HfSunSdr.Spots.PileupDetector.Detect(new System.Collections.Generic.List<(long, string, string?)> { (7_010_000, "CQ DE F5XX", "F5XX"), (7_012_000, "CQ TEST DL1AA", "DL1AA") }));
     }
 }

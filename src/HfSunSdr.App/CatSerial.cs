@@ -1,7 +1,6 @@
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
 // SPDX-License-Identifier: GPL-3.0-or-later
-#if MB1
 using System;
 using System.IO.Ports;
 using System.Text;
@@ -94,4 +93,3 @@ namespace HfSunSdr.App
         }
     }
 }
-#endif

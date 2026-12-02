@@ -182,6 +182,8 @@ public static class Manual
         Directory.CreateDirectory(dir);
         int port = 40779;
         using var sim = new TciSimulator(port) { Text = "CQ TEST DE OH2BH OH2BH", Wpm = 26, PitchHz = 640, SnrDb = 16 };
+        // un DX che lavora in split: dice UP e fa QSO brevi (lo skimmer accende da solo Pile Up)
+        sim.IqStations.Add((-3400, 30, "9A44A UP 5NN TU 9A44A UP IK0ABC 5NN TU 9A44A UP"));
         sim.Start();
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         // log finto: DL1XYZ già fatto su 40 m (doppio), I0JX e OH2BH su 20 m (altra banda)
@@ -229,8 +231,27 @@ public static class Manual
         typeof(MainWindow).GetMethod("ApplyLook", Bf)!.Invoke(w, null);
         Run(3);
         Save(w, dir, "anteprima-testo-grande");
+        // macro: solo il testo vero, con «NOMINATIVO» e «NUMERO»
+        s.BigText = false;
+        typeof(MainWindow).GetMethod("ApplyLook", Bf)!.Invoke(w, null);
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 2 });
+        Run(0.5);
+        Save(w, dir, "anteprima-macro");
+        // impostazioni a schede
+        var set = new SettingsWindow(s);
+        set.Show();
+        Run(0.5);
+        var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+        string[] names = { "stazione", "connessione", "visualizzazione", "decodifica", "skimmer", "log" };
+        for (int i = 0; i < names.Length; i++) { tc.SelectedIndex = i; Run(0.4); Save(set, dir, "anteprima-impostazioni-" + names[i]); }
+        // connessione con la radio MB1 scelta
+        tc.SelectedIndex = 1; Run(0.2);
+        var radioBox = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+        radioBox.SelectedIndex = 1; Run(0.4);
+        Save(set, dir, "anteprima-impostazioni-mb1");
+        set.Close();
         // prima apertura
-        var fr = new FirstRunWindow(new AppSettings());
+        var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY" });
         fr.Show();
         Run(0.5);
         Save(fr, dir, "anteprima-prima-apertura");

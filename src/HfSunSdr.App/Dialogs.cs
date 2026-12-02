@@ -23,60 +23,72 @@ namespace HfSunSdr.App
     {
         public event Action? Changed;
         private readonly AppSettings _s;
-        private readonly TextBox _my, _name, _rst;
+        private readonly TextBox[] _names = new TextBox[AppSettings.MacroCount], _texts = new TextBox[AppSettings.MacroCount];
+        private bool _loading;
 
-        /// <summary>Rilegge nominativo, nome e rapporto dalle impostazioni (cambiati in ⚙ mentre la scheda era già pronta).</summary>
+        /// <summary>Riscrive i testi (dopo un cambio in ⚙ del nominativo, del nome o delle zone).</summary>
         public void Reload()
         {
-            if (_my.Text != _s.MyCall) _my.Text = _s.MyCall;
-            if (_name.Text != _s.Name) _name.Text = _s.Name;
-            if (_rst.Text != _s.Rst) _rst.Text = _s.Rst;
+            _loading = true;
+            for (int i = 0; i < AppSettings.MacroCount; i++)
+            {
+                _names[i].Text = _s.ToFriendly(_s.Macros[i].Name);
+                _texts[i].Text = _s.ToFriendly(_s.Macros[i].Text);
+            }
+            _loading = false;
         }
 
         public MacroEditor(AppSettings s)
         {
             _s = s;
             var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
-            TextBox Box(string? text, double width = double.NaN, string watermark = "")
+            TextBox Box(string? text)
             {
-                var t = new TextBox { Text = text, Watermark = watermark, FontFamily = mono, Padding = new Thickness(4, 1), MinHeight = 22, FontSize = 12, Margin = new Thickness(0, 1, 4, 1) };
-                if (!double.IsNaN(width)) t.Width = width;
-                return t;
+                return new TextBox { Text = text, FontFamily = mono, Padding = new Thickness(4, 1), MinHeight = 22, FontSize = 12, Margin = new Thickness(0, 1, 4, 1) };
             }
-            var my = Box(s.MyCall, 90, "IZ0JNY");
-            var name = Box(s.Name, 80, Lang.T("nome", "name"));
-            var rst = Box(s.Rst, 50, "599");
-            _my = my; _name = name; _rst = rst;
-            my.TextChanged += (_, _) => { s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
-            name.TextChanged += (_, _) => { s.Name = (name.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
-            rst.TextChanged += (_, _) => { s.Rst = (rst.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
-            var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 4) };
-            TextBlock L(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Foreground = Brushes.Gray, Margin = new Thickness(0, 0, 4, 0) };
-            head.Children.AddRange(new Control[] { L("{MYCALL}"), my, L("{NAME}"), name, L("{RST}"), rst });
-
-            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,82,*") };
+            TextBox? last = null;
+            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,96,*") };
             for (int i = 0; i < AppSettings.MacroCount; i++)
             {
                 int idx = i;
                 g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
                 var l = new TextBlock { Text = i < 8 ? $"F{i + 1}" : $"⇧F{i - 7}", VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Margin = new Thickness(0, i == 8 ? 8 : 0, 4, 0), Foreground = i < 8 ? Brushes.White : Brushes.LightSkyBlue };
-                var n = Box(s.Macros[i].Name);
-                var t = Box(s.Macros[i].Text);
-                n.TextChanged += (_, _) => { s.Macros[idx].Name = (n.Text ?? "").Trim(); Changed?.Invoke(); };
-                t.TextChanged += (_, _) => { s.Macros[idx].Text = (t.Text ?? "").ToUpperInvariant(); Changed?.Invoke(); };
+                var n = _names[i] = Box(s.ToFriendly(s.Macros[i].Name));
+                var t = _texts[i] = Box(s.ToFriendly(s.Macros[i].Text));
+                n.TextChanged += (_, _) => { if (_loading) return; s.Macros[idx].Name = s.FromFriendly(n.Text ?? "").Trim(); Changed?.Invoke(); };
+                t.TextChanged += (_, _) => { if (_loading) return; s.Macros[idx].Text = s.FromFriendly(t.Text ?? ""); Changed?.Invoke(); };
+                t.GotFocus += (_, _) => last = t;
                 Grid.SetRow(l, i); Grid.SetRow(n, i); Grid.SetRow(t, i);
                 Grid.SetColumn(n, 1); Grid.SetColumn(t, 2);
                 g.Children.Add(l); g.Children.Add(n); g.Children.Add(t);
             }
+            // i due campi che cambiano a ogni QSO si aggiungono con un tasto, dove c'è il cursore
+            var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(0, 2, 0, 4) };
+            bar.Children.Add(new TextBlock { Text = Lang.T("Aggiungi nel messaggio:", "Add to the message:"), FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center });
+            foreach (var (label, field) in new[] { (Lang.T("nominativo del corrispondente", "the other station's call"), AppSettings.CallField), (Lang.T("numero progressivo", "serial number"), AppSettings.SerialField) })
+            {
+                var b = new Button { Content = "+ " + label, FontSize = 11, Padding = new Thickness(6, 1) };
+                b.Click += (_, _) =>
+                {
+                    var box = last ?? _texts[0];
+                    int at = Math.Clamp(box.CaretIndex, 0, (box.Text ?? "").Length);
+                    string txt = box.Text ?? "";
+                    string ins = (at > 0 && txt[at - 1] != ' ' ? " " : "") + field + " ";
+                    box.Text = txt.Insert(at, ins);
+                    box.CaretIndex = at + ins.Length;
+                    box.Focus();
+                };
+                bar.Children.Add(b);
+            }
             var help = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap, FontSize = 10, Foreground = Brushes.Gray, Margin = new Thickness(0, 4, 0, 0),
-                Text = Lang.T("{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo (001, 002…) · {NAME} il mio nome · {CQZ} la mia zona CQ · {ITUZ} la mia zona ITU. ", "{MYCALL} my callsign · {CALL} the other station (box at the bottom) · {RST} report · {NR} serial number (001, 002…) · {NAME} my name · {CQZ} my CQ zone · {ITUZ} my ITU zone. ") +
-                       Lang.T("⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto (tenendo premuto Maiusc i tasti mostrano il secondo banco). ", "⇧F1–⇧F8: second bank, with Shift + F1…F8 or Shift + click on the key (holding Shift shows the second bank on the keys). ") +
-                       Lang.T("|SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM da quel punto (5NN >TU<), alla fine della macro si torna alla velocità di base.", "|SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM from that point (5NN >TU<); at the end of the macro the base speed comes back.")
+                Text = Lang.T($"Scrivi i messaggi come li trasmetti: il tuo nominativo, il nome e le zone sono già quelli di ⚙. Solo {AppSettings.CallField} (la casella in basso) e {AppSettings.SerialField} (001, 002…, con il tasto Contest) cambiano a ogni QSO. ", $"Write the messages as you send them: your call, name and zones are already those in ⚙. Only {AppSettings.CallField} (the box at the bottom) and {AppSettings.SerialField} (001, 002…, with the Contest button) change every QSO. ") +
+                       Lang.T("⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto. ", "⇧F1–⇧F8: second bank, with Shift + F1…F8 or Shift + click on the key. ") +
+                       Lang.T("|SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM da quel punto (5NN >TU<).", "|SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM from that point (5NN >TU<).")
             };
             var root = new StackPanel();
-            root.Children.AddRange(new Control[] { head, g, help });
+            root.Children.AddRange(new Control[] { bar, g, help });
             Content = new ScrollViewer { Content = root };
         }
     }
@@ -206,6 +218,19 @@ namespace HfSunSdr.App
     /// </summary>
     public sealed class FirstRunWindow : Window
     {
+        private static HfSunSdr.Morse.CtyDat? _cty;
+        /// <summary>Zone CQ e ITU del nominativo (cty.dat interno); null se il prefisso non si riconosce.</summary>
+        public static (string cq, string itu, string country)? Zones(string call)
+        {
+            try
+            {
+                _cty ??= HfSunSdr.Morse.CtyDat.Load();
+                var e = call.Trim().Length >= 3 ? _cty.Lookup(call.Trim().ToUpperInvariant()) : null;
+                return e == null ? null : (e.CqZone.ToString("D2", CultureInfo.InvariantCulture), e.ItuZone.ToString("D2", CultureInfo.InvariantCulture), e.Name);
+            }
+            catch { return null; }
+        }
+
         public FirstRunWindow(AppSettings s)
         {
             Title = Lang.T($"Benvenuto in {HfSunSdr.Brand.Name}", $"Welcome to {HfSunSdr.Brand.Name}");
@@ -214,15 +239,21 @@ namespace HfSunSdr.App
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
-            p.Children.Add(new TextBlock { Text = Lang.T("Prima di cominciare, tre cose:", "Before you start, three things:"), FontWeight = FontWeight.SemiBold });
+            p.Children.Add(new TextBlock { Text = Lang.T("Prima di cominciare, due cose:", "Before you start, two things:"), FontWeight = FontWeight.SemiBold });
             p.Children.Add(new TextBlock { Text = Lang.T("1. Il tuo nominativo (va nelle macro e nel log)", "1. Your callsign (used in the macros and the log)") });
             var call = new TextBox { Text = s.MyCall, Watermark = Lang.T("per esempio IK0ABC", "for example IK0ABC"), FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Width = 160, HorizontalAlignment = HorizontalAlignment.Left };
             p.Children.Add(call);
-            p.Children.Add(new TextBlock { Text = Lang.T("2. Il tuo nome (facoltativo, per la macro {NAME})", "2. Your name (optional, for the {NAME} macro)") });
-            var name = new TextBox { Text = s.Name, Width = 160, HorizontalAlignment = HorizontalAlignment.Left };
-            p.Children.Add(name);
-            p.Children.Add(new TextBlock { Text = Lang.T("3. La tua radio", "3. Your radio") });
-            var radio = new ComboBox { ItemsSource = new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)"), "FlexRadio (SmartSDR)" }, SelectedIndex = s.IsFlex ? 1 : 0, MinWidth = 260 };
+            var zones = new TextBlock { Foreground = Brushes.Gray, FontSize = 12 };
+            void ShowZones()
+            {
+                var z = Zones(call.Text ?? "");
+                zones.Text = z is { } v ? Lang.T($"{v.country} · zona CQ {v.cq} · zona ITU {v.itu} (riconosciute dal nominativo)", $"{v.country} · CQ zone {v.cq} · ITU zone {v.itu} (from the callsign)") : "";
+            }
+            call.TextChanged += (_, _) => ShowZones();
+            ShowZones();
+            p.Children.Add(zones);
+            p.Children.Add(new TextBlock { Text = Lang.T("2. La tua radio", "2. Your radio") });
+            var radio = new ComboBox { ItemsSource = AppSettings.RadioNames, SelectedIndex = s.RadioIndex, MinWidth = 300 };
             p.Children.Add(radio);
             var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 12 };
             p.Children.Add(help);
@@ -233,9 +264,11 @@ namespace HfSunSdr.App
             p.Children.Add(portRow);
             void Help()
             {
-                bool flex = radio.SelectedIndex == 1;
+                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1;
                 portRow.IsVisible = !flex;
-                help.Text = flex
+                help.Text = mb1
+                    ? Lang.T($"Come per la SunSDR: in ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable» (porta di solito 40001). In più {HfSunSdr.Brand.Name} manda la frequenza all'amplificatore (per esempio SPE Expert) come una radio Kenwood, sulla COM1 a 4800 baud: porta e velocità si cambiano in ⚙ › Connessione.", $"As for the SunSDR: in ExpertSDR3 go to Options › TCI and tick \"Enable\" (port usually 40001). In addition {HfSunSdr.Brand.Name} sends the frequency to the amplifier (for example SPE Expert) like a Kenwood radio, on COM1 at 4800 baud: port and speed can be changed in ⚙ › Connection.")
+                    : flex
                     ? Lang.T($"Accendi il Flex e apri SmartSDR: {HfSunSdr.Brand.Name} trova la radio da solo in rete. Su Windows, se te lo chiede, consenti {HfSunSdr.Brand.Name} nel firewall per le reti private e pubbliche.", $"Switch on the Flex and open SmartSDR: {HfSunSdr.Brand.Name} finds the radio on the network by itself. On Windows, if asked, allow {HfSunSdr.Brand.Name} through the firewall for private and public networks.")
                     : Lang.T("In ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable». La porta di solito è 40001: deve essere la stessa qui sotto.", "In ExpertSDR3 go to Options › TCI and tick \"Enable\". The port is usually 40001: it must be the same as below.");
             }
@@ -249,8 +282,9 @@ namespace HfSunSdr.App
                 string c = (call.Text ?? "").Trim().ToUpperInvariant();
                 if (c.Length < 3) { err.IsVisible = true; call.Focus(); return; }
                 s.MyCall = c;
-                s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
-                s.Radio = radio.SelectedIndex == 1 ? "flex" : "sunsdr";
+                if (Zones(c) is { } z) { s.CqZone = z.cq; s.ItuZone = z.itu; }
+                s.Radio = AppSettings.RadioKeys[Math.Max(0, radio.SelectedIndex)];
+                if (s.IsMb1) s.CatEnabled = true;
                 s.TciPort = (int)(port.Value ?? 40001);
                 s.FirstRunDone = true;
                 Close(true);
@@ -279,11 +313,32 @@ namespace HfSunSdr.App
         public SettingsWindow(AppSettings s)
         {
             Title = Lang.T("Impostazioni", "Settings");
-            Width = 420; SizeToContent = SizeToContent.Height;
+            Width = 660; Height = 620;
             FontSize = 12;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            var g = new Grid { ColumnDefinitions = new ColumnDefinitions("170,*"), Margin = new Thickness(12) };
+            // schede: ogni gruppo di impostazioni ha la sua (Stazione, Connessione, Visualizzazione, Decodifica, Skimmer e spot, Log e aggiornamenti)
+            var tabs = new TabControl { Margin = new Thickness(6, 4, 6, 0) };
+            var grids = new Dictionary<string, (Grid grid, int row)>();
+            foreach (var (key, title) in new[]
+            {
+                ("station", Lang.T("Stazione", "Station")), ("radio", Lang.T("Connessione", "Connection")), ("look", Lang.T("Visualizzazione", "Display")),
+                ("decode", Lang.T("Decodifica", "Decoding")), ("skim", Lang.T("Skimmer e spot", "Skimmer & spots")), ("log", Lang.T("Log e aggiornamenti", "Log & updates")),
+            })
+            {
+                var gr = new Grid { ColumnDefinitions = new ColumnDefinitions("180,*"), Margin = new Thickness(8, 8, 12, 8) };
+                grids[key] = (gr, 0);
+                tabs.Items.Add(new TabItem { Header = new TextBlock { Text = title, FontSize = 12 }, Content = new ScrollViewer { Content = gr, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } });
+            }
+            var g = grids["station"].grid;
             int row = 0;
+            string curTab = "station";
+            // da qui in poi Add e Head scrivono nella scheda scelta
+            void Tab(string key)
+            {
+                grids[curTab] = (g, row);
+                curTab = key;
+                (g, row) = grids[key];
+            }
             var labels = new System.Collections.Generic.Dictionary<Control, TextBlock>();
             T Add<T>(string label, T c) where T : Control
             {
@@ -318,9 +373,10 @@ namespace HfSunSdr.App
             var lang = Add("Lingua / Language", new ComboBox { ItemsSource = new[] { "Automatica / Automatic", "Italiano", "English" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, _ => 0 } });
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}"));
 
+            Tab("radio");
             Head(Lang.T("Radio", "Radio"));
-            var radio = Add(Lang.T("Tipo di radio", "Radio type"), new ComboBox { ItemsSource = new[] { Lang.T("SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)"), "FlexRadio (SmartSDR)" }, SelectedIndex = s.IsFlex ? 1 : 0 });
-            ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP e MB1 con ExpertSDR3 (collegamento TCI), oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP and MB1 with ExpertSDR3 (TCI link), or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)"));
+            var radio = Add(Lang.T("Tipo di radio", "Radio type"), new ComboBox { ItemsSource = AppSettings.RadioNames, SelectedIndex = s.RadioIndex });
+            ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP con ExpertSDR3 (collegamento TCI); MB1: come la SunSDR più la porta CAT Kenwood per l'amplificatore; oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP with ExpertSDR3 (TCI link); MB1: like the SunSDR plus the Kenwood CAT port for the amplifier; or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)"));
 
             var tciHead = Head(Lang.T("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)", "TCI connection (ExpertSDR3 › Options › TCI)"));
             var host = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.TciHost });
@@ -341,15 +397,14 @@ namespace HfSunSdr.App
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
             void ShowRadio()
             {
-                bool flex = radio.SelectedIndex == 1;
+                bool flex = radio.SelectedIndex == 2;
                 foreach (var c in tciRows) SetRowVisible(c, !flex);
                 foreach (var c in flexRows) SetRowVisible(c, flex);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             ShowRadio();
 
-#if MB1
-            Head(Lang.T("CAT Kenwood su porta COM (amplificatore)", "Kenwood CAT on COM port (amplifier)"));
+            var catHead = Head(Lang.T("CAT Kenwood su porta COM (amplificatore, solo MB1)", "Kenwood CAT on COM port (amplifier, MB1 only)"));
             var catOn = Add(Lang.T("Porta CAT", "CAT port"), new CheckBox { IsChecked = s.CatEnabled, Content = Lang.T("accesa (emula una radio Kenwood)", "on (emulates a Kenwood radio)") });
             ToolTip.SetTip(catOn, Lang.T("Per amplificatori come SPE Expert 1K / 1.5K: sull'ampli scegli CAT KENWOOD e la stessa velocità. La frequenza arriva da ExpertSDR3 via TCI", "For amplifiers such as SPE Expert 1K / 1.5K: on the amp choose CAT KENWOOD and the same speed. The frequency comes from ExpertSDR3 via TCI"));
             var ports = new System.Collections.Generic.List<string> { "COM1", "COM2", "COM3", "COM4" };
@@ -365,21 +420,41 @@ namespace HfSunSdr.App
             var catId = Add(Lang.T("Radio emulata", "Emulated radio"), new ComboBox { ItemsSource = ids, SelectedIndex = Math.Max(0, Array.IndexOf(idVals, s.CatId)) });
             var catAuto = Add(Lang.T("Invio automatico", "Automatic send"), new CheckBox { IsChecked = s.CatAutoSend, Content = Lang.T("manda la frequenza a ogni cambio", "send the frequency on every change") });
             ToolTip.SetTip(catAuto, Lang.T("Oltre a rispondere quando l'ampli chiede (FA; IF;), manda IF; da solo quando cambi frequenza, modo o banda: serve agli apparati che ascoltano senza chiedere", "Besides answering when the amp asks (FA; IF;), sends IF; by itself when you change frequency, mode or band: needed by devices that listen without asking"));
-#endif
+            var catRows = new Control[] { catHead, catOn, catPort, catBaud, catId, catAuto };
+            void ShowCat() { foreach (var c in catRows) SetRowVisible(c, radio.SelectedIndex == 1); }
+            radio.SelectionChanged += (_, _) => { ShowCat(); if (radio.SelectedIndex == 1 && !s.IsMb1) catOn.IsChecked = true; };
+            ShowCat();
 
+
+            Tab("station");
             Head(Lang.T("Operatore", "Operator"));
             var my = Add(Lang.T("Il mio nominativo", "My callsign"), new TextBox { Text = s.MyCall });
+            var zoneRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            var cqz = new TextBox { Text = s.CqZone, Width = 44 };
+            var ituz = new TextBox { Text = s.ItuZone, Width = 44 };
+            zoneRow.Children.Add(new TextBlock { Text = "CQ", VerticalAlignment = VerticalAlignment.Center });
+            zoneRow.Children.Add(cqz);
+            zoneRow.Children.Add(new TextBlock { Text = "ITU", VerticalAlignment = VerticalAlignment.Center });
+            zoneRow.Children.Add(ituz);
+            Add(Lang.T("Le mie zone", "My zones"), zoneRow);
+            ToolTip.SetTip(zoneRow, Lang.T("Si riconoscono da sole dal nominativo; correggile solo se sei in una zona diversa da quella del prefisso", "Detected automatically from the callsign; change them only if you are in a different zone from your prefix"));
+            if (s.CqZone.Length == 0 && FirstRunWindow.Zones(s.MyCall) is { } z0) { cqz.Text = z0.cq; ituz.Text = z0.itu; }
+            my.TextChanged += (_, _) => { if (FirstRunWindow.Zones(my.Text ?? "") is { } z) { cqz.Text = z.cq; ituz.Text = z.itu; } };
             var name = Add(Lang.T("Il mio nome", "My name"), new TextBox { Text = s.Name });
-            var rst = Add(Lang.T("Rapporto {RST}", "Report {RST}"), new TextBox { Text = s.Rst });
-            var nr = Add(Lang.T("Numero {NR}", "Serial {NR}"), Num(s.Nr, 1, 99999, 1));
+            var rst = Add(Lang.T("Rapporto", "Report"), new TextBox { Text = s.Rst });
+            Head("Contest");
+            var nr = Add(Lang.T("Numero progressivo", "Serial number"), Num(s.Nr, 1, 99999, 1));
             ToolTip.SetTip(nr, Lang.T("Numero progressivo del contest, mandato con tre cifre: 001, 002… (dopo 999 diventa 1000). Sale di uno a ogni QSO registrato in modo contest", "Contest serial number, sent with three digits: 001, 002… (after 999 it becomes 1000). Goes up by one for every QSO logged in contest mode"));
             var nrReset = new Button { Content = Lang.T("Riporta a 001", "Reset to 001"), Padding = new Thickness(8, 2) };
             nrReset.Click += (_, _) => nr.Value = 1;
             Add(Lang.T("Nuovo contest", "New contest"), nrReset);
             var cut = Add(Lang.T("Numeri tagliati", "Cut numbers"), new CheckBox { IsChecked = s.CutNumbers, Content = Lang.T("nel progressivo 0 → T e 9 → N (007 → TT7)", "in the serial 0 → T and 9 → N (007 → TT7)") });
             ToolTip.SetTip(cut, Lang.T("Vale solo per {NR} con il tasto Contest acceso; il rapporto 599 diventa comunque 5NN solo se lo scrivi così nella macro", "Only for {NR} with the Contest button on; the 599 report becomes 5NN only if you write it that way in the macro"));
+            Tab("radio");
+            Head(Lang.T("Trasmissione CW", "CW transmit"));
             var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
 
+            Tab("log");
             Head("Log QSO (Log4OM)");
             var logUdp = Add(Lang.T("Invio UDP", "UDP send"), new CheckBox { IsChecked = s.LogUdpOn, Content = Lang.T("manda il QSO al programma di log", "send the QSO to the logging program") });
             var logFmt = Add(Lang.T("Formato", "Format"), new ComboBox { ItemsSource = new[] { Lang.T("come WSJT-X/JTDX (Logged ADIF)", "like WSJT-X/JTDX (Logged ADIF)"), Lang.T("come WSJT-X (QSO Logged)", "like WSJT-X (QSO Logged)"), Lang.T("ADIF in testo", "plain ADIF text") }, SelectedIndex = s.LogFormat });
@@ -391,6 +466,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive"));
             ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
 
+            Tab("decode");
             Head(Lang.T("Decodificatore", "Decoder"));
             var deep = Add(Lang.T("Motore", "Engine"), new CheckBox { IsChecked = s.UseDeep, Content = Lang.T("DeepCW, rete neurale (se no: classico)", "DeepCW neural network (otherwise: classic)") });
             ToolTip.SetTip(deep, Lang.T("DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo", "DeepCW makes far fewer errors with noise, QSB and nearby stations; the text arrives about 2 seconds late"));
@@ -401,6 +477,8 @@ namespace HfSunSdr.App
             var afc = Add(Lang.T("Autocentratura (AFC)", "Auto-centering (AFC)"), new CheckBox { IsChecked = s.AutoCenter, Content = Lang.T("sposta il VFO per tenere il segnale sul pitch (spenta: il decodificatore insegue da solo)", "moves the VFO to keep the signal on the pitch (off: the decoder follows by itself)") });
             var wpm = Add(Lang.T("Velocità RX fissa (classico)", "Fixed RX speed (classic)"), Num(s.FixedRxWpm, 0, 60, 1));
             ToolTip.SetTip(wpm, Lang.T("Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo", "Classic decoder only; 0 = automatic. DeepCW finds the speed by itself"));
+            Tab("look");
+            Head(Lang.T("Cascata e zoom", "Waterfall and zoom"));
             var inten = Add(Lang.T("Intensità cascata", "Waterfall intensity"), new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
             ToolTip.SetTip(inten, Lang.T("Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità", "Also with Ctrl + wheel on the waterfall; the wheel alone changes the speed"));
             var white = Add(Lang.T("Bianco dei segnali forti", "White of strong signals"), new Slider { Minimum = 0, Maximum = 100, Value = s.WaterfallWhite });
@@ -449,6 +527,7 @@ namespace HfSunSdr.App
             var bandColor = Add(Lang.T("Collegato su altra banda", "Worked on another band"), ColorBox(s.WorkedBandColor));
             var dupeColor = Add(Lang.T("Doppio (questa banda)", "Dupe (this band)"), ColorBox(s.WorkedDupeColor));
 
+            Tab("skim");
             Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)"));
             var iq = Add(Lang.T("Larghezza di banda", "Bandwidth"), new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
             var det = Add(Lang.T("Soglia di rilevamento (dB)", "Detection threshold (dB)"), Num(s.SkimmerDetectDb, 4, 20, 1));
@@ -471,8 +550,12 @@ namespace HfSunSdr.App
             var clHost = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.ClusterHost, Watermark = Lang.T("127.0.0.1 = Log4OM su questo PC", "127.0.0.1 = Log4OM on this PC") });
             var clPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.ClusterPort, 1, 65535, 1));
             ToolTip.SetTip(clHost, Lang.T("In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo", "In Log4OM: Settings › Cluster › enable the internal \"Cluster server\" (it forwards the spots Log4OM receives) and enter its port here. Any DX cluster works too (telnet host and port): the login is your callsign"));
+            Tab("decode");
+            Head(Lang.T("Altro", "Other"));
             var qsyClear = Add(Lang.T("Cambio di frequenza", "Frequency change"), new CheckBox { IsChecked = s.ClearOnQsy, Content = Lang.T("pulisci lo schermo di decodifica", "clear the decode screen") });
             ToolTip.SetTip(qsyClear, Lang.T("Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer", "When you turn the knob or change band (moves of 300 Hz or more, once the knob stops) the decoded text is cleared. Clicks on the waterfall and skimmer double-clicks do not count"));
+            Tab("log");
+            Head(Lang.T("Aggiornamenti e registro", "Updates and log file"));
             var upd = Add(Lang.T("Aggiornamenti", "Updates"), new CheckBox { IsChecked = s.CheckUpdates, Content = Lang.T("controlla su GitHub all'avvio e ogni 2 ore", "check GitHub at startup and every 2 hours") });
             var logBtn = new Button { Content = Lang.T("Apri la cartella del registro", "Open the log folder"), Padding = new Thickness(8, 2) };
             ToolTip.SetTip(logBtn, Lang.T($"Se qualcosa non va, manda allo sviluppatore il file {System.IO.Path.GetFileName(Engine.LogPath)} che trovi in questa cartella ({Engine.LogFolder})", $"If something goes wrong, send the developer the file {System.IO.Path.GetFileName(Engine.LogPath)} found in this folder ({Engine.LogFolder})"));
@@ -499,6 +582,7 @@ namespace HfSunSdr.App
             var logRow = new StackPanel { Orientation = Orientation.Horizontal };
             logRow.Children.Add(logBtn); logRow.Children.Add(copyBtn);
             Add(Lang.T("Registro per lo sviluppatore", "Log for the developer"), logRow);
+            Tab("decode");
             var scp = Add(Lang.T("Database nominativi", "Callsign database"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)") });
             ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones"));
 
@@ -506,7 +590,7 @@ namespace HfSunSdr.App
             var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true };
             ok.Click += (_, _) =>
             {
-                s.Radio = radio.SelectedIndex == 1 ? "flex" : "sunsdr";
+                s.Radio = AppSettings.RadioKeys[Math.Max(0, radio.SelectedIndex)];
                 s.TciHost = (host.Text ?? "127.0.0.1").Trim();
                 s.TciPort = (int)(port.Value ?? 40001);
                 s.Receiver = (int)(rx.Value ?? 0);
@@ -514,15 +598,15 @@ namespace HfSunSdr.App
                 s.FlexPort = (int)(flexPort.Value ?? 4992);
                 s.FlexSlice = Math.Max(0, slice.SelectedIndex);
                 s.DaxChannel = (int)(dax.Value ?? 1);
-#if MB1
                 s.CatEnabled = catOn.IsChecked == true;
                 s.CatPort = catPort.SelectedItem as string ?? "COM1";
                 s.CatBaud = catBaud.SelectedItem is int b ? b : 4800;
                 s.CatId = idVals[Math.Max(0, catId.SelectedIndex)];
                 s.CatAutoSend = catAuto.IsChecked == true;
-#endif
                 s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant();
                 if (s.MyCall.Length > 0) s.FirstRunDone = true;
+                s.CqZone = (cqz.Text ?? "").Trim();
+                s.ItuZone = (ituz.Text ?? "").Trim();
                 s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
@@ -576,9 +660,12 @@ namespace HfSunSdr.App
             cancel.Click += (_, _) => Close(false);
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(12, 0, 12, 12) };
             buttons.Children.Add(ok); buttons.Children.Add(cancel);
-            var root = new StackPanel();
-            root.Children.Add(g); root.Children.Add(buttons);
-            Content = new ScrollViewer { Content = root, MaxHeight = 700 };
+            buttons.Margin = new Thickness(12, 8, 12, 12);
+            var root = new DockPanel();
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            root.Children.Add(buttons);
+            root.Children.Add(tabs);
+            Content = root;
         }
     }
 }

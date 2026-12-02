@@ -19,9 +19,19 @@ namespace HfSunSdr.Settings
     /// <summary>Impostazioni salvate in settings.json nella cartella dei dati (Windows: %APPDATA%\HF-Sun-SDR).</summary>
     public sealed class AppSettings
     {
-        /// <summary>Radio: «sunsdr» (ExpertSDR3 via TCI) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).</summary>
+        /// <summary>
+        /// Radio: «sunsdr» (ExpertSDR3 via TCI), «mb1» (Expert Electronics MB1: TCI più la porta CAT Kenwood sulle COM del retro,
+        /// per l'amplificatore; prima era l'edizione SunKeyMB1) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).
+        /// </summary>
         public string Radio { get; set; } = "sunsdr";
         public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
+        public bool IsMb1 => string.Equals(Radio, "mb1", StringComparison.OrdinalIgnoreCase);
+        /// <summary>La porta CAT per l'amplificatore lavora solo con la radio MB1 scelta e la porta accesa.</summary>
+        public bool CatActive => IsMb1 && CatEnabled;
+        /// <summary>Le radio nell'ordine dei menu (prima apertura e ⚙ › Connessione).</summary>
+        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex" };
+        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)"), "FlexRadio (SmartSDR)" };
+        public int RadioIndex => Math.Max(0, Array.IndexOf(RadioKeys, (Radio ?? "").ToLowerInvariant()));
 
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;
@@ -150,9 +160,9 @@ namespace HfSunSdr.Settings
         public bool SkimOnlyNew { get; set; }
         /// <summary>Modo contest: Invio manda la macro giusta (CQ → scambio → TU e log), il progressivo sale dopo il log.</summary>
         public bool ContestMode { get; set; }
-        /// <summary>Zona CQ e zona ITU del proprio nominativo (da cty.dat), per {CQZ} e {ITUZ}; non si salvano.</summary>
-        [System.Text.Json.Serialization.JsonIgnore] public string CqZone { get; set; } = "";
-        [System.Text.Json.Serialization.JsonIgnore] public string ItuZone { get; set; } = "";
+        /// <summary>Zona CQ e zona ITU della propria stazione, per {CQZ} e {ITUZ}: si riconoscono dal nominativo (cty.dat) e si possono correggere.</summary>
+        public string CqZone { get; set; } = "";
+        public string ItuZone { get; set; } = "";
         /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>
         public bool CutNumbers { get; set; } = true;
         /// <summary>La finestra della prima apertura (nominativo e radio) è già stata confermata.</summary>
@@ -213,6 +223,48 @@ namespace HfSunSdr.Settings
                 .ToUpperInvariant();
         }
 
+        // campi delle macro: (segnaposto interno, nome italiano, nome inglese, cambia a ogni QSO)
+        private static readonly (string token, string it, string en, bool perQso)[] MacroFields =
+        {
+            ("{CALL}", "«NOMINATIVO»", "«CALL»", true), ("{NR}", "«NUMERO»", "«SERIAL»", true),
+            ("{MYCALL}", "«MIO NOMINATIVO»", "«MY CALL»", false), ("{NAME}", "«MIO NOME»", "«MY NAME»", false),
+            ("{RST}", "«RAPPORTO»", "«REPORT»", false), ("{CQZ}", "«ZONA CQ»", "«CQ ZONE»", false), ("{ITUZ}", "«ZONA ITU»", "«ITU ZONE»", false),
+        };
+        /// <summary>I due campi che cambiano a ogni QSO, come si vedono nell'editor delle macro (per i tasti «inserisci»).</summary>
+        public static string CallField => Lang.T("«NOMINATIVO»", "«CALL»");
+        public static string SerialField => Lang.T("«NUMERO»", "«SERIAL»");
+
+        private string FieldValue(string token) => token switch
+        {
+            "{MYCALL}" => MyCall, "{NAME}" => Name, "{RST}" => Rst, "{CQZ}" => CqZone, "{ITUZ}" => ItuZone, _ => "",
+        };
+
+        /// <summary>
+        /// Testo di una macro come lo vede chi la modifica: i propri dati già scritti (nominativo, nome, rapporto, zone) e
+        /// solo il nominativo del corrispondente e il numero progressivo come «NOMINATIVO» e «NUMERO».
+        /// </summary>
+        public string ToFriendly(string text)
+        {
+            text ??= "";
+            foreach (var (token, it, en, perQso) in MacroFields)
+            {
+                string v = perQso ? "" : FieldValue(token);
+                text = text.Replace(token, v.Length > 0 ? v : Lang.T(it, en), StringComparison.OrdinalIgnoreCase);
+            }
+            return text;
+        }
+
+        /// <summary>Da quello che si è scritto nell'editor al testo salvato: i campi «…» tornano segnaposto e il proprio nominativo resta legato a ⚙.</summary>
+        public string FromFriendly(string text)
+        {
+            text = (text ?? "").ToUpperInvariant();
+            foreach (var (token, it, en, _) in MacroFields)
+                text = text.Replace(it, token, StringComparison.OrdinalIgnoreCase).Replace(en, token, StringComparison.OrdinalIgnoreCase);
+            if (MyCall.Length >= 3)
+                text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<![A-Z0-9/]){System.Text.RegularExpressions.Regex.Escape(MyCall)}(?![A-Z0-9/])", "{MYCALL}");
+            return text;
+        }
+
         /// <summary>Il progressivo come si trasmette: tre cifre (001…999, poi 1000); in modo contest con i numeri tagliati 0 → T e 9 → N.</summary>
         public string SerialText()
         {
@@ -240,10 +292,19 @@ namespace HfSunSdr.Settings
 
         public static AppSettings Load(string? path = null)
         {
+            bool defaultPath = path == null;
             path ??= Path.Combine(Folder, "settings.json");
+            // chi usava SunKeyMB1 (edizione a parte fino alla 0.6.5): al primo avvio di CWKey si riprendono le sue impostazioni, con la radio MB1
+            bool fromMb1 = false;
+            if (defaultPath && !Brand.IsMB1 && !File.Exists(path))
+            {
+                string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SunKeyMB1", "settings.json");
+                if (File.Exists(old)) { try { File.Copy(old, path); fromMb1 = true; } catch { } }
+            }
             AppSettings s;
             try { s = File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Json) ?? new() : new(); }
             catch { s = new(); }
+            if (fromMb1) { s.Radio = "mb1"; s.CatEnabled = true; }
             var def = DefaultMacros();
             while (s.Macros.Count < MacroCount) s.Macros.Add(def[s.Macros.Count]);
             if (s.Macros.Count > MacroCount) s.Macros.RemoveRange(MacroCount, s.Macros.Count - MacroCount);
