@@ -272,7 +272,7 @@ namespace HfSunSdr.App
 
         public SupportWindow()
         {
-            Title = Lang.T($"Sostieni {HfSunSdr.Brand.Name}", $"Support {HfSunSdr.Brand.Name}");
+            Title = Lang.T($"Contributo volontario per {HfSunSdr.Brand.Name}", $"Voluntary contribution to {HfSunSdr.Brand.Name}");
             Width = 440; SizeToContent = SizeToContent.Height;
             CanResize = false;
             FontSize = 13;
@@ -282,12 +282,12 @@ namespace HfSunSdr.App
             p.Children.Add(new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                Text = Lang.T($"Noi radioamatori spendiamo migliaia di euro per le radio. Se trovi {HfSunSdr.Brand.Name} bello e utile, considera di sostenerne lo sviluppo con 25\u00a0€.",
-                    $"We radio amateurs spend thousands of euros on radios. If you find {HfSunSdr.Brand.Name} nice and useful, please consider supporting its development with €25."),
+                Text = Lang.T($"Noi radioamatori spendiamo migliaia di euro per le radio. Se trovi {HfSunSdr.Brand.Name} bello e utile, considera di sostenerne lo sviluppo con un contributo volontario di 25\u00a0€.",
+                    $"We radio amateurs spend thousands of euros on radios. If you find {HfSunSdr.Brand.Name} nice and useful, please consider supporting its development with a voluntary contribution of €25."),
             });
             var main = new Button
             {
-                Content = Lang.T("Sostieni con 25 € (PayPal)", "Support with €25 (PayPal)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Content = Lang.T("PayPal · contributo di 25 €", "PayPal · €25 contribution"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
                 Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
             };
             main.Click += (_, _) => CreditsWindow.Open(this, PayPal + "&amount=25");
@@ -302,6 +302,8 @@ namespace HfSunSdr.App
                 other.Children.Add(b);
             }
             p.Children.Add(other);
+            p.Children.Add(new TextBlock { Text = Lang.T("Pagamento PayPal a: ivan.decesaris@gmail.com", "PayPal payment to: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = Lang.T("È un contributo volontario: il programma resta gratuito e funziona tutto anche senza.", "It is a voluntary contribution: the program stays free and everything works without it."), Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center });
             var cont = new Button { Content = Lang.T("Continua", "Continue"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
             cont.Click += (_, _) => Close();
             p.Children.Add(cont);
