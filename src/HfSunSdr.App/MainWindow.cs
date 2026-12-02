@@ -92,7 +92,14 @@ namespace HfSunSdr.App
             {
                 var b = new RepeatButton
                 {
-                    Content = glyph, FontSize = 6, Width = 18, Height = 8, MinHeight = 0, MinWidth = 0, Padding = new Thickness(0), Delay = 400, Interval = 120,
+                    // chevron sottile in stile Windows 11 (⌃ ⌄), disegnato e non un triangolo pieno
+                    Content = new Avalonia.Controls.Shapes.Path
+                    {
+                        Data = Geometry.Parse(dir > 0 ? "M0,3.5 L3.5,0 L7,3.5" : "M0,0 L3.5,3.5 L7,0"),
+                        Stroke = new SolidColorBrush(Color.FromArgb(220, 225, 225, 225)), StrokeThickness = 1.2,
+                        StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
+                    },
+                    Width = 18, Height = 9, MinHeight = 0, MinWidth = 0, Padding = new Thickness(0), Delay = 400, Interval = 120,
                     Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = new SolidColorBrush(Color.FromArgb(210, 230, 230, 230)),
                     HorizontalAlignment = ha, VerticalAlignment = va, Margin = new Thickness(margin.Left, va == VerticalAlignment.Top ? 1 : 0, margin.Right, va == VerticalAlignment.Bottom ? 1 : 0),
                     HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
@@ -515,12 +522,13 @@ namespace HfSunSdr.App
                 _macroButtons[i] = b;
                 macros.Children.Add(b);
             }
-            _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 0), MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center };
             _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
             _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
             ToolTip.SetTip(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)"));
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
-            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign"), Text = s.Call, Width = 86, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign"), Text = s.Call, Width = 96, FontFamily = Mono, FontSize = 15, FontWeight = FontWeight.SemiBold, Padding = new Thickness(4, 0), MinHeight = 34, Height = 34,
+                VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Center };
             _call.TextChanged += (_, _) =>
             {
                 string c = (_call.Text ?? "").Trim().ToUpperInvariant();
@@ -542,7 +550,7 @@ namespace HfSunSdr.App
             var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
             var wpmLabel = new TextBlock { Text = "WPM", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
             // freccette sopra e sotto il numero, dentro la casella WPM: ▲ +1, ▼ −1 (tenendo premuto continua); la rotella c'era già
-            _txWpm.MinHeight = 34; _txWpm.VerticalContentAlignment = VerticalAlignment.Center;
+            _txWpm.MinHeight = 34; _txWpm.Height = 34; _txWpm.VerticalAlignment = VerticalAlignment.Center; _txWpm.VerticalContentAlignment = VerticalAlignment.Center;
             var wpmBox = WithArrows(_txWpm, st => _txWpm.Value = Math.Clamp((_txWpm.Value ?? 22) + st, _txWpm.Minimum, _txWpm.Maximum),
                 HorizontalAlignment.Center, new Thickness(0));
             txRight.Children.AddRange(new Control[] { _callHint, _call, wpmBox, wpmLabel, log, stop });

@@ -196,7 +196,7 @@ public static class Manual
         {
             TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, Name = "IVAN", IqRate = 48000, ClusterOn = false,
             ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1,
-            LogFile = adi, ContestMode = true, Nr = 7,
+            LogFile = adi, ContestMode = true, Nr = 7, Call = "CT9/DK6SP",
         };
         s.LocalizeMacroNames();
         var w = new MainWindow(s);
