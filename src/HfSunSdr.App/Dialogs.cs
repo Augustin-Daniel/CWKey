@@ -319,11 +319,11 @@ namespace HfSunSdr.App
             {
                 TextWrapping = TextWrapping.Wrap,
                 Text = Lang.T($"{HfSunSdr.Brand.Name} è gratuito e nasce dalla passione per il CW. Se ti è utile in radio e vuoi sostenerne lo sviluppo, puoi lasciare un contributo libero: anche un piccolo gesto aiuta a farlo crescere.",
-                    $"{HfSunSdr.Brand.Name} is free and was born from a passion for CW. If it helps you on the air and you'd like to support its development, you can leave a contribution of any amount: even a small gesture helps it grow."),
+                    $"{HfSunSdr.Brand.Name} is free and was born from a passion for CW. If it helps you on the air and you'd like to support its development, you can leave a contribution as you wish: even a small gesture helps it grow."),
             });
             var main = new Button
             {
-                Content = Lang.T("Contributo con PayPal (cifra a piacere)", "Contribute with PayPal (any amount)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Content = Lang.T("Contributo con PayPal (a piacere)", "Contribute with PayPal (as you wish)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
                 Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
             };
             main.Click += (_, _) => CreditsWindow.Open(this, PayPal);
