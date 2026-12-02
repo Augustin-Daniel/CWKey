@@ -71,7 +71,7 @@ jobs:
           name: SunKeyMB1-0.6.4
           path: dist
       - run: ls -laR dist
-      - name: Solo l'installer per Windows (regola di Ivan): via exe e zip
+      - name: Solo l'installer per Windows, via exe e zip
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
