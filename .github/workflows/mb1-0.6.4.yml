@@ -71,6 +71,12 @@ jobs:
           name: SunKeyMB1-0.6.4
           path: dist
       - run: ls -laR dist
+      - name: Solo l'installer per Windows (regola di Ivan): via exe e zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete-asset mb1-v0.6.4 SunKeyMB1.exe -y -R "$GITHUB_REPOSITORY" || true
+          gh release delete-asset mb1-v0.6.4 SunKeyMB1-win-x64.zip -y -R "$GITHUB_REPOSITORY" || true
       # tag «mb1-v…» e mai «latest»: la release più recente del repository resta quella di CWKey
       - uses: softprops/action-gh-release@v2
         with:
@@ -82,7 +88,5 @@ jobs:
           body_path: packaging/RELEASE_NOTES_MB1_0.6.4.md
           files: |
             dist/SunKeyMB1-Setup.exe
-            dist/SunKeyMB1.exe
-            dist/SunKeyMB1-win-x64.zip
             dist/docs/CWKey-Manuale.pdf
             dist/docs/CWKey-Manual.pdf
