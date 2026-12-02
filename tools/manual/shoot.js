@@ -1,4 +1,5 @@
-// node tools/manual/shoot.js [it|en] : salva le illustrazioni di figures.html in docs/manual/<lingua>/
+// node tools/manual/shoot.js [it|en] [mb1] : salva le illustrazioni di figures.html in docs/manual/<lingua>/
+// (con mb1: nomi e file di SunKeyMB1, in docs/manual/mb1/<lingua>/, senza le figure del Flex)
 const { chromium } = require('playwright');
 const path = require('path');
 const EN = {
@@ -71,8 +72,25 @@ const EN = {
     }, EN);
     if (missing.length) console.log('senza traduzione:', missing);
   }
+  const mb1 = process.argv[3] === 'mb1';
+  if (mb1) {
+    await p.evaluate((lang) => {
+      const u = document.getElementById('ill-update');
+      const files = u.querySelector('g[font-size="11"]');
+      files.innerHTML = '<text x="660" y="112">📦 SunKeyMB1-Setup.exe</text><text x="660" y="132">📄 SunKeyMB1-' + (lang === 'en' ? 'Manual' : 'Manuale') + '.pdf</text>';
+      for (const e of u.querySelectorAll('rect[fill="#2f9e44"], rect[fill="#2f9e44"] + text')) e.remove();
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while (n = w.nextNode()) {
+        n.nodeValue = n.nodeValue.replace('scegli il file per il tuo sistema.', 'scarica SunKeyMB1-Setup.exe.').replace('pick the file for your system.', 'download SunKeyMB1-Setup.exe.')
+          .replace(/CWKey/g, 'SunKeyMB1').replace(/cwkey/g, 'sunkeymb1');
+      }
+    }, lang);
+  }
+  const outDir = mb1 ? path.resolve(__dirname, '../../docs/manual/mb1', lang) : path.resolve(__dirname, '../../docs/manual', lang);
+  require('fs').mkdirSync(outDir, { recursive: true });
   for (const id of await p.$$eval('.fig', e => e.map(x => x.id))) {
-    await (await p.$('#' + id)).screenshot({ path: path.resolve(__dirname, '../../docs/manual', lang, id + '.png') });
+    if (mb1 && /flex|firewall/.test(id)) continue;
+    await (await p.$('#' + id)).screenshot({ path: path.join(outDir, id + '.png') });
   }
   console.log('ok', lang);
   await b.close();
