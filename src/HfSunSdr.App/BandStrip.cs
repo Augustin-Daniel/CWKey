@@ -37,6 +37,19 @@ namespace HfSunSdr.App
         public long NextHz { get; set; }
         /// <summary>Colore di un nominativo secondo il proprio log; null = colore di sempre.</summary>
         public Func<string, IBrush?>? CallColor { get; set; }
+        private static readonly IBrush BgBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromArgb(150, 4, 10, 28), 0), new GradientStop(Color.FromArgb(150, 8, 22, 48), 1) },
+        };
+        private static readonly IBrush FillBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromArgb(170, 70, 200, 255), 0), new GradientStop(Color.FromArgb(25, 40, 110, 200), 1) },
+        };
+        private static readonly IPen GlowPen = new Pen(new SolidColorBrush(Color.FromArgb(60, 120, 220, 255)), 3, lineJoin: PenLineJoin.Round);
+        private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.FromArgb(235, 170, 235, 255)), 1, lineJoin: PenLineJoin.Round);
+        private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromArgb(28, 160, 200, 255)), 1);
         public static readonly IBrush NextBrush = new SolidColorBrush(Color.FromRgb(0, 229, 255));
         public event Action<long>? LeftClicked;
         public event Action<long>? RightClicked;
@@ -61,7 +74,18 @@ namespace HfSunSdr.App
         {
             double w = Bounds.Width, h = Bounds.Height;
             if (w < 20 || h < 10) return;
-            ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), new Rect(0, 0, w, h));
+            // fondo: sfumatura blu notte verso il basso (solo grafica, pennelli fissi: nessun costo in più)
+            ctx.FillRectangle(BgBrush, new Rect(0, 0, w, h));
+            // griglia leggera sulle tacche della scala
+            {
+                double gspan = Span;
+                double gstep = gspan > 60000 ? 10000 : gspan > 25000 ? 5000 : gspan > 10000 ? 2000 : gspan > 4000 ? 1000 : 500;
+                for (double f = Math.Ceiling((ViewCenter - gspan / 2) / gstep) * gstep; f < ViewCenter + gspan / 2; f += gstep)
+                {
+                    double gx = Math.Round(X(f)) + 0.5;
+                    ctx.DrawLine(GridPen, new Point(gx, 0), new Point(gx, h - 16));
+                }
+            }
             var tf = new Typeface("Consolas, Menlo, DejaVu Sans Mono, monospace");
             if (_row != null && _rate > 0)
             {
@@ -87,7 +111,9 @@ namespace HfSunSdr.App
                     g.LineTo(new Point(w, h));
                     g.EndFigure(true);
                 }
-                ctx.DrawGeometry(new SolidColorBrush(Color.FromArgb(90, 80, 170, 220)), new Pen(new SolidColorBrush(Color.FromArgb(200, 120, 200, 240)), 1), geo);
+                // riempimento sfumato (più acceso in alto) e traccia con un leggero alone
+                ctx.DrawGeometry(FillBrush, GlowPen, geo);
+                ctx.DrawGeometry(null, LinePen, geo);
             }
             // stazioni
             var stPen = new Pen(new SolidColorBrush(Color.FromArgb(160, 140, 230, 255)), 1);

@@ -203,6 +203,16 @@ public static class Manual
         w.Show();
         Run(14);
         Save(w, dir, "anteprima-decodifica");
+        // XIT: clic vero sulla targhetta (OnClick), spento -> acceso -> spento
+        {
+            var xit = F<Avalonia.Controls.Primitives.ToggleButton>(w, "_xit");
+            var onClick = typeof(Avalonia.Controls.Button).GetMethod("OnClick", Bf)!;
+            Save(w, dir, "anteprima-xit-spento");
+            onClick.Invoke(xit, null); Run(1.5);
+            Save(w, dir, "anteprima-xit-acceso");
+            onClick.Invoke(xit, null); Run(1.5);
+            Save(w, dir, "anteprima-xit-spento2");
+        }
         // skimmer con i colori, il paese e i CQ; poi una serie di 599 che sale di circa 1,1 kHz
         typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
         Run(24);

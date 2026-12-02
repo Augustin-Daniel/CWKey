@@ -80,6 +80,28 @@ namespace HfSunSdr.App
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
         private readonly Border _dot;
+        private double _statusFixedW;
+        private readonly StackPanel _modeBox = new() { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+        private readonly StackPanel _modeHostDecode = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        private readonly StackPanel _modeHostSkim = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+
+        /// <summary>Mette due freccette piccole sopra e sotto il valore di un controllo: ▲ chiama step(+1), ▼ step(−1).</summary>
+        private static Grid WithArrows(Control inner, Action<int> step, HorizontalAlignment ha, Thickness margin)
+        {
+            RepeatButton Arrow(string glyph, int dir, VerticalAlignment va)
+            {
+                var b = new RepeatButton
+                {
+                    Content = glyph, FontSize = 6, Width = 18, Height = 8, MinHeight = 0, MinWidth = 0, Padding = new Thickness(0), Delay = 400, Interval = 120,
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = new SolidColorBrush(Color.FromArgb(210, 230, 230, 230)),
+                    HorizontalAlignment = ha, VerticalAlignment = va, Margin = new Thickness(margin.Left, va == VerticalAlignment.Top ? 1 : 0, margin.Right, va == VerticalAlignment.Bottom ? 1 : 0),
+                    HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+                };
+                b.Click += (_, _) => step(dir);
+                return b;
+            }
+            return new Grid { Children = { inner, Arrow("▲", 1, VerticalAlignment.Top), Arrow("▼", -1, VerticalAlignment.Bottom) } };
+        }
         private readonly Button _link;
         private readonly ListBox _skimList;
         private readonly SolidColorBrush _textBrush = new(Colors.White);
@@ -277,7 +299,7 @@ namespace HfSunSdr.App
                 _dx = hw.Call; _dxSeen = default; _dxHz = 0;
                 UpdateHuntLook(); Update599Info(); UpdateSkimmer();
             };
-            right.Children.AddRange(new Control[] { _update, _hunt, _pileBtn, _contest, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
+            right.Children.AddRange(new Control[] { _update, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
@@ -285,12 +307,19 @@ namespace HfSunSdr.App
             DockPanel.SetDock(_dot, Dock.Left);
             // la frequenza ha la precedenza: velocità e S/N si accorciano se manca spazio
             DockPanel.SetDock(_status, Dock.Left);
-            DockPanel.SetDock(_xit, Dock.Left);
-            _xit.Margin = new Thickness(6, 0, 0, 0);
-            _xit.VerticalAlignment = VerticalAlignment.Center;
+            // XIT con le freccette sopra e sotto il valore: ▲ +10 Hz, ▼ −10 Hz (come la rotella); la targhetta non si sposta
+            _xit.Padding = new Thickness(5, 7);
+            var xitBox = WithArrows(_xit, st =>
+            {
+                _s.XitHz = Math.Clamp(_s.XitHz + st * 10, -AppSettings.MaxXitHz, AppSettings.MaxXitHz);
+                ApplyXit();
+            }, HorizontalAlignment.Right, new Thickness(0, 0, 4, 0));
+            DockPanel.SetDock(xitBox, Dock.Left);
+            xitBox.Margin = new Thickness(6, 0, 0, 0);
+            xitBox.VerticalAlignment = VerticalAlignment.Center;
             _rxInfo.TextTrimming = TextTrimming.CharacterEllipsis;
             // in alto a sinistra: frequenza e modo, poi lo split di trasmissione, poi velocità e S/N
-            left.Children.AddRange(new Control[] { _link, _dot, _status, _xit, _rxInfo });
+            left.Children.AddRange(new Control[] { _link, _dot, _status, xitBox, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica
@@ -350,6 +379,10 @@ namespace HfSunSdr.App
             clear.Margin = new Thickness(0);
             var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
             tools.Children.AddRange(new Control[] { whiteLabel, _white, _cluster, _afc, rec, clear });
+            // DX Alert, Pile Up e Contest stanno nella riga sotto la barra (a sinistra), sia in Decodifica sia in Skimmer
+            foreach (var mb in new TemplatedControl[] { _hunt, _pileBtn, _contest }) mb.FontSize = 10;
+            _modeBox.Children.AddRange(new Control[] { _hunt, _pileBtn, _contest });
+            _modeHostDecode.Children.Add(_modeBox);
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)), MinHeight = 5 };
@@ -364,6 +397,9 @@ namespace HfSunSdr.App
             // pulsanti su un rigo loro, sopra il testo: non lo coprono più
             var rxGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
             Grid.SetRow(tools, 0); Grid.SetRow(_rxScroll, 1);
+            _modeHostDecode.Margin = new Thickness(2, 2, 0, 1);
+            Grid.SetRow(_modeHostDecode, 0);
+            rxGrid.Children.Add(_modeHostDecode);
             tools.Margin = new Thickness(0, 2, 2, 1);
             rxGrid.Children.Add(tools);
             rxGrid.Children.Add(_rxScroll);
@@ -433,6 +469,9 @@ namespace HfSunSdr.App
                 skBar.Children.Add(b);
             }
             _bwButtons = bwButtons;
+            DockPanel.SetDock(_modeHostSkim, Dock.Left);
+            _modeHostSkim.Margin = new Thickness(6, 0, 0, 0);
+            skBar.Children.Add(_modeHostSkim);
             skBar.Children.Add(skimInfo);
             var sp = new DockPanel { IsVisible = false };
             DockPanel.SetDock(skBar, Dock.Top);
@@ -502,7 +541,11 @@ namespace HfSunSdr.App
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
             var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
             var wpmLabel = new TextBlock { Text = "WPM", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
-            txRight.Children.AddRange(new Control[] { _callHint, _call, _txWpm, wpmLabel, log, stop });
+            // freccette sopra e sotto il numero, dentro la casella WPM: ▲ +1, ▼ −1 (tenendo premuto continua); la rotella c'era già
+            _txWpm.MinHeight = 34; _txWpm.VerticalContentAlignment = VerticalAlignment.Center;
+            var wpmBox = WithArrows(_txWpm, st => _txWpm.Value = Math.Clamp((_txWpm.Value ?? 22) + st, _txWpm.Minimum, _txWpm.Maximum),
+                HorizontalAlignment.Center, new Thickness(0));
+            txRight.Children.AddRange(new Control[] { _callHint, _call, wpmBox, wpmLabel, log, stop });
             DockPanel.SetDock(txRight, Dock.Right);
             txRow.Children.Add(txRight);
             txRow.Children.Add(_tx);
@@ -602,7 +645,8 @@ namespace HfSunSdr.App
         private void ApplyOpacity()
         {
             _s.BackgroundOpacity = _opacityValue;
-            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), 10, 14, 20);
+            var bc = Color.FromUInt32(_s.BackgroundColor | 0xFF000000u);
+            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), bc.R, bc.G, bc.B);
             _wf.BitmapOpacity = Math.Max(0.35, _opacityValue);
             ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)"));
         }
@@ -662,6 +706,13 @@ namespace HfSunSdr.App
             _decodePanel.IsVisible = tab == 0;
             _skimPanel.IsVisible = tab == 1;
             _macroPanel.IsVisible = tab == 2;
+            // i tasti DX Alert / Pile Up / Contest seguono la scheda (decodifica o skimmer)
+            var host = tab == 1 ? _modeHostSkim : tab == 0 ? _modeHostDecode : null;
+            if (host != null && _modeBox.Parent != host)
+            {
+                (_modeBox.Parent as Panel)?.Children.Remove(_modeBox);
+                host.Children.Add(_modeBox);
+            }
             // lo skimmer si accende aprendo la sua scheda e poi resta acceso anche nella decodifica e nelle macro:
             // l'elenco, gli spot verdi e i 599 continuano ad arrivare. Si spegne solo con il suo tasto.
             if (tab == 1 && !_engine.SkimmerOn) SetSkimmerOn(true);
@@ -727,6 +778,7 @@ namespace HfSunSdr.App
             _dupeBrush.Color = Color.FromUInt32(_s.WorkedDupeColor | 0xFF000000u);
             _wf.InvalidateVisual();
             _textBrush.Color = Color.FromUInt32(_s.TextColor | 0xFF000000u);
+            if (_opacity != null) ApplyOpacity();   // colore dello sfondo scelto in ⚙ Visualizzazione
             _rx.Foreground = _textBrush;
             _skimList.FontFamily = f;
             _skimList.FontSize = Math.Clamp(big ? Math.Max(_s.SkimFontSize, 16) : _s.SkimFontSize, 8, 36);
@@ -1349,6 +1401,19 @@ namespace HfSunSdr.App
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
             }
+            // con la radio pronta la scritta frequenza/modo ha larghezza fissa (posto per "28025.00 CW SPLIT"):
+            // così la targhetta XIT resta sempre nello stesso punto, anche quando compare SPLIT o TX
+            if (t.Ready)
+            {
+                if (_statusFixedW <= 0)
+                {
+                    var probe = new TextBlock { FontFamily = _status.FontFamily, FontSize = _status.FontSize, Text = "28025.00 CW SPLIT" };
+                    probe.Measure(Size.Infinity);
+                    _statusFixedW = Math.Ceiling(probe.DesiredSize.Width) ;
+                }
+                _status.Width = _statusFixedW;
+            }
+            else _status.Width = double.NaN;
             // con un segnale: velocità, rapporto linea/punto misurato e S/N (il pitch passa nel suggerimento)
             string ratio = d.DashRatio.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
             _rxInfo.Text = d.SnrDb > 6 ? $"{d.Wpm:0} WPM {ratio}:1 {d.SnrDb:0} dB" : $"{_engine.Receiver.PitchHz:0} Hz";

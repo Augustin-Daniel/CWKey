@@ -425,6 +425,11 @@ namespace HfSunSdr.App
     public sealed class SettingsWindow : Window
     {
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
+        private static readonly (string name, uint argb)[] BackPalette =
+        {
+            (Lang.T("Nero", "Black"), 0xFF000000), (Lang.T("Grigio antracite", "Charcoal"), 0xFF0A0E14), (Lang.T("Grigio scuro", "Dark grey"), 0xFF1E2126),
+            (Lang.T("Blu notte", "Midnight blue"), 0xFF0A1428), (Lang.T("Verde scuro", "Dark green"), 0xFF0A1E14), (Lang.T("Bordeaux scuro", "Dark burgundy"), 0xFF22090E),
+        };
         private static readonly (string name, uint argb)[] Palette =
         {
             (Lang.T("Bianco", "White"), 0xFFFFFFFF), (Lang.T("Grigio chiaro", "Light grey"), 0xFFC8C8C8), (Lang.T("Grigio", "Grey"), 0xFF8A929A),
@@ -664,9 +669,9 @@ namespace HfSunSdr.App
             ToolTip.SetTip(zoom, Lang.T("Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0", "For large high-resolution screens; also with Ctrl + \"+\", Ctrl + \"−\" and Ctrl + 0"));
 
             // colori a scelta: un quadratino del colore e il nome; un colore fuori elenco resta come «attuale»
-            ComboBox ColorBox(uint current)
+            ComboBox ColorBox(uint current, (string name, uint argb)[]? palette = null)
             {
-                var list = new List<(string name, uint argb)>(Palette);
+                var list = new List<(string name, uint argb)>(palette ?? Palette);
                 int idx = list.FindIndex(x => (x.argb | 0xFF000000u) == (current | 0xFF000000u));
                 if (idx < 0) { list.Add((Lang.T("attuale", "current"), current)); idx = list.Count - 1; }
                 var items = new List<Control>();
@@ -694,6 +699,8 @@ namespace HfSunSdr.App
             var macroSize = Add(Lang.T("Dimensione tasti macro", "Macro button size"), Num(s.MacroFontSize, 8, 28, 1));
             var textColor = Add(Lang.T("Colore del testo", "Text colour"), ColorBox(s.TextColor));
             ToolTip.SetTip(textColor, Lang.T("Testo decodificato e testo dell'elenco dello skimmer", "Decoded text and the text in the skimmer list"));
+            var bgColor = Add(Lang.T("Colore dello sfondo", "Background colour"), ColorBox(s.BackgroundColor, BackPalette));
+            ToolTip.SetTip(bgColor, Lang.T("Sfondo della finestra quando è opaca (di serie nero). Con il tasto ◐ lo sfondo diventa trasparente", "Window background when it is opaque (black by default). With the ◐ button the background becomes transparent"));
             var bigText = Add(Lang.T("Testo grande", "Large text"), new CheckBox { IsChecked = s.BigText, Content = Lang.T("testo, lettere e nominativi più grandi", "larger text, letters and callsigns") });
             ToolTip.SetTip(bigText, Lang.T("Una sola scelta per chi vede poco o tiene il monitor lontano: lettere sotto la cascata e nominativi più grandi (in grassetto), cascata più alta, testo decodificato almeno a 22 punti e skimmer almeno a 16. Toglila per tornare alle dimensioni scelte sopra", "One switch for those who see poorly or sit far from the monitor: larger letters under the waterfall and larger callsigns (bold), taller waterfall, decoded text at least 22 points and skimmer at least 16. Untick it to go back to the sizes chosen above"));
 
@@ -831,6 +838,7 @@ namespace HfSunSdr.App
                 s.SkimFontSize = (double)(skimSize.Value ?? 12);
                 s.MacroFontSize = (double)(macroSize.Value ?? 11);
                 s.TextColor = ColorOf(textColor, s.TextColor);
+                s.BackgroundColor = ColorOf(bgColor, s.BackgroundColor);
                 s.SpotColor = ColorOf(spotColor, s.SpotColor);
                 s.Spot599LastColor = ColorOf(last599Color, s.Spot599LastColor);
                 s.Spot599PrevColor = ColorOf(prev599Color, s.Spot599PrevColor);
