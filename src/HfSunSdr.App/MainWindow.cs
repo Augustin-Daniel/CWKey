@@ -736,6 +736,7 @@ namespace HfSunSdr.App
                 Flash(Lang.T("Scrivi prima il tuo nominativo in ⚙ › Operatore", "First enter your callsign in ⚙ › Operator"), 6, error: true);
                 return;
             }
+            if (_engine.Cty?.Lookup(_s.MyCall) is { } me) { _s.CqZone = me.CqZone.ToString("D2", CultureInfo.InvariantCulture); _s.ItuZone = me.ItuZone.ToString("D2", CultureInfo.InvariantCulture); }
             SendText(_s.Expand(m.Text));
             // in modo contest il progressivo sale solo quando il QSO si registra
             if (!_s.ContestMode && m.Text.Contains("{NR}", StringComparison.OrdinalIgnoreCase)) _s.Nr++;

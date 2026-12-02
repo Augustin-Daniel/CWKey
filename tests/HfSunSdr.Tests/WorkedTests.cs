@@ -36,6 +36,8 @@ public class WorkedTests
         Assert.Equal("TT7", s.SerialText());
         s.Nr = 1090; Assert.Equal("1TNT", s.SerialText());
         s.CutNumbers = false; Assert.Equal("1090", s.SerialText());
+        s.CqZone = "15"; s.ItuZone = "28";
+        Assert.Equal("5NN 15 28", s.Expand("5nn {CQZ} {ITUZ}"));
     }
 
     [Fact]

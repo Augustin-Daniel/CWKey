@@ -150,6 +150,9 @@ namespace HfSunSdr.Settings
         public bool SkimOnlyNew { get; set; }
         /// <summary>Modo contest: Invio manda la macro giusta (CQ → scambio → TU e log), il progressivo sale dopo il log.</summary>
         public bool ContestMode { get; set; }
+        /// <summary>Zona CQ e zona ITU del proprio nominativo (da cty.dat), per {CQZ} e {ITUZ}; non si salvano.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public string CqZone { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore] public string ItuZone { get; set; } = "";
         /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>
         public bool CutNumbers { get; set; } = true;
         /// <summary>La finestra della prima apertura (nominativo e radio) è già stata confermata.</summary>
@@ -205,6 +208,8 @@ namespace HfSunSdr.Settings
                 .Replace("{RST}", Rst, StringComparison.OrdinalIgnoreCase)
                 .Replace("{NR}", SerialText(), StringComparison.OrdinalIgnoreCase)
                 .Replace("{NAME}", Name, StringComparison.OrdinalIgnoreCase)
+                .Replace("{CQZ}", CqZone, StringComparison.OrdinalIgnoreCase)
+                .Replace("{ITUZ}", ItuZone, StringComparison.OrdinalIgnoreCase)
                 .ToUpperInvariant();
         }
 
