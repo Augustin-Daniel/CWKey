@@ -405,7 +405,6 @@ The skimmer decodes **every** CW signal in the received band, using the IQ strea
 
 | No. | Button or area | What it does |
 |---|---|---|
-| 1 | **Disconnect / Connect** | Closes or reopens the link to the radio without closing CWKey. While disconnected the status line says "Radio disconnected (Connect button)". <!--v065-->(from 0.6.5)<!--/v065--> |
 | 1 | **Status line** | How many stations it found, the bandwidth and how many signals it decodes with DeepCW. |
 | 2 | **Skimmer on** | Turns the skimmer on and off. It stays on when you switch to Decode or Macro. |
 | 3 | **Band strip** | Band spectrum with frequencies, VFOs and found callsigns (cluster ones in cyan). Click: listen on VFO A. Right click: transmit in split on VFO B. Wheel: zoom. |
@@ -603,7 +602,6 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 | Double click on a skimmer row | goes to that station and opens Decode |
 
 ## 22. Troubleshooting
-23. Reporting a problem and sending the log
 
 - **SunSDR: the dot stays grey**: ExpertSDR3 TCI is not on, or the address and port in ⚙ are wrong. If CWKey runs on another PC, also check the Windows firewall on port 40001.
 - **The dot is orange**: the radio is not in CW, or ExpertSDR3 has not sent its state yet.

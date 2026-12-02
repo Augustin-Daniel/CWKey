@@ -405,7 +405,6 @@ Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flu
 
 | N. | Pulsante o zona | A cosa serve |
 |---|---|---|
-| 1 | **Scollega / Collega** | Chiude o riapre il collegamento con la radio senza chiudere CWKey. Da scollegato la riga di stato dice «Radio scollegata (tasto Collega)». <!--v065-->(dalla 0.6.5)<!--/v065--> |
 | 1 | **Riga di stato** | Quante stazioni ha trovato, la larghezza di banda e quanti segnali sta decodificando con DeepCW. |
 | 2 | **Skimmer acceso** | Accende e spegne lo skimmer. Resta acceso anche quando passi a Decodifica o Macro. |
 | 3 | **Striscia della banda** | Spettro della banda con frequenze, VFO e nominativi trovati (in azzurro quelli del cluster). Clic: ascolto su VFO A. Clic destro: trasmissione in split su VFO B. Rotella: zoom. |
@@ -603,7 +602,6 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 | Doppio clic su una riga dello skimmer | va su quella stazione e apre la decodifica |
 
 ## 22. Problemi comuni
-23. Segnalare un problema e mandare il registro
 
 - **SunSDR: il pallino resta grigio**: il TCI di ExpertSDR3 non è attivo, oppure indirizzo e porta in ⚙ non sono giusti. Se CWKey gira su un altro PC, controlla anche il firewall di Windows sulla porta 40001.
 - **Il pallino è arancione**: la radio non è in CW, oppure ExpertSDR3 non ha ancora mandato il suo stato.
