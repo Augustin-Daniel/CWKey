@@ -86,7 +86,18 @@ namespace HfSunSdr.App
         private readonly StackPanel _modeHostSkim = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
         /// <summary>Mette due freccette piccole sopra e sotto il valore di un controllo: ▲ chiama step(+1), ▼ step(−1).</summary>
-        private static Grid WithArrows(Control inner, Action<int> step, HorizontalAlignment ha, Thickness margin)
+        private void XitWheel(PointerWheelEventArgs e)
+        {
+            int step = (e.KeyModifiers & KeyModifiers.Shift) != 0 ? 1 : 10;
+            double d = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
+            e.Handled = true;
+            if (d == 0) return;
+            _s.XitHz = Math.Clamp(_s.XitHz + (d > 0 ? step : -step), -AppSettings.MaxXitHz, AppSettings.MaxXitHz);
+            ApplyXit();
+        }
+
+        /// <param name="wheel">la rotella sopra le freccette fa come sopra la casella (null = un passo per scatto)</param>
+        private static Grid WithArrows(Control inner, Action<int> step, HorizontalAlignment ha, Thickness margin, Action<PointerWheelEventArgs>? wheel = null)
         {
             RepeatButton Arrow(string glyph, int dir, VerticalAlignment va)
             {
@@ -105,6 +116,13 @@ namespace HfSunSdr.App
                     HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
                 };
                 b.Click += (_, _) => step(dir);
+                b.PointerWheelChanged += (_, e) =>
+                {
+                    if (wheel != null) { wheel(e); return; }
+                    double d = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
+                    if (d != 0) step(d > 0 ? 1 : -1);
+                    e.Handled = true;
+                };
                 return b;
             }
             return new Grid { Children = { inner, Arrow("▲", 1, VerticalAlignment.Top), Arrow("▼", -1, VerticalAlignment.Bottom) } };
@@ -253,14 +271,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_xit, Lang.T("Split di pochi Hz per i pileup (XIT): clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; al massimo ±50 Hz. Vale solo in trasmissione: in ricezione il decodificatore insegue la stazione da solo", "Split of a few Hz for pileups (XIT): click on/off, wheel ±10 Hz, Shift + wheel ±1 Hz, right-click flips the sign; at most ±50 Hz. Transmit only: in receive the decoder follows the station by itself"));
             UpdateXitLabel();
             _xit.Click += (_, _) => { _s.XitOn = _xit.IsChecked == true; ApplyXit(); };
-            _xit.PointerWheelChanged += (_, e) =>
-            {
-                int step = (e.KeyModifiers & KeyModifiers.Shift) != 0 ? 1 : 10;
-                double d = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
-                _s.XitHz = Math.Clamp(_s.XitHz + (d > 0 ? step : -step), -AppSettings.MaxXitHz, AppSettings.MaxXitHz);
-                e.Handled = true;
-                ApplyXit();
-            };
+            _xit.PointerWheelChanged += (_, e) => XitWheel(e);
             _xit.PointerPressed += (_, e) =>
             {
                 if (!e.GetCurrentPoint(_xit).Properties.IsRightButtonPressed) return;
@@ -320,7 +331,7 @@ namespace HfSunSdr.App
             {
                 _s.XitHz = Math.Clamp(_s.XitHz + st * 10, -AppSettings.MaxXitHz, AppSettings.MaxXitHz);
                 ApplyXit();
-            }, HorizontalAlignment.Right, new Thickness(0, 0, 4, 0));
+            }, HorizontalAlignment.Right, new Thickness(0, 0, 4, 0), XitWheel);
             DockPanel.SetDock(xitBox, Dock.Left);
             xitBox.Margin = new Thickness(6, 0, 0, 0);
             xitBox.VerticalAlignment = VerticalAlignment.Center;
