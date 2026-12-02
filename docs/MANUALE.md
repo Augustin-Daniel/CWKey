@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio (SmartSDR)**
 
-Versione 0.6.4 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Versione 0.6.5 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey in decodifica](manual/it/decode.png)
 
@@ -17,21 +17,23 @@ Versione 0.6.4 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · 
 5. FlexRadio (SmartSDR): configurazione e differenze
 6. Le impostazioni (⚙) una per una
 7. La schermata Decodifica: tutti i pulsanti
-8. La cascata
-9. Il nominativo: doppio clic, clic sull'arancione, casella
-10. Lo skimmer: tutti i pulsanti
-11. Pileup e split: XIT e frecce del 599
-12. Gli spot sul panorama di ExpertSDR3 o SmartSDR
-13. Trasmissione e macro
-14. Un QSO completo, passo per passo
-15. Log4OM: nominativo e Log QSO
-16. DX cluster sulla cascata
-17. Database dei nominativi (SCP) e cty.dat
-18. Finestra trasparente sopra il programma della radio
-19. Aggiornamenti e crediti
-20. Tasti rapidi
-21. Problemi comuni
-22. Offrimi un caffè
+8. **Come ingrandire i caratteri e cambiare i colori**
+9. La cascata
+10. Il nominativo: doppio clic, clic sull'arancione, casella
+11. Lo skimmer: tutti i pulsanti
+12. Pileup e split: XIT e frecce del 599
+13. Gli spot sul panorama di ExpertSDR3 o SmartSDR
+14. Trasmissione e macro
+15. Un QSO completo, passo per passo
+16. Log4OM: nominativo e Log QSO
+17. DX cluster sulla cascata
+18. Database dei nominativi (SCP) e cty.dat
+19. Finestra trasparente sopra il programma della radio
+20. Aggiornamenti e crediti
+21. Tasti rapidi
+22. Problemi comuni
+23. Segnalare un problema e mandare il registro
+24. Offrimi un caffè
 
 </div>
 
@@ -144,11 +146,11 @@ Metti la potenza bassa o un carico fittizio. Scrivi `TEST` nella riga in basso e
 
 ### Passo 7 — (facoltativo) Log4OM e DX cluster
 
-Se usi Log4OM segui il capitolo 15 per il nominativo e il Log QSO e il capitolo 16 per gli spot del cluster. Se non usi Log4OM, i QSO restano comunque nel file `Documenti\CWKey\cwkey.adi`.
+Se usi Log4OM segui il capitolo 16 per il nominativo e il Log QSO e il capitolo 17 per gli spot del cluster. Se non usi Log4OM, i QSO restano comunque nel file `Documenti\CWKey\cwkey.adi`.
 
 ### Passo 8 — Sistema la finestra
 
-Ridimensiona la finestra e mettila sopra il panorama di ExpertSDR3. Con **◐** regoli la trasparenza dello sfondo e con **📌** la tieni sempre in primo piano (capitolo 18). Posizione e dimensioni vengono ricordate.
+Ridimensiona la finestra e mettila sopra il panorama di ExpertSDR3. Con **◐** regoli la trasparenza dello sfondo e con **📌** la tieni sempre in primo piano (capitolo 19). Posizione e dimensioni vengono ricordate.
 
 ## 5. FlexRadio (SmartSDR): configurazione e differenze
 
@@ -233,7 +235,7 @@ Scrivi il tuo nominativo in **⚙ › Operatore** e premi **Salva**: dalla 0.6.3
 
 ### Il registro: cwkey-log.txt
 
-CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita, flussi audio e IQ, pacchetti ricevuti, errori) nel file **Documenti › CWKey › cwkey-log.txt**. Se qualcosa non va, è il file da mandare con la segnalazione.
+CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita, flussi audio e IQ, pacchetti ricevuti, errori) nel file **Documenti › CWKey › cwkey-log.txt**. Se qualcosa non va, è il file da mandare con la segnalazione: come fare è spiegato nel capitolo 23.
 
 ### Cosa cambia con il Flex
 
@@ -249,7 +251,7 @@ CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita
 | Abbreviazioni unite | tutte (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) | solo `\|AR\|` e `\|BT\|`; `\|SK\|` e `\|KN\|` partono come lettere separate |
 | Spot e 599 | sul panorama di ExpertSDR3 | sul panadapter di SmartSDR |
 
-Se qualcosa non va, passa il mouse sul pallino per leggere il motivo e manda il file **cwkey-log.txt** con la segnalazione (capitolo 21).
+Se qualcosa non va, passa il mouse sul pallino per leggere il motivo e manda il file **cwkey-log.txt** con la segnalazione (capitolo 23).
 
 ## 6. Le impostazioni (⚙) una per una
 
@@ -262,7 +264,7 @@ Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: q
 - **Collegamento TCI** (solo SunSDR): indirizzo e porta di ExpertSDR3. `127.0.0.1` se è sullo stesso PC, altrimenti l'IP del PC con la radio. Con **Ricevitore** scegli TRX 0 o 1 (il primo o il secondo ricevitore di ExpertSDR3).
 - **Operatore**: nominativo, nome, rapporto e numero progressivo usati dalle macro.
 - **Ritardo PTT → CW**: il tempo tra la commutazione in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna. Di serie 30 ms. Con un Flex questo valore si regola in SmartSDR (TX Delay).
-- **Log QSO (Log4OM)**: invio UDP, formato, indirizzo, porta e file ADIF (capitolo 15).
+- **Log QSO (Log4OM)**: invio UDP, formato, indirizzo, porta e file ADIF (capitolo 16).
 
 ![Impostazioni, seconda parte](manual/it/settings-2.png)
 
@@ -271,17 +273,21 @@ Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: q
     - motore **classico**: risponde subito, ma è meno robusto.
 - **Pitch dalla radio** e **Aggancio automatico**: lasciali accesi. Il primo legge il pitch da ExpertSDR3 o da SmartSDR, il secondo fa inseguire al decodificatore la stazione anche se è qualche decina di Hz fuori.
 - **Autocentratura (AFC)**: spenta di serie. Se la accendi, CWKey sposta il VFO per tenere il segnale sul pitch.
-- **Intensità**, **Bianco dei segnali forti** e **Zoom interfaccia**: regolano la cascata e la dimensione di testi e pulsanti. Lo zoom è utile sugli schermi grandi ad alta risoluzione.
-- **Skimmer**: la larghezza di banda del flusso IQ (48, 96 o 192 kHz) e quanti segnali decodificare con DeepCW. Più banda e più segnali chiedono più CPU.
+- **Intensità**, **Bianco dei segnali forti** e **Zoom interfaccia**: regolano la cascata e la dimensione di tutta la finestra (capitolo 8).
+<!--v065-->- **Aspetto del testo** (dalla 0.6.5): carattere, dimensioni di decodifica, skimmer e tasti macro, colore del testo (capitolo 8).
+<!--/v065-->
+- **Skimmer**: la larghezza di banda del flusso IQ (48, 96 o 192 kHz) e quanti segnali decodificare con DeepCW. Più banda e più segnali chiedono più CPU.<!--v065--> Dalla 0.6.5 qui scegli anche i colori degli spot e dei due 599 sul panorama della radio (capitolo 8).<!--/v065-->
 
 ![Impostazioni, terza parte](manual/it/settings-3.png)
 
-- **Nominativi decodificati** e **Ultimo e penultimo 599**: dove vederli, **solo su CWKey**, **solo sul programma della radio** (ExpertSDR3 o SmartSDR) o **su entrambi** (di serie: entrambi). Vedi il capitolo 12.
+- **Nominativi decodificati** e **Ultimo e penultimo 599**: dove vederli, **solo su CWKey**, **solo sul programma della radio** (ExpertSDR3 o SmartSDR) o **su entrambi** (di serie: entrambi). Vedi il capitolo 13.
 - **Spot ai programmi di log**: il piccolo DX cluster di CWKey su `telnet://localhost:7300` con le stazioni dello skimmer.
-- **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (di serie `127.0.0.1:7373`, capitolo 16).
+- **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (di serie `127.0.0.1:7373`, capitolo 17).
 - **Cambio di frequenza**: pulisce lo schermo di decodifica quando cambi frequenza.
 - **Aggiornamenti**: controllo delle nuove versioni all'avvio e poi ogni 2 ore.
-- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA da usare (capitolo 17). Vuoto = CWKey usa quello che ha già dentro.
+<!--v065-->- **Registro per lo sviluppatore**: il tasto **Apri la cartella del registro** apre la cartella con cwkey-log.txt (capitolo 23).
+<!--/v065-->
+- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA da usare (capitolo 18). Vuoto = CWKey usa quello che ha già dentro.
 
 ## 7. La schermata Decodifica: tutti i pulsanti
 
@@ -289,27 +295,67 @@ Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: q
 
 | N. | Pulsante o zona | A cosa serve |
 |---|---|---|
-| 1 | **Pallino, frequenza e modo** | Stato del collegamento (verde, arancione, rosso, grigio: vedi capitolo 4) e frequenza del VFO A. Compaiono **SPLIT** quando è attivo lo split e **TX** in trasmissione. |
-| 2 | **XIT** | Piccolo split in trasmissione per i pileup, fino a ±50 Hz. Clic: acceso/spento. Rotella: ±10 Hz. Maiusc + rotella: ±1 Hz. Clic destro: cambia il segno. Dettagli nel capitolo 11. |
-| 3 | **WPM, rapporto, S/N** | Velocità della stazione ricevuta, rapporto linea/punto (si adatta da 2:1 a 4:1) e segnale/rumore in dB. |
-| 4 | **Decodifica / Skimmer / Macro** | Le tre schede del programma. Quando lo skimmer lavora dietro, la sua scheda mostra un pallino (**Skimmer ●**). |
-| 5 | **◐ 📌 © ⚙** | ◐ trasparenza della finestra; 📌 sempre in primo piano (blu = acceso); © crediti e controllo aggiornamenti; ⚙ impostazioni. Quando c'è una nuova versione compare anche il tasto verde **⬆**. |
-| 6 | **Cascata** | Il segnale nel tempo, da sinistra (passato) a destra (presente). La scala a sinistra è in Hz audio. Vedi capitolo 8. |
-| 7 | **Riga blu (pitch)** | La frequenza audio su cui il decodificatore ascolta. Clic su un'altra traccia: la radio la porta qui. |
-| 8 | **Lettere sotto i segni** | Ogni lettera compare sotto i segni che l'hanno prodotta: bianca se sicura, grigia mentre DeepCW ci lavora. |
-| 9 | **Nominativi a destra** | In verde i nominativi decodificati, in azzurro con ◆ quelli del DX cluster, all'altezza della loro frequenza. |
-| 10 | **☀ (cursore)** | Quanto diventano bianchi i segnali forti nella cascata. Utile con stazioni molto forti. |
-| 11 | **Cluster · AFC · ● Rec · ✕ Pulisci** | Cluster: mostra o nasconde gli spot del cluster. AFC: autocentratura del VFO. ● Rec: salva l'ultimo minuto di audio in un WAV in Documenti › CWKey. ✕ Pulisci (Ctrl + Canc): svuota lo schermo. |
-| 12 | **Testo decodificato** | I nominativi presenti nel database diventano **arancioni**: un clic li copia nella casella Nominativo. Doppio clic su una parola: controllo con cty.dat (capitolo 9). |
-| 13 | **F1 … F8** | Le macro del primo banco. Con Maiusc premuto i tasti mostrano il secondo banco (Maiusc + F1 … F8). |
-| 14 | **Riga di testo** | Scrivi e premi **Invio** per trasmettere quello che hai scritto. |
-| 15 | **Nominativo** | Il nominativo della stazione che stai lavorando. Va nelle macro al posto di `{CALL}` e anche in Log4OM. |
-| 16 | **WPM** | La tua velocità di trasmissione. Rotella o frecce su/giù per cambiarla. |
-| 17 | **Log QSO · Stop** | Log QSO (Ctrl + Invio): apre la finestra del QSO da registrare. Stop (o Esc): ferma subito la trasmissione. |
+| 1 | **Scollega / Collega** | Chiude o riapre il collegamento con la radio senza chiudere CWKey. Da scollegato la riga di stato dice «Radio scollegata (tasto Collega)». <!--v065-->(dalla 0.6.5)<!--/v065--> |
+| 2 | **Pallino, frequenza e modo** | Stato del collegamento (verde, arancione, rosso, grigio: vedi capitolo 4) e frequenza del VFO A. Compaiono **SPLIT** quando è attivo lo split e **TX** in trasmissione. |
+| 3 | **XIT** | Piccolo split in trasmissione per i pileup, fino a ±50 Hz. Clic: acceso/spento. Rotella: ±10 Hz. Maiusc + rotella: ±1 Hz. Clic destro: cambia il segno. Dettagli nel capitolo 12. |
+| 4 | **WPM, rapporto, S/N** | Velocità della stazione ricevuta, rapporto linea/punto (si adatta da 2:1 a 4:1) e segnale/rumore in dB. |
+| 5 | **Decodifica / Skimmer / Macro** | Le tre schede del programma. Quando lo skimmer lavora dietro, la sua scheda mostra un pallino (**Skimmer ●**). |
+| 6 | **◐ 📌 © ⚙** | ◐ trasparenza della finestra; 📌 sempre in primo piano (blu = acceso); © crediti e controllo aggiornamenti; ⚙ impostazioni. Quando c'è una nuova versione compare anche il tasto verde **⬆**. |
+| 7 | **Cascata** | Il segnale nel tempo, da sinistra (passato) a destra (presente). La scala a sinistra è in Hz audio. Vedi capitolo 9. |
+| 8 | **Riga blu (pitch)** | La frequenza audio su cui il decodificatore ascolta. Clic su un'altra traccia: la radio la porta qui. |
+| 9 | **Lettere sotto i segni** | Ogni lettera compare sotto i segni che l'hanno prodotta: bianca se sicura, grigia mentre DeepCW ci lavora. |
+| 10 | **Nominativi a destra** | In verde i nominativi decodificati, in azzurro con ◆ quelli del DX cluster, all'altezza della loro frequenza. |
+| 11 | **☀ (cursore)** | Quanto diventano bianchi i segnali forti nella cascata. Utile con stazioni molto forti. |
+| 12 | **Cluster · AFC · ● Rec · ✕ Pulisci** | Cluster: mostra o nasconde gli spot del cluster. AFC: autocentratura del VFO. ● Rec: salva l'ultimo minuto di audio in un WAV in Documenti › CWKey. ✕ Pulisci (Ctrl + Canc): svuota lo schermo. |
+| 13 | **Testo decodificato** | I nominativi presenti nel database diventano **arancioni**: un clic li copia nella casella Nominativo. Doppio clic su una parola: controllo con cty.dat (capitolo 10). |
+| 14 | **F1 … F8** | Le macro del primo banco. Con Maiusc premuto i tasti mostrano il secondo banco (Maiusc + F1 … F8). |
+| 15 | **Riga di testo** | Scrivi e premi **Invio** per trasmettere quello che hai scritto. |
+| 16 | **Nominativo** | Il nominativo della stazione che stai lavorando. Va nelle macro al posto di `{CALL}` e anche in Log4OM. |
+| 17 | **WPM** | La tua velocità di trasmissione. Rotella o frecce su/giù per cambiarla. |
+| 18 | **Log QSO · Stop** | Log QSO (Ctrl + Invio): apre la finestra del QSO da registrare. Stop (o Esc): ferma subito la trasmissione. |
 
 Sotto il testo, il **bordo grigio** tra cascata e testo si trascina con il mouse per allargare o stringere la cascata.
 
-## 8. La cascata
+## 8. Come ingrandire i caratteri e cambiare i colori
+
+### Ingrandire tutto (zoom dell'interfaccia)
+
+Lo zoom ingrandisce o rimpicciolisce **tutta** la finestra di CWKey: testo, cascata, pulsanti.
+
+- **Per ingrandire tutto**: tieni premuto il tasto **Ctrl** e premi il tasto **+** (più).
+- **Per rimpicciolire**: tieni premuto **Ctrl** e premi il tasto **−** (meno).
+- **Per tornare alla grandezza normale**: tieni premuto **Ctrl** e premi **0** (zero).
+- Va bene anche il **+** e il **−** del tastierino numerico. <!--v065-->Sul Mac, dalla 0.6.5, puoi usare anche il tasto **Cmd (⌘)** al posto di Ctrl.<!--/v065-->
+- In alternativa: apri **⚙**, alla voce **Zoom interfaccia** scegli **125 %**, **150 %**, **200 %**… (oppure **Automatico**) e premi **Salva** in fondo.
+
+<!--v065-->
+### Solo il testo più grande, un altro carattere o un altro colore (dalla 0.6.5)
+
+Se vuoi ingrandire **solo il testo** senza ingrandire tutto il resto, apri **⚙ › Aspetto del testo**:
+
+| Impostazione | Cosa cambia | Valori |
+|---|---|---|
+| **Carattere** | il carattere del testo decodificato, dell'elenco dello skimmer e dei tasti macro | **Predefinito (monospazio)** oppure uno dei caratteri installati sul PC |
+| **Dimensione decodifica** | la grandezza del testo decodificato | da 8 a 48 (di serie 15) |
+| **Dimensione skimmer** | la grandezza del testo nell'elenco dello skimmer | da 8 a 36 (di serie 12) |
+| **Dimensione tasti macro** | la grandezza delle scritte sui tasti F1–F8 | da 8 a 28 (di serie 11) |
+| **Colore del testo** | il colore del testo decodificato e dell'elenco dello skimmer | bianco, verde, giallo, ambra e altri |
+
+Premi **Salva**: il cambio vale subito. I nominativi arancioni del database restano arancioni, così si riconoscono sempre.
+
+![Testo decodificato più grande e in ambra](manual/it/look-big.png)
+
+### I colori degli spot sul panorama della radio
+
+In **⚙ › Skimmer** scegli i colori dei nominativi che CWKey disegna sul panorama di ExpertSDR3 o SmartSDR (capitolo 13):
+
+- **Colore spot su ExpertSDR3/SmartSDR**: i nominativi decodificati (di serie verde);
+- **Colore ultimo 599** (di serie rosso) e **Colore penultimo 599** (di serie arancione).
+
+Il carattere e la grandezza di quelle scritte li decide ExpertSDR3 o SmartSDR: il TCI e l'API del Flex non permettono di cambiarli.
+<!--/v065-->
+
+## 9. La cascata
 
 ![La cascata spiegata](manual/it/ill-cascata.png)
 
@@ -321,7 +367,7 @@ La cascata di CWKey è **orizzontale**: il tempo scorre da sinistra a destra e l
 - **Maiusc + rotella**: quanto diventano bianchi i segnali forti (lo stesso del cursore ☀).
 - I nominativi a destra: **verdi** quelli decodificati da CWKey, **azzurri con ◆** quelli del DX cluster.
 
-## 9. Il nominativo: doppio clic, clic sull'arancione, casella
+## 10. Il nominativo: doppio clic, clic sull'arancione, casella
 
 La casella **Nominativo** in basso è il «centro» del QSO: le macro la usano al posto di `{CALL}`, il Log QSO la registra e Log4OM la riceve subito e cerca i dati della stazione. Ci sono tre modi per riempirla.
 
@@ -351,7 +397,7 @@ Scrivi direttamente nella casella. Anche così il nominativo arriva a Log4OM.
 
 Quando giri la manopola o cambi banda, lo schermo di decodifica si pulisce da solo (spostamenti di almeno 300 Hz, a manopola ferma). Se vai su un segnale che lo **skimmer** stava già seguendo, lo schermo riparte con il testo che lo skimmer aveva decodificato. I clic sulla cascata non puliscono lo schermo. L'opzione si spegne in ⚙ › Cambio di frequenza.
 
-## 10. Lo skimmer: tutti i pulsanti
+## 11. Lo skimmer: tutti i pulsanti
 
 Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flusso IQ del TCI (48, 96 o 192 kHz), mentre tu continui a lavorare.
 
@@ -359,10 +405,11 @@ Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flu
 
 | N. | Pulsante o zona | A cosa serve |
 |---|---|---|
+| 1 | **Scollega / Collega** | Chiude o riapre il collegamento con la radio senza chiudere CWKey. Da scollegato la riga di stato dice «Radio scollegata (tasto Collega)». <!--v065-->(dalla 0.6.5)<!--/v065--> |
 | 1 | **Riga di stato** | Quante stazioni ha trovato, la larghezza di banda e quanti segnali sta decodificando con DeepCW. |
 | 2 | **Skimmer acceso** | Accende e spegne lo skimmer. Resta acceso anche quando passi a Decodifica o Macro. |
 | 3 | **Striscia della banda** | Spettro della banda con frequenze, VFO e nominativi trovati (in azzurro quelli del cluster). Clic: ascolto su VFO A. Clic destro: trasmissione in split su VFO B. Rotella: zoom. |
-| 4 | **Frecce rossa (1) e arancione (2)** | Ultimo e penultimo «599/5NN» decodificato: nei pileup ti dicono dove ascolta il DX (capitolo 11). |
+| 4 | **Frecce rossa (1) e arancione (2)** | Ultimo e penultimo «599/5NN» decodificato: nei pileup ti dicono dove ascolta il DX (capitolo 12). |
 | 5 | **Linea tratteggiata TX** | Dove trasmetti tu quando sei in split. |
 | 6 | **▶ a sinistra delle righe** | Segna le righe che contengono il 599 (rossa l'ultima, arancione la penultima). |
 | 7 | **Frequenza** | Frequenza di ogni segnale. |
@@ -374,7 +421,7 @@ Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flu
 
 ![Dallo skimmer alla decodifica](manual/it/from-skimmer.png)
 
-## 11. Pileup e split: XIT e frecce del 599
+## 12. Pileup e split: XIT e frecce del 599
 
 ### XIT: lo split per un pileup «stretto»
 
@@ -399,7 +446,7 @@ Nei pileup DX con «UP», il DX ascolta una stazione alla volta su una frequenza
 3. **Clic destro** sulla striscia nel punto scelto: il VFO B va lì e trasmetti in split. Con un Flex lo scarto va nell'XIT della slice (fino a ±99 kHz).
 4. Chiama con **F2** (il tuo nominativo) e guarda la decodifica: se il DX ti risponde, vedrai il tuo nominativo nel testo.
 
-## 12. Gli spot sul panorama di ExpertSDR3 o SmartSDR
+## 13. Gli spot sul panorama di ExpertSDR3 o SmartSDR
 
 CWKey può disegnare i suoi risultati **direttamente sul panorama della radio**, come spot. Così tieni gli occhi sul panorama e CWKey può anche stare ridotta.
 
@@ -411,9 +458,9 @@ CWKey può disegnare i suoi risultati **direttamente sul panorama della radio**,
 - L'**ultimo 599** compare come «599-NOMINATIVO» in **rosso**, il **penultimo** in **arancione**.
 - Un clic sullo spot in ExpertSDR3 o in SmartSDR porta la radio su quella stazione, come fai di solito con gli spot.
 
-In ⚙ scegli, separatamente per i nominativi e per i 599, se vederli **solo su CWKey**, **solo su ExpertSDR3/SmartSDR** o **su entrambi** (di serie entrambi).
+<!--v065-->I colori degli spot si cambiano in ⚙ › Skimmer (capitolo 8). <!--/v065-->In ⚙ scegli, separatamente per i nominativi e per i 599, se vederli **solo su CWKey**, **solo su ExpertSDR3/SmartSDR** o **su entrambi** (di serie entrambi).
 
-## 13. Trasmissione e macro
+## 14. Trasmissione e macro
 
 In basso ci sono i tasti delle macro **F1–F8**, la riga per scrivere a mano, la casella **Nominativo**, la velocità in WPM, **Log QSO** e **Stop**.
 
@@ -469,7 +516,7 @@ Apri la scheda **Macro**. Ogni macro ha un nome, che compare sul tasto, e un tes
 
 Con `>` e `<` puoi accelerare o rallentare un pezzo della macro. Alla fine della macro la velocità torna sempre a quella di base. Esempio: `5NN >TU<` manda «5NN» alla velocità normale e «TU» 2 WPM più veloce, come fanno molti contester.
 
-## 14. Un QSO completo, passo per passo
+## 15. Un QSO completo, passo per passo
 
 ![Un QSO in cinque passi (simulato)](manual/it/ill-qso.png)
 
@@ -480,7 +527,7 @@ Con `>` e `<` puoi accelerare o rallentare un pezzo della macro. Alla fine della
 5. **Registra** con **Ctrl + Invio** (Log QSO): controlla i rapporti e premi **Log**. Il QSO va a Log4OM e nel file cwkey.adi.
 6. **Saluta** con **F4** (TU 73 SK) e passa alla stazione successiva: lo schermo si pulisce da solo quando cambi frequenza.
 
-## 15. Log4OM: nominativo e Log QSO
+## 16. Log4OM: nominativo e Log QSO
 
 CWKey parla con Log4OM con lo stesso protocollo UDP di **WSJT-X e JTDX**, quindi va bene la connessione che usi già per JTDX.
 
@@ -497,7 +544,7 @@ Il risultato:
 
 Se usi un altro programma di log, scegli il formato «ADIF in testo» e, in Log4OM, una connessione di tipo ADIF_MESSAGE. Altrimenti importa il file .adi.
 
-## 16. DX cluster sulla cascata
+## 17. DX cluster sulla cascata
 
 CWKey può mostrare sulla cascata e sulla striscia dello skimmer anche i nominativi del **DX cluster**, in azzurro con ◆:
 
@@ -508,14 +555,14 @@ Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano 
 
 Nella direzione opposta, CWKey è anche un piccolo cluster: i programmi di log o di contest (N1MM+, Log4OM e altri) possono collegarsi a `telnet://localhost:7300` e ricevere le stazioni trovate dallo skimmer.
 
-## 17. Database dei nominativi (SCP) e cty.dat
+## 18. Database dei nominativi (SCP) e cty.dat
 
 - **Database nominativi** (Super Check Partial): CWKey ha già dentro un **SCP.DB** e lo usa da solo. Se preferisci il tuo file (SCP.DB, MASTER.SCP o MASTER.DTA), mettilo accanto al programma o in Documenti › CWKey, oppure sceglilo in ⚙. Con il database:
     - nel testo decodificato i nominativi noti sono **arancioni** e si copiano con un clic;
     - lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
 - **cty.dat** è già dentro CWKey e serve per il doppio clic sui nominativi (paese e validità). Per aggiornarlo, metti un `cty.dat` più recente (da <https://www.country-files.com>) accanto al programma o in Documenti › CWKey.
 
-## 18. Finestra trasparente sopra il programma della radio
+## 19. Finestra trasparente sopra il programma della radio
 
 ![CWKey trasparente sopra il panorama (simulato)](manual/it/ill-trasparenza.png)
 
@@ -523,9 +570,9 @@ CWKey è pensata per stare **sopra** ExpertSDR3 o SmartSDR senza coprirli:
 
 - **◐**: regola la trasparenza dello **sfondo**. Il testo, le lettere e i pulsanti restano pieni e leggibili; sotto si vede il panorama.
 - **📌**: tiene la finestra **sempre in primo piano** (blu = acceso), anche quando clicchi su ExpertSDR3 o SmartSDR.
-- **Zoom interfaccia** (⚙, oppure Ctrl + «+», Ctrl + «−», Ctrl + 0): ingrandisce o rimpicciolisce tutto, utile sugli schermi 4K.
+- **Zoom interfaccia**: ingrandisce o rimpicciolisce tutto, utile sugli schermi 4K. Come si fa è spiegato passo per passo nel capitolo 8.
 
-## 19. Aggiornamenti e crediti
+## 20. Aggiornamenti e crediti
 
 ![Aggiornamento disponibile (simulato)](manual/it/ill-update.png)
 
@@ -535,7 +582,7 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 
 ![Crediti](manual/it/credits.png)
 
-## 20. Tasti rapidi
+## 21. Tasti rapidi
 
 | Tasto | Cosa fa |
 |---|---|
@@ -545,7 +592,9 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 | Esc | ferma la trasmissione |
 | Ctrl + Invio | Log QSO |
 | Ctrl + Canc | pulisce lo schermo di decodifica |
-| Ctrl + «+» / «−» / 0 | zoom dell'interfaccia |
+| tieni Ctrl e premi + | ingrandisce tutto |
+| tieni Ctrl e premi − | rimpicciolisce tutto |
+| tieni Ctrl e premi 0 | grandezza normale |
 | Rotella sulla cascata | velocità (Ctrl: intensità, Maiusc: bianco) |
 | Rotella su XIT | ±10 Hz (Maiusc: ±1 Hz) |
 | Clic destro su XIT | cambia il segno dello split |
@@ -553,7 +602,8 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 | Clic destro sulla striscia | trasmissione in split su VFO B |
 | Doppio clic su una riga dello skimmer | va su quella stazione e apre la decodifica |
 
-## 21. Problemi comuni
+## 22. Problemi comuni
+23. Segnalare un problema e mandare il registro
 
 - **SunSDR: il pallino resta grigio**: il TCI di ExpertSDR3 non è attivo, oppure indirizzo e porta in ⚙ non sono giusti. Se CWKey gira su un altro PC, controlla anche il firewall di Windows sulla porta 40001.
 - **Il pallino è arancione**: la radio non è in CW, oppure ExpertSDR3 non ha ancora mandato il suo stato.
@@ -573,7 +623,31 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 - **Flex: CWKey segue la slice sbagliata**: in ⚙ › Slice scegli la lettera giusta invece di «Automatica».
 - **macOS dice che l'app è danneggiata**: usa il comando `xattr -cr /Applications/CWKey.app` del capitolo 3.
 
-## 22. Offrimi un caffè
+## 23. Segnalare un problema e mandare il registro
+
+Se qualcosa non funziona, il modo più veloce per farlo sistemare è mandare allo sviluppatore il **registro** di CWKey: un file di testo in cui CWKey scrive tutto quello che succede con la radio (collegamento, slice, flussi audio e IQ, errori).
+
+### Dove si trova il registro
+
+| Sistema | Cartella | File |
+|---|---|---|
+| Windows | `C:\Users\<nome>\Documents\CWKey` (Documenti › CWKey) | **cwkey-log.txt** |
+| macOS | `~/Documents/CWKey` (Documenti › CWKey) | **cwkey-log.txt** |
+| Linux | `~/Documents/CWKey` (o la home se manca la cartella Documenti) | **cwkey-log.txt** |
+
+<!--v065-->Dalla 0.6.5 non devi cercarlo: in **⚙** premi **Apri la cartella del registro** e la cartella si apre da sola.<!--/v065--> Il file riparte da capo quando supera 1 MB, quindi contiene sempre le ultime ore.
+
+### Come segnalare il problema
+
+1. **Riproduci il problema**: fai di nuovo quello che non funziona, così finisce nel registro.
+2. Passa il mouse sul **pallino** in alto: il suggerimento mostra l'ultimo messaggio del collegamento. Annotalo.
+3. **Chiudi CWKey**, così il registro è completo.
+4. Apri una segnalazione su <https://github.com/IZ0JNY/HF-Sun-SDR/issues> e **allega cwkey-log.txt**, oppure mandalo direttamente a IZ0JNY.
+5. Scrivi anche: **radio** (per esempio SunSDR2 DX, FLEX-8600), **sistema operativo** (Windows 11, macOS…), **versione di CWKey** (la vedi in ©) e **cosa hai fatto** prima del problema.
+
+**Sul Mac**, se CWKey si chiude appena lo apri, macOS mostra una finestra con il pulsante **Segnala…** (Report…): copia il testo che compare e mandalo insieme al registro, è utile quanto il registro.
+
+## 24. Offrimi un caffè
 
 CWKey è **gratuito per tutti**. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con **PayPal**. Basta un clic su uno dei pulsanti qui sotto (nel PDF sono collegamenti attivi):
 

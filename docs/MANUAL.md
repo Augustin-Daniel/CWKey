@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio (SmartSDR)**
 
-Version 0.6.4 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Version 0.6.5 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey decoding](manual/en/decode.png)
 
@@ -17,21 +17,23 @@ Version 0.6.4 (formerly SunKey) · Developed by IZ0JNY with IC8TEM · DeepCW dec
 5. FlexRadio (SmartSDR): setup and differences
 6. The settings (⚙) one by one
 7. The Decode screen: every button
-8. The waterfall
-9. The callsign: double click, orange click, box
-10. The skimmer: every button
-11. Pile-ups and split: XIT and the 599 arrows
-12. Spots on the ExpertSDR3 or SmartSDR panorama
-13. Transmitting and macros
-14. A complete QSO, step by step
-15. Log4OM: callsign and Log QSO
-16. DX cluster on the waterfall
-17. Callsign database (SCP) and cty.dat
-18. Transparent window over the radio program
-19. Updates and credits
-20. Keyboard shortcuts
-21. Troubleshooting
-22. Buy me a coffee
+8. **How to make the text bigger and change colours**
+9. The waterfall
+10. The callsign: double click, orange click, box
+11. The skimmer: every button
+12. Pile-ups and split: XIT and the 599 arrows
+13. Spots on the ExpertSDR3 or SmartSDR panorama
+14. Transmitting and macros
+15. A complete QSO, step by step
+16. Log4OM: callsign and Log QSO
+17. DX cluster on the waterfall
+18. Callsign database (SCP) and cty.dat
+19. Transparent window over the radio program
+20. Updates and credits
+21. Keyboard shortcuts
+22. Troubleshooting
+23. Reporting a problem and sending the log
+24. Buy me a coffee
 
 </div>
 
@@ -144,11 +146,11 @@ Use low power or a dummy load. Type `TEST` in the bottom line and press **Enter*
 
 ### Step 7 — (optional) Log4OM and DX cluster
 
-If you use Log4OM, follow chapter 15 for the callsign and Log QSO and chapter 16 for cluster spots. Without Log4OM, your QSOs are still saved in `Documents\CWKey\cwkey.adi`.
+If you use Log4OM, follow chapter 16 for the callsign and Log QSO and chapter 17 for cluster spots. Without Log4OM, your QSOs are still saved in `Documents\CWKey\cwkey.adi`.
 
 ### Step 8 — Arrange the window
 
-Resize the window and put it over the ExpertSDR3 panorama. **◐** sets the background transparency and **📌** keeps it always on top (chapter 18). Position and size are remembered.
+Resize the window and put it over the ExpertSDR3 panorama. **◐** sets the background transparency and **📌** keeps it always on top (chapter 19). Position and size are remembered.
 
 ## 5. FlexRadio (SmartSDR): setup and differences
 
@@ -233,7 +235,7 @@ Enter your callsign in **⚙ › Operator** and press **Save**: from 0.6.3 the m
 
 ### The log: cwkey-log.txt
 
-CWKey writes everything that happens with the radio (radio found, slice followed, audio and IQ streams, packets received, errors) to **Documents › CWKey › cwkey-log.txt**. If something goes wrong, that is the file to send with your report.
+CWKey writes everything that happens with the radio (radio found, slice followed, audio and IQ streams, packets received, errors) to **Documents › CWKey › cwkey-log.txt**. If something goes wrong, that is the file to send with your report: chapter 23 explains how.
 
 ### What is different with a Flex
 
@@ -249,7 +251,7 @@ CWKey writes everything that happens with the radio (radio found, slice followed
 | Joined prosigns | all (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) | only `\|AR\|` and `\|BT\|`; `\|SK\|` and `\|KN\|` go out as separate letters |
 | Spots and 599 | on the ExpertSDR3 panorama | on the SmartSDR panadapter |
 
-If something does not work, hover over the dot to read why and send the **cwkey-log.txt** file with your report (chapter 21).
+If something does not work, hover over the dot to read why and send the **cwkey-log.txt** file with your report (chapter 23).
 
 ## 6. The settings (⚙) one by one
 
@@ -262,7 +264,7 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
 - **TCI connection** (SunSDR only): ExpertSDR3 address and port. `127.0.0.1` on the same PC, otherwise the IP of the radio PC. **Receiver** picks TRX 0 or 1 (the first or second ExpertSDR3 receiver).
 - **Operator**: callsign, name, report and serial number used by the macros.
 - **PTT → CW delay**: the time between switching to transmit and the first CW element, to give amplifier and antenna relays time. 30 ms by default. With a Flex this is set in SmartSDR (TX Delay).
-- **Log QSO (Log4OM)**: UDP sending, format, address, port and ADIF file (chapter 15).
+- **Log QSO (Log4OM)**: UDP sending, format, address, port and ADIF file (chapter 16).
 
 ![Settings, part two](manual/en/settings-2.png)
 
@@ -271,17 +273,21 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
     - **classic** engine: instant, but less robust.
 - **Pitch from the radio** and **Automatic lock**: leave them on. The first reads the pitch from ExpertSDR3 or SmartSDR, the second lets the decoder follow the station even when it is a few tens of Hz off.
 - **Auto-centre (AFC)**: off by default. When on, CWKey moves the VFO to keep the signal on the pitch.
-- **Intensity**, **White of strong signals** and **Interface zoom**: adjust the waterfall and the size of text and buttons. Zoom helps on large high-resolution screens.
-- **Skimmer**: the IQ stream bandwidth (48, 96 or 192 kHz) and how many signals to decode with DeepCW. More bandwidth and more signals need more CPU.
+- **Intensity**, **White of strong signals** and **Interface zoom**: adjust the waterfall and the size of the whole window (chapter 8).
+<!--v065-->- **Text appearance** (from 0.6.5): font, decode, skimmer and macro button sizes, text colour (chapter 8).
+<!--/v065-->
+- **Skimmer**: the IQ stream bandwidth (48, 96 or 192 kHz) and how many signals to decode with DeepCW. More bandwidth and more signals need more CPU.<!--v065--> From 0.6.5 this is also where you choose the colours of spots and of the two 599s on the radio's panorama (chapter 8).<!--/v065-->
 
 ![Settings, part three](manual/en/settings-3.png)
 
-- **Decoded callsigns** and **Last and previous 599**: where to show them, **on CWKey only**, **on the radio program only** (ExpertSDR3 or SmartSDR) or **on both** (default: both). See chapter 12.
+- **Decoded callsigns** and **Last and previous 599**: where to show them, **on CWKey only**, **on the radio program only** (ExpertSDR3 or SmartSDR) or **on both** (default: both). See chapter 13.
 - **Spots to logging programs**: CWKey's small DX cluster on `telnet://localhost:7300` with the skimmer stations.
-- **DX cluster**: address and port of the cluster to take spots from (default `127.0.0.1:7373`, chapter 16).
+- **DX cluster**: address and port of the cluster to take spots from (default `127.0.0.1:7373`, chapter 17).
 - **Frequency change**: clears the decode screen when you change frequency.
 - **Updates**: checks for new versions at startup and then every 2 hours.
-- **Callsign database**: the SCP.DB, MASTER.SCP or MASTER.DTA file to use (chapter 17). Empty = CWKey uses its built-in one.
+<!--v065-->- **Log for the developer**: the **Open the log folder** button opens the folder with cwkey-log.txt (chapter 23).
+<!--/v065-->
+- **Callsign database**: the SCP.DB, MASTER.SCP or MASTER.DTA file to use (chapter 18). Empty = CWKey uses its built-in one.
 
 ## 7. The Decode screen: every button
 
@@ -289,27 +295,67 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
 
 | No. | Button or area | What it does |
 |---|---|---|
-| 1 | **Dot, frequency and mode** | Connection state (green, orange, red, grey: see chapter 4) and VFO A frequency. **SPLIT** appears when split is on and **TX** while transmitting. |
-| 2 | **XIT** | Small transmit split for pile-ups, up to ±50 Hz. Click: on/off. Wheel: ±10 Hz. Shift + wheel: ±1 Hz. Right click: change sign. Details in chapter 11. |
-| 3 | **WPM, ratio, S/N** | Speed of the received station, dash/dot ratio (adapts from 2:1 to 4:1) and signal-to-noise in dB. |
-| 4 | **Decode / Skimmer / Macro** | The three tabs. While the skimmer runs in the background its tab shows a dot (**Skimmer ●**). |
-| 5 | **◐ 📌 © ⚙** | ◐ window transparency; 📌 always on top (blue = on); © credits and update check; ⚙ settings. When a new version is out, a green **⬆** button appears too. |
-| 6 | **Waterfall** | The signal over time, from left (past) to right (now). The scale on the left is audio Hz. See chapter 8. |
-| 7 | **Blue line (pitch)** | The audio frequency the decoder listens on. Click another trace: the radio brings it here. |
-| 8 | **Letters under the marks** | Each letter appears under the marks that produced it: white when certain, grey while DeepCW is working on it. |
-| 9 | **Callsigns on the right** | Decoded callsigns in green, DX cluster ones in cyan with ◆, at the height of their frequency. |
-| 10 | **☀ (slider)** | How white strong signals get in the waterfall. Useful with very strong stations. |
-| 11 | **Cluster · AFC · ● Rec · ✕ Clear** | Cluster: shows or hides cluster spots. AFC: VFO auto-centre. ● Rec: saves the last minute of audio to a WAV in Documents › CWKey. ✕ Clear (Ctrl + Del): empties the screen. |
-| 12 | **Decoded text** | Callsigns found in the database turn **orange**: one click copies them into the Callsign box. Double click on a word: check against cty.dat (chapter 9). |
-| 13 | **F1 … F8** | First macro bank. With Shift held down the buttons show the second bank (Shift + F1 … F8). |
-| 14 | **Text line** | Type and press **Enter** to send what you typed. |
-| 15 | **Callsign** | The callsign of the station you are working. It replaces `{CALL}` in macros and also goes to Log4OM. |
-| 16 | **WPM** | Your transmit speed. Wheel or up/down arrows to change it. |
-| 17 | **Log QSO · Stop** | Log QSO (Ctrl + Enter): opens the QSO window to log it. Stop (or Esc): stops transmitting at once. |
+| 1 | **Disconnect / Connect** | Closes or reopens the link to the radio without closing CWKey. While disconnected the status line says "Radio disconnected (Connect button)". <!--v065-->(from 0.6.5)<!--/v065--> |
+| 2 | **Dot, frequency and mode** | Connection state (green, orange, red, grey: see chapter 4) and VFO A frequency. **SPLIT** appears when split is on and **TX** while transmitting. |
+| 3 | **XIT** | Small transmit split for pile-ups, up to ±50 Hz. Click: on/off. Wheel: ±10 Hz. Shift + wheel: ±1 Hz. Right click: change sign. Details in chapter 12. |
+| 4 | **WPM, ratio, S/N** | Speed of the received station, dash/dot ratio (adapts from 2:1 to 4:1) and signal-to-noise in dB. |
+| 5 | **Decode / Skimmer / Macro** | The three tabs. While the skimmer runs in the background its tab shows a dot (**Skimmer ●**). |
+| 6 | **◐ 📌 © ⚙** | ◐ window transparency; 📌 always on top (blue = on); © credits and update check; ⚙ settings. When a new version is out, a green **⬆** button appears too. |
+| 7 | **Waterfall** | The signal over time, from left (past) to right (now). The scale on the left is audio Hz. See chapter 9. |
+| 8 | **Blue line (pitch)** | The audio frequency the decoder listens on. Click another trace: the radio brings it here. |
+| 9 | **Letters under the marks** | Each letter appears under the marks that produced it: white when certain, grey while DeepCW is working on it. |
+| 10 | **Callsigns on the right** | Decoded callsigns in green, DX cluster ones in cyan with ◆, at the height of their frequency. |
+| 11 | **☀ (slider)** | How white strong signals get in the waterfall. Useful with very strong stations. |
+| 12 | **Cluster · AFC · ● Rec · ✕ Clear** | Cluster: shows or hides cluster spots. AFC: VFO auto-centre. ● Rec: saves the last minute of audio to a WAV in Documents › CWKey. ✕ Clear (Ctrl + Del): empties the screen. |
+| 13 | **Decoded text** | Callsigns found in the database turn **orange**: one click copies them into the Callsign box. Double click on a word: check against cty.dat (chapter 10). |
+| 14 | **F1 … F8** | First macro bank. With Shift held down the buttons show the second bank (Shift + F1 … F8). |
+| 15 | **Text line** | Type and press **Enter** to send what you typed. |
+| 16 | **Callsign** | The callsign of the station you are working. It replaces `{CALL}` in macros and also goes to Log4OM. |
+| 17 | **WPM** | Your transmit speed. Wheel or up/down arrows to change it. |
+| 18 | **Log QSO · Stop** | Log QSO (Ctrl + Enter): opens the QSO window to log it. Stop (or Esc): stops transmitting at once. |
 
 Below the text, drag the **grey edge** between waterfall and text to make the waterfall taller or shorter.
 
-## 8. The waterfall
+## 8. How to make the text bigger and change colours
+
+### Make everything bigger (interface zoom)
+
+Zoom makes the **whole** CWKey window bigger or smaller: text, waterfall, buttons.
+
+- **To make everything bigger**: hold down the **Ctrl** key and press the **+** (plus) key.
+- **To make it smaller**: hold down **Ctrl** and press the **−** (minus) key.
+- **To go back to normal size**: hold down **Ctrl** and press **0** (zero).
+- The **+** and **−** keys on the numeric keypad work too. <!--v065-->On a Mac, from 0.6.5, you can also use the **Cmd (⌘)** key instead of Ctrl.<!--/v065-->
+- Or: open **⚙**, under **Interface zoom** choose **125 %**, **150 %**, **200 %**… (or **Automatic**) and press **Save** at the bottom.
+
+<!--v065-->
+### Only bigger text, another font or another colour (from 0.6.5)
+
+To make **only the text** bigger without enlarging everything else, open **⚙ › Text appearance**:
+
+| Setting | What it changes | Values |
+|---|---|---|
+| **Font** | the font of the decoded text, the skimmer list and the macro buttons | **Default (monospace)** or any font installed on the PC |
+| **Decode size** | size of the decoded text | 8 to 48 (default 15) |
+| **Skimmer size** | size of the skimmer list text | 8 to 36 (default 12) |
+| **Macro button size** | size of the labels on F1–F8 | 8 to 28 (default 11) |
+| **Text colour** | colour of the decoded text and the skimmer list | white, green, yellow, amber and more |
+
+Press **Save**: the change applies at once. Orange database callsigns stay orange, so you can always spot them.
+
+![Bigger decoded text in amber](manual/en/look-big.png)
+
+### Spot colours on the radio's panorama
+
+In **⚙ › Skimmer** choose the colours of the callsigns CWKey draws on the ExpertSDR3 or SmartSDR panorama (chapter 13):
+
+- **Spot colour on ExpertSDR3/SmartSDR**: decoded callsigns (green by default);
+- **Last 599 colour** (red by default) and **Previous 599 colour** (orange by default).
+
+The font and size of those labels are decided by ExpertSDR3 or SmartSDR: TCI and the Flex API do not allow changing them.
+<!--/v065-->
+
+## 9. The waterfall
 
 ![The waterfall explained](manual/en/ill-cascata.png)
 
@@ -321,7 +367,7 @@ The CWKey waterfall is **horizontal**: time runs from left to right and audio fr
 - **Shift + wheel**: how white strong signals get (same as the ☀ slider).
 - Callsigns on the right: **green** for those decoded by CWKey, **cyan with ◆** for DX cluster ones.
 
-## 9. The callsign: double click, orange click, box
+## 10. The callsign: double click, orange click, box
 
 The **Callsign** box at the bottom is the "centre" of the QSO: macros use it for `{CALL}`, Log QSO logs it, and Log4OM receives it at once and looks up the station. There are three ways to fill it.
 
@@ -351,7 +397,7 @@ Type straight into the box. The callsign still reaches Log4OM.
 
 When you turn the knob or change band, the decode screen clears by itself (moves of at least 300 Hz, once the knob stops). If you land on a signal the **skimmer** was already following, the screen restarts with the text the skimmer had decoded. Clicks on the waterfall do not clear the screen. Turn this off in ⚙ › Frequency change.
 
-## 10. The skimmer: every button
+## 11. The skimmer: every button
 
 The skimmer decodes **every** CW signal in the received band, using the IQ stream (48, 96 or 192 kHz), while you keep working.
 
@@ -359,10 +405,11 @@ The skimmer decodes **every** CW signal in the received band, using the IQ strea
 
 | No. | Button or area | What it does |
 |---|---|---|
+| 1 | **Disconnect / Connect** | Closes or reopens the link to the radio without closing CWKey. While disconnected the status line says "Radio disconnected (Connect button)". <!--v065-->(from 0.6.5)<!--/v065--> |
 | 1 | **Status line** | How many stations it found, the bandwidth and how many signals it decodes with DeepCW. |
 | 2 | **Skimmer on** | Turns the skimmer on and off. It stays on when you switch to Decode or Macro. |
 | 3 | **Band strip** | Band spectrum with frequencies, VFOs and found callsigns (cluster ones in cyan). Click: listen on VFO A. Right click: transmit in split on VFO B. Wheel: zoom. |
-| 4 | **Red (1) and orange (2) arrows** | Last and previous decoded "599/5NN": in pile-ups they show where the DX is listening (chapter 11). |
+| 4 | **Red (1) and orange (2) arrows** | Last and previous decoded "599/5NN": in pile-ups they show where the DX is listening (chapter 12). |
 | 5 | **Dashed TX line** | Where you transmit when in split. |
 | 6 | **▶ left of the rows** | Marks the rows with a 599 (red the last, orange the previous). |
 | 7 | **Frequency** | Frequency of each signal. |
@@ -374,7 +421,7 @@ The skimmer decodes **every** CW signal in the received band, using the IQ strea
 
 ![From the skimmer to decoding](manual/en/from-skimmer.png)
 
-## 11. Pile-ups and split: XIT and the 599 arrows
+## 12. Pile-ups and split: XIT and the 599 arrows
 
 ### XIT: split for a "tight" pile-up
 
@@ -399,7 +446,7 @@ In DX pile-ups working "UP", the DX listens to one station at a time on a differ
 3. **Right click** on the strip where you want to be: VFO B goes there and you transmit in split. With a Flex the offset goes into the slice XIT (up to ±99 kHz).
 4. Call with **F2** (your callsign) and watch the decoder: if the DX answers you, you will see your callsign in the text.
 
-## 12. Spots on the ExpertSDR3 or SmartSDR panorama
+## 13. Spots on the ExpertSDR3 or SmartSDR panorama
 
 CWKey can draw its results **right on the radio's panorama** as spots. You keep your eyes on the panorama and CWKey can even stay small.
 
@@ -411,9 +458,9 @@ CWKey can draw its results **right on the radio's panorama** as spots. You keep 
 - The **last 599** appears as "599-CALL" in **red**, the **previous** one in **orange**.
 - Clicking a spot in ExpertSDR3 or SmartSDR tunes the radio to that station, as with any spot.
 
-In ⚙ choose, separately for callsigns and for 599s, whether to show them **on CWKey only**, **on ExpertSDR3/SmartSDR only** or **on both** (both by default).
+<!--v065-->Spot colours are changed in ⚙ › Skimmer (chapter 8). <!--/v065-->In ⚙ choose, separately for callsigns and for 599s, whether to show them **on CWKey only**, **on ExpertSDR3/SmartSDR only** or **on both** (both by default).
 
-## 13. Transmitting and macros
+## 14. Transmitting and macros
 
 At the bottom are the **F1–F8** macro buttons, the line for typing by hand, the **Callsign** box, the WPM speed, **Log QSO** and **Stop**.
 
@@ -469,7 +516,7 @@ Open the **Macro** tab. Each macro has a name, shown on its button, and a text. 
 
 With `>` and `<` you can speed up or slow down part of a macro. At the end of the macro the speed always returns to the base speed. Example: `5NN >TU<` sends "5NN" at normal speed and "TU" 2 WPM faster, as many contesters do.
 
-## 14. A complete QSO, step by step
+## 15. A complete QSO, step by step
 
 ![A QSO in five steps (simulated)](manual/en/ill-qso.png)
 
@@ -480,7 +527,7 @@ With `>` and `<` you can speed up or slow down part of a macro. At the end of th
 5. **Log it** with **Ctrl + Enter** (Log QSO): check the reports and press **Log**. The QSO goes to Log4OM and into cwkey.adi.
 6. **Sign off** with **F4** (TU 73 SK) and move to the next station: the screen clears by itself when you change frequency.
 
-## 15. Log4OM: callsign and Log QSO
+## 16. Log4OM: callsign and Log QSO
 
 CWKey talks to Log4OM with the same UDP protocol as **WSJT-X and JTDX**, so the connection you already use for JTDX is fine.
 
@@ -497,7 +544,7 @@ The result:
 
 With another logging program, choose the "ADIF text" format and, in Log4OM, an ADIF_MESSAGE connection. Otherwise import the .adi file.
 
-## 16. DX cluster on the waterfall
+## 17. DX cluster on the waterfall
 
 CWKey can also show **DX cluster** callsigns on the waterfall and on the skimmer strip, in cyan with ◆:
 
@@ -508,14 +555,14 @@ The **Cluster** button above the text turns spots on and off. Spots stay valid f
 
 In the other direction CWKey is a small cluster too: logging and contest programs (N1MM+, Log4OM and others) can connect to `telnet://localhost:7300` and receive the stations found by the skimmer.
 
-## 17. Callsign database (SCP) and cty.dat
+## 18. Callsign database (SCP) and cty.dat
 
 - **Callsign database** (Super Check Partial): CWKey has a built-in **SCP.DB** and uses it by itself. If you prefer your own file (SCP.DB, MASTER.SCP or MASTER.DTA), put it next to the program or in Documents › CWKey, or pick it in ⚙. With the database:
     - known callsigns in the decoded text are **orange** and copy with one click;
     - the skimmer prefers known callsigns and corrects those off by a single dot or dash.
 - **cty.dat** is built into CWKey and is used for double-clicking callsigns (country and validity). To update it, put a newer `cty.dat` (from <https://www.country-files.com>) next to the program or in Documents › CWKey.
 
-## 18. Transparent window over the radio program
+## 19. Transparent window over the radio program
 
 ![CWKey transparent over the panorama (simulated)](manual/en/ill-trasparenza.png)
 
@@ -523,9 +570,9 @@ CWKey is made to sit **over** ExpertSDR3 or SmartSDR without hiding them:
 
 - **◐**: sets the **background** transparency. Text, letters and buttons stay solid and readable; you see the panorama underneath.
 - **📌**: keeps the window **always on top** (blue = on), even when you click on ExpertSDR3 or SmartSDR.
-- **Interface zoom** (⚙, or Ctrl + "+", Ctrl + "−", Ctrl + 0): makes everything bigger or smaller, handy on 4K screens.
+- **Interface zoom**: makes everything bigger or smaller, handy on 4K screens. Chapter 8 explains it step by step.
 
-## 19. Updates and credits
+## 20. Updates and credits
 
 ![Update available (simulated)](manual/en/ill-update.png)
 
@@ -535,7 +582,7 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 
 ![Credits](manual/en/credits.png)
 
-## 20. Keyboard shortcuts
+## 21. Keyboard shortcuts
 
 | Key | What it does |
 |---|---|
@@ -545,7 +592,9 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 | Esc | stops transmitting |
 | Ctrl + Enter | Log QSO |
 | Ctrl + Del | clears the decode screen |
-| Ctrl + "+" / "−" / 0 | interface zoom |
+| hold Ctrl and press + | everything bigger |
+| hold Ctrl and press − | everything smaller |
+| hold Ctrl and press 0 | normal size |
 | Wheel on the waterfall | speed (Ctrl: intensity, Shift: white) |
 | Wheel on XIT | ±10 Hz (Shift: ±1 Hz) |
 | Right click on XIT | changes the split sign |
@@ -553,7 +602,8 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 | Right click on the strip | transmit in split on VFO B |
 | Double click on a skimmer row | goes to that station and opens Decode |
 
-## 21. Troubleshooting
+## 22. Troubleshooting
+23. Reporting a problem and sending the log
 
 - **SunSDR: the dot stays grey**: ExpertSDR3 TCI is not on, or the address and port in ⚙ are wrong. If CWKey runs on another PC, also check the Windows firewall on port 40001.
 - **The dot is orange**: the radio is not in CW, or ExpertSDR3 has not sent its state yet.
@@ -573,7 +623,31 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 - **Flex: CWKey follows the wrong slice**: in ⚙ › Slice pick the right letter instead of "Automatic".
 - **macOS says the app is damaged**: use the `xattr -cr /Applications/CWKey.app` command from chapter 3.
 
-## 22. Buy me a coffee
+## 23. Reporting a problem and sending the log
+
+If something does not work, the quickest way to get it fixed is to send the developer CWKey's **log**: a text file where CWKey writes everything that happens with the radio (connection, slice, audio and IQ streams, errors).
+
+### Where the log is
+
+| System | Folder | File |
+|---|---|---|
+| Windows | `C:\Users\<name>\Documents\CWKey` (Documents › CWKey) | **cwkey-log.txt** |
+| macOS | `~/Documents/CWKey` (Documents › CWKey) | **cwkey-log.txt** |
+| Linux | `~/Documents/CWKey` (or your home folder if there is no Documents folder) | **cwkey-log.txt** |
+
+<!--v065-->From 0.6.5 you do not need to look for it: in **⚙** press **Open the log folder** and the folder opens by itself.<!--/v065--> The file starts over once it passes 1 MB, so it always holds the latest hours.
+
+### How to report the problem
+
+1. **Reproduce the problem**: do again what does not work, so it ends up in the log.
+2. Hover over the **dot** at the top: the tooltip shows the latest connection message. Note it down.
+3. **Close CWKey**, so the log is complete.
+4. Open an issue at <https://github.com/IZ0JNY/HF-Sun-SDR/issues> and **attach cwkey-log.txt**, or send it straight to IZ0JNY.
+5. Also write: **radio** (for example SunSDR2 DX, FLEX-8600), **operating system** (Windows 11, macOS…), **CWKey version** (shown under ©) and **what you did** before the problem.
+
+**On a Mac**, if CWKey closes as soon as you open it, macOS shows a window with a **Report…** button: copy the text that appears and send it with the log, it is as useful as the log.
+
+## 24. Buy me a coffee
 
 CWKey is **free for everyone**. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via **PayPal** is appreciated. Just click one of the buttons below (they are live links in the PDF):
 

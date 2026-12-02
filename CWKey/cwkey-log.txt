@@ -1,4 +1,0 @@
-2026-12-01 20:37:27 TCI collegato a 127.0.0.1:40778
-2026-12-01 20:37:27 TCI pronto: SunSDR2DX ExpertSDR3 2.1
-2026-12-01 20:37:27 TCI audio di ricezione avviato (chiesti 8000 Hz mono float32)
-2026-12-01 20:37:43 TCI flusso IQ avviato (chiesti 48000 Hz)

@@ -62,6 +62,8 @@ const EN = {
   if (lang === 'en') {
     const missing = await p.evaluate(async (map) => {
       for (const img of document.images) img.src = img.src.replace('/manual/it/', '/manual/en/');
+      for (const e of document.querySelectorAll('.sh')) e.style.left = (parseFloat(e.style.left) + 13) + 'px';
+      for (const e of document.querySelectorAll('[data-enw]')) e.style.width = e.dataset.enw + 'px';
       await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; const miss = [];
       while (n = w.nextNode()) { const s = n.nodeValue.trim(); if (!s) continue; if (map[s] !== undefined) n.nodeValue = n.nodeValue.replace(s, map[s]); else if (/[àèéìòù]|\b(il|la|di|che|del|della|sul|sulla)\b/.test(s)) miss.push(s); }
