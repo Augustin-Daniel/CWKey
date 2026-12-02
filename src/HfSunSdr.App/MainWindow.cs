@@ -50,6 +50,9 @@ namespace HfSunSdr.App
         public IBrush CallBrush { get => _callBrush; set { if (ReferenceEquals(_callBrush, value)) return; _callBrush = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CallBrush))); } }
         /// <summary>Tutto il testo decodificato dallo skimmer per questo segnale (si riporta nella decodifica).</summary>
         public string FullText { get; set; } = "";
+        /// <summary>È la stazione scritta in «DX Track»: il nominativo lampeggia.</summary>
+        public bool IsDx { get; set; }
+        public IBrush NormalBrush { get; set; } = Brushes.Gold;
         public event PropertyChangedEventHandler? PropertyChanged;
         private void Set(ref string f, string v, string n)
         {
@@ -98,10 +101,21 @@ namespace HfSunSdr.App
         private bool? _pileManual;
         private HfSunSdr.Spots.PileupInfo? _pileInfo;
         private DateTime _pileSeen = DateTime.MinValue;
-        private bool PileAuto => _pileInfo != null && DateTime.UtcNow - _pileSeen < TimeSpan.FromSeconds(60);
+        /// <summary>Riconoscimento automatico del pile-up: spento (Ivan, 0.7). Pile Up si accende solo a mano.</summary>
+        private const bool AutoPileup = false;
+        private bool PileAuto => AutoPileup && _pileInfo != null && DateTime.UtcNow - _pileSeen < TimeSpan.FromSeconds(60);
         private bool PileActive => _pileManual ?? PileAuto;
         private bool _blinkOn;
+        private Button _hunt = null!;
+        private static readonly IBrush HuntYellow = new SolidColorBrush(Color.FromRgb(255, 205, 40));
+        private static readonly IBrush HuntYellowDim = new SolidColorBrush(Color.FromRgb(110, 90, 20));
+        private string _dx = "";
+        private bool _huntBlink;
+        private long _dxHz;
+        private DateTime _dxSeen;
+        private bool DxHeard => _dx.Length > 0 && DateTime.UtcNow - _dxSeen < TimeSpan.FromSeconds(120);
         private List<(ToggleButton b, int rate)> _bwButtons = new();
+        private static readonly IBrush DxBlink = new SolidColorBrush(Color.FromRgb(255, 60, 60));
         private static readonly IBrush PileRed = new SolidColorBrush(Color.FromRgb(220, 40, 40));
         private static readonly IBrush PileRedDim = new SolidColorBrush(Color.FromRgb(90, 20, 20));
         private readonly TextBlock _callHint = new() { FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0) };
@@ -236,22 +250,34 @@ namespace HfSunSdr.App
                 }
             };
             _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
-            ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: si accende da solo quando lo skimmer riconosce un DX che lavora in split (dice UP o fa QSO brevi con tante stazioni che chiamano accanto). Acceso, sotto la striscia dello skimmer vedi il DX, chi è appena passato e dove, se ascolta su o giù, la distanza e lo schema con la frequenza dove chiamare. Clic: acceso o spento a mano; clic destro: di nuovo automatico", "Pile Up: lights up by itself when the skimmer recognises a DX working split (says UP or makes short QSOs with many stations calling nearby). On, below the skimmer strip you see the DX, who just got through and where, whether it listens up or down, the spacing and the pattern with the frequency to call on. Click: on or off by hand; right-click: automatic again"));
+            ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: clic per accenderlo o spegnerlo. Acceso, sotto la striscia dello skimmer vedi dove sono passati il penultimo e l'ultimo (i 599), se si sale o si scende, di quanto, e la frequenza probabile del prossimo", "Pile Up: click to turn it on or off. On, below the skimmer strip you see where the previous and the last station got through (the 599s), whether it moves up or down, by how much, and the likely next frequency"));
+            // Pile Up acceso: rosso fisso (non blu)
+            foreach (var k in new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed" })
+                _pileBtn.Resources[k] = PileRed;
             _pileBtn.Click += (_, _) => { _pileManual = _pileBtn.IsChecked == true; UpdatePileLook(); Update599Info(); };
-            // pile-up riconosciuto da solo: la targhetta lampeggia per dire che c'è un DX; accesa a mano resta ferma
+            // DX Alert: il tasto lampeggia giallo da quando lo skimmer decodifica il DX
             new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) =>
             {
                 bool blink = _pileManual == null && PileAuto;
-                _blinkOn = blink && !_blinkOn;
-                // riconosciuto da solo: lampeggia rosso; acceso a mano: il solito blu
-                var keys = new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed" };
-                if (blink) foreach (var k in keys) _pileBtn.Resources[k] = _blinkOn ? PileRed : PileRedDim;
-                else foreach (var k in keys) _pileBtn.Resources.Remove(k);
+                _huntBlink = DxHeard && !_huntBlink;
+                UpdateHuntLook();
+                // solo il nominativo nella colonna lampeggia; il testo decodificato resta fermo
+                foreach (var row in _rows) if (row.IsDx) row.CallBrush = _huntBlink ? DxBlink : Brushes.White;
             }).Start();
-            _pileBtn.PointerPressed += (_, e) => { if (e.GetCurrentPoint(_pileBtn).Properties.IsRightButtonPressed) { _pileManual = null; e.Handled = true; UpdatePileLook(); Update599Info(); } };
+            
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _update, _pileBtn, _contest, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
+            // Hunt DX: il nominativo da cercare; giallo quando è impostato, lampeggia da quando lo skimmer lo decodifica
+            _hunt = new Button { Content = "DX Alert", Padding = new Thickness(6, 1), FontSize = 11 };
+            ToolTip.SetTip(_hunt, Lang.T("DX Alert: clic e scrivi il nominativo del DX che cerchi. Il tasto diventa giallo; quando lo skimmer lo decodifica, in qualunque punto del panorama, il tasto e il suo nominativo nella colonna lampeggiano. Con Pile Up acceso la riga sotto la striscia segue lui", "DX Alert: click and type the callsign of the DX you are looking for. The button turns yellow; when the skimmer decodes it anywhere in the panorama, the button and its callsign in the column blink. With Pile Up on, the line below the strip follows it"));
+            _hunt.Click += async (_, _) =>
+            {
+                var hw = new HuntWindow(_dx);
+                if (!await hw.ShowDialog<bool>(this)) return;
+                _dx = hw.Call; _dxSeen = default; _dxHz = 0;
+                UpdateHuntLook(); Update599Info(); UpdateSkimmer();
+            };
+            right.Children.AddRange(new Control[] { _update, _hunt, _pileBtn, _contest, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
@@ -391,7 +417,7 @@ namespace HfSunSdr.App
             skBar.Children.Add(_onlyCq);
             // larghezza di banda dello skimmer: un clic e riparte con la nuova larghezza
             var bwButtons = new List<(ToggleButton b, int rate)>();
-            foreach (int rate in new[] { 192000, 96000, 48000 })
+            foreach (int rate in new[] { 48000, 96000, 192000 })
             {
                 var b = new ToggleButton { Content = $"{rate / 1000} kHz", IsChecked = _s.IqRate == rate, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
                 ToolTip.SetTip(b, Lang.T("Larghezza di banda dello skimmer", "Skimmer bandwidth"));
@@ -403,7 +429,7 @@ namespace HfSunSdr.App
                     if (_engine.SkimmerOn) _engine.SetSkimmer(true);
                 };
                 bwButtons.Add((b, rate));
-                DockPanel.SetDock(b, Dock.Right);
+                DockPanel.SetDock(b, Dock.Left);
                 skBar.Children.Add(b);
             }
             _bwButtons = bwButtons;
@@ -1276,6 +1302,8 @@ namespace HfSunSdr.App
         {
             // in un pile-up riconosciuto contano solo i 599 dalla parte dove il DX ascolta (non quelli del DX stesso o dall'altra parte)
             if (PileAuto && _pileInfo is { } pi && (pi.Up ? hz <= pi.DxHz + HfSunSdr.Spots.PileupDetector.NearHz : hz >= pi.DxHz - HfSunSdr.Spots.PileupDetector.NearHz)) return;
+            // con il DX Track sentito, il 599 del DX stesso non conta: contano quelli di chi passa
+            if (DxHeard && Math.Abs(hz - _dxHz) <= HfSunSdr.Spots.PileupDetector.NearHz) return;
             _pile.Add(hz, DateTime.UtcNow);
             if (_reports.Count > 0 && Math.Abs(_reports[0].hz - hz) < 80) _reports[0] = (hz, call, DateTime.UtcNow);
             else
@@ -1405,7 +1433,10 @@ namespace HfSunSdr.App
                 string text = c.Text.Trim();
                 string? call = Callsign.Find(text, _engine.Calls);
                 r.Call = call ?? "";
-                r.CallBrush = (call != null ? WorkedBrush(call) : null) ?? Brushes.Gold;
+                r.IsDx = _dx.Length > 0 && (call == _dx || System.Text.RegularExpressions.Regex.IsMatch(text.Length > 80 ? text[^80..] : text, $@"(?<![A-Z0-9/]){System.Text.RegularExpressions.Regex.Escape(_dx)}(?![A-Z0-9/])"));
+                if (r.IsDx) { call = _dx; r.Call = _dx; _dxHz = c.FrequencyHz; _dxSeen = DateTime.UtcNow; }
+                r.NormalBrush = (call != null ? WorkedBrush(call) : null) ?? Brushes.Gold;
+                r.CallBrush = r.IsDx ? (_huntBlink ? DxBlink : Brushes.White) : r.NormalBrush;
                 var ent = call != null ? cty?.Lookup(call) : null;
                 r.Pfx = ent?.Prefix ?? "";
                 r.Country = ent != null ? $"{ent.Name} · {ent.Continent} · CQ {ent.CqZone}" : "";
@@ -1434,7 +1465,7 @@ namespace HfSunSdr.App
             _strip.Stations.Clear();
             foreach (var c in chans) _strip.Stations.Add((c.FrequencyHz, stationCalls.TryGetValue(c.Id, out var sc2) ? sc2 : ""));
             // pile-up riconosciuto dai segnali dello skimmer
-            var pile = HfSunSdr.Spots.PileupDetector.Detect(chans.Select(c => (c.FrequencyHz, c.Text, stationCalls.TryGetValue(c.Id, out var pc) ? pc : (string?)null)).ToList());
+            var pile = !AutoPileup ? null : HfSunSdr.Spots.PileupDetector.Detect(chans.Select(c => (c.FrequencyHz, c.Text, stationCalls.TryGetValue(c.Id, out var pc) ? pc : (string?)null)).ToList());
             bool wasActive = PileActive;
             if (pile != null) { _pileInfo = pile; _pileSeen = DateTime.UtcNow; }
             UpdatePileLook();
@@ -1528,6 +1559,15 @@ namespace HfSunSdr.App
         }
 
         /// <summary>Tasto Pile Up: acceso (da solo o a mano) e colore arancione quando l'ha riconosciuto lo skimmer.</summary>
+        /// <summary>Hunt DX: grigio senza nominativo, giallo con il nominativo, lampeggia da quando lo skimmer lo decodifica.</summary>
+        private void UpdateHuntLook()
+        {
+            if (_dx.Length == 0) { _hunt.ClearValue(Button.BackgroundProperty); _hunt.ClearValue(Button.ForegroundProperty); _hunt.Content = "DX Alert"; return; }
+            _hunt.Content = "DX Alert " + _dx;
+            _hunt.Foreground = Brushes.Black;
+            _hunt.Background = DxHeard && _huntBlink ? HuntYellowDim : HuntYellow;
+        }
+
         private void UpdatePileLook()
         {
             _pileBtn.IsChecked = PileActive;
@@ -1581,7 +1621,12 @@ namespace HfSunSdr.App
                 Add(pi.Up ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN"), Brushes.LightGreen, true);
                 if (_reports.Count > 0) Add("   ·   ", Brushes.Gray);
             }
-            else Add("PILE UP  ", Brushes.Orange, true);
+            else
+            {
+                Add("PILE UP  ", Brushes.Orange, true);
+                if (DxHeard) Add($"{_dx} {Qrg(_dxHz)}   ·   ", Brushes.Gold, true);
+                else if (_dx.Length > 0) Add(_dx + Lang.T(" non ancora sentito   ·   ", " not heard yet   ·   "), Brushes.Gold, true);
+            }
             if (_reports.Count == 0)
                 Add(Lang.T("in ascolto: ancora nessun 599 decodificato", "listening: no 599 decoded yet"), Brushes.LightGray);
             if (_reports.Count > 0)

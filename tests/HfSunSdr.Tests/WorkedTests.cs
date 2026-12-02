@@ -104,7 +104,7 @@ public class PileupDetectorTests
         var ch = new System.Collections.Generic.List<(long, string, string?)>
         {
             (7_021_660, "9A44A UP 5NN TU 9A44A UP IK0ABC 5NN TU", "IK0ABC"),
-            (7_023_100, "DL1AA DL1AA", "DL1AA"), (7_024_000, "OH2BH", "OH2BH"), (7_025_200, "K1ABC K1ABC", "K1ABC"), (7_026_700, "IK0ABC 5NN", "IK0ABC"),
+            (7_023_100, "DL1AA DL1AA", "DL1AA"), (7_024_000, "OH2BH", "OH2BH"), (7_025_200, "K1ABC K1ABC", "K1ABC"), (7_026_700, "IK0ABC 5NN", "IK0ABC"), (7_027_300, "SP5AA", "SP5AA"),
             (7_010_000, "CQ DE F5XX", "F5XX"),
         };
         var p = HfSunSdr.Spots.PileupDetector.Detect(ch);
@@ -114,6 +114,21 @@ public class PileupDetectorTests
         Assert.Equal("9A44A", p.DxCall);
         Assert.Equal("IK0ABC", p.LastWorked);
         Assert.Null(HfSunSdr.Spots.PileupDetector.Detect(new System.Collections.Generic.List<(long, string, string?)> { (7_010_000, "CQ DE F5XX", "F5XX"), (7_012_000, "CQ TEST DL1AA", "DL1AA") }));
+    }
+
+    [Fact]
+    public void LoneUpInNoise_IsNotAPileup()
+    {
+        // dalla schermata di Ivan: un «UP» in mezzo a lettere a caso, nessun pile-up vero
+        var ch = new System.Collections.Generic.List<(long, string, string?)>
+        {
+            (10_100_560, "K 3KXWVE 3 5W551AJLN6 BS552 V 55552 JJASB 1Q 553 L0L S 4R/84", "TM4L"),
+            (10_101_030, "M5NS TETU N 3 PT EO NN6IFT0? 90Z B6 TNT XH6 6Y EI N ?HV 5N U", null),
+            (10_112_000, "NIESATSM O 5N D UP MG S P S0 U ZTEH A UTE MA 08 TUZAHJ OHTT", "EI6FR"),
+            (10_112_940, "AO8SK A KO8SC KO8SC RR 5NNT 161EE", "KO8SC"),
+            (10_113_080, "I 6FR EI6FREI6FR EI6FR EI6FR EI6FR EIBFR DE JH1IFS T EIBFR", "EI6FR"),
+        };
+        Assert.Null(HfSunSdr.Spots.PileupDetector.Detect(ch));
     }
 }
 

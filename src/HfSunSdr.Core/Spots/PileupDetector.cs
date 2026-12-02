@@ -18,7 +18,7 @@ namespace HfSunSdr.Spots
     public static class PileupDetector
     {
         /// <summary>Quante stazioni devono chiamare dalla stessa parte perché sia un pile-up.</summary>
-        public const int MinCallers = 3;
+        public const int MinCallers = 4;
         /// <summary>Dove si cercano i chiamanti: da 300 Hz a 15 kHz dal DX.</summary>
         public const long NearHz = 300, FarHz = 15_000;
 
@@ -36,16 +36,31 @@ namespace HfSunSdr.Spots
             foreach (var c in chans)
             {
                 string t = c.text.Length > 120 ? c.text[^120..] : c.text;
-                bool up = UpWord.IsMatch(t), down = DownWord.IsMatch(t);
-                bool shortQsos = Report.Matches(t).Count >= 2 && Tu.IsMatch(t);
+                // il DX deve dirlo chiaramente: UP (o DOWN) almeno due volte, oppure una volta insieme a 5NN o TU;
+                // un «UP» isolato in mezzo a lettere a caso non basta. Senza UP: almeno due 5NN e due TU (QSO brevi).
+                int nUp = UpWord.Matches(t).Count, nDown = DownWord.Matches(t).Count, nRep = Report.Matches(t).Count, nTu = Tu.Matches(t).Count;
+                // molto severo: meglio perderne uno che segnalarne uno falso
+                if (HfSunSdr.Morse.NoiseText.IsNoise(t, c.call != null)) continue;
+                bool qso = nRep >= 1 && nTu >= 1;
+                bool up = nUp >= 2 && qso;
+                bool down = nDown >= 2 && qso;
+                bool shortQsos = nRep >= 2 && nTu >= 2 && nUp + nDown >= 1;
                 if (!up && !down && !shortQsos) continue;
-                int above = 0, below = 0;
+                string dx0 = c.call ?? "";
+                var bu0 = BeforeUp.Matches(t);
+                if (bu0.Count > 0) dx0 = bu0[^1].Groups[1].Value;
+                if (dx0.Length == 0) continue;
+                // chiamanti: stazioni diverse, con un nominativo decodificato, dalla stessa parte
+                var aboveCalls = new HashSet<string>(StringComparer.Ordinal);
+                var belowCalls = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var o in chans)
                 {
+                    if (o.call == null || o.call == dx0) continue;
                     long d = o.hz - c.hz;
-                    if (d > NearHz && d <= FarHz) above++;
-                    else if (-d > NearHz && -d <= FarHz) below++;
+                    if (d > NearHz && d <= FarHz) aboveCalls.Add(o.call);
+                    else if (-d > NearHz && -d <= FarHz) belowCalls.Add(o.call);
                 }
+                int above = aboveCalls.Count, below = belowCalls.Count;
                 bool isUp = up || (!down && above >= below);
                 int callers = isUp ? above : below;
                 if (callers < MinCallers) continue;

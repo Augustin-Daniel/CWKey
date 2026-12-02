@@ -206,14 +206,34 @@ public static class Manual
         // skimmer con i colori, il paese e i CQ; poi una serie di 599 che sale di circa 1,1 kHz
         typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
         Run(24);
+        typeof(MainWindow).GetField("_dx", Bf)!.SetValue(w, "9A44A");
+        Run(2);
+        typeof(MainWindow).GetField("_pileManual", Bf)!.SetValue(w, (bool?)true);
+        typeof(MainWindow).GetMethod("UpdatePileLook", Bf)!.Invoke(w, null);
         var on599 = typeof(MainWindow).GetMethod("On599", Bf)!;
         F<HfSunSdr.Spots.Pileup599>(w, "_pile").Clear();
         foreach (long hz in new long[] { 7_026_300, 7_027_400, 7_028_500 })
             on599.Invoke(w, new object[] { hz, "" });
         Run(1);
         Save(w, dir, "anteprima-skimmer-599");
-        Run(0.5);
-        Save(w, dir, "anteprima-skimmer-599-b");
+        // secondo fotogramma del lampeggio: solo il tasto e il nominativo cambiano, il resto è identico
+        var hbf = typeof(MainWindow).GetField("_huntBlink", Bf)!;
+        bool hb = !(bool)hbf.GetValue(w)!;
+        hbf.SetValue(w, hb);
+        typeof(MainWindow).GetMethod("UpdateHuntLook", Bf)!.Invoke(w, null);
+        var dxb = (Avalonia.Media.IBrush)typeof(MainWindow).GetField("DxBlink", Bf | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+        foreach (var row in (System.Collections.IEnumerable)typeof(MainWindow).GetField("_rows", Bf)!.GetValue(w)!)
+            if (row is SkimmerRow sr && sr.IsDx) sr.CallBrush = hb ? dxb : Avalonia.Media.Brushes.White;
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        w.CaptureRenderedFrame()?.Save(Path.Combine(dir, "anteprima-skimmer-599-b.png"));
+        hbf.SetValue(w, !hb);
+        typeof(MainWindow).GetMethod("UpdateHuntLook", Bf)!.Invoke(w, null);
+        foreach (var row in (System.Collections.IEnumerable)typeof(MainWindow).GetField("_rows", Bf)!.GetValue(w)!)
+            if (row is SkimmerRow sr && sr.IsDx) sr.CallBrush = !hb ? dxb : Avalonia.Media.Brushes.White;
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        w.CaptureRenderedFrame()?.Save(Path.Combine(dir, "anteprima-skimmer-599-a.png"));
+        var hw = new HuntWindow("9A44A");
+        hw.Show(); Run(0.4); Save(hw, dir, "anteprima-hunt-dx"); hw.Close();
         F<HfSunSdr.Spots.Pileup599>(w, "_pile").Clear();
         foreach (long hz in new long[] { 7_026_300, 7_028_600, 7_026_400, 7_028_500 })
             on599.Invoke(w, new object[] { hz, "" });

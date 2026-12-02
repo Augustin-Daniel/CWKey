@@ -330,6 +330,35 @@ namespace HfSunSdr.App
     /// Dopo 5 accensioni del modo contest o un mese di utilizzo: CWKey è gratuito, e chi lo trova utile può sostenerne lo sviluppo con PayPal
     /// (25 € in evidenza, gli altri importi facoltativi). Non blocca nulla: «Continua» chiude e il contest resta acceso; «Non mostrare più» la spegne per sempre.
     /// </summary>
+    /// <summary>Hunt DX: il nominativo del DX da cercare (vuoto = nessuno).</summary>
+    public sealed class HuntWindow : Window
+    {
+        public string Call { get; private set; } = "";
+
+        public HuntWindow(string current)
+        {
+            Title = "DX Alert";
+            Width = 340; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 14;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(16), Spacing = 8 };
+            p.Children.Add(new TextBlock { Text = Lang.T("Nominativo del DX da cercare", "Callsign of the DX to hunt"), FontWeight = FontWeight.SemiBold });
+            var box = new TextBox { Text = current, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), FontSize = 16 };
+            p.Children.Add(box);
+            p.Children.Add(new TextBlock { Text = Lang.T("Quando lo skimmer lo decodifica, in qualunque punto del panorama, il tasto DX Alert lampeggia. Vuoto: nessun DX.", "When the skimmer decodes it anywhere in the panorama, the DX Alert button blinks. Empty: no DX."), Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            var ok = new Button { Content = "OK", IsDefault = true, Padding = new Thickness(14, 4) };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true, Padding = new Thickness(14, 4) };
+            ok.Click += (_, _) => { Call = (box.Text ?? "").Trim().ToUpperInvariant(); Close(true); };
+            cancel.Click += (_, _) => Close(false);
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
+            row.Children.Add(ok); row.Children.Add(cancel);
+            p.Children.Add(row);
+            Content = p;
+            Opened += (_, _) => { box.Focus(); box.SelectAll(); };
+        }
+    }
+
     public sealed class SupportWindow : Window
     {
         /// <summary>Spuntato «Non mostrare più».</summary>
