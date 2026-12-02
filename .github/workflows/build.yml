@@ -128,6 +128,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release delete-asset v0.6.3 CWKey-macOS.zip -y -R "$GITHUB_REPOSITORY" || true
+      - name: Via le vecchie release SunKeyMB1 (dalla 0.7 MB1 è dentro CWKey)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for t in mb1-v0.6.5 mb1-v0.6.4 mb1-v0.5.6; do
+            gh release delete "$t" --cleanup-tag -y -R "$GITHUB_REPOSITORY" || true
+          done
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.7
