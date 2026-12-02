@@ -244,7 +244,7 @@ namespace HfSunSdr.App
                 var oldCat = (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
                 string oldScp = _s.ScpPath, oldLang = _s.Language, oldLog = LogFilePath();
                 int oldIq = _s.IqRate;
-                var sw = new SettingsWindow(_s);
+                var sw = new SettingsWindow(_s) { LivePreview = ApplyLook };
                 bool ok = await sw.ShowDialog<bool>(this);
                 if (sw.ShowAfter == "firstrun") { await ShowFirstRunAsync(); return; }
                 if (sw.ShowAfter == "support") { await ShowSupportAsync(); return; }
@@ -1749,7 +1749,9 @@ namespace HfSunSdr.App
         private async System.Threading.Tasks.Task ShowFirstRunAsync()
         {
             var oldRadio = (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost);
-            await new FirstRunWindow(_s).ShowDialog(this);
+            var fw = new FirstRunWindow(_s) { Topmost = Topmost };
+            fw.Opened += (_, _) => fw.Activate();   // in primo piano e attiva, anche con 📌 acceso
+            await fw.ShowDialog(this);
             _s.Save();
             RefreshMacros();
             _macroPanel.Reload();
@@ -1759,7 +1761,8 @@ namespace HfSunSdr.App
 
         private async System.Threading.Tasks.Task ShowSupportAsync()
         {
-            var w = new SupportWindow();
+            var w = new SupportWindow { Topmost = Topmost };
+            w.Opened += (_, _) => w.Activate();
             await w.ShowDialog(this);
             if (w.DontShowAgain) { _s.SupportHidden = true; _s.Save(); }
         }

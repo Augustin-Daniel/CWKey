@@ -441,6 +441,9 @@ namespace HfSunSdr.App
             (Lang.T("Ciano", "Cyan"), 0xFF00E5FF), (Lang.T("Ambra", "Amber"), 0xFFFFBF00),
         };
 
+        /// <summary>Chiamata quando si sceglie un colore: la finestra principale lo mostra subito (Annulla torna indietro).</summary>
+        public Action? LivePreview { get; set; }
+
         /// <summary>Finestra da aprire dopo la chiusura ("firstrun", "support" o vuoto).</summary>
         public string ShowAfter { get; private set; } = "";
 
@@ -710,6 +713,25 @@ namespace HfSunSdr.App
             var newColor = Add(Lang.T("Mai collegato", "Never worked"), ColorBox(s.WorkedNewColor));
             var bandColor = Add(Lang.T("Collegato su altra banda", "Worked on another band"), ColorBox(s.WorkedBandColor));
             var dupeColor = Add(Lang.T("Doppio (questa banda)", "Dupe (this band)"), ColorBox(s.WorkedDupeColor));
+            // i colori si vedono subito sulla finestra principale; Annulla (o la chiusura senza Salva) rimette quelli di prima
+            var origColors = (s.TextColor, s.BackgroundColor, s.WorkedNewColor, s.WorkedBandColor, s.WorkedDupeColor);
+            void Live()
+            {
+                s.TextColor = ColorOf(textColor, s.TextColor);
+                s.BackgroundColor = ColorOf(bgColor, s.BackgroundColor);
+                s.WorkedNewColor = ColorOf(newColor, s.WorkedNewColor);
+                s.WorkedBandColor = ColorOf(bandColor, s.WorkedBandColor);
+                s.WorkedDupeColor = ColorOf(dupeColor, s.WorkedDupeColor);
+                LivePreview?.Invoke();
+            }
+            foreach (var cb in new[] { textColor, bgColor, newColor, bandColor, dupeColor }) cb.SelectionChanged += (_, _) => Live();
+            bool saved = false;
+            Closed += (_, _) =>
+            {
+                if (saved) return;
+                (s.TextColor, s.BackgroundColor, s.WorkedNewColor, s.WorkedBandColor, s.WorkedDupeColor) = origColors;
+                LivePreview?.Invoke();
+            };
 
             Tab("skim");
             Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)"));
@@ -853,6 +875,7 @@ namespace HfSunSdr.App
                     s.ContestMacros[i].Name = s.FromFriendly(cNames[i].Text ?? "").Trim();
                     s.ContestMacros[i].Text = s.FromFriendly(cTexts[i].Text ?? "");
                 }
+                saved = true;
                 Close(true);
             };
             cancel.Click += (_, _) => Close(false);
