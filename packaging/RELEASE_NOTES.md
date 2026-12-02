@@ -4,6 +4,8 @@
 - **Aspetto del testo** in ⚙: carattere, dimensione del testo decodificato, dell'elenco dello skimmer e dei tasti macro, colore del testo.
 - **Colori degli spot** sul panorama di ExpertSDR3 o SmartSDR, in ⚙ › Skimmer: nominativi decodificati, ultimo e penultimo 599 (carattere e dimensione li decide il programma della radio).
 - Tasto **Collega / Scollega** in alto a sinistra: chiude o riapre il collegamento con la radio senza chiudere CWKey.
+- In ⚙ il tasto **Apri la cartella del registro**: se qualcosa non va, manda allo sviluppatore il file cwkey-log.txt (nel manuale il capitolo «Segnalare un problema e mandare il registro»).
+- Zoom dell'interfaccia: tieni premuto Ctrl (su Mac anche Cmd) e premi + o − per ingrandire o rimpicciolire, 0 per tornare normale.
 - Manuale aggiornato con questi comandi.
 
 ### Novità della 0.6.4

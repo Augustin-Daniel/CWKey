@@ -6,6 +6,8 @@
 - **Colori degli spot** su ExpertSDR3 in ⚙ › Skimmer: nominativi decodificati, ultimo e penultimo 599.
 - Tasto **Collega / Scollega** in alto a sinistra: chiude o riapre il collegamento TCI senza chiudere il programma.
 - La larghezza di banda dello skimmer e il nominativo cambiati in ⚙ valgono subito.
+- In ⚙ il tasto **Apri la cartella del registro** (Documenti › SunKeyMB1 › sunkeymb1-log.txt), da mandare allo sviluppatore se qualcosa non va.
+- Solo l'installer **SunKeyMB1-Setup.exe**.
 
 ### Porta CAT Kenwood (⚙ Impostazioni › CAT Kenwood su porta COM)
 - Porta COM1…COM4 (predefinita COM1) e velocità 1200…115200 baud (predefinita 4800), 8N1 senza controllo di flusso.
