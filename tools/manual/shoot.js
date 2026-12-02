@@ -1,5 +1,5 @@
 // node tools/manual/shoot.js [it|en] [mb1] : salva le illustrazioni di figures.html in docs/manual/<lingua>/
-// (con mb1: nomi e file di SunKeyMB1, in docs/manual/mb1/<lingua>/, senza le figure del Flex)
+// (con mb1: nomi e file di CWKeyMB1, in docs/manual/mb1/<lingua>/, senza le figure del Flex)
 const { chromium } = require('playwright');
 const path = require('path');
 const EN = {
@@ -77,12 +77,12 @@ const EN = {
     await p.evaluate((lang) => {
       const u = document.getElementById('ill-update');
       const files = u.querySelector('g[font-size="11"]');
-      files.innerHTML = '<text x="660" y="112">📦 SunKeyMB1-Setup.exe</text><text x="660" y="132">📄 SunKeyMB1-' + (lang === 'en' ? 'Manual' : 'Manuale') + '.pdf</text>';
+      files.innerHTML = '<text x="660" y="112">📦 CWKeyMB1-Setup.exe</text><text x="660" y="132">📄 CWKeyMB1-' + (lang === 'en' ? 'Manual' : 'Manuale') + '.pdf</text>';
       for (const e of u.querySelectorAll('rect[fill="#2f9e44"], rect[fill="#2f9e44"] + text')) e.remove();
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
       while (n = w.nextNode()) {
-        n.nodeValue = n.nodeValue.replace('scegli il file per il tuo sistema.', 'scarica SunKeyMB1-Setup.exe.').replace('pick the file for your system.', 'download SunKeyMB1-Setup.exe.')
-          .replace(/CWKey/g, 'SunKeyMB1').replace(/cwkey/g, 'sunkeymb1');
+        n.nodeValue = n.nodeValue.replace('scegli il file per il tuo sistema.', 'scarica CWKeyMB1-Setup.exe.').replace('pick the file for your system.', 'download CWKeyMB1-Setup.exe.')
+          .replace(/CWKey/g, 'CWKeyMB1').replace(/cwkey/g, 'cwkeymb1');
       }
     }, lang);
   }

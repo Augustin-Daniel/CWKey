@@ -1,16 +1,16 @@
-# SunKeyMB1 — User Manual
+# CWKeyMB1 — User Manual
 
 **CW decoder, skimmer and keyer for the Expert Electronics MB1 (ExpertSDR3, TCI), with Kenwood CAT for the amplifier**
 
 Version 0.6.5 · CWKey edition for the MB1, Windows only · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
-![SunKeyMB1 decoding](manual/mb1/en/decode.png)
+![CWKeyMB1 decoding](manual/mb1/en/decode.png)
 
 <div class="toc" markdown="1">
 
 **Contents**
 
-1. What SunKeyMB1 is
+1. What CWKeyMB1 is
 2. How it connects: the diagram
 3. Installation
 4. First setup
@@ -39,9 +39,9 @@ Version 0.6.5 · CWKey edition for the MB1, Windows only · Developed by IZ0JNY 
 
 <div class="pb"></div>
 
-## 1. What SunKeyMB1 is
+## 1. What CWKeyMB1 is
 
-SunKeyMB1 is the **CWKey** edition for the **Expert Electronics MB1**: it runs on the MB1's internal PC (Windows), next to **ExpertSDR3**, and talks to the radio through **TCI**. It also works with **SunSDR** and the other radios run by ExpertSDR3. Compared with SunKeyMB1 it adds a **Kenwood CAT port** on one of the serial COM ports at the back of the MB1, to drive an **amplifier** (for example SPE Expert 1K or 1.5K): see chapter 5.
+CWKeyMB1 is the **CWKey** edition for the **Expert Electronics MB1**: it runs on the MB1's internal PC (Windows), next to **ExpertSDR3**, and talks to the radio through **TCI**. It also works with **SunSDR** and the other radios run by ExpertSDR3. Compared with CWKeyMB1 it adds a **Kenwood CAT port** on one of the serial COM ports at the back of the MB1, to drive an **amplifier** (for example SPE Expert 1K or 1.5K): see chapter 5.
 
 To receive and transmit you need no audio cables or virtual sound cards. In one small window, which can sit transparent over the radio panorama, you get:
 
@@ -52,7 +52,7 @@ To receive and transmit you need no audio cables or virtual sound cards. In one 
 - **spots** of callsigns and "599"s right on the ExpertSDR3 panorama;
 - **Log QSO** to Log4OM (the way JTDX does it) and to an ADIF file.
 
-SunKeyMB1 **never changes your receiver** on its own: it reads the pitch from the radio and the decoder follows the station by itself. The radio only moves when you ask for it (click on the waterfall or the skimmer, XIT, AFC).
+CWKeyMB1 **never changes your receiver** on its own: it reads the pitch from the radio and the decoder follows the station by itself. The radio only moves when you ask for it (click on the waterfall or the skimmer, XIT, AFC).
 
 ### How DeepCW decodes
 
@@ -62,45 +62,45 @@ DeepCW (by e04) does not time dots and dashes like classic decoders: it turns th
 
 ## 2. How it connects: the diagram
 
-SunKeyMB1 and ExpertSDR3 run on the same PC, the MB1's internal one. The amplifier, if any, connects with a serial cable to a COM port at the back (chapter 5).
+CWKeyMB1 and ExpertSDR3 run on the same PC, the MB1's internal one. The amplifier, if any, connects with a serial cable to a COM port at the back (chapter 5).
 
 ![Connections](manual/mb1/en/ill-schema.png)
 
-- **ExpertSDR3 ↔ SunKeyMB1 (TCI, port 40001)**: the only link you really need. It brings receive audio, the IQ stream for the skimmer, frequency, mode and pitch. In the other direction SunKeyMB1 sends the CW to transmit, the split (XIT) and the spots to draw on the panorama.
-- **SunKeyMB1 → Log4OM (UDP 2237)**: optional. Sends the callsign you are working and the logged QSOs, with the same protocol as WSJT-X and JTDX.
-- **Log4OM → SunKeyMB1 (telnet 7373)**: optional. DX cluster spots show up on the waterfall.
-- **SunKeyMB1 → other programs (telnet localhost:7300)**: optional. SunKeyMB1 acts as a small DX cluster with the stations found by the skimmer.
-- **sunkeymb1.adi**: every logged QSO also goes into this file, in Documents › SunKeyMB1.
+- **ExpertSDR3 ↔ CWKeyMB1 (TCI, port 40001)**: the only link you really need. It brings receive audio, the IQ stream for the skimmer, frequency, mode and pitch. In the other direction CWKeyMB1 sends the CW to transmit, the split (XIT) and the spots to draw on the panorama.
+- **CWKeyMB1 → Log4OM (UDP 2237)**: optional. Sends the callsign you are working and the logged QSOs, with the same protocol as WSJT-X and JTDX.
+- **Log4OM → CWKeyMB1 (telnet 7373)**: optional. DX cluster spots show up on the waterfall.
+- **CWKeyMB1 → other programs (telnet localhost:7300)**: optional. CWKeyMB1 acts as a small DX cluster with the stations found by the skimmer.
+- **cwkeymb1.adi**: every logged QSO also goes into this file, in Documents › CWKeyMB1.
 
 ## 3. Installation
 
-SunKeyMB1 is for **Windows 10 and 11 (64-bit)** and is meant for the MB1's internal PC, where ExpertSDR3 runs too. Download it from the project's **Releases** page, in the releases named **SunKeyMB1** (tags starting with `mb1-v`): <https://github.com/IZ0JNY/HF-Sun-SDR/releases>
+CWKeyMB1 is for **Windows 10 and 11 (64-bit)** and is meant for the MB1's internal PC, where ExpertSDR3 runs too. Download it from the project's **Releases** page, in the releases named **CWKeyMB1** (tags starting with `mb1-v`): <https://github.com/IZ0JNY/HF-Sun-SDR/releases>
 
-There is a single file, **SunKeyMB1-Setup.exe**: the installer. It first asks for the language (Italian or English), which is also the program language. It creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
+There is a single file, **CWKeyMB1-Setup.exe**: the installer. It first asks for the language (Italian or English), which is also the program language. It creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
 
 The program is not digitally signed, so Windows SmartScreen may say "Windows protected your PC". Choose **More info** and then **Run anyway**.
 
 The callsign database (SCP.DB) and the prefix list (cty.dat) are already inside the program: nothing else to download.
 
-**SunKeyMB1 and CWKey can live on the same PC**: settings, macros and logs are separate (SunKeyMB1 uses Documents › SunKeyMB1). If you had an earlier SunKeyMB1, the installer updates it and everything is as before.
+**CWKeyMB1 and CWKey can live on the same PC**: settings, macros and logs are separate (CWKeyMB1 uses Documents › CWKeyMB1). If you had an earlier CWKeyMB1, the installer updates it and everything is as before.
 
 ## 4. First setup
 
-Do these steps once, the first time you use SunKeyMB1. They take about five minutes.
+Do these steps once, the first time you use CWKeyMB1. They take about five minutes.
 
 ### Step 1 — Turn on TCI in ExpertSDR3
 
 1. In ExpertSDR3 open **Options › TCI**.
 2. Enable the TCI server (**Enable**). The default port is **40001**: leave it.
-3. If SunKeyMB1 will run on another computer, TCI must accept network connections: note the IP address of the ExpertSDR3 PC (for example `192.168.1.20`).
+3. If CWKeyMB1 will run on another computer, TCI must accept network connections: note the IP address of the ExpertSDR3 PC (for example `192.168.1.20`).
 
 ### Step 2 — Put the radio in CW
 
-Choose **CW** mode (CWU or CWL) and a normal CW filter. SunKeyMB1 reads frequency, mode and **pitch** by itself; the pitch comes from the centre of the ExpertSDR3 receive filter.
+Choose **CW** mode (CWU or CWL) and a normal CW filter. CWKeyMB1 reads frequency, mode and **pitch** by itself; the pitch comes from the centre of the ExpertSDR3 receive filter.
 
-### Step 3 — Start SunKeyMB1 and check the dot
+### Step 3 — Start CWKeyMB1 and check the dot
 
-At first start SunKeyMB1 connects by itself to `127.0.0.1:40001`, that is ExpertSDR3 on the same PC. Look at the **dot** at the top left:
+At first start CWKeyMB1 connects by itself to `127.0.0.1:40001`, that is ExpertSDR3 on the same PC. Look at the **dot** at the top left:
 
 | Dot | Meaning | What to do |
 |---|---|---|
@@ -117,7 +117,7 @@ Open **⚙** (top right) and fill in the **Operator** section: your **callsign**
 
 ### Step 5 — Try decoding
 
-Tune a CW station and put it on the **blue line** of the waterfall: with the ExpertSDR3 knob or with **one click on the trace** in the SunKeyMB1 waterfall. After a couple of seconds the text appears below. At the top you see the speed (WPM), the dash/dot ratio and the signal-to-noise ratio.
+Tune a CW station and put it on the **blue line** of the waterfall: with the ExpertSDR3 knob or with **one click on the trace** in the CWKeyMB1 waterfall. After a couple of seconds the text appears below. At the top you see the speed (WPM), the dash/dot ratio and the signal-to-noise ratio.
 
 ### Step 6 — Try transmitting (carefully)
 
@@ -125,7 +125,7 @@ Use low power or a dummy load. Type `TEST` in the bottom line and press **Enter*
 
 ### Step 7 — (optional) Log4OM and DX cluster
 
-If you use Log4OM, follow chapter 16 for the callsign and Log QSO and chapter 17 for cluster spots. Without Log4OM, your QSOs are still saved in `Documents\SunKeyMB1\sunkeymb1.adi`.
+If you use Log4OM, follow chapter 16 for the callsign and Log QSO and chapter 17 for cluster spots. Without Log4OM, your QSOs are still saved in `Documents\CWKeyMB1\cwkeymb1.adi`.
 
 ### Step 8 — Arrange the window
 
@@ -133,17 +133,17 @@ Resize the window and put it over the ExpertSDR3 panorama. **◐** sets the back
 
 ## 5. Kenwood CAT on a COM port: the amplifier
 
-SunKeyMB1 has one thing more than CWKey: a **CAT port** that emulates a **Kenwood** radio on one of the serial **COM** ports at the back of the MB1. It is for devices that read the radio frequency and mode from a serial cable, above all **amplifiers** such as the **SPE Expert 1K or 1.5K**, which then change band by themselves when you change band in ExpertSDR3. The frequency comes from ExpertSDR3 over TCI and SunKeyMB1 passes it to the COM port: no other program is needed.
+CWKeyMB1 has one thing more than CWKey: a **CAT port** that emulates a **Kenwood** radio on one of the serial **COM** ports at the back of the MB1. It is for devices that read the radio frequency and mode from a serial cable, above all **amplifiers** such as the **SPE Expert 1K or 1.5K**, which then change band by themselves when you change band in ExpertSDR3. The frequency comes from ExpertSDR3 over TCI and CWKeyMB1 passes it to the COM port: no other program is needed.
 
-![The CAT section in the SunKeyMB1 settings](manual/mb1/en/cat.png)
+![The CAT section in the CWKeyMB1 settings](manual/mb1/en/cat.png)
 
 ### Step 1 — The cable
 
 Connect a **serial cable** from a **COM** port at the back of the MB1 to the amplifier's **CAT** socket. To find the port number in Windows: right click **Start › Device Manager › Ports (COM & LPT)**.
 
-### Step 2 — The settings in SunKeyMB1
+### Step 2 — The settings in CWKeyMB1
 
-Open **⚙**: right below the TCI connection there is the **Kenwood CAT on COM port (amplifier)** section, found only in SunKeyMB1.
+Open **⚙**: right below the TCI connection there is the **Kenwood CAT on COM port (amplifier)** section, found only in CWKeyMB1.
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -157,15 +157,15 @@ Press **Save**: the port opens straight away.
 
 ### Step 3 — The amplifier
 
-In the amplifier's setup menu, for the CAT port you connected, choose **KENWOOD** and the **same speed** set in SunKeyMB1 (for example 4800). Then change band in ExpertSDR3: the amplifier should follow.
+In the amplifier's setup menu, for the CAT port you connected, choose **KENWOOD** and the **same speed** set in CWKeyMB1 (for example 4800). Then change band in ExpertSDR3: the amplifier should follow.
 
 ### What the CAT port understands
 
-SunKeyMB1 answers the most common Kenwood commands, both to read and to control the radio: **FA** and **FB** (VFO A and B frequency), **IF** (full status), **MD** (mode), **ID** (model), **TX**/**RX** (transmit and receive), **FT**/**FR** (transmit and receive VFO), **AI** (auto information), **KS** (CW speed), **KY** (CW text to send), **SM** (S-meter) and **PS** (power).
+CWKeyMB1 answers the most common Kenwood commands, both to read and to control the radio: **FA** and **FB** (VFO A and B frequency), **IF** (full status), **MD** (mode), **ID** (model), **TX**/**RX** (transmit and receive), **FT**/**FR** (transmit and receive VFO), **AI** (auto information), **KS** (CW speed), **KY** (CW text to send), **SM** (S-meter) and **PS** (power).
 
 ### If it does not work
 
-- **The amplifier does not change band**: check that the CAT port is on in SunKeyMB1 and that COM port and speed match the amplifier, set to KENWOOD. The dot at the top must be green: without TCI no frequency comes in.
+- **The amplifier does not change band**: check that the CAT port is on in CWKeyMB1 and that COM port and speed match the amplifier, set to KENWOOD. The dot at the top must be green: without TCI no frequency comes in.
 - **The port does not open**: another program is using it (for example other CAT software): close it, or pick another COM.
 - **The COM number is not in the list**: check in Device Manager that Windows sees it; a USB-serial adapter shows up with its number once plugged in.
 
@@ -177,7 +177,7 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
 
 - **Lingua / Language**: Italian, English or automatic, which means the installer's choice or, without one, the system language. It applies from the next start.
 - **Radio › Radio type**: leave **SunSDR (ExpertSDR3, TCI)**, which is the MB1's.
-- **Kenwood CAT on COM port (amplifier)**: only in SunKeyMB1, see chapter 5.
+- **Kenwood CAT on COM port (amplifier)**: only in CWKeyMB1, see chapter 5.
 - **TCI connection**: ExpertSDR3 address and port. `127.0.0.1` on the same PC, otherwise the IP of the radio PC. **Receiver** picks TRX 0 or 1 (the first or second ExpertSDR3 receiver).
 - **Operator**: callsign, name, report and serial number used by the macros.
 - **PTT → CW delay**: the time between switching to transmit and the first CW element, to give amplifier and antenna relays time. 30 ms by default.
@@ -189,7 +189,7 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
     - **DeepCW** engine: neural network, far fewer mistakes with noise, QSB and nearby stations; the text arrives about 2 seconds late;
     - **classic** engine: instant, but less robust.
 - **Pitch from the radio** and **Automatic lock**: leave them on. The first reads the pitch from ExpertSDR3, the second lets the decoder follow the station even when it is a few tens of Hz off.
-- **Auto-centre (AFC)**: off by default. When on, SunKeyMB1 moves the VFO to keep the signal on the pitch.
+- **Auto-centre (AFC)**: off by default. When on, CWKeyMB1 moves the VFO to keep the signal on the pitch.
 - **Intensity**, **White of strong signals** and **Interface zoom**: adjust the waterfall and the size of the whole window (chapter 8).
 ![Settings, part three](manual/mb1/en/settings-3.png)
 
@@ -199,14 +199,14 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
 
 - **Skimmer**: the IQ stream bandwidth (48, 96 or 192 kHz) and how many signals to decode with DeepCW. More bandwidth and more signals need more CPU. From 0.6.5 this is also where you choose the colours of spots and of the two 599s on the radio's panorama (chapter 8).
 
-- **Decoded callsigns** and **Last and previous 599**: where to show them, **on SunKeyMB1 only**, **on the radio program only** (ExpertSDR3) or **on both** (default: both). See chapter 13.
-- **Spots to logging programs**: SunKeyMB1's small DX cluster on `telnet://localhost:7300` with the skimmer stations.
+- **Decoded callsigns** and **Last and previous 599**: where to show them, **on CWKeyMB1 only**, **on the radio program only** (ExpertSDR3) or **on both** (default: both). See chapter 13.
+- **Spots to logging programs**: CWKeyMB1's small DX cluster on `telnet://localhost:7300` with the skimmer stations.
 - **DX cluster**: address and port of the cluster to take spots from (default `127.0.0.1:7373`, chapter 17).
 - **Frequency change**: clears the decode screen when you change frequency.
 - **Updates**: checks for new versions at startup and then every 2 hours.
-- **Log for the developer**: the **Open the log folder** button opens the folder with sunkeymb1-log.txt (chapter 23).
+- **Log for the developer**: the **Open the log folder** button opens the folder with cwkeymb1-log.txt (chapter 23).
 
-- **Callsign database**: the SCP.DB, MASTER.SCP or MASTER.DTA file to use (chapter 18). Empty = SunKeyMB1 uses its built-in one.
+- **Callsign database**: the SCP.DB, MASTER.SCP or MASTER.DTA file to use (chapter 18). Empty = CWKeyMB1 uses its built-in one.
 
 ## 7. The Decode screen: every button
 
@@ -214,7 +214,7 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
 
 | No. | Button or area | What it does |
 |---|---|---|
-| 1 | **Disconnect / Connect** | Closes or reopens the link to the radio without closing SunKeyMB1. While disconnected the status line says "Radio disconnected (Connect button)". (from 0.6.5) |
+| 1 | **Disconnect / Connect** | Closes or reopens the link to the radio without closing CWKeyMB1. While disconnected the status line says "Radio disconnected (Connect button)". (from 0.6.5) |
 | 2 | **Dot, frequency and mode** | Connection state (green, orange, red, grey: see chapter 4) and VFO A frequency. **SPLIT** appears when split is on and **TX** while transmitting. |
 | 3 | **XIT** | Small transmit split for pile-ups, up to ±50 Hz. Click: on/off. Wheel: ±10 Hz. Shift + wheel: ±1 Hz. Right click: change sign. Details in chapter 12. |
 | 4 | **WPM, ratio, S/N** | Speed of the received station, dash/dot ratio (adapts from 2:1 to 4:1) and signal-to-noise in dB. |
@@ -225,7 +225,7 @@ The **⚙** button at the top right opens the settings. The window scrolls: here
 | 9 | **Letters under the marks** | Each letter appears under the marks that produced it: white when certain, grey while DeepCW is working on it. |
 | 10 | **Callsigns on the right** | Decoded callsigns in green, DX cluster ones in cyan with ◆, at the height of their frequency. |
 | 11 | **☀ (slider)** | How white strong signals get in the waterfall. Useful with very strong stations. |
-| 12 | **Cluster · AFC · ● Rec · ✕ Clear** | Cluster: shows or hides cluster spots. AFC: VFO auto-centre. ● Rec: saves the last minute of audio to a WAV in Documents › SunKeyMB1. ✕ Clear (Ctrl + Del): empties the screen. |
+| 12 | **Cluster · AFC · ● Rec · ✕ Clear** | Cluster: shows or hides cluster spots. AFC: VFO auto-centre. ● Rec: saves the last minute of audio to a WAV in Documents › CWKeyMB1. ✕ Clear (Ctrl + Del): empties the screen. |
 | 13 | **Decoded text** | Callsigns found in the database turn **orange**: one click copies them into the Callsign box. Double click on a word: check against cty.dat (chapter 10). |
 | 14 | **F1 … F8** | First macro bank. With Shift held down the buttons show the second bank (Shift + F1 … F8). |
 | 15 | **Text line** | Type and press **Enter** to send what you typed. |
@@ -239,7 +239,7 @@ Below the text, drag the **grey edge** between waterfall and text to make the wa
 
 ### Make everything bigger (interface zoom)
 
-Zoom makes the **whole** SunKeyMB1 window bigger or smaller: text, waterfall, buttons.
+Zoom makes the **whole** CWKeyMB1 window bigger or smaller: text, waterfall, buttons.
 
 - **To make everything bigger**: hold down the **Ctrl** key and press the **+** (plus) key.
 - **To make it smaller**: hold down **Ctrl** and press the **−** (minus) key.
@@ -266,7 +266,7 @@ Press **Save**: the change applies at once. Orange database callsigns stay orang
 
 ### Spot colours on the radio's panorama
 
-In **⚙ › Skimmer** choose the colours of the callsigns SunKeyMB1 draws on the ExpertSDR3 panorama (chapter 13):
+In **⚙ › Skimmer** choose the colours of the callsigns CWKeyMB1 draws on the ExpertSDR3 panorama (chapter 13):
 
 - **Spot colour on ExpertSDR3**: decoded callsigns (green by default);
 - **Last 599 colour** (red by default) and **Previous 599 colour** (orange by default).
@@ -278,13 +278,13 @@ The font and size of those labels are decided by ExpertSDR3: TCI does not allow 
 
 ![The waterfall explained](manual/mb1/en/ill-cascata.png)
 
-The SunKeyMB1 waterfall is **horizontal**: time runs from left to right and audio frequency is vertical. That way the decoded letters sit right under the dots and dashes that produced them, and you see at once whether the decoder is following the right station.
+The CWKeyMB1 waterfall is **horizontal**: time runs from left to right and audio frequency is vertical. That way the decoded letters sit right under the dots and dashes that produced them, and you see at once whether the decoder is following the right station.
 
 - **Click a trace**: the radio moves to that signal and puts it on the pitch line.
 - **Wheel**: scroll speed (the top right shows how many seconds the waterfall covers).
 - **Ctrl + wheel**: intensity.
 - **Shift + wheel**: how white strong signals get (same as the ☀ slider).
-- Callsigns on the right: **green** for those decoded by SunKeyMB1, **cyan with ◆** for DX cluster ones.
+- Callsigns on the right: **green** for those decoded by CWKeyMB1, **cyan with ◆** for DX cluster ones.
 
 ## 10. The callsign: double click, orange click, box
 
@@ -335,7 +335,7 @@ The skimmer decodes **every** CW signal in the received band, using the IQ strea
 | 9 | **WPM** | That station's speed. |
 | 10 | **Text** | What the station is sending, updated continuously. |
 
-**Double click on a row**: the radio moves to that signal and SunKeyMB1 switches to the Decode tab, with the text the skimmer had already decoded at the top. The skimmer keeps working in the background.
+**Double click on a row**: the radio moves to that signal and CWKeyMB1 switches to the Decode tab, with the text the skimmer had already decoded at the top. The skimmer keeps working in the background.
 
 ![From the skimmer to decoding](manual/mb1/en/from-skimmer.png)
 
@@ -345,7 +345,7 @@ The skimmer decodes **every** CW signal in the received band, using the IQ strea
 
 ![XIT as split on VFO B](manual/mb1/en/ill-xit.png)
 
-When many stations call on the same frequency, moving 20–30 Hz is often enough to get through. SunKeyMB1's **XIT** does exactly that, and it is a **real split**: SunKeyMB1 puts **VFO B** a few Hz from VFO A and turns on ExpertSDR3 **SPLIT**. You keep listening on A; your call goes out on B. When you turn the knob, VFO B follows VFO A keeping the offset.
+When many stations call on the same frequency, moving 20–30 Hz is often enough to get through. CWKeyMB1's **XIT** does exactly that, and it is a **real split**: CWKeyMB1 puts **VFO B** a few Hz from VFO A and turns on ExpertSDR3 **SPLIT**. You keep listening on A; your call goes out on B. When you turn the knob, VFO B follows VFO A keeping the offset.
 
 - **Click** on XIT: on/off.
 - **Wheel**: ±10 Hz. **Shift + wheel**: ±1 Hz. Maximum ±50 Hz.
@@ -364,15 +364,15 @@ In DX pile-ups working "UP", the DX listens to one station at a time on a differ
 
 ## 13. Spots on the ExpertSDR3 panorama
 
-SunKeyMB1 can draw its results **right on the radio's panorama** as spots. You keep your eyes on the panorama and SunKeyMB1 can even stay small.
+CWKeyMB1 can draw its results **right on the radio's panorama** as spots. You keep your eyes on the panorama and CWKeyMB1 can even stay small.
 
-![SunKeyMB1 spots on ExpertSDR3 (simulated)](manual/mb1/en/ill-panorama.png)
+![CWKeyMB1 spots on ExpertSDR3 (simulated)](manual/mb1/en/ill-panorama.png)
 
 - **Decoded callsigns** from the skimmer appear as **green** spots.
 - The **last 599** appears as "599-CALL" in **red**, the **previous** one in **orange**.
 - Clicking a spot in ExpertSDR3 tunes the radio to that station, as with any spot.
 
-Spot colours are changed in ⚙ › Skimmer (chapter 8). In ⚙ choose, separately for callsigns and for 599s, whether to show them **on SunKeyMB1 only**, **on ExpertSDR3 only** or **on both** (both by default).
+Spot colours are changed in ⚙ › Skimmer (chapter 8). In ⚙ choose, separately for callsigns and for 599s, whether to show them **on CWKeyMB1 only**, **on ExpertSDR3 only** or **on both** (both by default).
 
 ## 14. Transmitting and macros
 
@@ -438,21 +438,21 @@ With `>` and `<` you can speed up or slow down part of a macro. At the end of th
 2. **Take the callsign**: one click on the orange callsign (or a double click on the word). It goes into the box and to Log4OM.
 3. **Answer** with **F5** (Answer). In a pile-up, turn on **XIT** first.
 4. **Send the report** with **F6** (Report) or, in a quick QSO, with **F3** (599 TU).
-5. **Log it** with **Ctrl + Enter** (Log QSO): check the reports and press **Log**. The QSO goes to Log4OM and into sunkeymb1.adi.
+5. **Log it** with **Ctrl + Enter** (Log QSO): check the reports and press **Log**. The QSO goes to Log4OM and into cwkeymb1.adi.
 6. **Sign off** with **F4** (TU 73 SK) and move to the next station: the screen clears by itself when you change frequency.
 
 ## 16. Log4OM: callsign and Log QSO
 
-SunKeyMB1 talks to Log4OM with the same UDP protocol as **WSJT-X and JTDX**, so the connection you already use for JTDX is fine.
+CWKeyMB1 talks to Log4OM with the same UDP protocol as **WSJT-X and JTDX**, so the connection you already use for JTDX is fine.
 
 1. In Log4OM open **Settings › Program Configuration › Software Integration › Connections**.
 2. If it is not there yet, add a **UDP inbound** connection of type **JT_MESSAGE** on port **2237**, enable it and save.
-3. In SunKeyMB1 › ⚙ › Log QSO leave **UDP sending** on, with the "like WSJT-X/JTDX" format, address `127.0.0.1` and port `2237`.
+3. In CWKeyMB1 › ⚙ › Log QSO leave **UDP sending** on, with the "like WSJT-X/JTDX" format, address `127.0.0.1` and port `2237`.
 
 The result:
 
 - the **callsign** you type or pick with a click also appears in Log4OM, which looks up the station;
-- **Log QSO** (or **Ctrl + Enter**) opens the QSO window. Check the reports and press **Log**: the QSO goes to Log4OM and is appended to `Documents\SunKeyMB1\sunkeymb1.adi`, which any logger can import.
+- **Log QSO** (or **Ctrl + Enter**) opens the QSO window. Check the reports and press **Log**: the QSO goes to Log4OM and is appended to `Documents\CWKeyMB1\cwkeymb1.adi`, which any logger can import.
 
 ![Log QSO](manual/mb1/en/logqso.png)
 
@@ -460,27 +460,27 @@ With another logging program, choose the "ADIF text" format and, in Log4OM, an A
 
 ## 17. DX cluster on the waterfall
 
-SunKeyMB1 can also show **DX cluster** callsigns on the waterfall and on the skimmer strip, in cyan with ◆:
+CWKeyMB1 can also show **DX cluster** callsigns on the waterfall and on the skimmer strip, in cyan with ◆:
 
-- **With Log4OM**: in Log4OM's cluster settings turn on the internal **Cluster server**, which forwards the spots Log4OM receives to SunKeyMB1. Enter its port in ⚙ › DX cluster (7373 by default); the address is `127.0.0.1`.
+- **With Log4OM**: in Log4OM's cluster settings turn on the internal **Cluster server**, which forwards the spots Log4OM receives to CWKeyMB1. Enter its port in ⚙ › DX cluster (7373 by default); the address is `127.0.0.1`.
 - **With a network cluster**: enter the cluster's telnet address and port, for example a DX Spider node. The login is your callsign.
 
 The **Cluster** button above the text turns spots on and off. Spots stay valid for 20 minutes.
 
-In the other direction SunKeyMB1 is a small cluster too: logging and contest programs (N1MM+, Log4OM and others) can connect to `telnet://localhost:7300` and receive the stations found by the skimmer.
+In the other direction CWKeyMB1 is a small cluster too: logging and contest programs (N1MM+, Log4OM and others) can connect to `telnet://localhost:7300` and receive the stations found by the skimmer.
 
 ## 18. Callsign database (SCP) and cty.dat
 
-- **Callsign database** (Super Check Partial): SunKeyMB1 has a built-in **SCP.DB** and uses it by itself. If you prefer your own file (SCP.DB, MASTER.SCP or MASTER.DTA), put it next to the program or in Documents › SunKeyMB1, or pick it in ⚙. With the database:
+- **Callsign database** (Super Check Partial): CWKeyMB1 has a built-in **SCP.DB** and uses it by itself. If you prefer your own file (SCP.DB, MASTER.SCP or MASTER.DTA), put it next to the program or in Documents › CWKeyMB1, or pick it in ⚙. With the database:
     - known callsigns in the decoded text are **orange** and copy with one click;
     - the skimmer prefers known callsigns and corrects those off by a single dot or dash.
-- **cty.dat** is built into SunKeyMB1 and is used for double-clicking callsigns (country and validity). To update it, put a newer `cty.dat` (from <https://www.country-files.com>) next to the program or in Documents › SunKeyMB1.
+- **cty.dat** is built into CWKeyMB1 and is used for double-clicking callsigns (country and validity). To update it, put a newer `cty.dat` (from <https://www.country-files.com>) next to the program or in Documents › CWKeyMB1.
 
 ## 19. Transparent window over the radio program
 
-![SunKeyMB1 transparent over the panorama (simulated)](manual/mb1/en/ill-trasparenza.png)
+![CWKeyMB1 transparent over the panorama (simulated)](manual/mb1/en/ill-trasparenza.png)
 
-SunKeyMB1 is made to sit **over** ExpertSDR3 without hiding them:
+CWKeyMB1 is made to sit **over** ExpertSDR3 without hiding them:
 
 - **◐**: sets the **background** transparency. Text, letters and buttons stay solid and readable; you see the panorama underneath.
 - **📌**: keeps the window **always on top** (blue = on), even when you click on ExpertSDR3.
@@ -490,7 +490,7 @@ SunKeyMB1 is made to sit **over** ExpertSDR3 without hiding them:
 
 ![Update available (simulated)](manual/mb1/en/ill-update.png)
 
-At startup, and then **every 2 hours** while it is open, SunKeyMB1 checks GitHub for a new version. The notice appears **only once** per new version. When there is one, a green **⬆** button with the version number appears at the top: one click opens the release page on GitHub, where you download the SunKeyMB1-Setup.exe installer. SunKeyMB1 only looks at SunKeyMB1 releases (`mb1-v…` tags), not at CWKey ones. Your settings and macros stay as they were.
+At startup, and then **every 2 hours** while it is open, CWKeyMB1 checks GitHub for a new version. The notice appears **only once** per new version. When there is one, a green **⬆** button with the version number appears at the top: one click opens the release page on GitHub, where you download the CWKeyMB1-Setup.exe installer. CWKeyMB1 only looks at CWKeyMB1 releases (`mb1-v…` tags), not at CWKey ones. Your settings and macros stay as they were.
 
 You can also check by hand with **©** › **Check for updates**. Turn off the automatic check in ⚙ › Updates.
 
@@ -518,26 +518,26 @@ You can also check by hand with **©** › **Check for updates**. Turn off the a
 
 ## 22. Troubleshooting
 
-- **The dot stays grey**: ExpertSDR3 TCI is not on, or the address and port in ⚙ are wrong. If SunKeyMB1 runs on another PC, also check the Windows firewall on port 40001.
+- **The dot stays grey**: ExpertSDR3 TCI is not on, or the address and port in ⚙ are wrong. If CWKeyMB1 runs on another PC, also check the Windows firewall on port 40001.
 - **The dot is orange**: the radio is not in CW, or ExpertSDR3 has not sent its state yet.
 - **Nothing is decoded**: make sure the signal is near the blue line and the pitch in ⚙ matches the radio's. With **● Rec** you can save the audio and send it for analysis.
 - **Letters arrive late**: normal with DeepCW (about 2 s). For an instant response choose the classic engine.
 - **The first dot is cut off when transmitting**: raise **PTT → CW delay** in ⚙.
 - **The skimmer slows the PC down**: lower the IQ bandwidth (48 kHz) or the number of DeepCW signals in ⚙.
-- **The QSO does not reach Log4OM**: check that the UDP 2237 JT_MESSAGE connection is enabled in Log4OM and that "UDP sending" is on in SunKeyMB1. The QSO is saved in the .adi file anyway.
+- **The QSO does not reach Log4OM**: check that the UDP 2237 JT_MESSAGE connection is enabled in Log4OM and that "UDP sending" is on in CWKeyMB1. The QSO is saved in the .adi file anyway.
 - **No cluster callsigns**: check that Log4OM's Cluster server is on, the port in ⚙ and the **Cluster** button.
 - **No spots on ExpertSDR3**: in ⚙ check that callsigns and 599 are set to the radio program or "both", and that the skimmer is on.
 - **The amplifier does not change band**: see "If it does not work" in chapter 5.
 
 ## 23. Reporting a problem and sending the log
 
-If something does not work, the quickest way to get it fixed is to send the developer SunKeyMB1's **log**: a text file where SunKeyMB1 writes everything that happens with the radio (connection, audio and IQ streams, CAT port, errors).
+If something does not work, the quickest way to get it fixed is to send the developer CWKeyMB1's **log**: a text file where CWKeyMB1 writes everything that happens with the radio (connection, audio and IQ streams, CAT port, errors).
 
 ### Where the log is
 
 | System | Folder | File |
 |---|---|---|
-| Windows | `C:\Users\<name>\Documents\SunKeyMB1` (Documents › SunKeyMB1) | **sunkeymb1-log.txt** |
+| Windows | `C:\Users\<name>\Documents\CWKeyMB1` (Documents › CWKeyMB1) | **cwkeymb1-log.txt** |
 
 From 0.6.5 you do not need to look for it: in **⚙** press **Open the log folder** and the folder opens by itself. The file starts over once it passes 1 MB, so it always holds the latest hours.
 
@@ -545,13 +545,13 @@ From 0.6.5 you do not need to look for it: in **⚙** press **Open the log folde
 
 1. **Reproduce the problem**: do again what does not work, so it ends up in the log.
 2. Hover over the **dot** at the top: the tooltip shows the latest connection message. Note it down.
-3. **Close SunKeyMB1**, so the log is complete.
-4. Open an issue at <https://github.com/IZ0JNY/HF-Sun-SDR/issues> and **attach sunkeymb1-log.txt**, or send it straight to IZ0JNY.
-5. Also write: **radio** (MB1, or SunSDR2 DX…), **operating system** (Windows 10 or 11), **SunKeyMB1 version** (shown under ©) and **what you did** before the problem.
+3. **Close CWKeyMB1**, so the log is complete.
+4. Open an issue at <https://github.com/IZ0JNY/HF-Sun-SDR/issues> and **attach cwkeymb1-log.txt**, or send it straight to IZ0JNY.
+5. Also write: **radio** (MB1, or SunSDR2 DX…), **operating system** (Windows 10 or 11), **CWKeyMB1 version** (shown under ©) and **what you did** before the problem.
 
 ## 24. Buy me a coffee
 
-SunKeyMB1 is **free for everyone**. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via **PayPal** is appreciated. Just click one of the buttons below (they are live links in the PDF):
+CWKeyMB1 is **free for everyone**. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via **PayPal** is appreciated. Just click one of the buttons below (they are live links in the PDF):
 
 <div class="donate"><a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=5&currency_code=EUR&item_name=CWKey">PayPal · 5 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey">PayPal · 10 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=25&currency_code=EUR&item_name=CWKey">PayPal · 25 €</a> <a class="pp" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey">PayPal · 50 €</a> <a class="pp free" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey">PayPal · any amount</a></div>
 
@@ -559,4 +559,4 @@ Thank you! 73 de IZ0JNY.
 
 ---
 
-SunKeyMB1 is free software (GNU GPL 3.0) and comes with no warranty. Developed by IZ0JNY with IC8TEM (parts from IP-TRX-CTRL). DeepCW is by e04 (MIT licence, <https://github.com/e04/web-deep-cw-decoder>). cty.dat is by AD1C (<https://www.country-files.com>). Images marked "simulated" are reconstructions of the interface: callsigns and versions are examples. Reports and ideas: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>
+CWKeyMB1 is free software (GNU GPL 3.0) and comes with no warranty. Developed by IZ0JNY with IC8TEM (parts from IP-TRX-CTRL). DeepCW is by e04 (MIT licence, <https://github.com/e04/web-deep-cw-decoder>). cty.dat is by AD1C (<https://www.country-files.com>). Images marked "simulated" are reconstructions of the interface: callsigns and versions are examples. Reports and ideas: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>

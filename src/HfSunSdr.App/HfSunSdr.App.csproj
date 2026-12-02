@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName Condition="'$(Edition)' == 'MB1'">SunKeyMB1</AssemblyName>
+    <AssemblyName Condition="'$(Edition)' == 'MB1'">CWKeyMB1</AssemblyName>
     <AssemblyName Condition="'$(Edition)' != 'MB1'">CWKey</AssemblyName>
     <RootNamespace>HfSunSdr.App</RootNamespace>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>

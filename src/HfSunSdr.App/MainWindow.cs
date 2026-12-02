@@ -935,9 +935,9 @@ namespace HfSunSdr.App
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             string now = System.IO.Path.Combine(docs, HfSunSdr.Brand.DocsFolder, HfSunSdr.Brand.AdiFile), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
-            if (HfSunSdr.Brand.IsSideEdition) return now;
             if (System.IO.File.Exists(now)) return now;
-            string sunkey = System.IO.Path.Combine(docs, "SunKey", "sunkey.adi");
+            string sunkey = System.IO.Path.Combine(docs, HfSunSdr.Brand.OldAdiPath);
+            if (HfSunSdr.Brand.IsSideEdition) return System.IO.File.Exists(sunkey) ? sunkey : now;
             if (System.IO.File.Exists(sunkey)) return sunkey;
             return System.IO.File.Exists(old) ? old : now;
         }
