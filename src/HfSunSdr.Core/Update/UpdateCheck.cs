@@ -62,7 +62,7 @@ namespace HfSunSdr.Update
             if (os == OSPlatform.Linux || (os == null && OperatingSystem.IsLinux())) return Brand.Name + "-x86_64.AppImage";
             if (os == OSPlatform.OSX || (os == null && OperatingSystem.IsMacOS()))
                 return arch == Architecture.Arm64 ? Brand.Name + "-macOS-AppleSilicon.zip" : Brand.Name + "-macOS-Intel.zip";
-            return Brand.IsSideEdition ? Brand.Name + ".exe" : Brand.Name + "-Setup.exe";
+            return Brand.Name + "-Setup.exe";
         }
 
         /// <summary>Legge la risposta di «releases/latest»: null se non è più nuova di <paramref name="current"/>.</summary>

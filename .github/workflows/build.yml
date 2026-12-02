@@ -161,7 +161,7 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/SunKeyMB1-Setup.exe dist/SunKeyMB1.exe dist/SunKeyMB1-win-x64.zip; do
+          for f in dist/SunKeyMB1-Setup.exe; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
       - name: Versione
@@ -178,8 +178,6 @@ jobs:
           body_path: packaging/RELEASE_NOTES_MB1.md
           files: |
             dist/SunKeyMB1-Setup.exe
-            dist/SunKeyMB1.exe
-            dist/SunKeyMB1-win-x64.zip
             docs/CWKey-Manuale.pdf
             docs/CWKey-Manual.pdf
 
