@@ -229,10 +229,6 @@ public static class Manual
         typeof(MainWindow).GetMethod("ApplyLook", Bf)!.Invoke(w, null);
         Run(3);
         Save(w, dir, "anteprima-testo-grande");
-        var sup = new SupportWindow();
-        sup.Show();
-        Run(0.5);
-        Save(sup, dir, "anteprima-contest-sostegno");
         // prima apertura
         var fr = new FirstRunWindow(new AppSettings());
         fr.Show();

@@ -150,12 +150,6 @@ namespace HfSunSdr.Settings
         public bool SkimOnlyNew { get; set; }
         /// <summary>Modo contest: Invio manda la macro giusta (CQ → scambio → TU e log), il progressivo sale dopo il log.</summary>
         public bool ContestMode { get; set; }
-        /// <summary>Quante volte è stato acceso il modo contest.</summary>
-        public int ContestUses { get; set; }
-        /// <summary>Primo avvio (con questa versione o successive): da qui si conta il mese per la finestra di sostegno.</summary>
-        public DateTime? FirstUseUtc { get; set; }
-        /// <summary>La finestra di sostegno compare a ogni accensione del contest, ma solo dopo 5 usi o dopo un mese di utilizzo.</summary>
-        public bool SupportDue(DateTime nowUtc) => ContestUses > 5 || (FirstUseUtc is { } f && nowUtc - f >= TimeSpan.FromDays(30));
         /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>
         public bool CutNumbers { get; set; } = true;
         /// <summary>La finestra della prima apertura (nominativo e radio) è già stata confermata.</summary>
@@ -267,7 +261,6 @@ namespace HfSunSdr.Settings
                 s.Where599 = ShowBoth;
                 s.SettingsVersion = 4;
             }
-            s.FirstUseUtc ??= DateTime.UtcNow;
             s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);

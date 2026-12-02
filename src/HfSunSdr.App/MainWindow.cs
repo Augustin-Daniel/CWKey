@@ -217,17 +217,7 @@ namespace HfSunSdr.App
             };
             _contest = new ToggleButton { Content = "Contest", IsChecked = s.ContestMode, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before"));
-            _contest.Click += async (_, _) =>
-            {
-                _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook();
-                // a ogni accensione: CWKey è gratuito, chi vuole può sostenerlo (non blocca il contest)
-                // solo dopo 5 usi del contest o dopo un mese di utilizzo
-                if (_s.ContestMode)
-                {
-                    _s.ContestUses++;
-                    if (_s.SupportDue(DateTime.UtcNow)) await new SupportWindow().ShowDialog(this);
-                }
-            };
+            _contest.Click += (_, _) => { _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook(); };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
             right.Children.AddRange(new Control[] { _update, _contest, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
