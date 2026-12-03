@@ -1,0 +1,574 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.IO.Ports;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using HfSunSdr.Dsp;
+using HfSunSdr.Icom;
+
+namespace HfSunSdr.App
+{
+    /// <summary>
+    /// Icom IC-7610 con due cavi USB, tutto preso dalla radio:
+    /// • presa [USB 1] (porta COM del driver Icom): CI-V per frequenza, modo, split, TX, velocità e pitch CW, macro CW (comando 17);
+    ///   porta, velocità e indirizzo CI-V si trovano da soli;
+    /// • presa [USB 2] (cavo USB 3.0, driver FTDI D3XX del «IC-7610 USB I/Q Package»): IQ a 1,92 MHz centrato sulla frequenza
+    ///   del ricevitore Main (comando 1A 0B 01). Da qui arrivano lo skimmer (ridotto a 48/96/192 kHz) e l'audio del decodificatore.
+    /// </summary>
+    public sealed class IcomClient : Rig.IRadio
+    {
+        public const int IqInRate = 1_920_000;
+        private static readonly int[] Bauds = { 115200, 19200, 9600, 57600, 38400, 4800 };
+
+        private readonly string _portChoice;
+        private readonly CancellationTokenSource _cts = new();
+        private readonly object _txLock = new();
+        private SerialPort? _port;
+        private byte _addr = CiV.Ic7610;
+        private Task? _loop, _iqLoop;
+        private Ftd3xx? _usb;
+        private volatile bool _iqOn;
+
+        public IcomClient(string port) { _portChoice = (port ?? "").Trim(); }
+
+        public event Action<string>? Log;
+        public event Action? StateChanged;
+        public event Action<float[], int, int>? RxAudio;
+        public event Action<float[], int, int, long>? IqData;
+        public event Action<string>? CwMonitor;
+        public event Action? CwQueueEmpty;
+        /// <summary>Righe solo per il file di registro.</summary>
+        public event Action<string>? Trace;
+
+        public string LinkName => "CI-V";
+        public string Endpoint => _port != null ? $"{_port.PortName} {_port.BaudRate}" : (_portChoice.Length > 0 ? _portChoice : "auto");
+        public string Status { get; private set; } = Lang.T("IC-7610: cerco la radio sulle porte USB", "IC-7610: looking for the radio on the USB ports");
+        public bool Connected => _port != null || _usb != null;
+        public bool Ready => FreqA > 0;
+        public string Device { get; private set; } = "IC-7610";
+        public long FreqA { get; private set; }
+        public long FreqB { get; private set; }
+        public string Modulation { get; private set; } = "";
+        public bool Trx { get; private set; }
+        public bool Split { get; private set; }
+        public bool Xit => false;
+        public bool IsCw => Modulation is "cw" or "cwr";
+        public bool IsCwLower => Modulation == "cwr";
+        public int CwMacrosSpeed { get; private set; }
+        public int CwMacrosDelay { get; private set; } = -1;
+        public int CwPitchHz { get; private set; }
+        public bool RxFilterKnown => false;
+        public int RxFilterLo => 0;
+        public int RxFilterHi => 0;
+        public float RxDbm => float.NaN;
+        /// <summary>IQ dalla presa [USB 2] in arrivo.</summary>
+        public bool IqActive { get; private set; }
+        public int IqWanted { get; set; }
+
+        public void Start()
+        {
+            _loop ??= Task.Run(CatLoopAsync);
+            _iqLoop ??= Task.Run(IqLoop);
+        }
+
+        private void Write(string s) { try { Log?.Invoke(s); } catch { } }
+        private void Changed() { try { StateChanged?.Invoke(); } catch { } }
+
+        // ================================================================ CI-V sulla porta COM
+
+        private async Task CatLoopAsync()
+        {
+            var ct = _cts.Token;
+            string lastErr = "";
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    var found = await FindPortAsync(ct);
+                    if (found == null)
+                    {
+                        string msg = _portChoice.Length > 0
+                            ? Lang.T($"IC-7610 non risponde su {_portChoice}", $"IC-7610 does not answer on {_portChoice}")
+                            : Lang.T("IC-7610 non trovato sulle porte COM (cavo USB sulla presa [USB 1], driver Icom installato?)", "IC-7610 not found on the COM ports (USB cable on the [USB 1] socket, Icom driver installed?)");
+                        if (_usb == null) Status = msg;
+                        if (msg != lastErr) { lastErr = msg; Write(msg); }
+                        Changed();
+                        await Task.Delay(3000, ct);
+                        continue;
+                    }
+                    _port = found;
+                    lastErr = "";
+                    Status = Lang.T($"IC-7610 collegato su {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"IC-7610 connected on {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)");
+                    Write(Status);
+                    Changed();
+                    await RunPortAsync(found, ct);
+                }
+                catch (OperationCanceledException) { break; }
+                catch (Exception ex)
+                {
+                    string msg = Lang.T($"IC-7610: {ex.Message}", $"IC-7610: {ex.Message}");
+                    if (msg != lastErr) { lastErr = msg; Write(msg); }
+                }
+                var p = _port;
+                _port = null;
+                try { p?.Close(); p?.Dispose(); } catch { }
+                if (_usb == null) { FreqA = 0; }
+                Changed();
+                try { await Task.Delay(2000, ct); } catch { break; }
+            }
+        }
+
+        /// <summary>Prova le porte (o quella scelta) e le velocità: la prima dove l'IC-7610 risponde alla lettura della frequenza.</summary>
+        private async Task<SerialPort?> FindPortAsync(CancellationToken ct)
+        {
+            var ports = _portChoice.Length > 0 ? new[] { _portChoice } : CatSerial.Ports();
+            foreach (var name in ports)
+                foreach (int baud in Bauds)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    SerialPort? sp = null;
+                    try
+                    {
+                        sp = new SerialPort(name, baud, Parity.None, 8, StopBits.One) { Handshake = Handshake.None, DtrEnable = false, RtsEnable = false, ReadTimeout = 50, WriteTimeout = 500 };
+                        try { sp.Open(); }
+                        catch (Exception ex)
+                        {
+                            // occupata o inesistente: inutile riprovarla alle altre velocità
+                            Trace?.Invoke($"IC-7610: {name}: {ex.Message}");
+                            try { sp.Dispose(); } catch { }
+                            break;
+                        }
+                        sp.DiscardInBuffer();
+                        // all'indirizzo di fabbrica (98h) e a quello generale (00h): chi risponde dice il suo indirizzo
+                        sp.Write(CiV.Frame(CiV.Ic7610, 0x03), 0, 6);
+                        sp.Write(CiV.Frame(0x00, 0x19, 0x00), 0, 7);
+                        var parser = new CiV.Parser();
+                        var buf = new byte[256];
+                        var until = DateTime.UtcNow.AddMilliseconds(350);
+                        while (DateTime.UtcNow < until)
+                        {
+                            int n = 0;
+                            try { n = sp.Read(buf, 0, buf.Length); } catch (TimeoutException) { }
+                            if (n <= 0) continue;
+                            foreach (var f in parser.Feed(buf.AsSpan(0, n)))
+                            {
+                                if (f.To != CiV.Pc || f.From == CiV.Pc) continue;
+                                _addr = f.From;
+                                if (f.Cmd == 0x19 && f.Data.Length >= 2) _addr = f.Data[1];
+                                Trace?.Invoke($"IC-7610 trovato su {name} a {baud} baud, indirizzo {_addr:X2}h ({f})");
+                                sp.ReadTimeout = 200;
+                                return sp;
+                            }
+                        }
+                    }
+                    catch (Exception ex) { Trace?.Invoke($"IC-7610: {name} {baud}: {ex.Message}"); }
+                    try { sp?.Close(); sp?.Dispose(); } catch { }
+                    await Task.Yield();
+                }
+            return null;
+        }
+
+        private async Task RunPortAsync(SerialPort sp, CancellationToken ct)
+        {
+            var parser = new CiV.Parser();
+            var reader = Task.Run(() =>
+            {
+                var buf = new byte[512];
+                while (!ct.IsCancellationRequested && sp.IsOpen)
+                {
+                    int n;
+                    try { n = sp.Read(buf, 0, buf.Length); }
+                    catch (TimeoutException) { continue; }
+                    catch { break; }
+                    if (n <= 0) continue;
+                    foreach (var f in parser.Feed(buf.AsSpan(0, n))) OnFrame(f);
+                }
+            }, ct);
+            Send(0x14, 0x09);   // pitch CW
+            Send(0x14, 0x0C);   // velocità del keyer
+            int tick = 0;
+            DateTime lastAnswer = DateTime.UtcNow;
+            _lastRx = DateTime.UtcNow;
+            while (!ct.IsCancellationRequested && !reader.IsCompleted)
+            {
+                Send(0x03);
+                if (tick % 4 == 0) { Send(0x04); Send(0x1C, 0x00); Send(0x0F); Send(0x25, 0x01); }
+                if (tick % 20 == 0) { Send(0x14, 0x0C); Send(0x14, 0x09); }
+                tick++;
+                await Task.Delay(250, ct);
+                if ((DateTime.UtcNow - _lastRx).TotalSeconds > 6) throw new Exception(Lang.T("la radio non risponde più sulla porta COM", "the radio stopped answering on the COM port"));
+            }
+        }
+
+        private DateTime _lastRx;
+
+        private void Send(byte cmd, params byte[] data)
+        {
+            var sp = _port;
+            if (sp == null) return;
+            var f = CiV.Frame(_addr, cmd, data);
+            lock (_txLock)
+            {
+                try { sp.Write(f, 0, f.Length); } catch { }
+            }
+        }
+
+        private void OnFrame(CivFrame f)
+        {
+            if (f.From == CiV.Pc) return;                   // eco dei nostri comandi
+            if (f.To != CiV.Pc && f.To != 0x00) return;
+            _lastRx = DateTime.UtcNow;
+            bool changed = false;
+            switch (f.Cmd)
+            {
+                case 0x00:
+                case 0x03:
+                    if (f.Data.Length >= 5) { long hz = CiV.BcdFreq(f.Data.AsSpan(0, 5)); if (hz > 0 && hz != FreqA) { FreqA = hz; changed = true; } }
+                    break;
+                case 0x01:
+                case 0x04:
+                    if (f.Data.Length >= 1) { string m = CiV.ModeName(f.Data[0]); if (m.Length > 0 && m != Modulation) { Modulation = m; changed = true; } }
+                    break;
+                case 0x0F:
+                    if (f.Data.Length >= 1 && f.Data[0] <= 1) { bool s = f.Data[0] == 1; if (s != Split) { Split = s; changed = true; } }
+                    break;
+                case 0x1C:
+                    if (f.Sub == 0x00 && f.Data.Length >= 2) { bool t = f.Data[1] == 1; if (t != Trx) { Trx = t; changed = true; } }
+                    break;
+                case 0x14:
+                    if (f.Data.Length >= 3)
+                    {
+                        int v = CiV.LevelValue(f.Data.AsSpan(1, 2));
+                        if (v < 0) break;
+                        if (f.Sub == 0x0C) { int w = CiV.LevelToWpm(v); if (w != CwMacrosSpeed) { CwMacrosSpeed = w; changed = true; } }
+                        else if (f.Sub == 0x09) { int p = CiV.LevelToPitch(v); if (p != CwPitchHz) { CwPitchHz = p; changed = true; } }
+                    }
+                    break;
+                case 0x25:
+                    if (f.Data.Length >= 6)
+                    {
+                        long hz = CiV.BcdFreq(f.Data.AsSpan(1, 5));
+                        if (hz > 0)
+                        {
+                            if (f.Data[0] == 0x01 && hz != FreqB) { FreqB = hz; changed = true; }
+                            else if (f.Data[0] == 0x00 && hz != FreqA) { FreqA = hz; changed = true; }
+                        }
+                    }
+                    break;
+                case CiV.Ng:
+                    Trace?.Invoke("IC-7610: comando rifiutato (FA)");
+                    break;
+            }
+            if (changed) Changed();
+        }
+
+        public Task<bool> SetFreqAAsync(long hz)
+        {
+            if (hz <= 0) return Task.FromResult(false);
+            Send(0x05, CiV.FreqBcd(hz));
+            FreqA = hz;
+            return Task.FromResult(_port != null);
+        }
+
+        /// <summary>Frequenza di trasmissione in split: il VFO non selezionato (comando 25 01).</summary>
+        public Task<bool> SetFreqBAsync(long hz)
+        {
+            if (hz <= 0) return Task.FromResult(false);
+            var d = new byte[6]; d[0] = 0x01; Array.Copy(CiV.FreqBcd(hz), 0, d, 1, 5);
+            Send(0x25, d);
+            FreqB = hz;
+            return Task.FromResult(_port != null);
+        }
+
+        public Task<bool> SetSplitAsync(bool on) { Send(0x0F, (byte)(on ? 1 : 0)); Split = on; return Task.FromResult(_port != null); }
+
+        /// <summary>XIT della radio (ΔTX, comandi 21 00 e 21 02); il programma usa lo split, qui serve solo a spegnerlo.</summary>
+        public Task<bool> SetXitAsync(bool on, int hz)
+        {
+            if (!on) Send(0x21, 0x02, 0x00);
+            return Task.FromResult(_port != null);
+        }
+
+        public Task<bool> SetModulationAsync(string mode)
+        {
+            if (string.IsNullOrWhiteSpace(mode)) return Task.FromResult(false);
+            Send(0x06, CiV.ModeCode(mode));
+            return Task.FromResult(_port != null);
+        }
+
+        public Task<bool> SetTrxAsync(bool tx) { Send(0x1C, 0x00, (byte)(tx ? 1 : 0)); return Task.FromResult(_port != null); }
+
+        public Task<bool> SetCwMacrosSpeedAsync(int wpm)
+        {
+            wpm = Math.Clamp(wpm, 6, 48);
+            var d = new byte[3]; d[0] = 0x0C; Array.Copy(CiV.Level(CiV.WpmToLevel(wpm)), 0, d, 1, 2);
+            Send(0x14, d);
+            CwMacrosSpeed = wpm;
+            return Task.FromResult(_port != null);
+        }
+
+        private bool _delayNoted;
+        /// <summary>Il ritardo PTT → CW di un IC-7610 è il «BK-IN Delay» / le impostazioni della radio: il programma non lo cambia.</summary>
+        public Task<bool> SetCwMacrosDelayAsync(int ms)
+        {
+            CwMacrosDelay = Math.Clamp(ms, 0, 1000);
+            if (!_delayNoted) { _delayNoted = true; Write(Lang.T("IC-7610: il ritardo tra PTT e CW si regola nella radio", "IC-7610: the PTT to CW delay is set in the radio")); }
+            return Task.FromResult(true);
+        }
+
+        // ---------------------------------------------------------------- macro CW (comando 17)
+
+        private CancellationTokenSource? _cwCts;
+        private readonly object _cwLock = new();
+        private DateTime _cwEnd = DateTime.MinValue;
+
+        /// <summary>
+        /// Manda il testo con il comando 17 (al massimo 30 caratteri per volta). La radio non dice quali caratteri ha già
+        /// trasmesso: l'eco e la fine della coda si calcolano dalla velocità (tempi Morse standard).
+        /// La radio trasmette da sola solo con il break-in acceso (BK-IN semi o full).
+        /// </summary>
+        public Task<bool> SendCwAsync(string text)
+        {
+            if (_port == null) return Task.FromResult(false);
+            var chunks = CiV.CwChunks(text);
+            if (chunks.Count == 0) return Task.FromResult(false);
+            int wpm = CwMacrosSpeed > 0 ? CwMacrosSpeed : 25;
+            double unitMs = 1200.0 / wpm;
+            CancellationToken ct;
+            DateTime start;
+            lock (_cwLock)
+            {
+                _cwCts ??= new CancellationTokenSource();
+                ct = _cwCts.Token;
+                start = _cwEnd > DateTime.UtcNow ? _cwEnd : DateTime.UtcNow;
+                double total = 0;
+                foreach (var c in chunks) total += Units(c) * unitMs;
+                _cwEnd = start.AddMilliseconds(total);
+            }
+            foreach (var c in chunks) Send(0x17, System.Text.Encoding.ASCII.GetBytes(c));
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var t = start;
+                    string all = string.Concat(chunks);
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        string ch;
+                        double u;
+                        if (all[i] == '^' && i + 2 < all.Length) { ch = all.Substring(i + 1, 2); u = Units("^" + ch); i += 2; }
+                        else { ch = all[i].ToString(); u = Units(ch); }
+                        t = t.AddMilliseconds(u * unitMs);
+                        var wait = t - DateTime.UtcNow;
+                        if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
+                        try { CwMonitor?.Invoke(ch == " " ? " " : ch); } catch { }
+                    }
+                    bool empty;
+                    lock (_cwLock) empty = DateTime.UtcNow >= _cwEnd.AddMilliseconds(-50);
+                    if (empty) { try { CwQueueEmpty?.Invoke(); } catch { } }
+                }
+                catch (OperationCanceledException) { }
+            });
+            return Task.FromResult(true);
+        }
+
+        /// <summary>Durata in unità Morse (punto = 1) di un testo, con le pause fra i caratteri.</summary>
+        public static double Units(string s)
+        {
+            double u = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (c == ' ') { u += 4; continue; }   // 7 in tutto con i 3 dopo il carattere precedente
+                if (c == '^' && i + 2 < s.Length)
+                {
+                    string a = Morse.MorseCode.Encode.TryGetValue(s[i + 1], out var x) ? x : "", b = Morse.MorseCode.Encode.TryGetValue(s[i + 2], out var y) ? y : "";
+                    u += Sym(a + b) + 3; i += 2; continue;
+                }
+                u += (Morse.MorseCode.Encode.TryGetValue(c, out var sym) ? Sym(sym) : 5) + 3;
+            }
+            return u;
+            static double Sym(string sy) { double r = 0; foreach (char k in sy) r += k == '-' ? 4 : 2; return Math.Max(0, r - 1); }
+        }
+
+        public Task<bool> StopCwAsync()
+        {
+            Send(0x17, 0xFF);
+            lock (_cwLock) { _cwCts?.Cancel(); _cwCts = null; _cwEnd = DateTime.MinValue; }
+            try { CwQueueEmpty?.Invoke(); } catch { }
+            return Task.FromResult(_port != null);
+        }
+
+        public Task<bool> SpotAsync(string call, long hz, uint argb = 0xFF22A447, string text = "") => Task.FromResult(false);
+        public Task<bool> SpotDeleteAsync(string call) => Task.FromResult(false);
+
+        // ================================================================ IQ dalla presa [USB 2]
+
+        public Task StartIqAsync(int rate) { IqWanted = rate; return Task.CompletedTask; }
+        public Task<bool> StopIqAsync() { IqWanted = 0; return Task.FromResult(true); }
+
+        private void IqLoop()
+        {
+            var ct = _cts.Token;
+            string lastErr = "";
+            bool libNoted = false;
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    if (!Ftd3xx.Load())
+                    {
+                        if (!libNoted) { libNoted = true; Write(Lang.T($"IC-7610: IQ non disponibile ({Ftd3xx.LibraryError}); lo skimmer e il decodificatore hanno bisogno del cavo USB 3.0", $"IC-7610: IQ not available ({Ftd3xx.LibraryError}); the skimmer and the decoder need the USB 3.0 cable")); }
+                        ct.WaitHandle.WaitOne(10000);
+                        continue;
+                    }
+                    if (!libNoted) { libNoted = true; Trace?.Invoke($"D3XX: {Ftd3xx.LibraryPath}"); }
+                    var devs = Ftd3xx.List();
+                    var dev = devs.FirstOrDefault(d => d.description.Contains("7610", StringComparison.OrdinalIgnoreCase) || d.description.Contains("FIFO", StringComparison.OrdinalIgnoreCase));
+                    if (dev.description == null)
+                    {
+                        string msg = Lang.T("IC-7610: presa [USB 2] (IQ) non trovata: cavo USB 3.0 collegato e driver «IC-7610 USB I/Q Package» installato?", "IC-7610: [USB 2] socket (IQ) not found: USB 3.0 cable connected and \"IC-7610 USB I/Q Package\" driver installed?");
+                        if (msg != lastErr) { lastErr = msg; Write(msg); }
+                        ct.WaitHandle.WaitOne(3000);
+                        continue;
+                    }
+                    var usb = Ftd3xx.Open(dev.index, out uint st);
+                    if (usb == null)
+                    {
+                        string msg = Lang.T($"IC-7610: non riesco ad aprire «{dev.description}» (codice {st}); è aperto da un altro programma (HDSDR)?", $"IC-7610: cannot open \"{dev.description}\" (code {st}); is another program (HDSDR) using it?");
+                        if (msg != lastErr) { lastErr = msg; Write(msg); }
+                        ct.WaitHandle.WaitOne(3000);
+                        continue;
+                    }
+                    _usb = usb;
+                    lastErr = "";
+                    RunIq(usb, dev.description, ct);
+                }
+                catch (Exception ex)
+                {
+                    string msg = $"IC-7610 IQ: {ex.Message}";
+                    if (msg != lastErr) { lastErr = msg; Write(msg); }
+                }
+                var u = _usb;
+                _usb = null;
+                IqActive = false;
+                if (u != null) { try { UsbCmd(u, 0x1A, 0x0B, 0x00); } catch { } u.Dispose(); }
+                Changed();
+                ct.WaitHandle.WaitOne(2000);
+            }
+        }
+
+        private readonly CiV.Parser _usbParser = new();
+        private readonly object _usbLock = new();
+
+        /// <summary>Comando CI-V sulla presa [USB 2] (completato a 4 byte); restituisce le trame di risposta.</summary>
+        private List<CivFrame> UsbCmd(Ftd3xx usb, byte cmd, params byte[] data)
+        {
+            lock (_usbLock)
+            {
+                var res = new List<CivFrame>();
+                if (!usb.Write(Ftd3xx.CmdOut, CiV.Pad4(CiV.Frame(CiV.Ic7610, cmd, data)))) return res;
+                var buf = new byte[64];
+                int n = usb.Read(Ftd3xx.CmdIn, buf, 300);
+                if (n > 0) foreach (var f in _usbParser.Feed(buf.AsSpan(0, n))) res.Add(f);
+                return res;
+            }
+        }
+
+        private void RunIq(Ftd3xx usb, string name, CancellationToken ct)
+        {
+            // IQ dal ricevitore Main
+            var r = UsbCmd(usb, 0x1A, 0x0B, 0x01);
+            bool ok = r.Any(f => f.Cmd == CiV.Ok);
+            Write(Lang.T($"IC-7610: IQ acceso su «{name}» ({(ok ? "OK" : "nessuna conferma")})", $"IC-7610: IQ on via \"{name}\" ({(ok ? "OK" : "no confirmation")})"));
+            if (_port == null) Status = Lang.T("IC-7610: solo IQ (manca la porta COM per frequenza e macro)", "IC-7610: IQ only (no COM port for frequency and macros)");
+            var buf = new byte[256 * 1024];
+            float[] iq = new float[buf.Length / 2];
+            int carry = 0;
+            var carryBuf = new byte[4];
+            IqDecimator? dec = null;
+            IqToAudio? audio = null;
+            var lastFreqPoll = DateTime.MinValue;
+            long bytes = 0;
+            var since = DateTime.UtcNow;
+            int zeroReads = 0;
+            while (!ct.IsCancellationRequested)
+            {
+                // senza porta COM la frequenza si legge dalla presa [USB 2] (comando 25 00)
+                if (_port == null && (DateTime.UtcNow - lastFreqPoll).TotalMilliseconds > 500)
+                {
+                    lastFreqPoll = DateTime.UtcNow;
+                    foreach (var f in UsbCmd(usb, 0x25, 0x00)) OnFrame(f);
+                }
+                int n = usb.Read(Ftd3xx.IqIn, buf, 1000);
+                if (n < 0) throw new Exception(Lang.T($"lettura IQ non riuscita (codice {usb.LastStatus})", $"IQ read failed (code {usb.LastStatus})"));
+                if (n == 0) { if (++zeroReads == 3) Write(Lang.T("IC-7610: la presa [USB 2] non manda IQ", "IC-7610: the [USB 2] socket sends no IQ")); continue; }
+                zeroReads = 0;
+                if (!IqActive) { IqActive = true; Changed(); }
+                bytes += n;
+                // campioni da 4 byte: I e Q a 16 bit little-endian; un pezzo di campione resta per la lettura successiva
+                int pairs = 0, i = 0;
+                if (carry > 0)
+                {
+                    while (carry < 4 && i < n) carryBuf[carry++] = buf[i++];
+                    if (carry == 4)
+                    {
+                        iq[0] = (short)(carryBuf[0] | carryBuf[1] << 8) / 32768f;
+                        iq[1] = (short)(carryBuf[2] | carryBuf[3] << 8) / 32768f;
+                        pairs = 1; carry = 0;
+                    }
+                }
+                for (; i + 3 < n; i += 4)
+                {
+                    iq[2 * pairs] = (short)(buf[i] | buf[i + 1] << 8) / 32768f;
+                    iq[2 * pairs + 1] = (short)(buf[i + 2] | buf[i + 3] << 8) / 32768f;
+                    pairs++;
+                }
+                while (i < n) carryBuf[carry++] = buf[i++];
+
+                int want = IqWanted > 0 ? IqWanted : 192000;
+                if (dec == null || dec.OutRate != IqInRate / Math.Max(1, (int)Math.Round((double)IqInRate / want)))
+                {
+                    dec = new IqDecimator(IqInRate, want);
+                    audio = new IqToAudio(dec.OutRate);
+                    Trace?.Invoke($"IC-7610: IQ 1,92 MHz → {dec.OutRate} Hz ({dec.Stages} stadi)");
+                }
+                var narrow = dec.Process(iq, pairs, out int np);
+                long center = FreqA;
+                if (IqWanted > 0 && center > 0 && np > 0)
+                {
+                    var arr = narrow.ToArray();
+                    try { IqData?.Invoke(arr, np, dec.OutRate, center); } catch { }
+                }
+                if (audio != null && np > 0)
+                {
+                    int pitch = CwPitchHz is >= 200 and <= 1200 ? CwPitchHz : 600;
+                    audio.PitchHz = IsCwLower ? -pitch : pitch;
+                    var a = audio.Process(narrow, np);
+                    if (a.Length > 0) { var arr = a.ToArray(); try { RxAudio?.Invoke(arr, arr.Length, audio.OutRate); } catch { } }
+                }
+                if ((DateTime.UtcNow - since).TotalSeconds >= 60)
+                {
+                    Trace?.Invoke($"IC-7610: IQ {bytes / 4 / (DateTime.UtcNow - since).TotalSeconds / 1000:0} kS/s");
+                    bytes = 0; since = DateTime.UtcNow;
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            _cts.Cancel();
+            try { _loop?.Wait(1500); } catch { }
+            try { _iqLoop?.Wait(2500); } catch { }
+            var p = _port; _port = null;
+            try { p?.Close(); p?.Dispose(); } catch { }
+            var u = _usb; _usb = null;
+            if (u != null) { try { UsbCmd(u, 0x1A, 0x0B, 0x00); } catch { } u.Dispose(); }
+        }
+    }
+}

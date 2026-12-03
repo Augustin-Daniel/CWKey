@@ -294,9 +294,11 @@ namespace HfSunSdr.App
             p.Children.Add(portRow);
             void Help()
             {
-                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1;
-                portRow.IsVisible = !flex;
-                help.Text = mb1
+                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3;
+                portRow.IsVisible = !flex && !icom;
+                help.Text = icom
+                    ? Lang.T($"Collega il cavo USB alla presa [USB 1] della radio: {HfSunSdr.Brand.Name} trova da solo la porta e prende tutto dalla radio. Per lo skimmer collega anche il cavo USB 3.0 alla presa [USB 2] e installa il driver Icom «IC-7610 USB I/Q Package».", $"Connect the USB cable to the radio's [USB 1] socket: {HfSunSdr.Brand.Name} finds the port by itself and takes everything from the radio. For the skimmer also connect the USB 3.0 cable to the [USB 2] socket and install the Icom \"IC-7610 USB I/Q Package\" driver.")
+                    : mb1
                     ? Lang.T($"Come per la SunSDR: in ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable» (porta di solito 40001). In più {HfSunSdr.Brand.Name} manda la frequenza all'amplificatore (per esempio SPE Expert) come una radio Kenwood, sulla COM1 a 4800 baud: porta e velocità si cambiano in ⚙ › Connessione.", $"As for the SunSDR: in ExpertSDR3 go to Options › TCI and tick \"Enable\" (port usually 40001). In addition {HfSunSdr.Brand.Name} sends the frequency to the amplifier (for example SPE Expert) like a Kenwood radio, on COM1 at 4800 baud: port and speed can be changed in ⚙ › Connection.")
                     : flex
                     ? Lang.T($"Accendi il Flex e apri SmartSDR: {HfSunSdr.Brand.Name} trova la radio da solo in rete. Su Windows, se te lo chiede, consenti {HfSunSdr.Brand.Name} nel firewall per le reti private e pubbliche.", $"Switch on the Flex and open SmartSDR: {HfSunSdr.Brand.Name} finds the radio on the network by itself. On Windows, if asked, allow {HfSunSdr.Brand.Name} through the firewall for private and public networks.")
@@ -533,13 +535,30 @@ namespace HfSunSdr.App
             var dax = Add(Lang.T("Canale DAX", "DAX channel"), Num(Math.Clamp(s.DaxChannel, 1, 8), 1, 8, 1));
             ToolTip.SetTip(dax, Lang.T("Canale DAX per l'audio del decodificatore, se la slice non ne ha già uno (l'audio arriva in rete, non serve il programma DAX). Lo skimmer usa il DAX IQ con lo stesso numero (1–4)", "DAX channel for the decoder audio, if the slice has none yet (the audio comes over the network, the DAX program is not needed). The skimmer uses DAX IQ with the same number (1–4)"));
 
+            // Icom IC-7610: tutto dalla radio, si sceglie solo la porta USB (Automatica = la trova da sola)
+            var icomHead = Head(Lang.T("Collegamento Icom IC-7610 (USB)", "Icom IC-7610 connection (USB)"));
+            var icomPorts = new System.Collections.Generic.List<string> { Lang.T("Automatica (la trovo io)", "Automatic (I find it)") };
+            foreach (var pn in CatSerial.Ports()) if (!System.Linq.Enumerable.Contains(icomPorts, pn, StringComparer.OrdinalIgnoreCase)) icomPorts.Add(pn);
+            if (!string.IsNullOrWhiteSpace(s.IcomPort) && !System.Linq.Enumerable.Contains(icomPorts, s.IcomPort, StringComparer.OrdinalIgnoreCase)) icomPorts.Add(s.IcomPort);
+            var icomPort = Add(Lang.T("Porta USB", "USB port"), new ComboBox { ItemsSource = icomPorts, SelectedIndex = string.IsNullOrWhiteSpace(s.IcomPort) ? 0 : Math.Max(0, icomPorts.FindIndex(x => string.Equals(x, s.IcomPort, StringComparison.OrdinalIgnoreCase))) });
+            ToolTip.SetTip(icomPort, Lang.T("La porta COM del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde l'IC-7610 (indirizzo e velocità li prende dalla radio)", "The COM port of the radio's USB cable. Automatic: CWKey tries the ports and uses the one where the IC-7610 answers (address and speed are taken from the radio)"));
+            var icomNote = new TextBlock
+            {
+                Text = Lang.T("Cavo USB normale sulla presa [USB 1]: frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] e driver Icom «IC-7610 USB I/Q Package».",
+                              "Normal USB cable on the [USB 1] socket: frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket and the Icom \"IC-7610 USB I/Q Package\" driver."),
+                Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap,
+            };
+            Add("", icomNote);
+
             var tciRows = new Control[] { tciHead, host, port, rx };
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
+            var icomRows = new Control[] { icomHead, icomPort, icomNote };
             void ShowRadio()
             {
-                bool flex = radio.SelectedIndex == 2;
-                foreach (var c in tciRows) SetRowVisible(c, !flex);
+                bool flex = radio.SelectedIndex == 2, icom = radio.SelectedIndex == 3;
+                foreach (var c in tciRows) SetRowVisible(c, !flex && !icom);
                 foreach (var c in flexRows) SetRowVisible(c, flex);
+                foreach (var c in icomRows) SetRowVisible(c, icom);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             ShowRadio();
@@ -815,6 +834,7 @@ namespace HfSunSdr.App
                 s.FlexPort = (int)(flexPort.Value ?? 4992);
                 s.FlexSlice = Math.Max(0, slice.SelectedIndex);
                 s.DaxChannel = (int)(dax.Value ?? 1);
+                s.IcomPort = icomPort.SelectedIndex <= 0 ? "" : icomPort.SelectedItem as string ?? "";
                 s.CatEnabled = catOn.IsChecked == true;
                 s.CatPort = catPort.SelectedItem as string ?? "COM1";
                 s.CatBaud = catBaud.SelectedItem is int b ? b : 4800;

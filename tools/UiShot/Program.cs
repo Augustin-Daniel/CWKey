@@ -13,6 +13,8 @@ public static class Shot
     public static void Main(string[] args)
     {
         if (args.Length >= 3 && args[0] == "manual") { Manual.Make(args[1], args[2]); return; }
+        if (args.Length >= 3 && args[0] == "icomsim") { Manual.SimIcom(args[1], args[2]); return; }
+        if (args.Length >= 2 && args[0] == "icom") { Manual.PreviewIcom(args[1], args.Length >= 3 ? args[2] : "it"); return; }
         if (args.Length >= 2 && args[0] == "preview") { Manual.Preview(args[1], args.Length >= 3 ? args[2] : "it"); return; }
         string outDir = args.Length > 0 ? args[0] : ".";
         int port = 40777;
