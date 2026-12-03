@@ -459,7 +459,7 @@ Hover over the frequency at the top: it shows the model found and the port, for 
 
 The Icom IQ packages are **for Windows**. On Linux and macOS CI-V works through the USB cable's serial port, while IQ needs FTDI's **libftd3xx** library (ftdichip.com) installed on the system. On Windows the FTDI library is already inside CWKey and is used if the system has none.
 
-**IC-7760**: support is new in 0.8 and follows Icom's "IC-7760 I/Q Output Reference Guide" (same IQ socket and same commands as the IC-7610, address B2h). If you try it, please send the log file (chapter 26): it helps to improve it.
+**IC-7760**: it uses the same IQ socket and the same commands as the IC-7610 (Icom "IC-7760 I/Q Output Reference Guide"); the CI-V address (B2h) and the sockets are different.
 
 ## 8. The CWKey window at a glance
 
