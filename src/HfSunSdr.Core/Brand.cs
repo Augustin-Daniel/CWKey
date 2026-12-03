@@ -38,8 +38,10 @@ namespace HfSunSdr
         /// <summary>La radio scelta nelle impostazioni è un FlexRadio (API SmartSDR) invece di un SunSDR (TCI).</summary>
         public static volatile bool Flex;
         /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3 o SmartSDR.</summary>
-        public static string RadioApp => Flex ? "SmartSDR" : "ExpertSDR3";
+        /// <summary>La radio scelta è un Icom IC-7610 (CI-V e IQ via USB).</summary>
+        public static volatile bool Icom;
+        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "IC-7610" : "ExpertSDR3";
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
-        public static string Link => Flex ? "SmartSDR" : "TCI";
+        public static string Link => Flex ? "SmartSDR" : Icom ? "CI-V" : "TCI";
     }
 }

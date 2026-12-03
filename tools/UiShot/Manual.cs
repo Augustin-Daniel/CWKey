@@ -323,4 +323,71 @@ public static class Manual
         Console.WriteLine("ok anteprima");
         Environment.Exit(0);
     }
+    /// <summary>Anteprima della scelta Icom IC-7610: ⚙ › Connessione e prima apertura.</summary>
+    public static void PreviewIcom(string dir, string lang = "it")
+    {
+        Directory.CreateDirectory(dir);
+        Lang.English = lang == "en";
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "icom", CheckUpdates = false, UiScale = 1 };
+        var set = new SettingsWindow(s);
+        set.Show();
+        Run(0.5);
+        set.Height = 560; Run(0.3);
+        var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+        tc.SelectedIndex = 1; Run(0.4);
+        Save(set, dir, "anteprima-icom-impostazioni");
+        var cbs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+        cbs[0].IsDropDownOpen = true; Run(0.4);
+        Save(set, dir, "anteprima-icom-elenco-radio");
+        cbs[0].IsDropDownOpen = false;
+        set.Close();
+        var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY", Radio = "icom" });
+        fr.Show();
+        Run(0.5);
+        Save(fr, dir, "anteprima-icom-prima-apertura");
+        Console.WriteLine("ok anteprima icom");
+        Environment.Exit(0);
+    }
+
+
+    /// <summary>Prova dell'IC-7610 con una radio finta (porta COM pty e libftd3xx finta): UiShot icomsim cartella porta</summary>
+    public static void SimIcom(string dir, string port)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.English = false;
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "icom", IcomPort = port, IqRate = 192000, CheckUpdates = false, UiScale = 1, WinW = 900, WinH = 600, ClusterOn = false, ContestMode = false };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var eng = F<Engine>(w, "_engine");
+        void Info(string when)
+        {
+            var t = eng.Tci;
+            Console.WriteLine($"[{when}] radio={t?.GetType().Name} status=«{t?.Status}» ready={t?.Ready} freqA={t?.FreqA} freqB={t?.FreqB} mode={t?.Modulation} pitch={t?.CwPitchHz} wpm={t?.CwMacrosSpeed} split={t?.Split} iq={(t as IcomClient)?.IqActive} skimmerCh={eng.Skimmer?.ChannelCount}");
+            while (eng.LogLines.TryDequeue(out var l)) Console.WriteLine("   log: " + l);
+        }
+        Info("3 s");
+        Run(22);
+        Info("25 s");
+        Save(w, dir, "icom-decodifica");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+        Run(15);
+        Info("40 s");
+        if (eng.Skimmer != null) foreach (var ch in eng.Skimmer.Channels) Console.WriteLine($"   skimmer {ch.FrequencyHz} «{ch.Text}»");
+        Save(w, dir, "icom-skimmer");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
+        typeof(MainWindow).GetMethod("SendText", Bf)!.Invoke(w, new object[] { "CQ TEST DE IZ0JNY |SK|" });
+        Run(1);
+        Save(w, dir, "icom-trasmissione");
+        Run(7);
+        Save(w, dir, "icom-dopo-trasmissione");
+        _ = eng.Tci!.SetFreqAAsync(14_030_000);
+        Run(1.5);
+        Info("freq 14030");
+        Console.WriteLine("ok icomsim");
+        Environment.Exit(0);
+    }
 }

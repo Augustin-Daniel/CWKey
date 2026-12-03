@@ -142,6 +142,7 @@ namespace HfSunSdr.App
         {
             Settings = s;
             HfSunSdr.Brand.Flex = s.IsFlex;
+            HfSunSdr.Brand.Icom = s.IsIcom;
             try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
@@ -186,7 +187,7 @@ namespace HfSunSdr.App
         public static string SystemLine(Settings.AppSettings? s = null)
         {
             string ver = typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "?";
-            string radio = s == null ? "" : s.IsFlex ? $" · Flex {(string.IsNullOrWhiteSpace(s.FlexHost) ? "auto" : s.FlexHost)}" : $" · SunSDR TCI {s.TciHost}:{s.TciPort}";
+            string radio = s == null ? "" : s.IsIcom ? $" · Icom IC-7610 USB {(string.IsNullOrWhiteSpace(s.IcomPort) ? "auto" : s.IcomPort)}" : s.IsFlex ? $" · Flex {(string.IsNullOrWhiteSpace(s.FlexHost) ? "auto" : s.FlexHost)}" : $" · SunSDR TCI {s.TciHost}:{s.TciPort}";
             return $"{HfSunSdr.Brand.Name} {ver} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription} · {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture} · .NET {Environment.Version}{radio}";
         }
 
@@ -224,11 +225,15 @@ namespace HfSunSdr.App
         {
             Tci?.Dispose();
             HfSunSdr.Brand.Flex = Settings.IsFlex;
-            IRadio t = Settings.IsFlex
+            HfSunSdr.Brand.Icom = Settings.IsIcom;
+            IRadio t = Settings.IsIcom
+                ? new IcomClient(Settings.IcomPort) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
+                : Settings.IsFlex
                 ? new HfSunSdr.Flex.FlexClient(Settings.FlexHost, Settings.FlexPort, Settings.FlexSlice, Settings.DaxChannel) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
                 : new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };
             t.Log += l => { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}"); LogToFile(l); };
             if (t is HfSunSdr.Flex.FlexClient fc) fc.Trace += LogToFile;
+            if (t is IcomClient ic) ic.Trace += LogToFile;
             t.RxAudio += (x, n, r) => Receiver.Process(x, n, r);
             t.IqData += OnIq;
             t.CwMonitor += c => TxEcho.Enqueue(c);
@@ -244,6 +249,8 @@ namespace HfSunSdr.App
             if (sk == null || sk.SampleRate != rate)
             {
                 sk = new Skimmer(rate) { CenterHz = center, DetectDb = Settings.SkimmerDetectDb, Mirror = Settings.SkimmerMirror, DeepModel = Settings.UseDeep ? Model : null, MaxDeepChannels = Settings.SkimmerDeepChannels };
+                // IC-7610: l'IQ ridotto da 1,92 MHz cala negli ultimi kHz dei bordi; lì non si cercano segnali
+                if (Tci is IcomClient) sk.EdgeFraction = 0.10;
                 sk.SpectrumRow += r => LastSkimmerRow = (float[])r.Clone();
                 sk.Report599 += (ch, _) => Reports.Enqueue((ch.FrequencyHz, Morse.Callsign.Find(ch.Text) ?? ""));
                 Skimmer = sk;

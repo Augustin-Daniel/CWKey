@@ -240,7 +240,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings"));
             gear.Click += async (_, _) =>
             {
-                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel);
+                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort);
                 var oldCat = (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
                 string oldScp = _s.ScpPath, oldLang = _s.Language, oldLog = LogFilePath();
                 int oldIq = _s.IqRate;
@@ -253,7 +253,7 @@ namespace HfSunSdr.App
                     ApplySettings();
                     _macroPanel.Reload();
                     ApplySpotPlaces();
-                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel)) { if (_engine.Tci != null) _engine.Connect(); }
+                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort)) { if (_engine.Tci != null) _engine.Connect(); }
                     // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
                     else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
                     _engine.StartSpotServer();
@@ -1607,6 +1607,8 @@ namespace HfSunSdr.App
         /// <summary>Riga di stato quando la radio non risponde: la cosa da controllare.</summary>
         private string ConnectionHint(bool connected)
         {
+            if (_s.IsIcom)
+                return Lang.T("IC-7610 non trovato: cavo USB sulla presa [USB 1]? (passa sopra per l'aiuto)", "IC-7610 not found: USB cable on the [USB 1] socket? (hover for help)");
             if (_s.IsFlex)
                 return connected
                     ? Lang.T("Flex collegato: apri SmartSDR o Maestro (passa sopra per l'aiuto)", "Flex connected: open SmartSDR or Maestro (hover for help)")
@@ -1619,6 +1621,8 @@ namespace HfSunSdr.App
         /// <summary>Spiegazione passo per passo nel suggerimento della riga di stato.</summary>
         private string ConnectionHelp(bool connected)
         {
+            if (_s.IsIcom)
+                return Lang.T($"1. Accendi l'IC-7610 e collega il cavo USB alla presa [USB 1] sul retro (driver «USB Driver» di Icom installato).\n2. {HfSunSdr.Brand.Name} prova da solo le porte COM; se vuoi, sceglila in ⚙ › Connessione.\n3. Per skimmer e decodificatore collega anche il cavo USB 3.0 alla presa [USB 2] e installa il «IC-7610 USB I/Q Package» di Icom. Chiudi HDSDR se è aperto.\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.", $"1. Switch on the IC-7610 and connect the USB cable to the [USB 1] socket on the back (Icom \"USB Driver\" installed).\n2. {HfSunSdr.Brand.Name} tries the COM ports by itself; if you like, choose it in ⚙ › Connection.\n3. For the skimmer and the decoder also connect the USB 3.0 cable to the [USB 2] socket and install the Icom \"IC-7610 USB I/Q Package\". Close HDSDR if it is open.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.");
             if (_s.IsFlex)
                 return connected
                     ? Lang.T($"{HfSunSdr.Brand.Name} è collegato alla radio ma aspetta una postazione SmartSDR o Maestro a cui agganciarsi.\n1. Apri SmartSDR (o accendi Maestro) e collegalo alla radio.\n2. Controlla che ci sia una slice in CW.\n3. Se audio o skimmer non arrivano: su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall, sia per le reti private sia per quelle pubbliche.", $"{HfSunSdr.Brand.Name} is connected to the radio but is waiting for a SmartSDR or Maestro station to bind to.\n1. Open SmartSDR (or switch on Maestro) and connect it to the radio.\n2. Check there is a slice in CW.\n3. If audio or the skimmer do not arrive: on Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall, for both private and public networks.")
@@ -1770,14 +1774,14 @@ namespace HfSunSdr.App
 
         private async System.Threading.Tasks.Task ShowFirstRunAsync()
         {
-            var oldRadio = (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost);
+            var oldRadio = (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost, _s.IcomPort);
             var fw = new FirstRunWindow(_s) { Topmost = Topmost };
             fw.Opened += (_, _) => fw.Activate();   // in primo piano e attiva, anche con 📌 acceso
             await fw.ShowDialog(this);
             _s.Save();
             RefreshMacros();
             _macroPanel.Reload();
-            if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost)) { _engine.Connect(); UpdateLink(); }
+            if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost, _s.IcomPort)) { _engine.Connect(); UpdateLink(); }
             _engine.StartCat();
         }
 
