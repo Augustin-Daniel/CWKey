@@ -1,6 +1,13 @@
-**CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.7 è **un solo programma per tre radio**: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore, prima era il programma separato SunKeyMB1) e **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR. Niente cavi audio e niente schede virtuali.
+**CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
 
 Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in italiano (**CWKey-Manuale.pdf**) e in inglese (**CWKey-Manual.pdf**).
+
+### Novità della 0.8
+- **Icom IC-7610 e IC-7760**: nuovo tipo di radio «Icom IC-7610 / IC-7760 (USB)». Cavo USB sulla presa CI-V ([USB 1] dell'IC-7610, [USB B] del controller dell'IC-7760) per frequenza, modo e macro; cavo **USB 3.0** sulla presa IQ ([USB 2] dell'IC-7610, [USB] del deck RF dell'IC-7760) per decodifica e skimmer a 48/96/192 kHz. Senza HDSDR e senza cavi audio. Servono i driver Icom «USB Driver» e «USB I/Q Package»; per le macro il BK-IN su SEMI o FULL. CWKey trova da solo la porta COM e riconosce il modello dall'indirizzo CI-V.
+- ⚠️ **IC-7760**: scritto seguendo la guida Icom «IC-7760 I/Q Output Reference Guide» e provato con una radio simulata, **non ancora su una radio vera**. Se lo provi, mandaci il registro.
+- **FlexRadio, due operatori sulla stessa radio**: ogni CWKey si lega alla postazione SmartSDR del suo PC e usa il suo canale DAX IQ, senza togliere l'IQ all'altro.
+- **FlexRadio, Pile Up apre il VFO B** in SmartSDR (slice di trasmissione 1 kHz sopra) e lo chiude quando lo spegni. XIT e split usano una vera slice B di trasmissione.
+- Manuale IT/EN aggiornato: nuovo capitolo 7 sugli Icom, multi-operatore e Pile Up con il Flex nel capitolo 6.
 
 ### Novità della 0.7
 - **Una sola versione per SunSDR, MB1 e Flex**: la radio si sceglie nella finestra di benvenuto o in ⚙ › Collegamento. Chi usava SunKeyMB1 ritrova le sue impostazioni.

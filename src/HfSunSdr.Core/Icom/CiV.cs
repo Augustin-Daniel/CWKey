@@ -26,6 +26,11 @@ namespace HfSunSdr.Icom
         public const byte Pc = 0xE0;
         /// <summary>Indirizzo CI-V di fabbrica dell'IC-7610.</summary>
         public const byte Ic7610 = 0x98;
+        /// <summary>Indirizzo CI-V di fabbrica dell'IC-7760 (B2h, lo stesso usato dalla sua presa IQ).</summary>
+        public const byte Ic7760 = 0xB2;
+
+        /// <summary>Il modello dall'indirizzo CI-V di fabbrica; un indirizzo cambiato dall'utente lascia il nome com'era.</summary>
+        public static string ModelName(byte addr, string fallback) => addr switch { Ic7610 => "IC-7610", Ic7760 => "IC-7760", _ => fallback };
 
         public static byte[] Frame(byte to, byte cmd, params byte[] data)
         {

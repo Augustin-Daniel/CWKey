@@ -297,7 +297,7 @@ namespace HfSunSdr.App
                 bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3;
                 portRow.IsVisible = !flex && !icom;
                 help.Text = icom
-                    ? Lang.T($"Collega il cavo USB alla presa [USB 1] della radio: {HfSunSdr.Brand.Name} trova da solo la porta e prende tutto dalla radio. Per lo skimmer collega anche il cavo USB 3.0 alla presa [USB 2] e installa il driver Icom «IC-7610 USB I/Q Package».", $"Connect the USB cable to the radio's [USB 1] socket: {HfSunSdr.Brand.Name} finds the port by itself and takes everything from the radio. For the skimmer also connect the USB 3.0 cable to the [USB 2] socket and install the Icom \"IC-7610 USB I/Q Package\" driver.")
+                    ? Lang.T($"Collega il cavo USB alla presa [USB 1] dell'IC-7610 (sull'IC-7760: presa [USB B] del controller): {HfSunSdr.Brand.Name} trova da solo la porta e prende tutto dalla radio. Per lo skimmer collega anche il cavo USB 3.0 alla presa [USB 2] (IC-7760: presa [USB] del deck RF) e installa il driver Icom «USB I/Q Package» della tua radio.", $"Connect the USB cable to the IC-7610 [USB 1] socket (on the IC-7760: the controller [USB B] socket): {HfSunSdr.Brand.Name} finds the port by itself and takes everything from the radio. For the skimmer also connect the USB 3.0 cable to the [USB 2] socket (IC-7760: the RF deck [USB] socket) and install the Icom \"USB I/Q Package\" driver for your radio.")
                     : mb1
                     ? Lang.T($"Come per la SunSDR: in ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable» (porta di solito 40001). In più {HfSunSdr.Brand.Name} manda la frequenza all'amplificatore (per esempio SPE Expert) come una radio Kenwood, sulla COM1 a 4800 baud: porta e velocità si cambiano in ⚙ › Connessione.", $"As for the SunSDR: in ExpertSDR3 go to Options › TCI and tick \"Enable\" (port usually 40001). In addition {HfSunSdr.Brand.Name} sends the frequency to the amplifier (for example SPE Expert) like a Kenwood radio, on COM1 at 4800 baud: port and speed can be changed in ⚙ › Connection.")
                     : flex
@@ -536,16 +536,16 @@ namespace HfSunSdr.App
             ToolTip.SetTip(dax, Lang.T("Canale DAX per l'audio del decodificatore, se la slice non ne ha già uno (l'audio arriva in rete, non serve il programma DAX). Lo skimmer usa il DAX IQ con lo stesso numero (1–4)", "DAX channel for the decoder audio, if the slice has none yet (the audio comes over the network, the DAX program is not needed). The skimmer uses DAX IQ with the same number (1–4)"));
 
             // Icom IC-7610: tutto dalla radio, si sceglie solo la porta USB (Automatica = la trova da sola)
-            var icomHead = Head(Lang.T("Collegamento Icom IC-7610 (USB)", "Icom IC-7610 connection (USB)"));
+            var icomHead = Head(Lang.T("Collegamento Icom IC-7610 / IC-7760 (USB)", "Icom IC-7610 / IC-7760 connection (USB)"));
             var icomPorts = new System.Collections.Generic.List<string> { Lang.T("Automatica (la trovo io)", "Automatic (I find it)") };
             foreach (var pn in CatSerial.Ports()) if (!System.Linq.Enumerable.Contains(icomPorts, pn, StringComparer.OrdinalIgnoreCase)) icomPorts.Add(pn);
             if (!string.IsNullOrWhiteSpace(s.IcomPort) && !System.Linq.Enumerable.Contains(icomPorts, s.IcomPort, StringComparer.OrdinalIgnoreCase)) icomPorts.Add(s.IcomPort);
             var icomPort = Add(Lang.T("Porta USB", "USB port"), new ComboBox { ItemsSource = icomPorts, SelectedIndex = string.IsNullOrWhiteSpace(s.IcomPort) ? 0 : Math.Max(0, icomPorts.FindIndex(x => string.Equals(x, s.IcomPort, StringComparison.OrdinalIgnoreCase))) });
-            ToolTip.SetTip(icomPort, Lang.T("La porta COM del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde l'IC-7610 (indirizzo e velocità li prende dalla radio)", "The COM port of the radio's USB cable. Automatic: CWKey tries the ports and uses the one where the IC-7610 answers (address and speed are taken from the radio)"));
+            ToolTip.SetTip(icomPort, Lang.T("La porta COM del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde la radio (indirizzo e velocità li prende dalla radio)", "The COM port of the radio's USB cable. Automatic: CWKey tries the ports and uses the one where the radio answers (address and speed are taken from the radio)"));
             var icomNote = new TextBlock
             {
-                Text = Lang.T("Cavo USB normale sulla presa [USB 1]: frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] e driver Icom «IC-7610 USB I/Q Package».",
-                              "Normal USB cable on the [USB 1] socket: frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket and the Icom \"IC-7610 USB I/Q Package\" driver."),
+                Text = Lang.T("Cavo USB normale sulla presa [USB 1] (IC-7760: [USB B] del controller): frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] (IC-7760: [USB] del deck RF) e driver Icom «USB I/Q Package».",
+                              "Normal USB cable on the [USB 1] socket (IC-7760: controller [USB B]): frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket (IC-7760: RF deck [USB]) and the Icom \"USB I/Q Package\" driver."),
                 Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap,
             };
             Add("", icomNote);

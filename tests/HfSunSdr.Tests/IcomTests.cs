@@ -36,6 +36,16 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void Ic7760_address_and_model()
+        {
+            // dalla guida Icom «IC-7760 I/Q Output Reference Guide»: FE FE B2 E0 … FD, completato a 4 byte con FF
+            Assert.Equal(new byte[] { 0xFE, 0xFE, 0xB2, 0xE0, 0x1A, 0x0B, 0x01, 0xFD }, CiV.Pad4(CiV.Frame(CiV.Ic7760, 0x1A, 0x0B, 0x01)));
+            Assert.Equal("IC-7760", CiV.ModelName(0xB2, "?"));
+            Assert.Equal("IC-7610", CiV.ModelName(0x98, "?"));
+            Assert.Equal("?", CiV.ModelName(0x70, "?"));
+        }
+
+        [Fact]
         public void Parser_splits_frames_across_reads_and_skips_padding()
         {
             var p = new CiV.Parser();

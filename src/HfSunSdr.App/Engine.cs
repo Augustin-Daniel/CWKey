@@ -187,7 +187,7 @@ namespace HfSunSdr.App
         public static string SystemLine(Settings.AppSettings? s = null)
         {
             string ver = typeof(Engine).Assembly.GetName().Version?.ToString(3) ?? "?";
-            string radio = s == null ? "" : s.IsIcom ? $" · Icom IC-7610 USB {(string.IsNullOrWhiteSpace(s.IcomPort) ? "auto" : s.IcomPort)}" : s.IsFlex ? $" · Flex {(string.IsNullOrWhiteSpace(s.FlexHost) ? "auto" : s.FlexHost)}" : $" · SunSDR TCI {s.TciHost}:{s.TciPort}";
+            string radio = s == null ? "" : s.IsIcom ? $" · Icom USB {(string.IsNullOrWhiteSpace(s.IcomPort) ? "auto" : s.IcomPort)}" : s.IsFlex ? $" · Flex {(string.IsNullOrWhiteSpace(s.FlexHost) ? "auto" : s.FlexHost)}" : $" · SunSDR TCI {s.TciHost}:{s.TciPort}";
             return $"{HfSunSdr.Brand.Name} {ver} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription} · {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture} · .NET {Environment.Version}{radio}";
         }
 

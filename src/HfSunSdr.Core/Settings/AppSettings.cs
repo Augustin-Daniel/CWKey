@@ -27,7 +27,7 @@ namespace HfSunSdr.Settings
         public string Radio { get; set; } = "sunsdr";
         public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
         public bool IsMb1 => string.Equals(Radio, "mb1", StringComparison.OrdinalIgnoreCase);
-        /// <summary>Icom IC-7610: CI-V sulla porta COM del cavo USB (presa USB 1) e IQ dalla presa USB 2 (USB 3.0, driver FTDI D3XX).</summary>
+        /// <summary>Icom IC-7610 / IC-7760: CI-V sulla porta COM del cavo USB (IC-7610 presa USB 1, IC-7760 presa USB B del controller) e IQ dalla presa USB 3.0 (IC-7610 USB 2, IC-7760 USB del deck RF (USB 3.0, driver FTDI D3XX).</summary>
         public bool IsIcom => string.Equals(Radio, "icom", StringComparison.OrdinalIgnoreCase);
         /// <summary>Icom: porta COM del CI-V; vuota = la cerca da sola fra le porte presenti.</summary>
         public string IcomPort { get; set; } = "";
@@ -35,7 +35,7 @@ namespace HfSunSdr.Settings
         public bool CatActive => IsMb1 && CatEnabled;
         /// <summary>Le radio nell'ordine dei menu (prima apertura e ⚙ › Connessione).</summary>
         public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom" };
-        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)"), "FlexRadio (SmartSDR)", "Icom IC-7610 (USB)" };
+        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)" };
         public int RadioIndex => Math.Max(0, Array.IndexOf(RadioKeys, (Radio ?? "").ToLowerInvariant()));
 
         public string TciHost { get; set; } = "127.0.0.1";

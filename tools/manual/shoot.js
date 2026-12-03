@@ -3,6 +3,20 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const EN = {
+  '← radio: slice B di trasmissione (split)': '← radio: transmit slice B (split)',
+  'o IC-7760': 'or IC-7760', 'CW · BK-IN SEMI o FULL': 'CW · BK-IN SEMI or FULL', 'Porta USB: Automatica': 'USB port: Automatic',
+  'nessun HDSDR, nessun cavo audio': 'no HDSDR, no audio cables', 'Cavo USB · CI-V': 'USB cable · CI-V', 'Cavo USB 3.0 · IQ 1,92 MHz': 'USB 3.0 cable · IQ 1.92 MHz',
+  'Dove vanno i cavi': 'Where the cables go', 'CI-V: presa [USB 1] sul retro': 'CI-V: [USB 1] socket on the back',
+  'IQ: presa [USB 2] sul retro (cavo USB 3.0)': 'IQ: [USB 2] socket on the back (USB 3.0 cable)', 'CI-V: presa [USB B] del controller': 'CI-V: controller [USB B] socket',
+  'IQ: presa [USB] del deck RF (cavo USB 3.0)': 'IQ: RF deck [USB] socket (USB 3.0 cable)', 'IQ su una porta USB 3.0 del PC, senza hub.': 'IQ on a USB 3.0 PC port, no hub.',
+  'Driver: USB Driver + USB I/Q Package di Icom.': 'Drivers: Icom USB Driver + USB I/Q Package.', 'Cosa passa': 'What goes through',
+  'CI-V → CWKey: frequenza, modo, split, pitch, WPM': 'CI-V → CWKey: frequency, mode, split, pitch, WPM',
+  'CI-V ← radio: macro CW con il keyer della radio': 'CI-V ← radio: CW macros with the radio keyer',
+  'CI-V ← radio: VFO B e SPLIT (XIT, Pile Up)': 'CI-V ← radio: VFO B and SPLIT (XIT, Pile Up)',
+  'IQ → CWKey: audio del decodificatore': 'IQ → CWKey: decoder audio', 'IQ → CWKey: skimmer a 48, 96 o 192 kHz': 'IQ → CWKey: skimmer at 48, 96 or 192 kHz',
+  'centrato sulla frequenza del ricevitore Main': 'centred on the Main receiver frequency',
+  'Senza il cavo IQ: macro e frequenza sì,': 'Without the IQ cable: macros and frequency yes,',
+  'decodifica e skimmer no. Chiudi HDSDR.': 'decoding and skimmer no. Close HDSDR.',
   'Radio SunSDR / MB1': 'SunSDR / MB1 radio', 'rete / USB': 'network / USB', 'Server TCI, porta 40001': 'TCI server, port 40001',
   ': un solo collegamento, nessun cavo audio': ': one link, no audio cables',
   '→ CWKey: audio RX, flusso IQ, frequenza, modo, pitch': '→ CWKey: RX audio, IQ stream, frequency, mode, pitch',

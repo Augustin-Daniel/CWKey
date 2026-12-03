@@ -34,7 +34,11 @@ namespace HfSunSdr.App
         private Ftd3xx? _usb;
         private volatile bool _iqOn;
 
-        public IcomClient(string port) { _portChoice = (port ?? "").Trim(); }
+        public IcomClient(string port)
+        {
+            _portChoice = (port ?? "").Trim();
+            Status = Lang.T($"{M}: cerco la radio sulle porte USB", $"{M}: looking for the radio on the USB ports");
+        }
 
         public event Action<string>? Log;
         public event Action? StateChanged;
@@ -47,10 +51,18 @@ namespace HfSunSdr.App
 
         public string LinkName => "CI-V";
         public string Endpoint => _port != null ? $"{_port.PortName} {_port.BaudRate}" : (_portChoice.Length > 0 ? _portChoice : "auto");
-        public string Status { get; private set; } = Lang.T("IC-7610: cerco la radio sulle porte USB", "IC-7610: looking for the radio on the USB ports");
+        public string Status { get; private set; }
         public bool Connected => _port != null || _usb != null;
         public bool Ready => FreqA > 0;
-        public string Device { get; private set; } = "IC-7610";
+        /// <summary>Il modello, dall'indirizzo CI-V che risponde o dal nome della presa IQ: IC-7610 (98h) o IC-7760 (B2h).</summary>
+        public string Device { get; private set; } = "IC-7610/IC-7760";
+        private string M => Device;
+        /// <summary>Presa del cavo CI-V: [USB 1] sull'IC-7610, [USB B] sul controller dell'IC-7760.</summary>
+        private string CatSocket => Device switch { "IC-7610" => "[USB 1]", "IC-7760" => "[USB B]", _ => "[USB 1]/[USB B]" };
+        /// <summary>Presa IQ (USB 3.0): [USB 2] sull'IC-7610, [USB] del deck RF sull'IC-7760.</summary>
+        private string IqSocket => Device switch { "IC-7610" => "[USB 2]", "IC-7760" => "[USB] RF deck", _ => "[USB 2]/[USB] RF deck" };
+        /// <summary>Indirizzo CI-V per i comandi sulla presa IQ (fisso: 98h IC-7610, B2h IC-7760).</summary>
+        private byte _iqAddr = CiV.Ic7610;
         public long FreqA { get; private set; }
         public long FreqB { get; private set; }
         public string Modulation { get; private set; } = "";
@@ -93,8 +105,8 @@ namespace HfSunSdr.App
                     if (found == null)
                     {
                         string msg = _portChoice.Length > 0
-                            ? Lang.T($"IC-7610 non risponde su {_portChoice}", $"IC-7610 does not answer on {_portChoice}")
-                            : Lang.T("IC-7610 non trovato sulle porte COM (cavo USB sulla presa [USB 1], driver Icom installato?)", "IC-7610 not found on the COM ports (USB cable on the [USB 1] socket, Icom driver installed?)");
+                            ? Lang.T($"{M} non risponde su {_portChoice}", $"{M} does not answer on {_portChoice}")
+                            : Lang.T($"{M} non trovato sulle porte COM (cavo USB sulla presa {CatSocket}, driver Icom installato?)", $"{M} not found on the COM ports (USB cable on the {CatSocket} socket, Icom driver installed?)");
                         if (_usb == null) Status = msg;
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         Changed();
@@ -103,7 +115,7 @@ namespace HfSunSdr.App
                     }
                     _port = found;
                     lastErr = "";
-                    Status = Lang.T($"IC-7610 collegato su {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"IC-7610 connected on {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)");
+                    Status = Lang.T($"{M} collegato su {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"{M} connected on {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)");
                     Write(Status);
                     Changed();
                     await RunPortAsync(found, ct);
@@ -111,7 +123,7 @@ namespace HfSunSdr.App
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    string msg = Lang.T($"IC-7610: {ex.Message}", $"IC-7610: {ex.Message}");
+                    string msg = Lang.T($"{M}: {ex.Message}", $"{M}: {ex.Message}");
                     if (msg != lastErr) { lastErr = msg; Write(msg); }
                 }
                 var p = _port;
@@ -139,13 +151,14 @@ namespace HfSunSdr.App
                         catch (Exception ex)
                         {
                             // occupata o inesistente: inutile riprovarla alle altre velocità
-                            Trace?.Invoke($"IC-7610: {name}: {ex.Message}");
+                            Trace?.Invoke($"{M}: {name}: {ex.Message}");
                             try { sp.Dispose(); } catch { }
                             break;
                         }
                         sp.DiscardInBuffer();
                         // all'indirizzo di fabbrica (98h) e a quello generale (00h): chi risponde dice il suo indirizzo
                         sp.Write(CiV.Frame(CiV.Ic7610, 0x03), 0, 6);
+                        sp.Write(CiV.Frame(CiV.Ic7760, 0x03), 0, 6);
                         sp.Write(CiV.Frame(0x00, 0x19, 0x00), 0, 7);
                         var parser = new CiV.Parser();
                         var buf = new byte[256];
@@ -160,13 +173,14 @@ namespace HfSunSdr.App
                                 if (f.To != CiV.Pc || f.From == CiV.Pc) continue;
                                 _addr = f.From;
                                 if (f.Cmd == 0x19 && f.Data.Length >= 2) _addr = f.Data[1];
-                                Trace?.Invoke($"IC-7610 trovato su {name} a {baud} baud, indirizzo {_addr:X2}h ({f})");
+                                Device = CiV.ModelName(_addr, Device);
+                                Trace?.Invoke($"{M} trovato su {name} a {baud} baud, indirizzo {_addr:X2}h ({f})");
                                 sp.ReadTimeout = 200;
                                 return sp;
                             }
                         }
                     }
-                    catch (Exception ex) { Trace?.Invoke($"IC-7610: {name} {baud}: {ex.Message}"); }
+                    catch (Exception ex) { Trace?.Invoke($"{M}: {name} {baud}: {ex.Message}"); }
                     try { sp?.Close(); sp?.Dispose(); } catch { }
                     await Task.Yield();
                 }
@@ -261,7 +275,7 @@ namespace HfSunSdr.App
                     }
                     break;
                 case CiV.Ng:
-                    Trace?.Invoke("IC-7610: comando rifiutato (FA)");
+                    Trace?.Invoke($"{M}: comando rifiutato (FA)");
                     break;
             }
             if (changed) Changed();
@@ -317,7 +331,7 @@ namespace HfSunSdr.App
         public Task<bool> SetCwMacrosDelayAsync(int ms)
         {
             CwMacrosDelay = Math.Clamp(ms, 0, 1000);
-            if (!_delayNoted) { _delayNoted = true; Write(Lang.T("IC-7610: il ritardo tra PTT e CW si regola nella radio", "IC-7610: the PTT to CW delay is set in the radio")); }
+            if (!_delayNoted) { _delayNoted = true; Write(Lang.T($"{M}: il ritardo tra PTT e CW si regola nella radio", $"{M}: the PTT to CW delay is set in the radio")); }
             return Task.FromResult(true);
         }
 
@@ -423,16 +437,16 @@ namespace HfSunSdr.App
                 {
                     if (!Ftd3xx.Load())
                     {
-                        if (!libNoted) { libNoted = true; Write(Lang.T($"IC-7610: IQ non disponibile ({Ftd3xx.LibraryError}); lo skimmer e il decodificatore hanno bisogno del cavo USB 3.0", $"IC-7610: IQ not available ({Ftd3xx.LibraryError}); the skimmer and the decoder need the USB 3.0 cable")); }
+                        if (!libNoted) { libNoted = true; Write(Lang.T($"{M}: IQ non disponibile ({Ftd3xx.LibraryError}); lo skimmer e il decodificatore hanno bisogno del cavo USB 3.0", $"{M}: IQ not available ({Ftd3xx.LibraryError}); the skimmer and the decoder need the USB 3.0 cable")); }
                         ct.WaitHandle.WaitOne(10000);
                         continue;
                     }
                     if (!libNoted) { libNoted = true; Trace?.Invoke($"D3XX: {Ftd3xx.LibraryPath}"); }
                     var devs = Ftd3xx.List();
-                    var dev = devs.FirstOrDefault(d => d.description.Contains("7610", StringComparison.OrdinalIgnoreCase) || d.description.Contains("FIFO", StringComparison.OrdinalIgnoreCase));
+                    var dev = devs.FirstOrDefault(d => d.description.Contains("7610", StringComparison.OrdinalIgnoreCase) || d.description.Contains("7760", StringComparison.OrdinalIgnoreCase) || d.description.Contains("FIFO", StringComparison.OrdinalIgnoreCase));
                     if (dev.description == null)
                     {
-                        string msg = Lang.T("IC-7610: presa [USB 2] (IQ) non trovata: cavo USB 3.0 collegato e driver «IC-7610 USB I/Q Package» installato?", "IC-7610: [USB 2] socket (IQ) not found: USB 3.0 cable connected and \"IC-7610 USB I/Q Package\" driver installed?");
+                        string msg = Lang.T($"{M}: presa {IqSocket} (IQ) non trovata: cavo USB 3.0 collegato e driver «{M} USB I/Q Package» installato?", $"{M}: {IqSocket} socket (IQ) not found: USB 3.0 cable connected and \"{M} USB I/Q Package\" driver installed?");
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         ct.WaitHandle.WaitOne(3000);
                         continue;
@@ -440,18 +454,22 @@ namespace HfSunSdr.App
                     var usb = Ftd3xx.Open(dev.index, out uint st);
                     if (usb == null)
                     {
-                        string msg = Lang.T($"IC-7610: non riesco ad aprire «{dev.description}» (codice {st}); è aperto da un altro programma (HDSDR)?", $"IC-7610: cannot open \"{dev.description}\" (code {st}); is another program (HDSDR) using it?");
+                        string msg = Lang.T($"{M}: non riesco ad aprire «{dev.description}» (codice {st}); è aperto da un altro programma (HDSDR)?", $"{M}: cannot open \"{dev.description}\" (code {st}); is another program (HDSDR) using it?");
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         ct.WaitHandle.WaitOne(3000);
                         continue;
                     }
+                    // «IC-7760 SuperSpeed-FIFO Bridge» o «IC-7610 SuperSpeed-FIFO Bridge»: il modello decide l'indirizzo dei comandi
+                    if (dev.description.Contains("7760", StringComparison.OrdinalIgnoreCase)) { _iqAddr = CiV.Ic7760; if (_port == null) Device = "IC-7760"; }
+                    else if (dev.description.Contains("7610", StringComparison.OrdinalIgnoreCase)) { _iqAddr = CiV.Ic7610; if (_port == null) Device = "IC-7610"; }
+                    else _iqAddr = Device == "IC-7760" ? CiV.Ic7760 : CiV.Ic7610;
                     _usb = usb;
                     lastErr = "";
                     RunIq(usb, dev.description, ct);
                 }
                 catch (Exception ex)
                 {
-                    string msg = $"IC-7610 IQ: {ex.Message}";
+                    string msg = $"{M} IQ: {ex.Message}";
                     if (msg != lastErr) { lastErr = msg; Write(msg); }
                 }
                 var u = _usb;
@@ -472,7 +490,7 @@ namespace HfSunSdr.App
             lock (_usbLock)
             {
                 var res = new List<CivFrame>();
-                if (!usb.Write(Ftd3xx.CmdOut, CiV.Pad4(CiV.Frame(CiV.Ic7610, cmd, data)))) return res;
+                if (!usb.Write(Ftd3xx.CmdOut, CiV.Pad4(CiV.Frame(_iqAddr, cmd, data)))) return res;
                 var buf = new byte[64];
                 int n = usb.Read(Ftd3xx.CmdIn, buf, 300);
                 if (n > 0) foreach (var f in _usbParser.Feed(buf.AsSpan(0, n))) res.Add(f);
@@ -485,8 +503,8 @@ namespace HfSunSdr.App
             // IQ dal ricevitore Main
             var r = UsbCmd(usb, 0x1A, 0x0B, 0x01);
             bool ok = r.Any(f => f.Cmd == CiV.Ok);
-            Write(Lang.T($"IC-7610: IQ acceso su «{name}» ({(ok ? "OK" : "nessuna conferma")})", $"IC-7610: IQ on via \"{name}\" ({(ok ? "OK" : "no confirmation")})"));
-            if (_port == null) Status = Lang.T("IC-7610: solo IQ (manca la porta COM per frequenza e macro)", "IC-7610: IQ only (no COM port for frequency and macros)");
+            Write(Lang.T($"{M}: IQ acceso su «{name}» ({(ok ? "OK" : "nessuna conferma")})", $"{M}: IQ on via \"{name}\" ({(ok ? "OK" : "no confirmation")})"));
+            if (_port == null) Status = Lang.T($"{M}: solo IQ (manca la porta COM per frequenza e macro)", $"{M}: IQ only (no COM port for frequency and macros)");
             var buf = new byte[256 * 1024];
             float[] iq = new float[buf.Length / 2];
             int carry = 0;
@@ -507,7 +525,7 @@ namespace HfSunSdr.App
                 }
                 int n = usb.Read(Ftd3xx.IqIn, buf, 1000);
                 if (n < 0) throw new Exception(Lang.T($"lettura IQ non riuscita (codice {usb.LastStatus})", $"IQ read failed (code {usb.LastStatus})"));
-                if (n == 0) { if (++zeroReads == 3) Write(Lang.T("IC-7610: la presa [USB 2] non manda IQ", "IC-7610: the [USB 2] socket sends no IQ")); continue; }
+                if (n == 0) { if (++zeroReads == 3) Write(Lang.T($"{M}: la presa {IqSocket} non manda IQ", $"{M}: the {IqSocket} socket sends no IQ")); continue; }
                 zeroReads = 0;
                 if (!IqActive) { IqActive = true; Changed(); }
                 bytes += n;
@@ -536,7 +554,7 @@ namespace HfSunSdr.App
                 {
                     dec = new IqDecimator(IqInRate, want);
                     audio = new IqToAudio(dec.OutRate);
-                    Trace?.Invoke($"IC-7610: IQ 1,92 MHz → {dec.OutRate} Hz ({dec.Stages} stadi)");
+                    Trace?.Invoke($"{M}: IQ 1,92 MHz → {dec.OutRate} Hz ({dec.Stages} stadi)");
                 }
                 var narrow = dec.Process(iq, pairs, out int np);
                 long center = FreqA;
@@ -554,7 +572,7 @@ namespace HfSunSdr.App
                 }
                 if ((DateTime.UtcNow - since).TotalSeconds >= 60)
                 {
-                    Trace?.Invoke($"IC-7610: IQ {bytes / 4 / (DateTime.UtcNow - since).TotalSeconds / 1000:0} kS/s");
+                    Trace?.Invoke($"{M}: IQ {bytes / 4 / (DateTime.UtcNow - since).TotalSeconds / 1000:0} kS/s");
                     bytes = 0; since = DateTime.UtcNow;
                 }
             }
