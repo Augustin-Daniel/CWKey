@@ -57,7 +57,6 @@ Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **
 ### Novità della 0.6.0
 - **Nuovo nome: CWKey.** Chi aggiorna da SunKey ritrova impostazioni, macro e log ADIF. L'installer sostituisce SunKey.
 - **FlexRadio**: in ⚙ › Radio scegli «FlexRadio (SmartSDR)». Indirizzo vuoto = la radio si trova da sola in rete. Segue la slice con la TX (o la slice A…H che scegli), l'audio arriva come flusso DAX in rete (non serve aprire DAX), il keyer usa il **CWX** della radio (accendi il break-in in SmartSDR), lo skimmer usa il **DAX IQ** del panorama, spot e 599 vanno sul panorama di SmartSDR, l'XIT è quello della slice. SmartSDR o Maestro devono essere aperti.
-- ⚠️ La parte FlexRadio **non è ancora stata provata su una radio vera**: è stata provata con una radio simulata. Se qualcosa non va, mandaci il registro (passa il mouse sul pallino in alto).
 - Manuale nuovo, CWKey-Manuale.pdf (in inglese CWKey-Manual.pdf), con il capitolo sul FlexRadio.
 
 Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU GPL 3.0**. Il riconoscimento CW usa la rete neurale **DeepCW** di e04 (licenza MIT).
