@@ -6,6 +6,7 @@ Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **
 - **Icom IC-7610 e IC-7760**: nuovo tipo di radio «Icom IC-7610 / IC-7760 (USB)». Cavo USB sulla presa CI-V ([USB 1] dell'IC-7610, [USB B] del controller dell'IC-7760) per frequenza, modo e macro; cavo **USB 3.0** sulla presa IQ ([USB 2] dell'IC-7610, [USB] del deck RF dell'IC-7760) per decodifica e skimmer a 48/96/192 kHz. Senza HDSDR e senza cavi audio. Servono i driver Icom «USB Driver» e «USB I/Q Package»; per le macro il BK-IN su SEMI o FULL. CWKey trova da solo la porta COM e riconosce il modello dall'indirizzo CI-V.
 - **FlexRadio, due operatori sulla stessa radio**: ogni CWKey si lega alla postazione SmartSDR del suo PC e usa il suo canale DAX IQ, senza togliere l'IQ all'altro.
 - **FlexRadio, Pile Up apre il VFO B** in SmartSDR (slice di trasmissione 1 kHz sopra) e lo chiude quando lo spegni. XIT e split usano una vera slice B di trasmissione.
+- **Provato su radio vere**: SunSDR, SunSDR MB1, FlexRadio, Icom IC-7610 e IC-7760.
 - Manuale IT/EN aggiornato: nuovo capitolo 7 sugli Icom, multi-operatore e Pile Up con il Flex nel capitolo 6.
 
 ### Novità della 0.7

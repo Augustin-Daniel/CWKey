@@ -459,7 +459,7 @@ Passa il mouse sulla frequenza in alto: compare il modello trovato e la porta, p
 
 I pacchetti Icom per l'IQ sono **per Windows**. Su Linux e macOS il CI-V funziona con la porta seriale del cavo USB, mentre per l'IQ serve la libreria **libftd3xx** di FTDI (ftdichip.com) installata nel sistema. Su Windows la libreria FTDI è già dentro CWKey e si usa se il sistema non ne ha una.
 
-**IC-7760**: usa la stessa presa IQ e gli stessi comandi dell'IC-7610 (guida Icom «IC-7760 I/Q Output Reference Guide»); cambiano l'indirizzo CI-V (B2h) e le prese.
+**IC-7760**: usa la stessa presa IQ e gli stessi comandi dell'IC-7610 (guida Icom «IC-7760 I/Q Output Reference Guide»); cambiano l'indirizzo CI-V (B2h) e le prese. CWKey è stato provato su IC-7610 e IC-7760 veri.
 
 ## 8. La finestra di CWKey in un colpo d'occhio
 
