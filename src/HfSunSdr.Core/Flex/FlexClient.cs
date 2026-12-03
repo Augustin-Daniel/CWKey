@@ -97,11 +97,14 @@ namespace HfSunSdr.Flex
         public int SliceIndex { get; private set; } = -1;
         public string SliceLetter => S?.Letter ?? "";
         public long FreqA => S?.Hz ?? 0;
-        public long FreqB => S is { } s ? (s.XitOn ? s.Hz + s.XitHz : s.Hz) : 0;
+        public long FreqB => SplitSlice is { } b ? b.Hz : (S is { } s ? (s.XitOn ? s.Hz + s.XitHz : s.Hz) : 0);
         public string Modulation => (S?.Mode ?? "").ToLowerInvariant();
         public bool Trx { get; private set; }
-        /// <summary>Lo split di SunKey su un Flex è l'XIT della slice: la trasmissione resta sulla stessa slice.</summary>
-        public bool Split => S?.XitOn ?? false;
+        /// <summary>
+        /// Split su un Flex: una seconda slice di trasmissione (VFO B) sullo stesso panorama, come il tasto SPLIT di
+        /// SmartSDR. La slice seguita (VFO A) resta quella di ricezione.
+        /// </summary>
+        public bool Split => SplitSlice != null;
         public bool Xit => S?.XitOn ?? false;
         public bool IsCw => Modulation == "cw";
         /// <summary>CW sotto i 10 MHz in banda laterale inferiore, se in SmartSDR è acceso «CWL».</summary>
@@ -116,6 +119,8 @@ namespace HfSunSdr.Flex
         public float RxDbm => float.NaN;
         /// <summary>Centro del panorama della slice (centro del flusso IQ).</summary>
         public long PanCenterHz => S != null && _pans.TryGetValue(S.Pan, out var c) ? c : 0;
+        /// <summary>Centro del panorama da cui arriva il DAX IQ (quello che ha il canale DAX IQ scelto).</summary>
+        private long IqCenterHz => _iqPan.Length > 0 && _pans.TryGetValue(_iqPan, out var c) ? c : PanCenterHz;
         public int IqRate { get; private set; }
 
         private bool _cwlEnabled;
@@ -140,6 +145,18 @@ namespace HfSunSdr.Flex
         private readonly ConcurrentDictionary<uint, (string id, string program, string station)> _guis = new();
         private Slice? S => SliceIndex >= 0 && _slices.TryGetValue(SliceIndex, out var s) && s.InUse ? s : null;
         private string _boundId = "";
+        /// <summary>Canale DAX IQ di ogni panorama (0 = nessuno) e chi lo possiede (client_handle).</summary>
+        private readonly ConcurrentDictionary<string, int> _panIq = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, uint> _panOwner = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Flussi DAX IQ aperti da altri programmi (DAX, l'altra copia di CWKey…): panorama e canale.</summary>
+        private readonly ConcurrentDictionary<uint, (string pan, int ch, uint owner)> _iqStreams = new();
+        private string _iqPan = "";
+        /// <summary>Slice di trasmissione creata per lo split (-1 = nessuna) e la slice di ricezione a cui appartiene.</summary>
+        private int _splitSlice = -1, _splitRx = -1;
+        private long _pendingB;
+        private Slice? SplitSlice => _splitSlice >= 0 && _slices.TryGetValue(_splitSlice, out var b) && b.InUse ? b : null;
+        /// <summary>Handle della postazione legata (SmartSDR o Maestro), 0 se nessuna.</summary>
+        private uint BoundGui => _guis.FirstOrDefault(g => g.Value.id == _boundId).Key;
 
         // ================================================================ collegamento
 
@@ -191,6 +208,8 @@ namespace HfSunSdr.Flex
             try { _udp?.Dispose(); } catch { }
             _tcp = null; _stream = null; _udp = null;
             _slices.Clear(); _pans.Clear(); _guis.Clear(); _spots.Clear();
+            _panIq.Clear(); _panOwner.Clear(); _iqStreams.Clear(); _iqPan = "";
+            _splitSlice = -1; _splitRx = -1; _pendingB = 0;
             _daxStream = 0; _iqStream = 0; _boundId = ""; SliceIndex = -1;
             ResetCwx();
             Changed();
@@ -240,8 +259,11 @@ namespace HfSunSdr.Flex
             if (r.code != 0) Write(Lang.T($"SmartSDR: porta UDP {udpPort} non registrata (codice {r.code:X8})", $"SmartSDR: UDP port {udpPort} not registered (code {r.code:X8})"));
             foreach (var sub in new[] { "client all", "radio all", "slice all", "tx all", "cwx all", "pan all", "spot all", "daxiq all", "dax all" })
                 await CommandAsync("sub " + sub);
-            // legame alla postazione di SmartSDR o Maestro: CWX e DAX sono quelli di quella postazione
+            // legame alla postazione di SmartSDR o Maestro: CWX e DAX sono quelli di quella postazione.
+            // Intanto si ascolta il pacchetto di discovery: dice l'indirizzo IP di ogni postazione (gui_client_ips)
+            var guiIps = GuiClientIpsAsync(_radioIp, TimeSpan.FromMilliseconds(2500), ct);
             for (int i = 0; i < 30 && _guis.IsEmpty && !ct.IsCancellationRequested; i++) await Task.Delay(100, ct);
+            var ips = await guiIps;
             // la postazione con interfaccia: SmartSDR o Maestro, non i programmi CAT e DAX
             var guiList = _guis.Values.Where(g => g.id.Length > 0).ToList();
             foreach (var g in guiList) TraceLine($"postazione: {g.program} {g.station} {g.id}");
@@ -249,7 +271,25 @@ namespace HfSunSdr.Flex
             var order = guiList.Where(g => Has(g.program, "SmartSDR") && !Has(g.program, "CAT") && !Has(g.program, "DAX"))
                 .Concat(guiList.Where(g => Has(g.program, "Maestro")))
                 .Concat(guiList.Where(g => !Has(g.program, "CAT") && !Has(g.program, "DAX"))).ToList();
-            var pick = order.Count > 0 ? order[0] : default;
+            // Con più operatori sulla stessa radio (MultiFlex) ci si lega alla postazione di QUESTO computer:
+            // 1) quella con l'indirizzo IP di questo PC (dal discovery), 2) quella col nome di questo PC (SmartSDR
+            // usa il nome del computer come «station»), 3) l'unica che ha un panorama sul canale DAX IQ scelto.
+            var local = LocalAddresses();
+            var mineByIp = _guis.Where(g => g.Value.id.Length > 0 && ips.TryGetValue(g.Key, out var ip) && local.Contains(ip)).Select(g => g.Value).ToList();
+            var mineByName = guiList.Where(g => g.station.Trim().Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase)).ToList();
+            int iqCh = Math.Clamp(_daxChannel, 1, 4);
+            var ownersOfCh = _panIq.Where(p => p.Value == iqCh && _panOwner.TryGetValue(p.Key, out var o) && o != 0).Select(p => _panOwner[p.Key]).Distinct().ToList();
+            var mineByIq = ownersOfCh.Count == 1 && _guis.TryGetValue(ownersOfCh[0], out var gIq) && gIq.id.Length > 0 ? new List<(string id, string program, string station)> { gIq } : new();
+            string why = "";
+            var pick = default((string id, string program, string station));
+            if (guiList.Count > 1)
+            {
+                if (mineByIp.Count > 0) { pick = order.FirstOrDefault(g => mineByIp.Contains(g)); why = Lang.T("indirizzo IP di questo PC", "this PC's IP address"); }
+                if (pick.id == null && mineByName.Count > 0) { pick = order.FirstOrDefault(g => mineByName.Contains(g)); why = Lang.T("nome di questo PC", "this PC's name"); }
+                if (pick.id == null && mineByIq.Count > 0) { pick = mineByIq[0]; why = Lang.T($"panorama su DAX IQ {iqCh}", $"panadapter on DAX IQ {iqCh}"); }
+            }
+            if (pick.id == null) pick = order.Count > 0 ? order[0] : default;
+            if (why.Length > 0) TraceLine($"postazione scelta per {why}: {pick.program} {pick.station}");
             if (pick is { id.Length: > 0 } gui)
             {
                 var b = await CommandAsync("client bind client_id=" + gui.id);
@@ -364,7 +404,29 @@ namespace HfSunSdr.Flex
                     }
                     break;
                 case "display":
-                    if (obj.Length >= 3 && obj[1] == "pan" && kv.TryGetValue("center", out var c) && TryMhz(c, out long ce)) { _pans[obj[2]] = ce; changed = true; }
+                    if (obj.Length >= 3 && obj[1] == "pan")
+                    {
+                        if (obj.Length >= 4 && obj[3] == "removed") { _pans.TryRemove(obj[2], out _); _panIq.TryRemove(obj[2], out _); _panOwner.TryRemove(obj[2], out _); changed = true; break; }
+                        if (kv.TryGetValue("center", out var c) && TryMhz(c, out long ce)) { _pans[obj[2]] = ce; changed = true; }
+                        if (kv.TryGetValue("daxiq_channel", out var dq)) _panIq[obj[2]] = TryInt(dq, out int dqc) && dqc > 0 && dqc <= 8 ? dqc : 0;
+                        if (kv.TryGetValue("client_handle", out var po) && TryHex(po, out uint pown)) _panOwner[obj[2]] = pown;
+                    }
+                    break;
+                case "stream":
+                    if (obj.Length >= 2 && TryHex(obj[1], out uint sid))
+                    {
+                        if (obj.Length >= 3 && obj[2] == "removed") { _iqStreams.TryRemove(sid, out _); break; }
+                        if (sid == _iqStream || sid == _daxStream) break;
+                        if (kv.TryGetValue("type", out var ty) && ty.Equals("dax_iq", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var old = _iqStreams.TryGetValue(sid, out var o) ? o : ("", 0, 0u);
+                            if (kv.TryGetValue("pan", out var spn)) old.Item1 = spn;
+                            if (kv.TryGetValue("daxiq_channel", out var sch) && TryInt(sch, out int schn)) old.Item2 = schn;
+                            if (kv.TryGetValue("client_handle", out var sow) && TryHex(sow, out uint sown)) old.Item3 = sown;
+                            if (old.Item3 != 0 && old.Item3 == Handle) break;
+                            _iqStreams[sid] = old;
+                        }
+                    }
                     break;
                 case "spot":
                     if (obj.Length >= 3 && obj[2] == "removed" && TryInt(obj[1], out int sx))
@@ -390,6 +452,8 @@ namespace HfSunSdr.Flex
             if (kv.TryGetValue("xit_freq", out var xf) && TryInt(xf, out int xhz)) s.XitHz = xhz;
             if (kv.TryGetValue("dax", out var dx) && TryInt(dx, out int dax)) s.Dax = dax;
             if (kv.TryGetValue("pan", out var pan)) s.Pan = pan;
+            // la slice dello split chiusa da SmartSDR: split spento
+            if (index == _splitSlice && !s.InUse) { _splitSlice = -1; _splitRx = -1; }
             // la slice seguita è stata chiusa, o con la scelta automatica la trasmissione è passata a un'altra slice
             if (Ready && (S == null || (_sliceChoice == 0 && kv.ContainsKey("tx") && PickSlice() != SliceIndex))) ChooseSlice();
             return true;
@@ -398,9 +462,11 @@ namespace HfSunSdr.Flex
         /// <summary>La slice da seguire: quella scelta (A…H) o, in automatico, la slice TX della postazione legata.</summary>
         private int PickSlice()
         {
-            var all = _slices.Values.Where(s => s.InUse).ToList();
+            // con lo split acceso si resta sulla slice di ricezione (VFO A), anche se la trasmissione è sulla slice B
+            if (_splitSlice >= 0 && _splitRx >= 0 && _slices.TryGetValue(_splitRx, out var rx) && rx.InUse) return rx.Index;
+            var all = _slices.Values.Where(s => s.InUse && s.Index != _splitSlice).ToList();
             if (all.Count == 0) return -1;
-            uint gui = _guis.FirstOrDefault(g => g.Value.id == _boundId).Key;
+            uint gui = BoundGui;
             var mine = gui != 0 && all.Any(s => s.Owner == gui) ? all.Where(s => s.Owner == gui).ToList() : all;
             if (_sliceChoice > 0)
             {
@@ -410,6 +476,12 @@ namespace HfSunSdr.Flex
                 var byIndex = all.FirstOrDefault(s => s.Index == _sliceChoice - 1);
                 return byIndex?.Index ?? -1;
             }
+            // in automatico, se un panorama ha già il canale DAX IQ scelto (l'operatore lo ha assegnato in SmartSDR o
+            // nel pannello DAX), si segue la slice di quel panorama: con due operatori ognuno resta sul suo
+            int iqCh = Math.Clamp(_daxChannel, 1, 4);
+            var iqPans = _panIq.Where(p => p.Value == iqCh).Select(p => p.Key).ToList();
+            var onIq = mine.Where(s => iqPans.Contains(s.Pan, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (onIq.Count > 0) mine = onIq;
             return (mine.FirstOrDefault(s => s.Tx) ?? mine.FirstOrDefault(s => s.Active) ?? mine.OrderBy(s => s.Index).First()).Index;
         }
 
@@ -464,18 +536,55 @@ namespace HfSunSdr.Flex
         /// </summary>
         public Task<bool> SetFreqBAsync(long hz)
         {
-            if (S is not { } s || s.Hz <= 0) return Task.FromResult(false);
-            long off = hz - s.Hz;
-            if (Math.Abs(off) > 99_999) { Write(Lang.T("SmartSDR: split oltre ±99,999 kHz non possibile con l'XIT", "SmartSDR: split beyond ±99.999 kHz not possible with XIT")); return Task.FromResult(false); }
-            s.XitHz = (int)off;
-            return Ok($"slice set {SliceArg} xit_freq={s.XitHz.ToString(CultureInfo.InvariantCulture)}");
+            if (S is null || hz <= 0) return Task.FromResult(false);
+            _pendingB = hz;
+            if (SplitSlice is not { } b) return Task.FromResult(true);   // la slice B si apre con SetSplitAsync(true)
+            b.Hz = hz;
+            return Ok($"slice tune {b.Index.ToString(CultureInfo.InvariantCulture)} {Mhz(hz)}");
         }
 
-        public Task<bool> SetSplitAsync(bool on)
+        private readonly SemaphoreSlim _splitLock = new(1, 1);
+
+        /// <summary>
+        /// Split acceso: si apre una slice B sullo stesso panorama (alla frequenza del VFO B, o 1 kHz sopra in CW come
+        /// fa SmartSDR) e diventa la slice di trasmissione. Spento: la trasmissione torna alla slice A e la B si chiude.
+        /// </summary>
+        public async Task<bool> SetSplitAsync(bool on)
         {
-            if (S is not { } s) return Task.FromResult(false);
-            s.XitOn = on;
-            return Ok($"slice set {SliceArg} xit_on={(on ? 1 : 0)}");
+            if (S is not { } s) return false;
+            await _splitLock.WaitAsync();
+            try
+            {
+                if (on)
+                {
+                    if (SplitSlice != null) return true;
+                    if (s.Pan.Length == 0) { Write(Lang.T($"SmartSDR: la slice {SliceLetter} non dice su quale panorama sta: niente split", $"SmartSDR: slice {SliceLetter} does not report its panadapter: no split")); return false; }
+                    long hz = _pendingB > 0 && Math.Abs(_pendingB - s.Hz) < 1_000_000 ? _pendingB : s.Hz + 1000;
+                    var r = await CommandAsync($"slice create pan={s.Pan} freq={Mhz(hz)} mode=CW");
+                    if (r.code != 0 || !TryInt(r.body.Trim().Split(' ', ',', '|')[0], out int idx) || idx < 0)
+                    {
+                        Write(Lang.T($"SmartSDR: slice B per lo split non aperta (codice {r.code:X8} {r.body}). Ci sono slice libere?", $"SmartSDR: split slice B not opened (code {r.code:X8} {r.body}). Any free slice?"));
+                        return false;
+                    }
+                    _splitRx = s.Index; _splitSlice = idx;
+                    var b = _slices.GetOrAdd(idx, i => new Slice { Index = i });
+                    b.InUse = true; b.Hz = hz; b.Pan = s.Pan; b.Mode = "CW";
+                    if (!await Ok($"slice set {idx.ToString(CultureInfo.InvariantCulture)} tx=1"))
+                        Write(Lang.T("SmartSDR: la slice B non è diventata quella di trasmissione", "SmartSDR: slice B did not become the transmit slice"));
+                    Write(Lang.T($"SmartSDR: split acceso, VFO B = slice {(b.Letter.Length > 0 ? b.Letter : idx.ToString(CultureInfo.InvariantCulture))} su {hz / 1e6:0.000000} MHz (trasmissione)", $"SmartSDR: split on, VFO B = slice {(b.Letter.Length > 0 ? b.Letter : idx.ToString(CultureInfo.InvariantCulture))} on {hz / 1e6:0.000000} MHz (transmit)"));
+                    Changed();
+                    return true;
+                }
+                if (SplitSlice is not { } sb) { _splitSlice = -1; _splitRx = -1; return true; }
+                await Ok($"slice set {SliceArg} tx=1");
+                bool ok = await Ok($"slice remove {sb.Index.ToString(CultureInfo.InvariantCulture)}");
+                sb.InUse = false;
+                _splitSlice = -1; _splitRx = -1;
+                Write(Lang.T("SmartSDR: split spento, la trasmissione torna sulla slice " + SliceLetter, "SmartSDR: split off, transmit back on slice " + SliceLetter));
+                Changed();
+                return ok;
+            }
+            finally { _splitLock.Release(); }
         }
 
         public async Task<bool> SetXitAsync(bool on, int hz)
@@ -642,8 +751,36 @@ namespace HfSunSdr.Flex
             if (S is not { } s) { Write(Lang.T("SmartSDR: skimmer in attesa, nessuna slice", "SmartSDR: skimmer waiting, no slice")); return; }
             if (s.Pan.Length == 0) { Write(Lang.T($"SmartSDR: la slice {SliceLetter} non dice su quale panorama sta: niente DAX IQ", $"SmartSDR: slice {SliceLetter} does not report its panadapter: no DAX IQ")); return; }
             int ch = Math.Clamp(_daxChannel, 1, 4);
-            var pr = await CommandAsync($"display pan set {s.Pan} daxiq_channel={ch.ToString(CultureInfo.InvariantCulture)}");
-            if (pr.code != 0) Write(Lang.T($"SmartSDR: panorama {s.Pan} su DAX IQ {ch} rifiutato (codice {pr.code:X8} {pr.body})", $"SmartSDR: panadapter {s.Pan} on DAX IQ {ch} refused (code {pr.code:X8} {pr.body})"));
+            string C(int x) => x.ToString(CultureInfo.InvariantCulture);
+            // Il canale DAX IQ scelto si rispetta e non si toglie a nessuno: se un panorama è già su quel canale si usa
+            // quello; altrimenti il canale va sul panorama della slice, ma solo se quel panorama non è già il DAX IQ di
+            // un altro (per esempio dell'altro operatore): spostarlo gli fermerebbe lo skimmer.
+            uint gui = BoundGui;
+            var withCh = _panIq.Where(p => p.Value == ch).Select(p => p.Key).ToList();
+            string? target = withCh.FirstOrDefault(p => p.Equals(s.Pan, StringComparison.OrdinalIgnoreCase))
+                ?? withCh.FirstOrDefault(p => gui != 0 && _panOwner.TryGetValue(p, out var o) && o == gui)
+                ?? (withCh.Count == 1 ? withCh[0] : null);
+            if (target != null)
+            {
+                _iqPan = target;
+                if (!target.Equals(s.Pan, StringComparison.OrdinalIgnoreCase))
+                    Write(Lang.T($"SmartSDR: DAX IQ {ch} è sul panorama {target}, non su quello della slice {SliceLetter}: lo skimmer usa quel panorama", $"SmartSDR: DAX IQ {ch} is on panadapter {target}, not on slice {SliceLetter}'s: the skimmer uses that panadapter"));
+            }
+            else
+            {
+                int cur = _panIq.TryGetValue(s.Pan, out var cc) ? cc : 0;
+                bool busy = cur > 0 && cur != ch && _iqStreams.Values.Any(x => x.pan.Equals(s.Pan, StringComparison.OrdinalIgnoreCase) || (x.pan.Length == 0 && x.ch == cur));
+                if (busy)
+                {
+                    Write(Lang.T($"SmartSDR: il panorama della slice {SliceLetter} è già su DAX IQ {cur}, usato da un altro programma: non lo sposto su DAX IQ {ch}. Scegli la slice giusta (A…H) nelle impostazioni, o un panorama libero",
+                                 $"SmartSDR: slice {SliceLetter}'s panadapter is already on DAX IQ {cur}, used by another program: not moving it to DAX IQ {ch}. Choose the right slice (A…H) in the settings, or a free panadapter"));
+                    return;
+                }
+                var pr = await CommandAsync($"display pan set {s.Pan} daxiq_channel={C(ch)}");
+                if (pr.code != 0) Write(Lang.T($"SmartSDR: panorama {s.Pan} su DAX IQ {ch} rifiutato (codice {pr.code:X8} {pr.body})", $"SmartSDR: panadapter {s.Pan} on DAX IQ {ch} refused (code {pr.code:X8} {pr.body})"));
+                else _panIq[s.Pan] = ch;
+                _iqPan = s.Pan;
+            }
             if (_iqStream == 0)
             {
                 var r = await CommandAsync($"stream create type=dax_iq daxiq_channel={ch.ToString(CultureInfo.InvariantCulture)}");
@@ -656,7 +793,7 @@ namespace HfSunSdr.Flex
             }
             var rr = await CommandAsync($"stream set 0x{_iqStream:X8} daxiq_rate={rate.ToString(CultureInfo.InvariantCulture)}");
             if (rr.code != 0) Write(Lang.T($"SmartSDR: velocità DAX IQ {rate} rifiutata (codice {rr.code:X8} {rr.body})", $"SmartSDR: DAX IQ rate {rate} refused (code {rr.code:X8} {rr.body})"));
-            Write(Lang.T($"SmartSDR: DAX IQ {ch} avviato (flusso 0x{_iqStream:X8}, panorama {s.Pan}, {rate / 1000} kHz)", $"SmartSDR: DAX IQ {ch} started (stream 0x{_iqStream:X8}, panadapter {s.Pan}, {rate / 1000} kHz)"));
+            Write(Lang.T($"SmartSDR: DAX IQ {ch} avviato (flusso 0x{_iqStream:X8}, panorama {_iqPan}, {rate / 1000} kHz)", $"SmartSDR: DAX IQ {ch} started (stream 0x{_iqStream:X8}, panadapter {_iqPan}, {rate / 1000} kHz)"));
             // controllo: dopo 4 s deve essere arrivato qualcosa sulla porta UDP
             long iqBefore = Interlocked.Read(ref _iqPackets);
             _ = Task.Run(async () =>
@@ -738,7 +875,7 @@ namespace HfSunSdr.Flex
                 if (IqWanted == 0 || IqData == null) return;
                 int pairs = Vita49.IqToFloats(payload, ref _iqBuf);
                 IqRate = rate;
-                long center = PanCenterHz;
+                long center = IqCenterHz;
                 if (center <= 0)
                 {
                     // centro del panorama non ancora noto: si usa la frequenza della slice
@@ -750,6 +887,59 @@ namespace HfSunSdr.Flex
         }
 
         // ================================================================ discovery
+
+        /// <summary>
+        /// Indirizzi IP delle postazioni (SmartSDR, Maestro) dal pacchetto di discovery della radio: gui_client_handles
+        /// e gui_client_ips nello stesso ordine. Vuoto se il discovery non arriva (radio in un'altra rete, VPN).
+        /// </summary>
+        private static async Task<Dictionary<uint, IPAddress>> GuiClientIpsAsync(string radioIp, TimeSpan wait, CancellationToken ct)
+        {
+            var map = new Dictionary<uint, IPAddress>();
+            try
+            {
+                using var udp = new UdpClient();
+                udp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+                udp.Client.Bind(new IPEndPoint(IPAddress.Any, 4992));
+                using var t = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                t.CancelAfter(wait);
+                while (!t.IsCancellationRequested)
+                {
+                    var r = await udp.ReceiveAsync(t.Token);
+                    var m = ParseGuiClientIps(Vita49.DiscoveryText(r.Buffer), radioIp);
+                    if (m.Count > 0) return m;
+                }
+            }
+            catch { }
+            return map;
+        }
+
+        /// <summary>Handle → indirizzo IP delle postazioni nel testo di discovery della radio indicata (pubblico per i test).</summary>
+        public static Dictionary<uint, IPAddress> ParseGuiClientIps(string text, string radioIp)
+        {
+            var map = new Dictionary<uint, IPAddress>();
+            var kv = KeyValues(text);
+            if (radioIp.Length > 0 && kv.TryGetValue("ip", out var ip) && ip != radioIp) return map;
+            if (!kv.TryGetValue("gui_client_handles", out var hs) || !kv.TryGetValue("gui_client_ips", out var ips)) return map;
+            var h = hs.Split(',', StringSplitOptions.TrimEntries);
+            var a = ips.Split(',', StringSplitOptions.TrimEntries);
+            for (int i = 0; i < Math.Min(h.Length, a.Length); i++)
+                if (TryHex(h[i], out uint hh) && IPAddress.TryParse(a[i], out var addr)) map[hh] = addr;
+            return map;
+        }
+
+        /// <summary>Gli indirizzi IP di questo computer.</summary>
+        private static HashSet<IPAddress> LocalAddresses()
+        {
+            var set = new HashSet<IPAddress> { IPAddress.Loopback };
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                        set.Add(ua.Address);
+            }
+            catch { }
+            return set;
+        }
 
         /// <summary>Ascolta i pacchetti di discovery dei FlexRadio sulla porta UDP 4992.</summary>
         public static async Task<List<FlexRadioInfo>> DiscoverAsync(TimeSpan wait, CancellationToken ct = default)

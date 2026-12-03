@@ -295,7 +295,7 @@ namespace HfSunSdr.App
             // Pile Up acceso: rosso fisso (non blu)
             foreach (var k in new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed" })
                 _pileBtn.Resources[k] = PileRed;
-            _pileBtn.Click += (_, _) => { _pileManual = _pileBtn.IsChecked == true; UpdatePileLook(); Update599Info(); };
+            _pileBtn.Click += (_, _) => { _pileManual = _pileBtn.IsChecked == true; UpdatePileLook(); Update599Info(); FlexPileSplit(PileActive); };
             // DX Alert: il tasto lampeggia giallo da quando lo skimmer decodifica il DX
             new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) =>
             {
@@ -1150,13 +1150,35 @@ namespace HfSunSdr.App
             }
             else if (_xitSplit)
             {
-                await t.SetSplitAsync(false);
+                // Flex con Pile Up acceso: il VFO B aperto dal Pile Up resta (torna 1 kHz sopra)
+                if (_pileSplit && PileActive && t is HfSunSdr.Flex.FlexClient) await t.SetFreqBAsync(t.FreqA + 1000);
+                else await t.SetSplitAsync(false);
                 _xitSplit = false;
             }
             _xitSent = true;
             _xitAt = DateTime.UtcNow;
             // niente scritta lunga al posto della frequenza: lo stato lo dice il tasto XIT stesso (acceso/spento), che così non si sposta
         }
+        /// <summary>
+        /// Flex: Pile Up acceso apre il VFO B in SmartSDR (slice di trasmissione 1 kHz sopra, come il tasto SPLIT);
+        /// spento, chiude lo split aperto qui (non quello dell'XIT). Le altre radio restano come prima.
+        /// </summary>
+        private async void FlexPileSplit(bool on)
+        {
+            if (_engine.Tci is not HfSunSdr.Flex.FlexClient f || !f.Ready || f.FreqA <= 0) return;
+            if (on)
+            {
+                if (f.Split) return;
+                await f.SetFreqBAsync(f.FreqA + 1000);
+                _pileSplit = await f.SetSplitAsync(true);
+            }
+            else if (_pileSplit)
+            {
+                _pileSplit = false;
+                if (!_s.XitOn && f.Split) await f.SetSplitAsync(false);
+            }
+        }
+        private bool _pileSplit;
         private long _xitBase;
         private bool _xitSplit;
         private DateTime _xitAt;
