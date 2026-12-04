@@ -246,7 +246,7 @@ namespace HfSunSdr.App
             while (!ct.IsCancellationRequested && !reader.IsCompleted)
             {
                 Send(0x03);
-                if (tick % 4 == 0) { Send(0x04); Send(0x1C, 0x00); Send(0x0F); Send(0x25, 0x01); }
+                if (tick % 4 == 0) { Send(0x04); Send(0x1C, 0x00); Send(0x0F); Send(0x25, 0x01); if (Split) Send(0x1C, 0x03); }
                 if (tick % 20 == 0) { Send(0x14, 0x0C); Send(0x14, 0x09); }
                 tick++;
                 await Task.Delay(250, ct);
@@ -255,6 +255,8 @@ namespace HfSunSdr.App
         }
 
         private DateTime _lastRx;
+        private long _txHz, _subHz;
+        private bool _txKnown;
         private DateTime _ngLogged = DateTime.MinValue;
         private int _ngCount;
         private string _lastCmd = "";
@@ -291,10 +293,30 @@ namespace HfSunSdr.App
                     if (f.Data.Length >= 1) { string m = CiV.ModeName(f.Data[0]); if (m.Length > 0 && m != Modulation) { Modulation = m; changed = true; } }
                     break;
                 case 0x0F:
-                    if (f.Data.Length >= 1 && f.Data[0] <= 1) { bool s = f.Data[0] == 1; if (s != Split) { Split = s; changed = true; } }
+                    if (f.Data.Length >= 1 && f.Data[0] <= 1)
+                    {
+                        bool s = f.Data[0] == 1;
+                        if (s != Split)
+                        {
+                            Split = s; changed = true;
+                            Trace?.Invoke($"{M}: split {(s ? "acceso" : "spento")}");
+                            if (s) { _txKnown = false; Send(0x1C, 0x03); }
+                        }
+                    }
                     break;
                 case 0x1C:
                     if (f.Sub == 0x00 && f.Data.Length >= 2) { bool t = f.Data[1] == 1; if (t != Trx) { Trx = t; changed = true; } }
+                    else if (f.Sub == 0x03 && f.Data.Length >= 6)
+                    {
+                        // frequenza di trasmissione: in split è la riga rossa, qualunque sia la banda o il VFO che la radio usa per trasmettere
+                        long hz = CiV.BcdFreq(f.Data.AsSpan(1, 5));
+                        if (hz > 0)
+                        {
+                            if (!_txKnown || hz != _txHz) Trace?.Invoke($"{M}: split, TX su {hz} Hz (1C 03); banda Sub (25 01) {_subHz} Hz");
+                            _txHz = hz; _txKnown = true;
+                            if (Split && hz != FreqB) { FreqB = hz; changed = true; }
+                        }
+                    }
                     break;
                 case 0x14:
                     if (f.Data.Length >= 3)
@@ -311,7 +333,12 @@ namespace HfSunSdr.App
                         long hz = CiV.BcdFreq(f.Data.AsSpan(1, 5));
                         if (hz > 0)
                         {
-                            if (f.Data[0] == 0x01 && hz != FreqB) { FreqB = hz; changed = true; }
+                            if (f.Data[0] == 0x01)
+                            {
+                                _subHz = hz;
+                                // se la radio dice la frequenza di trasmissione (1C 03), in split vale quella
+                                if (!(Split && _txKnown) && hz != FreqB) { FreqB = hz; changed = true; }
+                            }
                             else if (f.Data[0] == 0x00 && hz != FreqA) { FreqA = hz; changed = true; }
                         }
                     }
