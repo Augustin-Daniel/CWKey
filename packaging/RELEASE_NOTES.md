@@ -97,4 +97,4 @@ Sviluppato da **IZ0JNY** con **IC8TEM**. È software libero sotto licenza **GNU 
 
 CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR radios over TCI and FlexRadio 6000/8000 series over the SmartSDR API (choose the radio in ⚙; tested on a FLEX-8600). It uses the DeepCW neural decoder, offers a band skimmer, 16 macros and Log4OM integration, and runs on Windows, Linux and macOS. Download **CWKey-Setup.exe** for Windows and choose English in the installer, or get the AppImage or the macOS zip for your Mac (Apple Silicon or Intel). Then read **CWKey-Manual.pdf**.
 
-Segnalazioni e idee / Issues and ideas: https://github.com/IZ0JNY/HF-Sun-SDR/issues
+Segnalazioni e idee / Issues and ideas: https://github.com/IZ0JNY/CWKey/issues

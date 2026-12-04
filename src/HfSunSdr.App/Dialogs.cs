@@ -147,7 +147,7 @@ namespace HfSunSdr.App
             p.Children.Add(SupportWindow.Header(this, ver));
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL."), 12, FontWeight.SemiBold));
-            p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR")));
+            p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/CWKey", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/CWKey")));
             p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
                              Lang.T("• DeepCW, rete neurale per il CW — e04, licenza MIT: github.com/e04/web-deep-cw-decoder e github.com/e04/deepcw-engine (modello model_narrow.onnx)\n", "• DeepCW, neural network for CW — e04, MIT license: github.com/e04/web-deep-cw-decoder and github.com/e04/deepcw-engine (model model_narrow.onnx)\n") +
@@ -158,7 +158,7 @@ namespace HfSunSdr.App
             var check = new Button { Content = Lang.T("Controlla aggiornamenti", "Check for updates") };
             var get = new Button { Content = Lang.T("Vai alla release", "Go to the release"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
             var page = new Button { Content = Lang.T("Pagina del progetto", "Project page") };
-            page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/HF-Sun-SDR");
+            page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/CWKey");
             string? url = null;
             get.Click += (_, _) => { if (url != null) Open(this, url); };
             check.Click += async (_, _) =>
