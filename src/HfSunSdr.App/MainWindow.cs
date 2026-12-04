@@ -164,6 +164,8 @@ namespace HfSunSdr.App
         private DateTime _dxSeen;
         private bool DxHeard => _dx.Length > 0 && DateTime.UtcNow - _dxSeen < TimeSpan.FromSeconds(120);
         private List<(ToggleButton b, int rate)> _bwButtons = new();
+        private readonly List<(ToggleButton b, int half)> _spanButtons = new();
+        private int _scopeWanted;
         private static readonly IBrush DxBlink = new SolidColorBrush(Color.FromRgb(255, 60, 60));
         private static readonly IBrush PileRed = new SolidColorBrush(Color.FromRgb(220, 40, 40));
         private static readonly IBrush PileRedDim = new SolidColorBrush(Color.FromRgb(90, 20, 20));
@@ -488,6 +490,22 @@ namespace HfSunSdr.App
                 skBar.Children.Add(b);
             }
             _bwButtons = bwButtons;
+            // IC-7300: niente I/Q, al posto delle larghezze dello skimmer quelle dello scope della radio (panorama)
+            foreach (int half in new[] { 10000, 25000, 50000, 100000 })
+            {
+                var b = new ToggleButton { Content = $"±{half / 1000} kHz", FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0), IsVisible = false };
+                ToolTip.SetTip(b, Lang.T("Larghezza del panorama (scope della radio). La decodifica resta dentro il filtro della radio, circa 3 kHz", "Panorama width (radio scope). Decoding stays inside the radio filter, about 3 kHz"));
+                int h = half;
+                b.Click += (_, _) =>
+                {
+                    if (_engine.Tci is IcomClient { Ic7300: true } ic) ic.SetScopeSpan(h);
+                    _scopeWanted = h;
+                    foreach (var (bb, hh) in _spanButtons) bb.IsChecked = hh == h;
+                };
+                _spanButtons.Add((b, half));
+                DockPanel.SetDock(b, Dock.Left);
+                skBar.Children.Add(b);
+            }
             DockPanel.SetDock(_modeHostSkim, Dock.Left);
             _modeHostSkim.Margin = new Thickness(6, 0, 0, 0);
             skBar.Children.Add(_modeHostSkim);
@@ -1502,6 +1520,12 @@ namespace HfSunSdr.App
 
         private void UpdateSkimmer()
         {
+            bool ic7300 = _s.IsIc7300;
+            foreach (var (b, _) in _bwButtons) b.IsVisible = !ic7300;
+            var ic73 = _engine.Tci as IcomClient;
+            if (ic73 is { Ic7300: false }) ic73 = null;
+            long scopeHalf = ic73?.ScopeHalfSpan ?? 0;
+            foreach (var (b, h) in _spanButtons) { b.IsVisible = ic7300; b.IsChecked = scopeHalf > 0 ? h == scopeHalf : h == _scopeWanted; }
             var sk = _engine.Skimmer;
             if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? Lang.T("attendo il flusso IQ…", "waiting for the IQ stream…") : Lang.T("radio non collegata", "radio not connected"); return; }
             var chans = sk.Channels;
@@ -1577,14 +1601,20 @@ namespace HfSunSdr.App
             UpdatePileLook();
             if (pile != null || wasActive != PileActive) Update599Info();
             _strip.ClusterSpots.Clear();
+            // IC-7300: il panorama è lo scope della radio (se arriva), non lo spettro dello skimmer
+            var scope = ic73?.Scope is { } scv && (DateTime.UtcNow - scv.at).TotalSeconds < 3 ? scv : ((float[] row, long lo, long hi, DateTime at)?)null;
+            long panLo = scope?.lo ?? sk.CenterHz - sk.SampleRate / 2, panHi = scope?.hi ?? sk.CenterHz + sk.SampleRate / 2;
             if (_s.ClusterOn && _engine.Cluster is { } cl)
-                foreach (var sp in cl.Spots(sk.CenterHz - sk.SampleRate / 2, sk.CenterHz + sk.SampleRate / 2)) _strip.ClusterSpots.Add((sp.FrequencyHz, sp.Call));
-            if (_engine.LastSkimmerRow is { } row) _strip.SetSpectrum(row, sk.CenterHz, sk.SampleRate);
+                foreach (var sp in cl.Spots(panLo, panHi)) _strip.ClusterSpots.Add((sp.FrequencyHz, sp.Call));
+            if (scope is { } sv) _strip.SetSpectrum(sv.row, (sv.lo + sv.hi) / 2, (int)((sv.hi - sv.lo) / 0.96));
+            else if (_engine.LastSkimmerRow is { } row) _strip.SetSpectrum(row, sk.CenterHz, sk.SampleRate);
             if (_engine.Tci is { } tci) { _strip.VfoA = tci.FreqA; _strip.VfoB = tci.FreqB; _strip.Split = tci.Split; }
             _strip.InvalidateVisual();
             int logs = _engine.SpotServer?.ClientCount ?? 0;
             int deepN = sk.DeepChannelCount;
-            _skimInfo.Text = Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected") : "");
+            _skimInfo.Text = ic73 != null
+                ? Lang.T($"{_rows.Count} stazioni · decodifica nel filtro (~3 kHz)", $"{_rows.Count} stations · decoding in the filter (~3 kHz)") + (scope == null ? Lang.T(" · scope non ricevuto", " · no scope data") : "")
+                : Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected") : "");
         }
 
         /// <summary>Il file .adi dei QSO: quello scelto in ⚙ oppure Documenti › CWKey › cwkey.adi.</summary>
@@ -1607,6 +1637,8 @@ namespace HfSunSdr.App
         /// <summary>Riga di stato quando la radio non risponde: la cosa da controllare.</summary>
         private string ConnectionHint(bool connected)
         {
+            if (_s.IsIc7300)
+                return Lang.T("IC-7300 non trovato: cavo USB sulla presa [USB] della radio? (passa sopra per l'aiuto)", "IC-7300 not found: USB cable on the radio [USB] socket? (hover for help)");
             if (_s.IsIcom)
                 return Lang.T("Icom non trovato: cavo USB sulla presa [USB 1] (IC-7610) o [USB B] (IC-7760)? (passa sopra per l'aiuto)", "Icom not found: USB cable on the [USB 1] (IC-7610) or [USB B] (IC-7760) socket? (hover for help)");
             if (_s.IsFlex)
@@ -1621,6 +1653,8 @@ namespace HfSunSdr.App
         /// <summary>Spiegazione passo per passo nel suggerimento della riga di stato.</summary>
         private string ConnectionHelp(bool connected)
         {
+            if (_s.IsIc7300)
+                return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB] sul retro (driver «USB Driver» di Icom installato).\n2. Nella radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE], «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.\n3. {HfSunSdr.Brand.Name} trova da solo la porta COM e la scheda audio «USB Audio CODEC».\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.\n\n", $"1. Switch on the radio and connect the USB cable to the [USB] socket on the back (Icom \"USB Driver\" installed).\n2. In the radio: MENU › SET › Connectors › CI-V › \"CI-V USB Port\" = Unlink from [REMOTE], \"CI-V USB Baud Rate\" = 115200; \"ACC/USB Output Select\" = AF.\n3. {HfSunSdr.Brand.Name} finds the COM port and the \"USB Audio CODEC\" sound card by itself.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.\n\n") + Ic7300Text.Limit;
             if (_s.IsIcom)
                 return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB 1] sul retro dell'IC-7610, o alla presa [USB B] sul retro del controller dell'IC-7760 (driver «USB Driver» di Icom installato).\n2. {HfSunSdr.Brand.Name} prova da solo le porte COM; se vuoi, sceglila in ⚙ › Connessione.\n3. Per skimmer e decodificatore collega anche il cavo USB 3.0 alla presa [USB 2] dell'IC-7610, o alla presa [USB] del deck RF dell'IC-7760, e installa il «USB I/Q Package» di Icom per la tua radio. Chiudi HDSDR se è aperto.\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.", $"1. Switch on the radio and connect the USB cable to the [USB 1] socket on the back of the IC-7610, or to the [USB B] socket on the back of the IC-7760 controller (Icom \"USB Driver\" installed).\n2. {HfSunSdr.Brand.Name} tries the COM ports by itself; if you like, choose it in ⚙ › Connection.\n3. For the skimmer and the decoder also connect the USB 3.0 cable to the [USB 2] socket of the IC-7610, or to the [USB] socket of the IC-7760 RF deck, and install the Icom \"USB I/Q Package\" for your radio. Close HDSDR if it is open.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.");
             if (_s.IsFlex)
