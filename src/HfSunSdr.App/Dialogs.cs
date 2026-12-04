@@ -124,6 +124,9 @@ namespace HfSunSdr.App
     /// <summary>Autori, licenza e componenti di terzi.</summary>
     public sealed class CreditsWindow : Window
     {
+        /// <summary>Sostenitori del progetto, nell'ordine voluto da Ivan (il primo in cima).</summary>
+        public static readonly string[] Supporters = { "Antonio I0NUM" };
+
         public static Version AppVersion => typeof(CreditsWindow).Assembly.GetName().Version ?? new Version(0, 0, 0);
 
         /// <summary>Apre un indirizzo nel browser del sistema.</summary>
@@ -147,6 +150,8 @@ namespace HfSunSdr.App
             p.Children.Add(SupportWindow.Header(this, ver));
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL."), 12, FontWeight.SemiBold));
+            p.Children.Add(T(Lang.T("Sostenitori", "Donors"), 13, FontWeight.Bold));
+            p.Children.Add(T(string.Join("\n", Supporters), 12, FontWeight.SemiBold));
             p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR")));
             p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
@@ -411,6 +416,10 @@ namespace HfSunSdr.App
             var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
             p.Children.Add(Header(this));
             p.Children.Add(Panel(this));
+            var donors = new StackPanel { Spacing = 2 };
+            donors.Children.Add(new TextBlock { Text = Lang.T("Sostenitori", "Donors"), FontSize = 13, FontWeight = FontWeight.Bold });
+            donors.Children.Add(new TextBlock { Text = string.Join("\n", CreditsWindow.Supporters), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(donors);
             var never = new CheckBox { Content = Lang.T("Non mostrare più", "Don't show again"), FontSize = 12 };
             never.IsCheckedChanged += (_, _) => DontShowAgain = never.IsChecked == true;
             var cont = new Button { Content = Lang.T("Continua", "Continue"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
