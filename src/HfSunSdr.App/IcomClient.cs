@@ -178,7 +178,7 @@ namespace HfSunSdr.App
                         if (seen.Count > 0) Trace?.Invoke($"{M}: {name} {baud} baud, risposte: {string.Join(" | ", seen.Take(8))}");
                         if (found is byte addr)
                         {
-                            _addr = addr;
+                            _addr = addr; _subSel = false; _mainKnown = false; _txKnown = false;
                             Device = CiV.ModelName(_addr, Device);
                             Trace?.Invoke($"{M} trovato su {name} a {baud} baud, indirizzo {_addr:X2}h");
                             sp.ReadTimeout = 200;
@@ -245,7 +245,9 @@ namespace HfSunSdr.App
             _lastRx = DateTime.UtcNow;
             while (!ct.IsCancellationRequested && !reader.IsCompleted)
             {
-                Send(0x03);
+                // IC-7760: la riga verde è sempre la banda Main (25 00), anche quando sulla radio è selezionato il Sub
+                Send(0x03); if (Is7760) Send(0x25, 0x00);
+                Send(0x07, 0xD2);
                 if (tick % 4 == 0) { Send(0x04); Send(0x1C, 0x00); Send(0x0F); Send(0x25, 0x01); if (Split) Send(0x1C, 0x03); }
                 if (tick % 20 == 0) { Send(0x14, 0x0C); Send(0x14, 0x09); }
                 tick++;
@@ -257,6 +259,10 @@ namespace HfSunSdr.App
         private DateTime _lastRx;
         private long _txHz, _subHz;
         private bool _txKnown;
+        private bool _subSel, _mainKnown;
+        private long _aBefore;
+        private DateTime _aChangedAt;
+        private bool Is7760 => _addr == CiV.Ic7760;
         private DateTime _ngLogged = DateTime.MinValue;
         private int _ngCount;
         private string _lastCmd = "";
@@ -284,9 +290,24 @@ namespace HfSunSdr.App
             bool changed = false;
             switch (f.Cmd)
             {
+                case 0x07:
+                    // 07 D2: banda selezionata sulla radio (00 Main, 01 Sub)
+                    if (f.Sub == 0xD2 && f.Data.Length >= 2 && f.Data[1] <= 1)
+                    {
+                        bool sub = f.Data[1] == 1;
+                        if (sub != _subSel)
+                        {
+                            _subSel = sub; Trace?.Invoke($"{M}: selezionata la banda {(sub ? "Sub" : "Main")}");
+                            // la radio manda subito la frequenza del Sub come frequenza di lavoro: se è appena arrivata, si torna al Main
+                            if (sub && !Is7760 && _aBefore > 0 && (DateTime.UtcNow - _aChangedAt).TotalSeconds < 1.5) { FreqA = _aBefore; changed = true; }
+                        }
+                    }
+                    break;
                 case 0x00:
                 case 0x03:
-                    if (f.Data.Length >= 5) { long hz = CiV.BcdFreq(f.Data.AsSpan(0, 5)); if (hz > 0 && hz != FreqA) { FreqA = hz; changed = true; } }
+                    // la frequenza «di lavoro» è quella della banda selezionata: con il Sub selezionato non è il VFO A (Main)
+                    if (_subSel || Is7760 && _mainKnown) break;
+                    if (f.Data.Length >= 5) { long hz = CiV.BcdFreq(f.Data.AsSpan(0, 5)); if (hz > 0 && hz != FreqA) { _aBefore = FreqA; _aChangedAt = DateTime.UtcNow; FreqA = hz; changed = true; } }
                     break;
                 case 0x01:
                 case 0x04:
@@ -339,7 +360,11 @@ namespace HfSunSdr.App
                                 // se la radio dice la frequenza di trasmissione (1C 03), in split vale quella
                                 if (!(Split && _txKnown) && hz != FreqB) { FreqB = hz; changed = true; }
                             }
-                            else if (f.Data[0] == 0x00 && hz != FreqA) { FreqA = hz; changed = true; }
+                            else if (f.Data[0] == 0x00)
+                            {
+                                if (Is7760) _mainKnown = true;
+                                if (hz != FreqA) { FreqA = hz; changed = true; }
+                            }
                         }
                     }
                     break;
@@ -358,7 +383,8 @@ namespace HfSunSdr.App
         public Task<bool> SetFreqAAsync(long hz)
         {
             if (hz <= 0) return Task.FromResult(false);
-            Send(0x05, CiV.FreqBcd(hz));
+            if (Is7760) { var d = new byte[6]; d[0] = 0x00; Array.Copy(CiV.FreqBcd(hz), 0, d, 1, 5); Send(0x25, d); }   // banda Main
+            else Send(0x05, CiV.FreqBcd(hz));
             FreqA = hz;
             return Task.FromResult(_port != null);
         }
