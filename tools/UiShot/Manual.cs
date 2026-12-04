@@ -323,6 +323,22 @@ public static class Manual
         Console.WriteLine("ok anteprima");
         Environment.Exit(0);
     }
+    /// <summary>Anteprima della finestra Credits in italiano e in inglese.</summary>
+    public static void PreviewCredits(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en" })
+        {
+            Lang.English = lang == "en";
+            var cr = new CreditsWindow();
+            cr.Show();
+            Run(0.5);
+            Save(cr, dir, "anteprima-credits-sostenitori-" + lang);
+            cr.Close();
+        }
+        Environment.Exit(0);
+    }
     /// <summary>Anteprima della scelta Icom IC-7610: ⚙ › Connessione e prima apertura.</summary>
     public static void PreviewIcom(string dir, string lang = "it")
     {
