@@ -76,7 +76,7 @@ m = section(3)
 t = t[:m.start()] + L(
 """## 3. Installazione
 
-CWKeyMB1 è per **Windows 10 e 11 (64 bit)** ed è pensato per il PC interno dell'MB1, dove gira anche ExpertSDR3. Si scarica dalla pagina **Releases** del progetto, nelle release che si chiamano **CWKeyMB1** (tag che cominciano con `mb1-v`): <https://github.com/IZ0JNY/HF-Sun-SDR/releases>
+CWKeyMB1 è per **Windows 10 e 11 (64 bit)** ed è pensato per il PC interno dell'MB1, dove gira anche ExpertSDR3. Si scarica dalla pagina **Releases** del progetto, nelle release che si chiamano **CWKeyMB1** (tag che cominciano con `mb1-v`): <https://github.com/IZ0JNY/CWKey/releases>
 
 C'è un solo file, **CWKeyMB1-Setup.exe**: è l'installer. All'inizio chiede la lingua (italiano o inglese), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
 
@@ -89,7 +89,7 @@ Il database dei nominativi (SCP.DB) e l'elenco dei prefissi (cty.dat) sono già 
 """,
 """## 3. Installation
 
-CWKeyMB1 is for **Windows 10 and 11 (64-bit)** and is meant for the MB1's internal PC, where ExpertSDR3 runs too. Download it from the project's **Releases** page, in the releases named **CWKeyMB1** (tags starting with `mb1-v`): <https://github.com/IZ0JNY/HF-Sun-SDR/releases>
+CWKeyMB1 is for **Windows 10 and 11 (64-bit)** and is meant for the MB1's internal PC, where ExpertSDR3 runs too. Download it from the project's **Releases** page, in the releases named **CWKeyMB1** (tags starting with `mb1-v`): <https://github.com/IZ0JNY/CWKey/releases>
 
 There is a single file, **CWKeyMB1-Setup.exe**: the installer. It first asks for the language (Italian or English), which is also the program language. It creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
 

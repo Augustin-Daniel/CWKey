@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for the Expert Electronics MB1 (ExpertSDR3, TCI), with Kenwood CAT for the amplifier**
 
-Version 0.6.5 · CWKey edition for the MB1, Windows only · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Version 0.6.5 · CWKey edition for the MB1, Windows only · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKeyMB1 decoding](manual/mb1/en/decode.png)
 
@@ -74,7 +74,7 @@ CWKeyMB1 and ExpertSDR3 run on the same PC, the MB1's internal one. The amplifie
 
 ## 3. Installation
 
-CWKeyMB1 is for **Windows 10 and 11 (64-bit)** and is meant for the MB1's internal PC, where ExpertSDR3 runs too. Download it from the project's **Releases** page, in the releases named **CWKeyMB1** (tags starting with `mb1-v`): <https://github.com/IZ0JNY/HF-Sun-SDR/releases>
+CWKeyMB1 is for **Windows 10 and 11 (64-bit)** and is meant for the MB1's internal PC, where ExpertSDR3 runs too. Download it from the project's **Releases** page, in the releases named **CWKeyMB1** (tags starting with `mb1-v`): <https://github.com/IZ0JNY/CWKey/releases>
 
 There is a single file, **CWKeyMB1-Setup.exe**: the installer. It first asks for the language (Italian or English), which is also the program language. It creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
 
@@ -546,7 +546,7 @@ From 0.6.5 you do not need to look for it: in **⚙** press **Open the log folde
 1. **Reproduce the problem**: do again what does not work, so it ends up in the log.
 2. Hover over the **dot** at the top: the tooltip shows the latest connection message. Note it down.
 3. **Close CWKeyMB1**, so the log is complete.
-4. Open an issue at <https://github.com/IZ0JNY/HF-Sun-SDR/issues> and **attach cwkeymb1-log.txt**, or send it straight to IZ0JNY.
+4. Open an issue at <https://github.com/IZ0JNY/CWKey/issues> and **attach cwkeymb1-log.txt**, or send it straight to IZ0JNY.
 5. Also write: **radio** (MB1, or SunSDR2 DX…), **operating system** (Windows 10 or 11), **CWKeyMB1 version** (shown under ©) and **what you did** before the problem.
 
 ## 24. Buy me a coffee
@@ -559,4 +559,4 @@ Thank you! 73 de IZ0JNY.
 
 ---
 
-CWKeyMB1 is free software (GNU GPL 3.0) and comes with no warranty. Developed by IZ0JNY with IC8TEM (parts from IP-TRX-CTRL). DeepCW is by e04 (MIT licence, <https://github.com/e04/web-deep-cw-decoder>). cty.dat is by AD1C (<https://www.country-files.com>). Images marked "simulated" are reconstructions of the interface: callsigns and versions are examples. Reports and ideas: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>
+CWKeyMB1 is free software (GNU GPL 3.0) and comes with no warranty. Developed by IZ0JNY with IC8TEM (parts from IP-TRX-CTRL). DeepCW is by e04 (MIT licence, <https://github.com/e04/web-deep-cw-decoder>). cty.dat is by AD1C (<https://www.country-files.com>). Images marked "simulated" are reconstructions of the interface: callsigns and versions are examples. Reports and ideas: <https://github.com/IZ0JNY/CWKey/issues>

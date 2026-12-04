@@ -77,7 +77,7 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 ## Scaricare e installare
 
-Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
+Dalla pagina [Releases](https://github.com/IZ0JNY/CWKey/releases/latest):
 
 - **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/CWKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/CWKey-Manual.pdf)).
 - **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».

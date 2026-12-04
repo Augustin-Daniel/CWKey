@@ -14,9 +14,9 @@ AppName=CWKey
 AppVersion={#MyVersion}
 AppVerName=CWKey {#MyVersion}
 AppPublisher=IZ0JNY
-AppPublisherURL=https://github.com/IZ0JNY/HF-Sun-SDR
-AppSupportURL=https://github.com/IZ0JNY/HF-Sun-SDR/issues
-AppUpdatesURL=https://github.com/IZ0JNY/HF-Sun-SDR/releases
+AppPublisherURL=https://github.com/IZ0JNY/CWKey
+AppSupportURL=https://github.com/IZ0JNY/CWKey/issues
+AppUpdatesURL=https://github.com/IZ0JNY/CWKey/releases
 DefaultDirName={autopf}\CWKey
 ; CWKey è il nuovo nome di SunKey: stesso AppId, così l'installazione di SunKey viene aggiornata e tolta dall'elenco
 UsePreviousAppDir=no

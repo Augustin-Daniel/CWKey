@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) e Icom IC-7610 / IC-7760 (USB)**
 
-Versione 0.8 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Versione 0.8 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in modalità Decode](manual/it/v07-decode.png)
 
@@ -118,7 +118,7 @@ DeepCW (di e04) non conta le lunghezze di punti e linee come i decodificatori cl
 
 ## 2. Installazione
 
-Tutti i file si scaricano dalla pagina **Releases**: <https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest>
+Tutti i file si scaricano dalla pagina **Releases**: <https://github.com/IZ0JNY/CWKey/releases/latest>
 
 | Sistema | File da scaricare |
 |---|---|
@@ -1060,7 +1060,7 @@ Non devi cercarlo: in **⚙ › Log e aggiornamenti** premi **Apri la cartella d
 1. **Riproduci il problema**, così finisce nel registro.
 2. Passa il mouse sul **pallino** e annota il messaggio.
 3. In ⚙ › Log e aggiornamenti premi **Copia rapporto**: versione, sistema, radio e ultime righe del registro vanno negli appunti. Incollale (Ctrl + V) in un messaggio.
-4. **Chiudi CWKey** e allega **cwkey-log.txt** a una segnalazione su <https://github.com/IZ0JNY/HF-Sun-SDR/issues>, oppure mandalo a IZ0JNY.
+4. **Chiudi CWKey** e allega **cwkey-log.txt** a una segnalazione su <https://github.com/IZ0JNY/CWKey/issues>, oppure mandalo a IZ0JNY.
 5. Scrivi la **radio** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), il **sistema** (Windows 11, macOS…), la **versione di CWKey** (in ©) e **cosa hai fatto** prima del problema.
 
 ## 27. Contributo volontario
@@ -1077,4 +1077,4 @@ Grazie! 73 de IZ0JNY.
 
 ---
 
-CWKey è software libero (GNU GPL 3.0) ed è fornito senza garanzie. Sviluppato da IZ0JNY con IC8TEM (parti da IP-TRX-CTRL). DeepCW è di e04 (licenza MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat è di AD1C (<https://www.country-files.com>). Le immagini indicate come «simulate» sono ricostruzioni dell'interfaccia: nominativi e versioni sono esempi. Segnalazioni e idee: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>
+CWKey è software libero (GNU GPL 3.0) ed è fornito senza garanzie. Sviluppato da IZ0JNY con IC8TEM (parti da IP-TRX-CTRL). DeepCW è di e04 (licenza MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat è di AD1C (<https://www.country-files.com>). Le immagini indicate come «simulate» sono ricostruzioni dell'interfaccia: nominativi e versioni sono esempi. Segnalazioni e idee: <https://github.com/IZ0JNY/CWKey/issues>
