@@ -336,6 +336,11 @@ public static class Manual
             Run(0.5);
             Save(cr, dir, "anteprima-credits-sostenitori-" + lang);
             cr.Close();
+            var sup = new SupportWindow();
+            sup.Show();
+            Run(0.5);
+            Save(sup, dir, "anteprima-contributo-sostenitori-" + lang);
+            sup.Close();
         }
         Environment.Exit(0);
     }

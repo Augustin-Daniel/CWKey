@@ -416,6 +416,10 @@ namespace HfSunSdr.App
             var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
             p.Children.Add(Header(this));
             p.Children.Add(Panel(this));
+            var donors = new StackPanel { Spacing = 2 };
+            donors.Children.Add(new TextBlock { Text = Lang.T("Sostenitori", "Donors"), FontSize = 13, FontWeight = FontWeight.Bold });
+            donors.Children.Add(new TextBlock { Text = string.Join("\n", CreditsWindow.Supporters), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(donors);
             var never = new CheckBox { Content = Lang.T("Non mostrare più", "Don't show again"), FontSize = 12 };
             never.IsCheckedChanged += (_, _) => DontShowAgain = never.IsChecked == true;
             var cont = new Button { Content = Lang.T("Continua", "Continue"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
