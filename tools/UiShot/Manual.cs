@@ -455,4 +455,38 @@ public static class Manual
         Console.WriteLine("ok ic7300sim");
         Environment.Exit(0);
     }
+
+    /// <summary>Foto per spiegare come mandare il registro: finestra principale e ⚙ › Log e aggiornamenti.</summary>
+    public static void LogGuide(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.English = false;
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ic7300", IcomPort = "COM9", CheckUpdates = false, UiScale = 1, WinW = 900, WinH = 600, ClusterOn = false, ContestMode = false };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(2);
+        Save(w, dir, "log-1-finestra");
+        s.CheckUpdates = true;   // come di serie
+        var set = new SettingsWindow(s);
+        set.Show();
+        Run(0.5);
+        set.Height = 600; Run(0.3);
+        var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+        tc.SelectedIndex = tc.ItemCount - 1; Run(0.4);
+        Save(set, dir, "log-2-impostazioni");
+        foreach (var b in System.Linq.Enumerable.OfType<Button>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)))
+        {
+            var p = b.TranslatePoint(new Avalonia.Point(0, 0), set);
+            Console.WriteLine($"button «{b.Content}» {p?.X:0},{p?.Y:0} {b.Bounds.Width:0}x{b.Bounds.Height:0}");
+        }
+        foreach (var b in System.Linq.Enumerable.OfType<Button>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(w)))
+        {
+            var p = b.TranslatePoint(new Avalonia.Point(0, 0), w);
+            if (p is { } pp && pp.Y < 40) Console.WriteLine($"main «{b.Content}» {pp.X:0},{pp.Y:0} {b.Bounds.Width:0}x{b.Bounds.Height:0}");
+        }
+        Console.WriteLine("ok logguide");
+        Environment.Exit(0);
+    }
 }
