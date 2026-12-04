@@ -20,6 +20,7 @@ namespace HfSunSdr.Morse
         public static bool IsNoise(string? text, bool hasCall = false)
         {
             if (string.IsNullOrWhiteSpace(text)) return true;
+            if (Junk(text, hasCall)) return true;
             var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             int chars = 0, shortChars = 0, single = 0;
             foreach (var w in words)
@@ -42,6 +43,28 @@ namespace HfSunSdr.Morse
             // che esce come lettere a caso ma sempre uguali). Un CQ vero ha il nominativo e resta.
             if (!hasCall && Periodic(joined)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Rumore largo o QRM che DeepCW «legge» come lettere incerte: tanti «*» (carattere non riconosciuto) e «<HH>»
+        /// (errore), oppure quasi solo E I T S H N 5 anche in parole lunghe («HH>5***<HH>I**SI5»).
+        /// </summary>
+        internal static bool Junk(string text, bool hasCall)
+        {
+            int chars = 0, unknown = 0, weak = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char ch = char.ToUpperInvariant(text[i]);
+                if (ch == ' ') continue;
+                if (ch == '<' && i + 3 < text.Length && text[i + 3] == '>' && char.ToUpperInvariant(text[i + 1]) == 'H' && char.ToUpperInvariant(text[i + 2]) == 'H')
+                { chars += 4; unknown += 4; weak += 4; i += 3; continue; }
+                chars++;
+                if (ch == '*') { unknown++; weak++; }
+                else if ("EITSHN5<>".IndexOf(ch) >= 0) weak++;
+            }
+            if (chars < 8) return false;
+            if (unknown >= chars * (hasCall ? 0.30 : 0.20)) return true;
+            return weak >= chars * 0.85;
         }
 
         /// <summary>Il testo è un blocco di 6–60 caratteri ripetuto almeno due volte (quasi) uguale.</summary>
