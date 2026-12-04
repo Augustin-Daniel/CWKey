@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) e Icom IC-7610 / IC-7760 (USB)**
 
-Versione 0.9 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versione 0.9.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in modalità Decode](manual/it/v07-decode.png)
 
@@ -12,7 +12,7 @@ Versione 0.9 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · L
 
 **Parte 1 — Per cominciare**
 
-1. Cos'è CWKey e cosa c'è di nuovo nella 0.9
+1. Cos'è CWKey e cosa c'è di nuovo nella 0.9.1
 2. Installazione
 3. La prima apertura: benvenuto, lingua, contributo
 4. Collegare un SunSDR con ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Versione 0.9 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · L
 
 # Parte 1 — Per cominciare
 
-## 1. Cos'è CWKey e cosa c'è di nuovo nella 0.9
+## 1. Cos'è CWKey e cosa c'è di nuovo nella 0.9.1
 
 CWKey è un programma leggero per il CW. Dalla versione 0.8 è **un solo programma per quattro tipi di radio**:
 
@@ -78,10 +78,12 @@ Non servono cavi audio, schede audio virtuali o programmi in mezzo. In un'unica 
 
 CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando sei tu a chiederlo (clic sulla cascata o sullo skimmer, XIT, AFC).
 
-### Le novità della 0.9 in breve
+### Le novità della 0.9 e 0.9.1 in breve
 
 | Novità | Dove si trova | Capitolo |
 |---|---|---|
+| **Tasto 599**: accende o spegne le frecce dell'ultimo e penultimo 599, gli spot 599 e l'analisi dei 599 | riga sotto la cascata, accanto a Contest | 11 |
+| **Icom**: con la banda **Sub** selezionata sulla radio la riga verde resta sul Main e la rossa segue il Sub | striscia sopra la cascata | 7 |
 | **Icom**: lo skimmer non si svuota più quando muovi il VFO; il panorama resta fermo finché il VFO rimane al suo interno | Skimmer | 7 |
 | **Icom**: in split la riga rossa **B TX** sta sulla frequenza di trasmissione letta dalla radio | striscia sopra la cascata | 7 |
 | **IC-7760**: trovato anche quando sulla stessa porta COM risponde un altro indirizzo CI-V | ⚙ › Connessione | 7 |
@@ -661,7 +663,7 @@ Dalla 0.7 Pile Up si accende **solo a mano**: è CWKey che lavora per te quando 
     - **↑ SU** o **↓ GIÙ** con lo scarto: da che parte si sposta il DX e di quanto;
     - **prossimo ≈**: dove probabilmente ascolterà dopo.
     Finché non ha sentito nessun 599 la riga dice «in ascolto: ancora nessun 599 decodificato». Se hai messo il DX in **DX Alert**, all'inizio della riga compaiono anche il suo nominativo e la sua frequenza.
-4. Sul panorama: la **freccia rossa (1)** è l'ultimo 599, l'**arancione (2)** il penultimo, la **freccia azzurra vuota «dopo?»** il prossimo probabile.
+4. Sul panorama: la **freccia rossa (1)** è l'ultimo 599, l'**arancione (2)** il penultimo, la **freccia azzurra vuota «dopo?»** il prossimo probabile. Il tasto **599**, accanto a Contest, accende o spegne questa funzione: spento, niente frecce, niente spot 599 sulla radio e niente analisi dei 599.
 5. **Clic sulla riga del Pile Up**: la tua trasmissione (VFO B, split) va sulla frequenza «prossimo». Oppure **clic destro sul panorama** nel punto che preferisci.
 6. Chiama con **F2** (il tuo nominativo) e guarda la decodifica: se il DX ti risponde vedi il tuo nominativo nel testo.
 7. A fine pileup premi di nuovo **Pile Up** per spegnerlo e spegni lo split.

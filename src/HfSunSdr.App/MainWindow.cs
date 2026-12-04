@@ -145,7 +145,7 @@ namespace HfSunSdr.App
         // nominativi già collegati, dal proprio file .adi (in memoria)
         private readonly HfSunSdr.Logging.WorkedLog _worked = new();
         private readonly SolidColorBrush _newBrush = new(Colors.LawnGreen), _bandBrush = new(Colors.Yellow), _dupeBrush = new(Colors.Gray);
-        private readonly ToggleButton _contest, _onlyCq, _onlyNew, _pileBtn;
+        private readonly ToggleButton _contest, _b599, _onlyCq, _onlyNew, _pileBtn;
         // pile-up: riconosciuto dallo skimmer (si spegne da solo un minuto dopo) oppure acceso/spento a mano col tasto
         private bool? _pileManual;
         private HfSunSdr.Spots.PileupInfo? _pileInfo;
@@ -290,6 +290,13 @@ namespace HfSunSdr.App
                     if (_s.SupportDue(DateTime.UtcNow)) await ShowSupportAsync();
                 }
             };
+            _b599 = new ToggleButton { Content = "599", IsChecked = s.Show599, Padding = new Thickness(6, 1), FontSize = 11 };
+            ToolTip.SetTip(_b599, Lang.T("Funzione 599: acceso, CWKey segna con le frecce rossa (1, ultimo) e arancione (2, penultimo) dove ha sentito gli ultimi rapporti 599 o 5NN, e li usa per il Pile Up. Spento: niente frecce, niente spot 599 e niente analisi dei 599", "599 function: on, CWKey marks with the red (1, last) and orange (2, previous) arrows where it heard the last 599 or 5NN reports, and uses them for Pile Up. Off: no arrows, no 599 spots and no 599 analysis"));
+            _b599.Click += (_, _) =>
+            {
+                _s.Show599 = _b599.IsChecked == true; _dirty = true;
+                if (!_s.Show599) { _reports.Clear(); Show599(); }
+            };
             _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: clic per accenderlo o spegnerlo. Acceso, sotto la striscia dello skimmer vedi dove sono passati il penultimo e l'ultimo (i 599), se si sale o si scende, di quanto, e la frequenza probabile del prossimo", "Pile Up: click to turn it on or off. On, below the skimmer strip you see where the previous and the last station got through (the 599s), whether it moves up or down, by how much, and the likely next frequency"));
             // Pile Up acceso: rosso fisso (non blu)
@@ -399,8 +406,8 @@ namespace HfSunSdr.App
             var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
             tools.Children.AddRange(new Control[] { whiteLabel, _white, _cluster, _afc, rec, clear });
             // DX Alert, Pile Up e Contest stanno nella riga sotto la barra (a sinistra), sia in Decodifica sia in Skimmer
-            foreach (var mb in new TemplatedControl[] { _hunt, _pileBtn, _contest }) mb.FontSize = 10;
-            _modeBox.Children.AddRange(new Control[] { _hunt, _pileBtn, _contest });
+            foreach (var mb in new TemplatedControl[] { _hunt, _pileBtn, _contest, _b599 }) mb.FontSize = 10;
+            _modeBox.Children.AddRange(new Control[] { _hunt, _pileBtn, _contest, _b599 });
             _modeHostDecode.Children.Add(_modeBox);
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
@@ -1393,6 +1400,7 @@ namespace HfSunSdr.App
         /// <summary>Nuovo 599: diventa l'ultimo; il precedente diventa il penultimo (se su un'altra frequenza).</summary>
         private void On599(long hz, string call)
         {
+            if (!_s.Show599) return;   // tasto 599 spento
             // in un pile-up riconosciuto contano solo i 599 dalla parte dove il DX ascolta (non quelli del DX stesso o dall'altra parte)
             if (PileAuto && _pileInfo is { } pi && (pi.Up ? hz <= pi.DxHz + HfSunSdr.Spots.PileupDetector.NearHz : hz >= pi.DxHz - HfSunSdr.Spots.PileupDetector.NearHz)) return;
             // con il DX Track sentito, il 599 del DX stesso non conta: contano quelli di chi passa

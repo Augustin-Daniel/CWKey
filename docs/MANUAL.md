@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) and Icom IC-7610 / IC-7760 (USB)**
 
-Version 0.9 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 0.9.1 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in Decode mode](manual/en/v07-decode.png)
 
@@ -12,7 +12,7 @@ Version 0.9 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU 
 
 **Part 1 — Getting started**
 
-1. What CWKey is and what is new in 0.9
+1. What CWKey is and what is new in 0.9.1
 2. Installation
 3. First start: welcome, language, contribution
 4. Connecting a SunSDR with ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Version 0.9 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU 
 
 # Part 1 — Getting started
 
-## 1. What CWKey is and what is new in 0.9
+## 1. What CWKey is and what is new in 0.9.1
 
 CWKey is a lightweight CW program. From version 0.8 it is **one program for four kinds of radio**:
 
@@ -78,10 +78,12 @@ No audio cables, virtual sound cards or programs in between. In one window, whic
 
 CWKey **never changes your receive frequency** by itself: the radio moves only when you ask (click on the waterfall or the skimmer, XIT, AFC).
 
-### What is new in 0.9
+### What is new in 0.9 and 0.9.1
 
 | New | Where | Chapter |
 |---|---|---|
+| **599 button**: switches on or off the last and previous 599 arrows, the 599 spots and the 599 analysis | row below the waterfall, next to Contest | 11 |
+| **Icom**: with the **Sub** band selected on the radio the green line stays on Main and the red one follows Sub | strip above the waterfall | 7 |
 | **Icom**: the skimmer no longer empties when you move the VFO; the panorama stays still while the VFO stays inside it | Skimmer | 7 |
 | **Icom**: in split the red **B TX** line sits on the transmit frequency read from the radio | strip above the waterfall | 7 |
 | **IC-7760**: found even when another CI-V address answers on the same COM port | ⚙ › Connection | 7 |
@@ -661,7 +663,7 @@ From 0.7 Pile Up is switched on **by hand only**: CWKey works for you when you a
     - **↑ UP** or **↓ DOWN** with the offset: which way the DX is moving and by how much;
     - **next ≈**: where it will probably listen next.
     Until it has heard any 599 the line says "listening: no 599 decoded yet". If you put the DX in **DX Alert**, its callsign and frequency also appear at the start of the line.
-4. On the panorama: the **red arrow (1)** is the last 599, the **orange one (2)** the previous one, the **empty light-blue arrow "next?"** the probable next one.
+4. On the panorama: the **red arrow (1)** is the last 599, the **orange one (2)** the previous one, the **empty light-blue arrow "next?"** the probable next one. The **599** button, next to Contest, switches this function on or off: off, no arrows, no 599 spots on the radio and no 599 analysis.
 5. **Click the Pile Up line**: your transmit (VFO B, split) goes to the "next" frequency. Or **right-click the panorama** wherever you prefer.
 6. Call with **F2** (your callsign) and watch the decoder: if the DX answers you see your callsign in the text.
 7. At the end of the pile-up press **Pile Up** again to turn it off, and turn split off.

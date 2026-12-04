@@ -167,6 +167,8 @@ namespace HfSunSdr.Settings
         public bool SkimOnlyNew { get; set; }
         /// <summary>Modo contest: Invio manda la macro giusta (CQ → scambio → TU e log), il progressivo sale dopo il log.</summary>
         public bool ContestMode { get; set; }
+        /// <summary>Funzione 599: frecce 1 e 2 dell'ultimo e penultimo 599, spot 599 e analisi del Pile Up. Tasto «599».</summary>
+        public bool Show599 { get; set; } = true;
         /// <summary>Zona CQ e zona ITU della propria stazione, per {CQZ} e {ITUZ}: si riconoscono dal nominativo (cty.dat) e si possono correggere.</summary>
         public string CqZone { get; set; } = "";
         public string ItuZone { get; set; } = "";

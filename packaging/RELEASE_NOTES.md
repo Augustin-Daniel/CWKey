@@ -2,6 +2,10 @@
 
 Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in italiano (**CWKey-Manuale.pdf**) e in inglese (**CWKey-Manual.pdf**).
 
+### Novità della 0.9.1
+- **Tasto 599** accanto a Contest: accende o spegne le frecce dell'ultimo (1, rossa) e penultimo (2) 599, gli spot 599 sulla radio e l'analisi dei 599 per il Pile Up.
+- **Icom IC-7760 e IC-7610, split con il Sub**: con la banda Sub selezionata sulla radio la riga verde resta sulla frequenza del Main e la rossa segue il Sub.
+
 ### Novità della 0.9
 - **Icom IC-7610 e IC-7760, skimmer**: quando muovi il VFO lo skimmer non si svuota più; il panorama resta fermo finché il VFO rimane al suo interno e le stazioni decodificate restano in lista.
 - **Icom, split**: la riga rossa **B TX** sta sulla frequenza di trasmissione letta dalla radio, accanto alla riga verde del VFO A.
