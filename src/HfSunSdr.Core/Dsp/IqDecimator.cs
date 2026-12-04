@@ -66,6 +66,36 @@ namespace HfSunSdr.Dsp
     }
 
     /// <summary>
+    /// Sposta in frequenza un flusso IQ (moltiplica per e^(−j2π·f·t)): un segnale a <see cref="ShiftHz"/> finisce in continua.
+    /// Oscillatore a rotazione con fase continua tra un blocco e l'altro.
+    /// </summary>
+    public sealed class IqShifter
+    {
+        private readonly int _rate;
+        private double _c = 1, _s = 0;
+        private int _renorm;
+        public IqShifter(int rate) { _rate = rate; }
+        public double ShiftHz { get; set; }
+
+        /// <summary>Sposta sul posto le prime <paramref name="pairs"/> coppie IQ.</summary>
+        public void Process(Span<float> iq, int pairs)
+        {
+            if (ShiftHz == 0) return;
+            double w = -2 * Math.PI * ShiftHz / _rate, dc = Math.Cos(w), ds = Math.Sin(w);
+            double c = _c, sn = _s;
+            for (int p = 0; p < pairs; p++)
+            {
+                float i = iq[2 * p], q = iq[2 * p + 1];
+                iq[2 * p] = (float)(i * c - q * sn);
+                iq[2 * p + 1] = (float)(i * sn + q * c);
+                double nc = c * dc - sn * ds; sn = c * ds + sn * dc; c = nc;
+            }
+            if (++_renorm >= 16) { double m = Math.Sqrt(c * c + sn * sn); c /= m; sn /= m; _renorm = 0; }
+            _c = c; _s = sn;
+        }
+    }
+
+    /// <summary>
     /// Porta un flusso IQ largo (per esempio 1,92 MHz dell'IC-7610) alla frequenza dello skimmer (48, 96 o 192 kHz)
     /// con una catena di FIR decimatori: prima ÷5 o ÷4, poi ÷2 quante volte serve.
     /// </summary>
@@ -146,10 +176,15 @@ namespace HfSunSdr.Dsp
         public int OutRate { get; }
         /// <summary>Pitch in Hz; negativo per CW-R (banda invertita).</summary>
         public double PitchHz { get; set; } = 600;
+        /// <summary>Dove sta il VFO rispetto al centro del flusso in ingresso (Hz): lì si prende l'audio.</summary>
+        public double OffsetHz { get => _shift.ShiftHz; set => _shift.ShiftHz = value; }
+        private readonly IqShifter _shift;
+        private float[] _in = Array.Empty<float>();
 
         public IqToAudio(int inRate, int outRate = 12000)
         {
             _dec = new IqDecimator(inRate, outRate);
+            _shift = new IqShifter(inRate);
             OutRate = _dec.OutRate;
             // ±600 Hz attorno al VFO: abbastanza per seguire chi chiama un po' fuori, senza ripiegare l'altra metà
             _narrow = new FirDecimator(1, 600.0 / OutRate, 255);
@@ -157,6 +192,13 @@ namespace HfSunSdr.Dsp
 
         public ReadOnlySpan<float> Process(ReadOnlySpan<float> iq, int pairs)
         {
+            if (OffsetHz != 0)
+            {
+                if (_in.Length < 2 * pairs) _in = new float[2 * pairs];
+                iq.Slice(0, 2 * pairs).CopyTo(_in);
+                _shift.Process(_in, pairs);
+                iq = _in;
+            }
             var d = _dec.Process(iq, pairs, out int n);
             if (_tmp.Length < 2 * n) _tmp = new float[2 * n];
             int m = _narrow.Process(d, n, _tmp);

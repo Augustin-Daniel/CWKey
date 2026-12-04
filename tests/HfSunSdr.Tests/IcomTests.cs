@@ -113,5 +113,33 @@ namespace HfSunSdr.Tests
             double hz = z / ((audio.Length - start) / 12000.0);
             Assert.InRange(hz, 690, 710);
         }
+
+        [Fact]
+        public void Audio_follows_vfo_offset_from_fixed_center()
+        {
+            // skimmer fermo: il VFO è 3 kHz sopra il centro del flusso; un segnale 100 Hz sopra il VFO dà sempre 700 Hz
+            const int rate = 192000;
+            var a = new IqToAudio(rate) { PitchHz = 600, OffsetHz = 3000 };
+            int n = rate;
+            var iq = new float[2 * n];
+            double off = 3100;
+            for (int i = 0; i < n; i++) { double ph = 2 * Math.PI * off * i / rate; iq[2 * i] = (float)Math.Cos(ph); iq[2 * i + 1] = (float)Math.Sin(ph); }
+            var audio = a.Process(iq, n).ToArray();
+            int z = 0; int start = audio.Length / 2;
+            for (int i = start + 1; i < audio.Length; i++) if (audio[i - 1] < 0 && audio[i] >= 0) z++;
+            Assert.InRange(z / ((audio.Length - start) / 12000.0), 690, 710);
+        }
+
+        [Fact]
+        public void Shifter_moves_signal_to_dc()
+        {
+            const int rate = 1920000;
+            var sh = new IqShifter(rate) { ShiftHz = 5000 };
+            int n = 19200;
+            var iq = new float[2 * n];
+            for (int i = 0; i < n; i++) { double ph = 2 * Math.PI * 5000 * i / rate; iq[2 * i] = (float)Math.Cos(ph); iq[2 * i + 1] = (float)Math.Sin(ph); }
+            sh.Process(iq, n);
+            for (int i = 100; i < n; i += 997) { Assert.InRange(iq[2 * i], 0.99, 1.01); Assert.InRange(iq[2 * i + 1], -0.01, 0.01); }
+        }
     }
 }

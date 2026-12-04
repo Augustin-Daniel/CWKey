@@ -528,6 +528,8 @@ namespace HfSunSdr.App
             }
         }
 
+        /// <summary>Centro fisso dello skimmer (Hz): resta finché il VFO non esce dalla parte utile della banda.</summary>
+        private long _anchor;
         private readonly CiV.Parser _usbParser = new();
         private readonly object _usbLock = new();
 
@@ -557,6 +559,7 @@ namespace HfSunSdr.App
             int carry = 0;
             var carryBuf = new byte[4];
             IqDecimator? dec = null;
+            var shifter = new IqShifter(IqInRate);
             IqToAudio? audio = null;
             var lastFreqPoll = DateTime.MinValue;
             long bytes = 0;
@@ -600,11 +603,23 @@ namespace HfSunSdr.App
                 if (dec == null || dec.OutRate != IqInRate / Math.Max(1, (int)Math.Round((double)IqInRate / want)))
                 {
                     dec = new IqDecimator(IqInRate, want);
+                    _anchor = 0;
                     audio = new IqToAudio(dec.OutRate);
                     Trace?.Invoke($"{M}: IQ 1,92 MHz → {dec.OutRate} Hz ({dec.Stages} stadi)");
                 }
+                // L'IQ dell'Icom è centrato sul VFO e si sposta con lui. Lo skimmer invece resta fermo su un centro fisso
+                // (come il panorama di ExpertSDR3 o SmartSDR): il flusso largo si sposta di (centro − VFO) prima di ridurlo,
+                // così girando la manopola l'elenco non si svuota. Il centro si sposta solo quando il VFO esce dalla parte utile.
+                long vfo = FreqA;
+                if (vfo > 0)
+                {
+                    double usable = 0.40 * dec.OutRate;
+                    if (_anchor <= 0 || Math.Abs(vfo - _anchor) > usable) _anchor = vfo;
+                    shifter.ShiftHz = _anchor - vfo;
+                    shifter.Process(iq, pairs);
+                }
                 var narrow = dec.Process(iq, pairs, out int np);
-                long center = FreqA;
+                long center = vfo > 0 ? _anchor : 0;
                 if (IqWanted > 0 && center > 0 && np > 0)
                 {
                     var arr = narrow.ToArray();
@@ -614,6 +629,7 @@ namespace HfSunSdr.App
                 {
                     int pitch = CwPitchHz is >= 200 and <= 1200 ? CwPitchHz : 600;
                     audio.PitchHz = IsCwLower ? -pitch : pitch;
+                    audio.OffsetHz = vfo > 0 ? vfo - _anchor : 0;
                     var a = audio.Process(narrow, np);
                     if (a.Length > 0) { var arr = a.ToArray(); try { RxAudio?.Invoke(arr, arr.Length, audio.OutRate); } catch { } }
                 }

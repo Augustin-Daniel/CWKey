@@ -164,7 +164,52 @@ namespace HfSunSdr.App
         /// è il file da mandare quando qualcosa non va.
         /// </summary>
         public static string LogFolder => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
-        public static string LogPath => System.IO.Path.Combine(LogFolder, HfSunSdr.Brand.Name.ToLowerInvariant() + "-log.txt");
+        /// <summary>
+        /// Un registro per ogni avvio, col nominativo, la radio e data e ora nel nome (per esempio
+        /// cwkey-log_IZ0JNY_Icom_2026-12-04_1422.txt), così chi lo riceve capisce di chi è. Si tengono gli ultimi 10.
+        /// </summary>
+        public static string LogPath => _logPath ??= NewLogPath();
+        private static string? _logPath;
+
+        private static string NewLogPath()
+        {
+            string call = "", radio = "";
+            try
+            {
+                string f = System.IO.Path.Combine(HfSunSdr.Settings.AppSettings.Folder, "settings.json");
+                if (System.IO.File.Exists(f))
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(f));
+                    if (doc.RootElement.TryGetProperty("MyCall", out var c) && c.ValueKind == System.Text.Json.JsonValueKind.String) call = c.GetString() ?? "";
+                    if (doc.RootElement.TryGetProperty("Radio", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String) radio = r.GetString() ?? "";
+                }
+            }
+            catch { }
+            return System.IO.Path.Combine(LogFolder, LogFileName(call, radio, DateTime.Now));
+        }
+
+        /// <summary>Nome del registro: cwkey-log_NOMINATIVO_RADIO_AAAA-MM-GG_HHMM.txt</summary>
+        public static string LogFileName(string call, string radio, DateTime when)
+        {
+            string c = new string((call ?? "").Trim().ToUpperInvariant().Select(ch => char.IsLetterOrDigit(ch) ? ch : '-').ToArray()).Trim('-');
+            if (c.Length == 0) c = "NOCALL";
+            string r = (radio ?? "").Trim().ToLowerInvariant() switch { "mb1" => "MB1", "flex" => "Flex", "icom" => "Icom", _ => "SunSDR" };
+            return $"{HfSunSdr.Brand.Name.ToLowerInvariant()}-log_{c}_{r}_{when:yyyy-MM-dd_HHmm}.txt";
+        }
+
+        /// <summary>Tiene solo gli ultimi registri (per data di modifica).</summary>
+        private static void PruneLogs(string dir, string current)
+        {
+            try
+            {
+                var old = new System.IO.DirectoryInfo(dir).GetFiles(HfSunSdr.Brand.Name.ToLowerInvariant() + "-log_*.txt")
+                    .Where(x => !string.Equals(x.FullName, current, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(x => x.LastWriteTimeUtc).Skip(9);
+                foreach (var x in old) { try { x.Delete(); } catch { } }
+            }
+            catch { }
+        }
+        private static bool _pruned;
 
         public static void LogToFile(string line)
         {
@@ -175,6 +220,7 @@ namespace HfSunSdr.App
                 string f = LogPath;
                 lock (LogLock)
                 {
+                    if (!_pruned) { _pruned = true; PruneLogs(dir, f); }
                     if (System.IO.File.Exists(f) && new System.IO.FileInfo(f).Length > 1_000_000) System.IO.File.Delete(f);
                     System.IO.File.AppendAllText(f, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}");
                 }
