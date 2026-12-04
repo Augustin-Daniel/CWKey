@@ -156,34 +156,69 @@ namespace HfSunSdr.App
                             break;
                         }
                         sp.DiscardInBuffer();
-                        // all'indirizzo di fabbrica (98h) e a quello generale (00h): chi risponde dice il suo indirizzo
+                        // lettura della frequenza agli indirizzi di fabbrica (98h IC-7610, B2h IC-7760) e domanda generale (00h):
+                        // la radio è trovata solo quando risponde davvero con la frequenza. Un «FA» (comando rifiutato) non basta:
+                        // con l'IC-7760 sulla porta COM può rispondere FA un altro indirizzo (A4h nel registro di IZ0JNY).
                         sp.Write(CiV.Frame(CiV.Ic7610, 0x03), 0, 6);
                         sp.Write(CiV.Frame(CiV.Ic7760, 0x03), 0, 6);
                         sp.Write(CiV.Frame(0x00, 0x19, 0x00), 0, 7);
                         var parser = new CiV.Parser();
-                        var buf = new byte[256];
-                        var until = DateTime.UtcNow.AddMilliseconds(350);
-                        while (DateTime.UtcNow < until)
-                        {
-                            int n = 0;
-                            try { n = sp.Read(buf, 0, buf.Length); } catch (TimeoutException) { }
-                            if (n <= 0) continue;
-                            foreach (var f in parser.Feed(buf.AsSpan(0, n)))
+                        var others = new List<byte>();
+                        var seen = new List<string>();
+                        byte? found = Listen(sp, parser, 400, others, seen);
+                        // un indirizzo che ha detto il suo ID (19) o ha risposto FA: gli si chiede la frequenza
+                        if (found == null)
+                            foreach (var a in others.Distinct().ToList())
                             {
-                                if (f.To != CiV.Pc || f.From == CiV.Pc) continue;
-                                _addr = f.From;
-                                if (f.Cmd == 0x19 && f.Data.Length >= 2) _addr = f.Data[1];
-                                Device = CiV.ModelName(_addr, Device);
-                                Trace?.Invoke($"{M} trovato su {name} a {baud} baud, indirizzo {_addr:X2}h ({f})");
-                                sp.ReadTimeout = 200;
-                                return sp;
+                                if (a == CiV.Ic7610 || a == CiV.Ic7760 || a == 0x00) continue;
+                                sp.Write(CiV.Frame(a, 0x03), 0, 6);
+                                found = Listen(sp, parser, 300, null, seen);
+                                if (found != null) break;
                             }
+                        if (seen.Count > 0) Trace?.Invoke($"{M}: {name} {baud} baud, risposte: {string.Join(" | ", seen.Take(8))}");
+                        if (found is byte addr)
+                        {
+                            _addr = addr;
+                            Device = CiV.ModelName(_addr, Device);
+                            Trace?.Invoke($"{M} trovato su {name} a {baud} baud, indirizzo {_addr:X2}h");
+                            sp.ReadTimeout = 200;
+                            return sp;
                         }
+                        if (seen.Count > 0) Trace?.Invoke($"{M}: su {name} nessuna risposta con la frequenza (solo comandi rifiutati), provo oltre");
                     }
                     catch (Exception ex) { Trace?.Invoke($"{M}: {name} {baud}: {ex.Message}"); }
                     try { sp?.Close(); sp?.Dispose(); } catch { }
                     await Task.Yield();
                 }
+            return null;
+        }
+
+        /// <summary>
+        /// Ascolta per <paramref name="ms"/> ms: restituisce l'indirizzo di chi risponde con la frequenza (comando 03, 5 byte).
+        /// Gli indirizzi che rispondono in altro modo (ID con 19, FA) finiscono in <paramref name="others"/>.
+        /// </summary>
+        private static byte? Listen(SerialPort sp, CiV.Parser parser, int ms, List<byte>? others, List<string> seen)
+        {
+            var buf = new byte[256];
+            var until = DateTime.UtcNow.AddMilliseconds(ms);
+            while (DateTime.UtcNow < until)
+            {
+                int n = 0;
+                try { n = sp.Read(buf, 0, buf.Length); } catch (TimeoutException) { }
+                if (n <= 0) continue;
+                foreach (var f in parser.Feed(buf.AsSpan(0, n)))
+                {
+                    if (f.From == CiV.Pc) continue;          // eco dei nostri comandi
+                    if (seen.Count < 16) seen.Add(f.ToString());
+                    if (f.To != CiV.Pc && f.To != 0x00) continue;
+                    if ((f.Cmd == 0x03 || f.Cmd == 0x00) && f.Data.Length >= 5 && CiV.BcdFreq(f.Data.AsSpan(0, 5)) > 0) return f.From;
+                    if (others != null)
+                    {
+                        if (f.Cmd == 0x19 && f.Data.Length >= 2) others.Add(f.Data[1]);
+                        others.Add(f.From);
+                    }
+                }
+            }
             return null;
         }
 
@@ -220,12 +255,16 @@ namespace HfSunSdr.App
         }
 
         private DateTime _lastRx;
+        private DateTime _ngLogged = DateTime.MinValue;
+        private int _ngCount;
+        private string _lastCmd = "";
 
         private void Send(byte cmd, params byte[] data)
         {
             var sp = _port;
             if (sp == null) return;
             var f = CiV.Frame(_addr, cmd, data);
+            _lastCmd = BitConverter.ToString(f).Replace('-', ' ');
             lock (_txLock)
             {
                 try { sp.Write(f, 0, f.Length); } catch { }
@@ -236,7 +275,10 @@ namespace HfSunSdr.App
         {
             if (f.From == CiV.Pc) return;                   // eco dei nostri comandi
             if (f.To != CiV.Pc && f.To != 0x00) return;
-            _lastRx = DateTime.UtcNow;
+            // solo la radio trovata: altri indirizzi sulla stessa porta (l'A4h che risponde FA con l'IC-7760) si ignorano
+            if (_port != null && f.From != _addr) return;
+            // un «FA» non vuol dire che la radio ci ascolta: se arrivano solo FA, dopo 6 s si cerca di nuovo la radio
+            if (f.Cmd != CiV.Ng) _lastRx = DateTime.UtcNow;
             bool changed = false;
             switch (f.Cmd)
             {
@@ -275,7 +317,12 @@ namespace HfSunSdr.App
                     }
                     break;
                 case CiV.Ng:
-                    Trace?.Invoke($"{M}: comando rifiutato (FA)");
+                    _ngCount++;
+                    if ((DateTime.UtcNow - _ngLogged).TotalSeconds >= 10)
+                    {
+                        Trace?.Invoke($"{M}: comando rifiutato (FA) da {f.From:X2}h, {_ngCount} volte; ultimo comando {_lastCmd}");
+                        _ngLogged = DateTime.UtcNow; _ngCount = 0;
+                    }
                     break;
             }
             if (changed) Changed();
