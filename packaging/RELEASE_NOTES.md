@@ -2,6 +2,16 @@
 
 Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in italiano (**CWKey-Manuale.pdf**) e in inglese (**CWKey-Manual.pdf**).
 
+### Novità della 0.9
+- **Icom IC-7610 e IC-7760, skimmer**: quando muovi il VFO lo skimmer non si svuota più; il panorama resta fermo finché il VFO rimane al suo interno e le stazioni decodificate restano in lista.
+- **Icom, split**: la riga rossa **B TX** sta sulla frequenza di trasmissione letta dalla radio, accanto alla riga verde del VFO A.
+- **IC-7760**: la radio viene trovata anche quando sulla stessa porta COM risponde un altro indirizzo CI-V; CWKey segue la frequenza e trasmette.
+- **Skimmer**: le righe di disturbo lette come lettere a caso (tanti `*` e `<HH>`, quasi solo E I T S H) non compaiono più.
+- **Registro**: un file per ogni avvio, con nominativo, radio, data e ora nel nome (per esempio `cwkey-log_IZ0JNY_Icom_2026-12-04_1325.txt`); restano gli ultimi 10.
+- **Sostenitori**: la lista di chi ha contribuito nei crediti e nella finestra contributo. Grazie ad Antonio I0NUM!
+- Il repository ora si chiama **IZ0JNY/CWKey**: link e controllo aggiornamenti puntano al nuovo indirizzo.
+- Manuale IT/EN aggiornato.
+
 ### Novità della 0.8
 - **Icom IC-7610 e IC-7760**: nuovo tipo di radio «Icom IC-7610 / IC-7760 (USB)». Cavo USB sulla presa CI-V ([USB 1] dell'IC-7610, [USB B] del controller dell'IC-7760) per frequenza, modo e macro; cavo **USB 3.0** sulla presa IQ ([USB 2] dell'IC-7610, [USB] del deck RF dell'IC-7760) per decodifica e skimmer a 48/96/192 kHz. Senza HDSDR e senza cavi audio. Servono i driver Icom «USB Driver» e «USB I/Q Package»; per le macro il BK-IN su SEMI o FULL. CWKey trova da solo la porta COM e riconosce il modello dall'indirizzo CI-V.
 - **FlexRadio, due operatori sulla stessa radio**: ogni CWKey si lega alla postazione SmartSDR del suo PC e usa il suo canale DAX IQ, senza togliere l'IQ all'altro.

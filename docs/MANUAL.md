@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) and Icom IC-7610 / IC-7760 (USB)**
 
-Version 0.8 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 0.9 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in Decode mode](manual/en/v07-decode.png)
 
@@ -12,7 +12,7 @@ Version 0.8 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU 
 
 **Part 1 — Getting started**
 
-1. What CWKey is and what is new in 0.8
+1. What CWKey is and what is new in 0.9
 2. Installation
 3. First start: welcome, language, contribution
 4. Connecting a SunSDR with ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Version 0.8 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU 
 
 # Part 1 — Getting started
 
-## 1. What CWKey is and what is new in 0.8
+## 1. What CWKey is and what is new in 0.9
 
 CWKey is a lightweight CW program. From version 0.8 it is **one program for four kinds of radio**:
 
@@ -77,6 +77,17 @@ No audio cables, virtual sound cards or programs in between. In one window, whic
 - **Log QSO** to Log4OM and to an ADIF file.
 
 CWKey **never changes your receive frequency** by itself: the radio moves only when you ask (click on the waterfall or the skimmer, XIT, AFC).
+
+### What is new in 0.9
+
+| New | Where | Chapter |
+|---|---|---|
+| **Icom**: the skimmer no longer empties when you move the VFO; the panorama stays still while the VFO stays inside it | Skimmer | 7 |
+| **Icom**: in split the red **B TX** line sits on the transmit frequency read from the radio | strip above the waterfall | 7 |
+| **IC-7760**: found even when another CI-V address answers on the same COM port | ⚙ › Connection | 7 |
+| **Skimmer**: hides noise rows read as random letters (many `*`, only E I T S H) | Skimmer | 20 |
+| **Log**: one file per start, with callsign, radio, date and time in the name | ⚙ › Log & updates | 26 |
+| **Donors**: the list of those who contributed, in the credits and in the contribution window | © | 27 |
 
 ### What is new in 0.8
 
@@ -437,7 +448,7 @@ Press **Save**.
 Hover over the frequency at the top: it shows the model found and the port, for example "IC-7610 via CI-V COM5 115200".
 
 1. Tune a CW station: it shows in the waterfall with the text below. **The decoder audio comes from the IQ cable**: without the USB 3.0 cable CWKey controls the radio and sends the macros, but does not decode.
-2. Open the **Skimmer**: it is centred on the **Main receiver frequency** (the Icom IQ follows the operating frequency) and covers 48, 96 or 192 kHz. The last few kHz at both edges are not used, because the signal reduced from 1.92 MHz drops there.
+2. Open the **Skimmer**: it centres on the **Main receiver frequency** and covers 48, 96 or 192 kHz. When you move the VFO the panorama **stays still** and the decoded stations stay in the list; it re-centres only when the VFO leaves the panorama. The last few kHz at both edges are not used, because the signal reduced from 1.92 MHz drops there.
 3. Try transmitting with low power: the macros go out with the radio's keyer. If it does not transmit check **BK-IN** (SEMI or FULL) and CW mode.
 4. **Close HDSDR** if it is open: the IQ socket can be used by **one program at a time**.
 
@@ -450,7 +461,7 @@ Hover over the frequency at the top: it shows the model found and the port, for 
 | Skimmer | TCI IQ stream | 1.92 MHz IQ from the USB 3.0 socket, reduced to 48/96/192 kHz |
 | Transmit | ExpertSDR3 keyer | **radio keyer** (CI-V text, 30 characters at a time), with BK-IN on |
 | Pitch and speed | from ExpertSDR3 | read from the radio |
-| XIT / split | VFO B = VFO A + offset, SPLIT on | unselected VFO + the radio's **SPLIT** |
+| XIT / split | VFO B = VFO A + offset, SPLIT on | the radio's **SPLIT**; the red **B TX** line sits on the transmit frequency the radio reports |
 | PTT → CW delay | in CWKey ⚙ | in the radio (BK-IN Delay) |
 | Joined prosigns | all | all (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) |
 | Spots and 599s | on the ExpertSDR3 panorama | in CWKey only (the radio does not take spots) |
@@ -944,6 +955,8 @@ The screens for the MB1, the Flex and the Icoms are in chapters 5, 6 and 7.
 | **Address** (cluster) | `127.0.0.1` = Log4OM on this PC, or the address of a DX cluster node. | 127.0.0.1 |
 | **Telnet port** (cluster) | The cluster port (Log4OM: its Cluster server port). | 7373 |
 
+The skimmer **hides noise rows by itself**: when QRM is read as random letters (many `*` and `<HH>`, or almost only E, I, T, S, H, N, 5) the row is not shown, so the list holds only real stations.
+
 ## 21. Contest
 
 ![⚙ › Contest](manual/en/v07-set-contest.png)
@@ -970,7 +983,7 @@ Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then
 | **UDP port** | The port of the Log4OM connection. | 2237 |
 | **ADIF file** | The file every QSO is appended to. Empty = Documents › CWKey › cwkey.adi. | empty |
 | **Updates** | Checks GitHub at startup and every 2 hours for a new version. | on |
-| **Log for the developer** | **Open the log folder** opens the folder with cwkey-log.txt; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 26). | — |
+| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 26). | — |
 | **Show again** | **First-run setup…** reopens the welcome window; **Contribution window…** reopens the contribution window. | — |
 
 <div class="pb"></div>
@@ -1051,16 +1064,18 @@ The fastest way to get a problem fixed is to send the developer CWKey's **log fi
 
 | System | Folder | File |
 |---|---|---|
-| Windows | `C:\Users\<name>\Documents\CWKey` | **cwkey-log.txt** |
-| macOS | `~/Documents/CWKey` | **cwkey-log.txt** |
-| Linux | `~/Documents/CWKey` (or home) | **cwkey-log.txt** |
+| Windows | `C:\Users\<name>\Documents\CWKey` | **cwkey-log_…txt** |
+| macOS | `~/Documents/CWKey` | **cwkey-log_…txt** |
+| Linux | `~/Documents/CWKey` (or home) | **cwkey-log_…txt** |
 
-You do not have to look for it: in **⚙ › Log & updates** press **Open the log folder**. The file starts again past 1 MB, so it always holds the last few hours.
+At every start CWKey opens a new log, with **callsign, radio, date and time** in the name, for example `cwkey-log_IZ0JNY_Icom_2026-12-04_1325.txt`: whoever receives it knows at once whose it is and when. CWKey keeps the **last 10** and deletes older ones.
+
+You do not have to look for it: in **⚙ › Log & updates** press **Open the log folder**; the newest is the one with the latest date and time.
 
 1. **Reproduce the problem**, so it ends up in the log.
 2. Hover over the **dot** and note the message.
 3. In ⚙ › Log & updates press **Copy report**: version, system, radio and the last log lines go to the clipboard. Paste them (Ctrl + V) into a message.
-4. **Close CWKey** and attach **cwkey-log.txt** to an issue at <https://github.com/IZ0JNY/CWKey/issues>, or send it to IZ0JNY.
+4. **Close CWKey** and attach the **newest log** to an issue at <https://github.com/IZ0JNY/CWKey/issues>, or send it to IZ0JNY.
 5. Write the **radio** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), the **system** (Windows 11, macOS…), the **CWKey version** (in ©) and **what you did** before the problem.
 
 ## 27. Voluntary contribution
@@ -1071,7 +1086,9 @@ CWKey is **free for everyone** and was born from a passion for CW. If you like i
 
 In the program the same window opens from **©** (credits) and from **⚙ › Log & updates › Contribution window…**
 
-![Credits](manual/en/v07-credits.png)
+At the bottom of the contribution window and in the credits there is the list of **Donors**, those who have already contributed: thank you!
+
+![Credits](manual/en/v09-credits.png)
 
 Thank you! 73 de IZ0JNY.
 

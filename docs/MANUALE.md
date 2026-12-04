@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) e Icom IC-7610 / IC-7760 (USB)**
 
-Versione 0.8 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versione 0.9 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in modalità Decode](manual/it/v07-decode.png)
 
@@ -12,7 +12,7 @@ Versione 0.8 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · L
 
 **Parte 1 — Per cominciare**
 
-1. Cos'è CWKey e cosa c'è di nuovo nella 0.8
+1. Cos'è CWKey e cosa c'è di nuovo nella 0.9
 2. Installazione
 3. La prima apertura: benvenuto, lingua, contributo
 4. Collegare un SunSDR con ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Versione 0.8 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · L
 
 # Parte 1 — Per cominciare
 
-## 1. Cos'è CWKey e cosa c'è di nuovo nella 0.8
+## 1. Cos'è CWKey e cosa c'è di nuovo nella 0.9
 
 CWKey è un programma leggero per il CW. Dalla versione 0.8 è **un solo programma per quattro tipi di radio**:
 
@@ -78,7 +78,18 @@ Non servono cavi audio, schede audio virtuali o programmi in mezzo. In un'unica 
 
 CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando sei tu a chiederlo (clic sulla cascata o sullo skimmer, XIT, AFC).
 
-### Le novità della 0.8 in breve
+### Le novità della 0.9 in breve
+
+| Novità | Dove si trova | Capitolo |
+|---|---|---|
+| **Icom**: lo skimmer non si svuota più quando muovi il VFO; il panorama resta fermo finché il VFO rimane al suo interno | Skimmer | 7 |
+| **Icom**: in split la riga rossa **B TX** sta sulla frequenza di trasmissione letta dalla radio | striscia sopra la cascata | 7 |
+| **IC-7760**: trovato anche quando sulla stessa porta COM risponde un altro indirizzo CI-V | ⚙ › Connessione | 7 |
+| **Skimmer**: nasconde le righe di disturbo lette come lettere a caso (tanti `*`, solo E I T S H) | Skimmer | 20 |
+| **Registro**: un file per ogni avvio, con nominativo, radio, data e ora nel nome | ⚙ › Log e aggiornamenti | 26 |
+| **Sostenitori**: la lista di chi ha contribuito, nei crediti e nella finestra contributo | © | 27 |
+
+### Le novità della 0.8
 
 | Novità | Dove si trova | Capitolo |
 |---|---|---|
@@ -437,7 +448,7 @@ Premi **Salva**.
 Passa il mouse sulla frequenza in alto: compare il modello trovato e la porta, per esempio «IC-7610 via CI-V COM5 115200».
 
 1. Sintonizza una stazione CW: compare nella cascata e sotto il testo. **L'audio del decodificatore arriva dal cavo IQ**: senza il cavo USB 3.0 CWKey comanda la radio e trasmette le macro, ma non decodifica.
-2. Apri lo **Skimmer**: è centrato sulla **frequenza del ricevitore Main** (l'IQ dell'Icom segue la frequenza di lavoro) e copre 48, 96 o 192 kHz. Gli ultimi kHz ai due bordi non si usano, perché lì il segnale ridotto da 1,92 MHz cala.
+2. Apri lo **Skimmer**: si centra sulla **frequenza del ricevitore Main** e copre 48, 96 o 192 kHz. Quando muovi il VFO il panorama **resta fermo** e le stazioni decodificate restano in lista; si ricentra solo quando il VFO esce dal panorama. Gli ultimi kHz ai due bordi non si usano, perché lì il segnale ridotto da 1,92 MHz cala.
 3. Prova la trasmissione con poca potenza: le macro partono con il keyer della radio. Se non trasmette controlla **BK-IN** (SEMI o FULL) e il modo CW.
 4. **Chiudi HDSDR** se è aperto: la presa IQ la può usare **un programma alla volta**.
 
@@ -450,7 +461,7 @@ Passa il mouse sulla frequenza in alto: compare il modello trovato e la porta, p
 | Skimmer | flusso IQ del TCI | IQ a 1,92 MHz dalla presa USB 3.0, ridotto a 48/96/192 kHz |
 | Trasmissione | keyer di ExpertSDR3 | **keyer della radio** (testo CI-V, 30 caratteri per volta), con BK-IN acceso |
 | Pitch e velocità | da ExpertSDR3 | letti dalla radio |
-| XIT / split | VFO B = VFO A + scarto, SPLIT acceso | VFO non selezionato + **SPLIT** della radio |
+| XIT / split | VFO B = VFO A + scarto, SPLIT acceso | **SPLIT** della radio; la riga rossa **B TX** sta sulla frequenza di trasmissione che dice la radio |
 | Ritardo PTT → CW | in ⚙ di CWKey | nella radio (BK-IN Delay) |
 | Abbreviazioni unite | tutte | tutte (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) |
 | Spot e 599 | sul panorama di ExpertSDR3 | solo in CWKey (la radio non riceve spot) |
@@ -944,6 +955,8 @@ Le schermate per la MB1, il Flex e gli Icom sono nei capitoli 5, 6 e 7.
 | **Indirizzo** (cluster) | `127.0.0.1` = Log4OM su questo PC, oppure l'indirizzo di un nodo DX cluster. | 127.0.0.1 |
 | **Porta Telnet** (cluster) | La porta del cluster (Log4OM: quella del suo Cluster server). | 7373 |
 
+Lo skimmer **nasconde da solo le righe di disturbo**: quando il QRM viene letto come lettere a caso (tanti `*` e `<HH>`, oppure quasi solo E, I, T, S, H, N, 5) la riga non compare, così la lista mostra solo le stazioni vere.
+
 ## 21. Contest
 
 ![⚙ › Contest](manual/it/v07-set-contest.png)
@@ -970,7 +983,7 @@ Sotto le macro c'è il promemoria del flusso: **Invio con Contest acceso: F1 CQ,
 | **Porta UDP** | La porta della connessione di Log4OM. | 2237 |
 | **File ADIF** | Il file dove si aggiunge ogni QSO. Vuoto = Documenti › CWKey › cwkey.adi. | vuoto |
 | **Aggiornamenti** | Controlla su GitHub all'avvio e ogni 2 ore se c'è una nuova versione. | acceso |
-| **Registro per lo sviluppatore** | **Apri la cartella del registro** apre la cartella di cwkey-log.txt; **Copia rapporto** copia negli appunti versione, sistema, radio e ultime righe del registro (capitolo 26). | — |
+| **Registro per lo sviluppatore** | **Apri la cartella del registro** apre la cartella dei file del registro; **Copia rapporto** copia negli appunti versione, sistema, radio e ultime righe del registro (capitolo 26). | — |
 | **Rivedi le finestre** | **Configurazione iniziale…** riapre la finestra di benvenuto; **Finestra contributo…** riapre quella del contributo. | — |
 
 <div class="pb"></div>
@@ -1051,16 +1064,18 @@ Il modo più veloce per far sistemare un problema è mandare allo sviluppatore i
 
 | Sistema | Cartella | File |
 |---|---|---|
-| Windows | `C:\Users\<nome>\Documents\CWKey` | **cwkey-log.txt** |
-| macOS | `~/Documents/CWKey` | **cwkey-log.txt** |
-| Linux | `~/Documents/CWKey` (o la home) | **cwkey-log.txt** |
+| Windows | `C:\Users\<nome>\Documents\CWKey` | **cwkey-log_…txt** |
+| macOS | `~/Documents/CWKey` | **cwkey-log_…txt** |
+| Linux | `~/Documents/CWKey` (o la home) | **cwkey-log_…txt** |
 
-Non devi cercarlo: in **⚙ › Log e aggiornamenti** premi **Apri la cartella del registro**. Il file riparte da capo oltre 1 MB, quindi contiene sempre le ultime ore.
+A ogni avvio CWKey apre un registro nuovo, con **nominativo, radio, data e ora** nel nome, per esempio `cwkey-log_IZ0JNY_Icom_2026-12-04_1325.txt`: chi lo riceve capisce subito di chi è e quando. CWKey tiene gli **ultimi 10** e cancella i più vecchi.
+
+Non devi cercarlo: in **⚙ › Log e aggiornamenti** premi **Apri la cartella del registro**; il più recente è quello con data e ora più alte.
 
 1. **Riproduci il problema**, così finisce nel registro.
 2. Passa il mouse sul **pallino** e annota il messaggio.
 3. In ⚙ › Log e aggiornamenti premi **Copia rapporto**: versione, sistema, radio e ultime righe del registro vanno negli appunti. Incollale (Ctrl + V) in un messaggio.
-4. **Chiudi CWKey** e allega **cwkey-log.txt** a una segnalazione su <https://github.com/IZ0JNY/CWKey/issues>, oppure mandalo a IZ0JNY.
+4. **Chiudi CWKey** e allega il **registro più recente** a una segnalazione su <https://github.com/IZ0JNY/CWKey/issues>, oppure mandalo a IZ0JNY.
 5. Scrivi la **radio** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), il **sistema** (Windows 11, macOS…), la **versione di CWKey** (in ©) e **cosa hai fatto** prima del problema.
 
 ## 27. Contributo volontario
@@ -1071,7 +1086,9 @@ CWKey è **gratuito per tutti** e nasce dalla passione per il CW. Se ti piace e 
 
 Nel programma la stessa finestra si apre da **©** (crediti) e da **⚙ › Log e aggiornamenti › Finestra contributo…**
 
-![Crediti](manual/it/v07-credits.png)
+In fondo alla finestra contributo e nei crediti c'è la lista dei **Sostenitori**, chi ha già contribuito: grazie!
+
+![Crediti](manual/it/v09-credits.png)
 
 Grazie! 73 de IZ0JNY.
 

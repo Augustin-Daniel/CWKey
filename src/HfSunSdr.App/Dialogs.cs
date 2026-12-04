@@ -148,7 +148,7 @@ namespace HfSunSdr.App
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
             p.Children.Add(SupportWindow.Header(this, ver));
-            p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)")));
+            p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio serie 6000 e 8000 (API SmartSDR) e Icom IC-7610 / IC-7760 (USB)", "CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio 6000 and 8000 series (SmartSDR API) and Icom IC-7610 / IC-7760 (USB)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL."), 12, FontWeight.SemiBold));
             p.Children.Add(T(Lang.T("Sostenitori", "Donors"), 13, FontWeight.Bold));
             p.Children.Add(T(string.Join("\n", Supporters), 12, FontWeight.SemiBold));
