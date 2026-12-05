@@ -159,22 +159,35 @@ namespace HfSunSdr.App
                         // lettura della frequenza agli indirizzi di fabbrica (98h IC-7610, B2h IC-7760) e domanda generale (00h):
                         // la radio è trovata solo quando risponde davvero con la frequenza. Un «FA» (comando rifiutato) non basta:
                         // con l'IC-7760 sulla porta COM può rispondere FA un altro indirizzo (A4h nel registro di IZ0JNY).
-                        sp.Write(CiV.Frame(CiV.Ic7610, 0x03), 0, 6);
-                        sp.Write(CiV.Frame(CiV.Ic7760, 0x03), 0, 6);
-                        sp.Write(CiV.Frame(0x00, 0x19, 0x00), 0, 7);
+                        // una domanda alla volta, aspettando la risposta: con più comandi di fila l'IC-7610 di IK5ZUL perdeva
+                        // la risposta alla frequenza (rispondeva solo all'ultimo, l'ID 19) e la porta veniva scartata
                         var parser = new CiV.Parser();
                         var others = new List<byte>();
                         var seen = new List<string>();
-                        byte? found = Listen(sp, parser, 400, others, seen);
-                        // un indirizzo che ha detto il suo ID (19) o ha risposto FA: gli si chiede la frequenza
+                        _idAddr = null;
+                        sp.Write(CiV.Frame(CiV.Ic7610, 0x03), 0, 6);
+                        byte? found = Listen(sp, parser, 350, others, seen);
+                        if (found == null) { sp.Write(CiV.Frame(CiV.Ic7760, 0x03), 0, 6); found = Listen(sp, parser, 350, others, seen); }
+                        if (found == null) { sp.Write(CiV.Frame(0x00, 0x19, 0x00), 0, 7); found = Listen(sp, parser, 350, others, seen); }
+                                                // un indirizzo che ha detto il suo ID (19) o ha risposto FA: gli si chiede la frequenza
                         if (found == null)
                             foreach (var a in others.Distinct().ToList())
                             {
-                                if (a == CiV.Ic7610 || a == CiV.Ic7760 || a == 0x00) continue;
-                                sp.Write(CiV.Frame(a, 0x03), 0, 6);
-                                found = Listen(sp, parser, 300, null, seen);
+                                if (a == 0x00 || a == CiV.Pc) continue;
+                                for (int k = 0; k < 2 && found == null; k++)
+                                {
+                                    sp.Write(CiV.Frame(a, 0x03), 0, 6);
+                                    found = Listen(sp, parser, 500, null, seen);
+                                }
                                 if (found != null) break;
                             }
+                        // la radio ha detto il suo indirizzo con l'ID (19 00 xx): è una risposta vera, non un FA; la frequenza arriverà poi
+                        if (found == null && _idAddr is byte id && (id == CiV.Ic7610 || id == CiV.Ic7760))
+                        {
+                            Trace?.Invoke($"{M}: su {name} la radio dice il suo indirizzo {id:X2}h (ID) ma non ha risposto alla frequenza: la uso lo stesso");
+                            found = id;
+                        }
+                        _idAddr = null;
                         if (seen.Count > 0) Trace?.Invoke($"{M}: {name} {baud} baud, risposte: {string.Join(" | ", seen.Take(8))}");
                         if (found is byte addr)
                         {
@@ -197,6 +210,7 @@ namespace HfSunSdr.App
         /// Ascolta per <paramref name="ms"/> ms: restituisce l'indirizzo di chi risponde con la frequenza (comando 03, 5 byte).
         /// Gli indirizzi che rispondono in altro modo (ID con 19, FA) finiscono in <paramref name="others"/>.
         /// </summary>
+        [ThreadStatic] private static byte? _idAddr;
         private static byte? Listen(SerialPort sp, CiV.Parser parser, int ms, List<byte>? others, List<string> seen)
         {
             var buf = new byte[256];
@@ -214,7 +228,7 @@ namespace HfSunSdr.App
                     if ((f.Cmd == 0x03 || f.Cmd == 0x00) && f.Data.Length >= 5 && CiV.BcdFreq(f.Data.AsSpan(0, 5)) > 0) return f.From;
                     if (others != null)
                     {
-                        if (f.Cmd == 0x19 && f.Data.Length >= 2) others.Add(f.Data[1]);
+                        if (f.Cmd == 0x19 && f.Data.Length >= 2) { others.Add(f.Data[1]); if (f.From == f.Data[1]) _idAddr = f.Data[1]; }
                         others.Add(f.From);
                     }
                 }
@@ -257,6 +271,7 @@ namespace HfSunSdr.App
         }
 
         private DateTime _lastRx;
+        private DateTime _lastSend;
         private long _txHz, _subHz;
         private bool _txKnown;
         private bool _subSel, _mainKnown;
@@ -275,7 +290,11 @@ namespace HfSunSdr.App
             _lastCmd = BitConverter.ToString(f).Replace('-', ' ');
             lock (_txLock)
             {
+                // un comando ogni 20 ms: comandi attaccati possono far perdere le risposte (IC-7610 di IK5ZUL)
+                var wait = 20 - (DateTime.UtcNow - _lastSend).TotalMilliseconds;
+                if (wait > 0) Thread.Sleep((int)Math.Ceiling(wait));
                 try { sp.Write(f, 0, f.Length); } catch { }
+                _lastSend = DateTime.UtcNow;
             }
         }
 
