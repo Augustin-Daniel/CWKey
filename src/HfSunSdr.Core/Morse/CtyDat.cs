@@ -135,13 +135,13 @@ namespace HfSunSdr.Morse
         public CtyResult Check(string text)
         {
             string call = (text ?? "").Trim().Trim('.', ',', ';', ':', '?', '!').ToUpperInvariant();
-            if (call.Length == 0) return new CtyResult(call, false, null, Lang.T("testo vuoto", "empty text"));
+            if (call.Length == 0) return new CtyResult(call, false, null, Lang.T("testo vuoto", "empty text", "texto vacío"));
             if (_exact.TryGetValue(call, out var ex)) return new CtyResult(call, true, ex, "");
-            if (!Regex.IsMatch(call, @"^[A-Z0-9/]+$")) return new CtyResult(call, false, null, Lang.T("caratteri non ammessi", "characters not allowed"));
-            if (call.Split('/').Length > 3) return new CtyResult(call, false, null, Lang.T("troppe barre", "too many slashes"));
-            if (!Shape.IsMatch(BaseCall(call))) return new CtyResult(call, false, null, Lang.T("non ha la forma di un nominativo", "not shaped like a callsign"));
+            if (!Regex.IsMatch(call, @"^[A-Z0-9/]+$")) return new CtyResult(call, false, null, Lang.T("caratteri non ammessi", "characters not allowed", "caracteres no permitidos"));
+            if (call.Split('/').Length > 3) return new CtyResult(call, false, null, Lang.T("troppe barre", "too many slashes", "demasiadas barras"));
+            if (!Shape.IsMatch(BaseCall(call))) return new CtyResult(call, false, null, Lang.T("non ha la forma di un nominativo", "not shaped like a callsign", "no tiene forma de indicativo"));
             var e = Lookup(call);
-            return e == null ? new CtyResult(call, false, null, Lang.T("prefisso sconosciuto", "unknown prefix")) : new CtyResult(call, true, e, "");
+            return e == null ? new CtyResult(call, false, null, Lang.T("prefisso sconosciuto", "unknown prefix", "prefijo desconocido")) : new CtyResult(call, true, e, "");
         }
 
         /// <summary>

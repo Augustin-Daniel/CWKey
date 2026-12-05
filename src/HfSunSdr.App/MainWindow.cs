@@ -192,7 +192,7 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
-            Title = Lang.T($"{HfSunSdr.Brand.Name} · sviluppato da IZ0JNY", $"{HfSunSdr.Brand.Name} · developed by IZ0JNY");
+            Title = Lang.T($"{HfSunSdr.Brand.Name} · sviluppato da IZ0JNY", $"{HfSunSdr.Brand.Name} · developed by IZ0JNY", $"{HfSunSdr.Brand.Name} · desarrollado por IZ0JNY");
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;
@@ -209,7 +209,7 @@ namespace HfSunSdr.App
 
             // ---- riga di stato
             _dot = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = Brushes.Gray, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            _status = new TextBlock { Text = Lang.T($"{HfSunSdr.Brand.Link} non collegato", $"{HfSunSdr.Brand.Link} not connected"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
+            _status = new TextBlock { Text = Lang.T($"{HfSunSdr.Brand.Link} non collegato", $"{HfSunSdr.Brand.Link} not connected", $"{HfSunSdr.Brand.Link} no conectado"), VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, TextTrimming = TextTrimming.CharacterEllipsis };
             _rxInfo = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontFamily = Mono, Foreground = Brushes.LightGreen, Margin = new Thickness(6, 0) };
             _link = new Button { Padding = new Thickness(5, 0), FontSize = 10, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
             _link.Click += (_, _) =>
@@ -218,26 +218,26 @@ namespace HfSunSdr.App
                 else _engine.Connect();
                 UpdateLink();
             };
-            _tabDecode = Seg(Lang.T("Decodifica", "Decode"), true);
+            _tabDecode = Seg(Lang.T("Decodifica", "Decode", "Decodificar"), true);
             _tabSkim = Seg("Skimmer", false);
             _tabMacro = Seg("Macro", false);
             _tabDecode.Click += (_, _) => ShowTab(0);
             _tabSkim.Click += (_, _) => ShowTab(1);
             _tabMacro.Click += (_, _) => ShowTab(2);
             _pin = new ToggleButton { Content = "📌", IsChecked = s.Topmost, Padding = new Thickness(5, 1), FontSize = 11 };
-            ToolTip.SetTip(_pin, Lang.T("Sempre in primo piano", "Always on top"));
+            ToolTip.SetTip(_pin, Lang.T("Sempre in primo piano", "Always on top", "Siempre encima"));
             _pin.Click += (_, _) => { Topmost = _s.Topmost = _pin.IsChecked == true; };
             _opacity = new Button { Content = "◐", Padding = new Thickness(6, 1), FontSize = 12 };
             _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
             _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
             var credits = new Button { Content = "©", Padding = new Thickness(6, 1), FontSize = 12 };
-            ToolTip.SetTip(credits, Lang.T("Credits: autori, licenza e controllo degli aggiornamenti", "Credits: authors, license and update check"));
+            ToolTip.SetTip(credits, Lang.T("Credits: autori, licenza e controllo degli aggiornamenti", "Credits: authors, license and update check", "Créditos: autores, licencia y búsqueda de actualizaciones"));
             credits.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
             // versione nuova su GitHub: tasto verde che porta al file da scaricare
             _update = new Button { IsVisible = false, Padding = new Thickness(6, 1), FontSize = 11, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
             _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.PageUrl); };
             var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
-            ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings"));
+            ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Configuración"));
             gear.Click += async (_, _) =>
             {
                 var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort);
@@ -263,14 +263,14 @@ namespace HfSunSdr.App
                     if (oldLog != LogFilePath()) ReloadWorked();
                     UpdateContestLook(); UpdateLabels(); UpdateSkimmer();
                     foreach (var (bb, rr) in _bwButtons) bb.IsChecked = rr == _s.IqRate;
-                    if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language"), 8);
+                    if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language", $"Reinicia {HfSunSdr.Brand.Name} para el nuevo idioma"), 8);
                     _s.Save();
                 }
             };
             // piccolo split per i pileup: la trasmissione si sposta di pochi Hz (XIT della radio); clic accende e spegne,
             // rotella ±10 Hz (Maiusc + rotella ±1 Hz), clic destro inverte il segno
             _xit = new ToggleButton { IsChecked = s.XitOn, Padding = new Thickness(5, 1), FontSize = 11, FontFamily = Mono };
-            ToolTip.SetTip(_xit, Lang.T("Split di pochi Hz per i pileup (XIT): clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; al massimo ±50 Hz. Vale solo in trasmissione: in ricezione il decodificatore insegue la stazione da solo", "Split of a few Hz for pileups (XIT): click on/off, wheel ±10 Hz, Shift + wheel ±1 Hz, right-click flips the sign; at most ±50 Hz. Transmit only: in receive the decoder follows the station by itself"));
+            ToolTip.SetTip(_xit, Lang.T("Split di pochi Hz per i pileup (XIT): clic accende/spegne, rotella ±10 Hz, Maiusc + rotella ±1 Hz, clic destro cambia il segno; al massimo ±50 Hz. Vale solo in trasmissione: in ricezione il decodificatore insegue la stazione da solo", "Split of a few Hz for pileups (XIT): click on/off, wheel ±10 Hz, Shift + wheel ±1 Hz, right-click flips the sign; at most ±50 Hz. Transmit only: in receive the decoder follows the station by itself", "Split de pocos Hz para los pileups (XIT): clic activa/desactiva, rueda ±10 Hz, Mayús + rueda ±1 Hz, clic derecho invierte el signo; como máximo ±50 Hz. Solo en transmisión: en recepción el decodificador sigue la estación por sí solo"));
             UpdateXitLabel();
             _xit.Click += (_, _) => { _s.XitOn = _xit.IsChecked == true; ApplyXit(); };
             _xit.PointerPressed += (_, e) =>
@@ -279,7 +279,7 @@ namespace HfSunSdr.App
                 _s.XitHz = -_s.XitHz; e.Handled = true; ApplyXit();
             };
             _contest = new ToggleButton { Content = "Contest", IsChecked = s.ContestMode, Padding = new Thickness(6, 1), FontSize = 11 };
-            ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before"));
+            ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before", "Modo contest. Activado: Intro en la casilla del indicativo envía la macro adecuada (vacía → CQ con F1; con un indicativo → el intercambio con Mayús + F2; Intro otra vez → TU con Mayús + F3 y el QSO se registra solo). El número {NR} sube solo después del registro. Desactivado: todo como antes"));
             _contest.Click += async (_, _) =>
             {
                 _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook(); RefreshMacros();
@@ -291,14 +291,14 @@ namespace HfSunSdr.App
                 }
             };
             _b599 = new ToggleButton { Content = "599", IsChecked = s.Show599, Padding = new Thickness(6, 1), FontSize = 11 };
-            ToolTip.SetTip(_b599, Lang.T("Funzione 599: acceso, CWKey segna con le frecce rossa (1, ultimo) e arancione (2, penultimo) dove ha sentito gli ultimi rapporti 599 o 5NN, e li usa per il Pile Up. Spento: niente frecce, niente spot 599 e niente analisi dei 599", "599 function: on, CWKey marks with the red (1, last) and orange (2, previous) arrows where it heard the last 599 or 5NN reports, and uses them for Pile Up. Off: no arrows, no 599 spots and no 599 analysis"));
+            ToolTip.SetTip(_b599, Lang.T("Funzione 599: acceso, CWKey segna con le frecce rossa (1, ultimo) e arancione (2, penultimo) dove ha sentito gli ultimi rapporti 599 o 5NN, e li usa per il Pile Up. Spento: niente frecce, niente spot 599 e niente analisi dei 599", "599 function: on, CWKey marks with the red (1, last) and orange (2, previous) arrows where it heard the last 599 or 5NN reports, and uses them for Pile Up. Off: no arrows, no 599 spots and no 599 analysis", "Función 599: activada, CWKey marca con las flechas roja (1, último) y naranja (2, penúltimo) dónde ha oído los últimos reportes 599 o 5NN, y los usa para Pile Up. Desactivada: sin flechas, sin spots 599 y sin análisis 599"));
             _b599.Click += (_, _) =>
             {
                 _s.Show599 = _b599.IsChecked == true; _dirty = true;
                 if (!_s.Show599) { _reports.Clear(); Show599(); }
             };
             _pileBtn = new ToggleButton { Content = "Pile Up", Padding = new Thickness(6, 1), FontSize = 11 };
-            ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: clic per accenderlo o spegnerlo. Acceso, sotto la striscia dello skimmer vedi dove sono passati il penultimo e l'ultimo (i 599), se si sale o si scende, di quanto, e la frequenza probabile del prossimo", "Pile Up: click to turn it on or off. On, below the skimmer strip you see where the previous and the last station got through (the 599s), whether it moves up or down, by how much, and the likely next frequency"));
+            ToolTip.SetTip(_pileBtn, Lang.T("Pile Up: clic per accenderlo o spegnerlo. Acceso, sotto la striscia dello skimmer vedi dove sono passati il penultimo e l'ultimo (i 599), se si sale o si scende, di quanto, e la frequenza probabile del prossimo", "Pile Up: click to turn it on or off. On, below the skimmer strip you see where the previous and the last station got through (the 599s), whether it moves up or down, by how much, and the likely next frequency", "Pile Up: clic para activarlo o desactivarlo. Activado, bajo la franja del skimmer ves dónde pasaron la penúltima y la última estación (los 599), si sube o baja, cuánto, y la próxima frecuencia probable"));
             // Pile Up acceso: rosso fisso (non blu)
             foreach (var k in new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed" })
                 _pileBtn.Resources[k] = PileRed;
@@ -317,7 +317,7 @@ namespace HfSunSdr.App
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
             // Hunt DX: il nominativo da cercare; giallo quando è impostato, lampeggia da quando lo skimmer lo decodifica
             _hunt = new Button { Content = "DX Alert", Padding = new Thickness(6, 1), FontSize = 11 };
-            ToolTip.SetTip(_hunt, Lang.T("DX Alert: clic e scrivi il nominativo del DX che cerchi. Il tasto diventa giallo; quando lo skimmer lo decodifica, in qualunque punto del panorama, il tasto e il suo nominativo nella colonna lampeggiano. Con Pile Up acceso la riga sotto la striscia segue lui", "DX Alert: click and type the callsign of the DX you are looking for. The button turns yellow; when the skimmer decodes it anywhere in the panorama, the button and its callsign in the column blink. With Pile Up on, the line below the strip follows it"));
+            ToolTip.SetTip(_hunt, Lang.T("DX Alert: clic e scrivi il nominativo del DX che cerchi. Il tasto diventa giallo; quando lo skimmer lo decodifica, in qualunque punto del panorama, il tasto e il suo nominativo nella colonna lampeggiano. Con Pile Up acceso la riga sotto la striscia segue lui", "DX Alert: click and type the callsign of the DX you are looking for. The button turns yellow; when the skimmer decodes it anywhere in the panorama, the button and its callsign in the column blink. With Pile Up on, the line below the strip follows it", "DX Alert: haz clic y escribe el indicativo del DX que buscas. El botón se pone amarillo; cuando el skimmer lo decodifica en cualquier punto del panorama, el botón y su indicativo en la columna parpadean. Con Pile Up activado, la línea bajo la franja lo sigue"));
             _hunt.Click += async (_, _) =>
             {
                 var hw = new HuntWindow(_dx);
@@ -355,7 +355,7 @@ namespace HfSunSdr.App
             _rx.Tapped += (_, _) => PickScpCall();
             // doppio clic su una parola: se cty.dat la riconosce come nominativo va nella casella in basso (e a Log4OM)
             _rx.DoubleTapped += (_, _) => PickCall();
-            ToolTip.SetTip(_rx, Lang.T("Doppio clic su un nominativo: se è valido (prefisso in cty.dat) va nella casella del nominativo e in Log4OM", "Double-click a callsign: if valid (prefix in cty.dat) it goes to the callsign box and to Log4OM"));
+            ToolTip.SetTip(_rx, Lang.T("Doppio clic su un nominativo: se è valido (prefisso in cty.dat) va nella casella del nominativo e in Log4OM", "Double-click a callsign: if valid (prefix in cty.dat) it goes to the callsign box and to Log4OM", "Doble clic en un indicativo: si es válido (prefijo en cty.dat) va a la casilla del indicativo y a Log4OM"));
             _rxScroll = new ScrollViewer { Content = _rx, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             _level = new ProgressBar { Height = 3, MinHeight = 3, Minimum = 0, Maximum = 1, Margin = new Thickness(0, 1, 0, 0) };
             _wf.PitchHz = s.PitchHz;
@@ -369,7 +369,7 @@ namespace HfSunSdr.App
                 if (e.Property != RangeBase.ValueProperty || Math.Abs(_white.Value - _wf.White) < 0.5) return;
                 _wf.White = Math.Round(_white.Value); _s.WaterfallWhite = _wf.White; _dirty = true; _wf.InvalidateVisual();
             };
-            ToolTip.SetTip(_white, Lang.T("Bianco dei segnali forti nella cascata: a sinistra i picchi restano verdi e non abbagliano, a destra arrivano al bianco (anche Maiusc + rotella sulla cascata)", "White of strong signals in the waterfall: to the left peaks stay green and do not dazzle, to the right they reach white (also Shift + wheel on the waterfall)"));
+            ToolTip.SetTip(_white, Lang.T("Bianco dei segnali forti nella cascata: a sinistra i picchi restano verdi e non abbagliano, a destra arrivano al bianco (anche Maiusc + rotella sulla cascata)", "White of strong signals in the waterfall: to the left peaks stay green and do not dazzle, to the right they reach white (also Shift + wheel on the waterfall)", "Blanco de las señales fuertes en la cascada: hacia la izquierda los picos se quedan verdes y no deslumbran, hacia la derecha llegan al blanco (también Mayús + rueda sobre la cascada)"));
             _wf.FrequencyClicked += async hz =>
             {
                 var t = _engine.Tci;
@@ -388,18 +388,18 @@ namespace HfSunSdr.App
                 _wf.PitchHz = _s.PitchHz;
                 _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
-            ToolTip.SetTip(_wf, Lang.T("Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità; Maiusc + rotella: bianco dei segnali forti. Il bordo sotto la cascata si trascina per allargarla. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)", "Click a trace: the radio goes to that signal and puts it on the pitch. Wheel: waterfall speed; Ctrl + wheel: intensity; Shift + wheel: white of strong signals. Drag the edge below the waterfall to enlarge it. Letters appear under the marks that produced them (grey until they are certain)"));
-            var clear = new Button { Content = Lang.T("✕ Pulisci", "✕ Clear"), Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
-            ToolTip.SetTip(clear, Lang.T("Pulisce lo schermo di decodifica: testo e lettere sotto la cascata (Ctrl + Canc)", "Clears the decode screen: text and letters under the waterfall (Ctrl + Del)"));
+            ToolTip.SetTip(_wf, Lang.T("Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità; Maiusc + rotella: bianco dei segnali forti. Il bordo sotto la cascata si trascina per allargarla. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)", "Click a trace: the radio goes to that signal and puts it on the pitch. Wheel: waterfall speed; Ctrl + wheel: intensity; Shift + wheel: white of strong signals. Drag the edge below the waterfall to enlarge it. Letters appear under the marks that produced them (grey until they are certain)", "Clic en una traza: la radio va a esa señal y la pone en el tono. Rueda: velocidad de la cascada; Ctrl + rueda: intensidad; Mayús + rueda: blanco de las señales fuertes. Arrastra el borde bajo la cascada para agrandarla. Las letras aparecen bajo las marcas que las produjeron (grises hasta que son seguras)"));
+            var clear = new Button { Content = Lang.T("✕ Pulisci", "✕ Clear", "✕ Borrar"), Padding = new Thickness(6, 0), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
+            ToolTip.SetTip(clear, Lang.T("Pulisce lo schermo di decodifica: testo e lettere sotto la cascata (Ctrl + Canc)", "Clears the decode screen: text and letters under the waterfall (Ctrl + Del)", "Borra la pantalla de decodificación: texto y letras bajo la cascada (Ctrl + Supr)"));
             clear.Click += (_, _) => ClearDecode();
             _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8 };
-            ToolTip.SetTip(_afc, Lang.T("Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch", "Auto-centering: the radio follows the decoded signal and keeps it on the pitch"));
+            ToolTip.SetTip(_afc, Lang.T("Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch", "Auto-centering: the radio follows the decoded signal and keeps it on the pitch", "Centrado automático: la radio sigue la señal decodificada y la mantiene en el tono"));
             _afc.Click += (_, _) => { _s.AutoCenter = _afc.IsChecked == true; _dirty = true; };
             _cluster = new ToggleButton { Content = "Cluster", IsChecked = s.ClusterOn, Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = ClusterTextBrush };
-            ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙"));
+            ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙", "Cluster activado / desactivado: indicativos del DX cluster (vía Log4OM) en la cascada en azul claro ◆, junto a los decodificados en verde. Dirección y puerto en ⚙"));
             _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
             var rec = new Button { Content = "● Rec", Padding = new Thickness(6, 0), FontSize = 10, Opacity = 0.8, Foreground = Brushes.IndianRed };
-            ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well"));
+            ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well", $"Guarda el último minuto de audio en un archivo WAV (Documentos › {HfSunSdr.Brand.Name}): envíalo si algo no se decodifica bien"));
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
@@ -412,7 +412,7 @@ namespace HfSunSdr.App
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)), MinHeight = 5 };
-            ToolTip.SetTip(split, Lang.T("Trascina per allargare o stringere la cascata", "Drag to enlarge or shrink the waterfall"));
+            ToolTip.SetTip(split, Lang.T("Trascina per allargare o stringere la cascata", "Drag to enlarge or shrink the waterfall", "Arrastra para agrandar o reducir la cascada"));
             Grid.SetRow(_wf, 0); Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
             dp.Children.Add(_wf);
             dp.Children.Add(split);
@@ -459,19 +459,19 @@ namespace HfSunSdr.App
                 return g;
             });
             list.DoubleTapped += (_, _) => { if (list.SelectedItem is SkimmerRow r) OpenFromSkimmer(r); };
-            ToolTip.SetTip(list, Lang.T("Doppio clic: la radio va sul segnale e si passa alla decodifica, con il testo che lo skimmer aveva già decodificato", "Double-click: the radio goes to the signal and switches to Decode, with the text the skimmer had already decoded"));
+            ToolTip.SetTip(list, Lang.T("Doppio clic: la radio va sul segnale e si passa alla decodifica, con il testo che lo skimmer aveva già decodificato", "Double-click: the radio goes to the signal and switches to Decode, with the text the skimmer had already decoded", "Doble clic: la radio va a la señal y pasa a Decodificar, con el texto que el skimmer ya había decodificado"));
             var skimInfo = new TextBlock { Name = "skimInfo", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
             var skBar = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
             _skimOn = new ToggleButton { Content = "Skimmer ON", IsChecked = true, FontSize = 10, Padding = new Thickness(6, 1) };
-            ToolTip.SetTip(_skimOn, Lang.T("Lo skimmer continua a lavorare anche quando passi alla decodifica o alle macro (spot verdi e 599 compresi). Spegnilo qui se non ti serve", "The skimmer keeps working when you switch to Decode or Macros (green spots and 599s included). Turn it off here when you don't need it"));
+            ToolTip.SetTip(_skimOn, Lang.T("Lo skimmer continua a lavorare anche quando passi alla decodifica o alle macro (spot verdi e 599 compresi). Spegnilo qui se non ti serve", "The skimmer keeps working when you switch to Decode or Macros (green spots and 599s included). Turn it off here when you don't need it", "El skimmer sigue funcionando cuando pasas a Decodificar o Macros (spots verdes y 599 incluidos). Apágalo aquí cuando no lo necesites"));
             _skimOn.Click += (_, _) => SetSkimmerOn(_skimOn.IsChecked == true);
             DockPanel.SetDock(_skimOn, Dock.Right);
             skBar.Children.Add(_skimOn);
             _onlyNew = new ToggleButton { Content = "New only", IsChecked = s.SkimOnlyNew, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
-            ToolTip.SetTip(_onlyNew, Lang.T("Mostra solo i nominativi mai collegati e quelli collegati su un'altra banda (niente doppi), secondo il tuo log", "Shows only callsigns never worked and those worked on another band (no dupes), from your log"));
+            ToolTip.SetTip(_onlyNew, Lang.T("Mostra solo i nominativi mai collegati e quelli collegati su un'altra banda (niente doppi), secondo il tuo log", "Shows only callsigns never worked and those worked on another band (no dupes), from your log", "Muestra solo los indicativos nunca trabajados y los trabajados en otra banda (sin duplicados), según tu log"));
             _onlyNew.Click += (_, _) => { _s.SkimOnlyNew = _onlyNew.IsChecked == true; _dirty = true; UpdateSkimmer(); };
             _onlyCq = new ToggleButton { Content = "CQ only", IsChecked = s.SkimOnlyCq, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
-            ToolTip.SetTip(_onlyCq, Lang.T("Mostra solo le stazioni che chiamano CQ (o TEST)", "Shows only stations calling CQ (or TEST)"));
+            ToolTip.SetTip(_onlyCq, Lang.T("Mostra solo le stazioni che chiamano CQ (o TEST)", "Shows only stations calling CQ (or TEST)", "Muestra solo las estaciones que llaman CQ (o TEST)"));
             _onlyCq.Click += (_, _) => { _s.SkimOnlyCq = _onlyCq.IsChecked == true; _dirty = true; UpdateSkimmer(); };
             DockPanel.SetDock(_onlyNew, Dock.Right);
             DockPanel.SetDock(_onlyCq, Dock.Right);
@@ -482,7 +482,7 @@ namespace HfSunSdr.App
             foreach (int rate in new[] { 48000, 96000, 192000 })
             {
                 var b = new ToggleButton { Content = $"{rate / 1000} kHz", IsChecked = _s.IqRate == rate, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0) };
-                ToolTip.SetTip(b, Lang.T("Larghezza di banda dello skimmer", "Skimmer bandwidth"));
+                ToolTip.SetTip(b, Lang.T("Larghezza di banda dello skimmer", "Skimmer bandwidth", "Ancho de banda del skimmer"));
                 int r = rate;
                 b.Click += (_, _) =>
                 {
@@ -507,7 +507,7 @@ namespace HfSunSdr.App
             sp.Children.Add(_strip);
             sp.Children.Add(_info599);
             _info599.IsVisible = false;
-            ToolTip.SetTip(_info599, Lang.T("Ultimi due 599 del DX: frequenze, distanza tra loro e direzione. Con tre o più 599 riconosce lo schema (fisso, sale, scende, avanti e indietro) e indica con la freccia azzurra vuota dove probabilmente ascolterà dopo. Clic: la trasmissione (VFO B, split) va lì", "The DX's last two 599s: frequencies, spacing and direction. With three or more 599s it recognises the pattern (fixed, going up, going down, back and forth) and shows with the empty cyan arrow where it will probably listen next. Click: transmit (VFO B, split) goes there"));
+            ToolTip.SetTip(_info599, Lang.T("Ultimi due 599 del DX: frequenze, distanza tra loro e direzione. Con tre o più 599 riconosce lo schema (fisso, sale, scende, avanti e indietro) e indica con la freccia azzurra vuota dove probabilmente ascolterà dopo. Clic: la trasmissione (VFO B, split) va lì", "The DX's last two 599s: frequencies, spacing and direction. With three or more 599s it recognises the pattern (fixed, going up, going down, back and forth) and shows with the empty cyan arrow where it will probably listen next. Click: transmit (VFO B, split) goes there", "Los dos últimos 599 del DX: frecuencias, separación y dirección. Con tres o más 599 reconoce el patrón (fijo, subiendo, bajando, adelante y atrás) y muestra con la flecha cian vacía dónde escuchará probablemente después. Clic: la transmisión (VFO B, split) va allí"));
             _info599.PointerPressed += async (_, _) =>
             {
                 long next = _strip.NextHz;
@@ -516,7 +516,7 @@ namespace HfSunSdr.App
                 await _engine.Tci.SetFreqBAsync(next);
                 if (!_engine.Tci.Split) await _engine.Tci.SetSplitAsync(true);
             };
-            ToolTip.SetTip(_strip, Lang.T("Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom", "Arrows: red = last 599, orange = the one before. Click: listen (VFO A). Right-click: transmit in split (VFO B). Wheel: zoom"));
+            ToolTip.SetTip(_strip, Lang.T("Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom", "Arrows: red = last 599, orange = the one before. Click: listen (VFO A). Right-click: transmit in split (VFO B). Wheel: zoom", "Flechas: roja = último 599, naranja = el anterior. Clic: escucha (VFO A). Clic derecho: transmisión en split (VFO B). Rueda: zoom"));
             _strip.LeftClicked += async hz => { if (_engine.Tci != null) await _engine.Tci.SetFreqAAsync(hz); };
             _strip.RightClicked += async hz =>
             {
@@ -541,12 +541,12 @@ namespace HfSunSdr.App
                 _macroButtons[i] = b;
                 macros.Children.Add(b);
             }
-            _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 0), MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center };
+            _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Texto a enviar (Intro)"), FontFamily = Mono, Padding = new Thickness(4, 0), MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center };
             _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
             _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
-            ToolTip.SetTip(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)"));
+            ToolTip.SetTip(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Velocidad de transmisión en WPM (rueda o flechas arriba/abajo)"));
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
-            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign"), Text = s.Call, Width = 112, FontFamily = Mono, FontSize = 15, FontWeight = FontWeight.SemiBold, Padding = new Thickness(4, 0), MinHeight = 34, Height = 34,
+            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign", "Indicativo"), Text = s.Call, Width = 112, FontFamily = Mono, FontSize = 15, FontWeight = FontWeight.SemiBold, Padding = new Thickness(4, 0), MinHeight = 34, Height = 34,
                 VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Center };
             _call.TextChanged += (_, _) =>
             {
@@ -560,10 +560,10 @@ namespace HfSunSdr.App
             };
             _call.KeyDown += (_, e) => { if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && _s.ContestMode) { ContestEnter(); e.Handled = true; } };
             var log = new Button { Content = "Log QSO", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(40, 100, 60)) };
-            ToolTip.SetTip(log, Lang.T("Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)", "Logs the QSO: sends it as ADIF to Log4OM (UDP) and appends it to the .adi file (Ctrl + Enter)"));
+            ToolTip.SetTip(log, Lang.T("Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)", "Logs the QSO: sends it as ADIF to Log4OM (UDP) and appends it to the .adi file (Ctrl + Enter)", "Registra el QSO: lo envía como ADIF a Log4OM (UDP) y lo añade al archivo .adi (Ctrl + Intro)"));
             log.Click += (_, _) => LogQso();
             var stop = new Button { Content = "Stop", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(150, 40, 40)) };
-            ToolTip.SetTip(stop, Lang.T("Ferma la trasmissione (Esc)", "Stops transmitting (Esc)"));
+            ToolTip.SetTip(stop, Lang.T("Ferma la trasmissione (Esc)", "Stops transmitting (Esc)", "Detiene la transmisión (Esc)"));
             stop.Click += (_, _) => StopTx();
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
             var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
@@ -581,7 +581,7 @@ namespace HfSunSdr.App
             var bottom = new StackPanel { Margin = new Thickness(6, 0, 6, 6) };
             // la riga arancione con lo storico di ciò che è stato trasmesso: clic destro la cancella
             _echo.Background = Brushes.Transparent;
-            ToolTip.SetTip(_echo, Lang.T("Testo trasmesso. Clic destro: cancella lo storico", "Transmitted text. Right-click: clears the history"));
+            ToolTip.SetTip(_echo, Lang.T("Testo trasmesso. Clic destro: cancella lo storico", "Transmitted text. Right-click: clears the history", "Texto transmitido. Clic derecho: borra el historial"));
             _echo.PointerPressed += (_, e) =>
             {
                 if (!e.GetCurrentPoint(_echo).Properties.IsRightButtonPressed) return;
@@ -675,7 +675,7 @@ namespace HfSunSdr.App
             var bc = Color.FromUInt32(_s.BackgroundColor | 0xFF000000u);
             _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), bc.R, bc.G, bc.B);
             _wf.BitmapOpacity = Math.Max(0.35, _opacityValue);
-            ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)"));
+            ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)", $"Fondo {_opacityValue * 100:0} % opaco (clic o rueda para la transparencia)"));
         }
 
         private static ToggleButton Seg(string text, bool on) => new() { Content = text, IsChecked = on, Padding = new Thickness(7, 1), FontSize = 11 };
@@ -713,7 +713,7 @@ namespace HfSunSdr.App
         /// <summary>Aggiunge allo schermo di decodifica il testo che lo skimmer aveva già decodificato su quella frequenza.</summary>
         private void CopyFromSkimmer(long hz, string? call, string text)
         {
-            string head = Lang.T($"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} dallo skimmer]", $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} from the skimmer]");
+            string head = Lang.T($"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} dallo skimmer]", $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} from the skimmer]", $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} desde el skimmer]");
             if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
             _rxText.Append(head).Append(' ').Append(text.Trim()).Append('\n');
             _rxPending.Text = "";
@@ -780,10 +780,10 @@ namespace HfSunSdr.App
         private void UpdateLink()
         {
             bool on = _engine.Tci != null;
-            _link.Content = on ? Lang.T("Scollega", "Disconnect") : Lang.T("Collega", "Connect");
+            _link.Content = on ? Lang.T("Scollega", "Disconnect", "Desconectar") : Lang.T("Collega", "Connect", "Conectar");
             ToolTip.SetTip(_link, on
-                ? Lang.T($"Chiude il collegamento con {HfSunSdr.Brand.RadioApp} senza chiudere {HfSunSdr.Brand.Name}", $"Closes the link to {HfSunSdr.Brand.RadioApp} without closing {HfSunSdr.Brand.Name}")
-                : Lang.T($"Si collega a {HfSunSdr.Brand.RadioApp} con le impostazioni di ⚙", $"Connects to {HfSunSdr.Brand.RadioApp} with the settings in ⚙"));
+                ? Lang.T($"Chiude il collegamento con {HfSunSdr.Brand.RadioApp} senza chiudere {HfSunSdr.Brand.Name}", $"Closes the link to {HfSunSdr.Brand.RadioApp} without closing {HfSunSdr.Brand.Name}", $"Cierra el enlace con {HfSunSdr.Brand.RadioApp} sin cerrar {HfSunSdr.Brand.Name}")
+                : Lang.T($"Si collega a {HfSunSdr.Brand.RadioApp} con le impostazioni di ⚙", $"Connects to {HfSunSdr.Brand.RadioApp} with the settings in ⚙", $"Se conecta a {HfSunSdr.Brand.RadioApp} con la configuración de ⚙"));
             _link.Foreground = on ? Brushes.LightGray : Brushes.LightGreen;
         }
 
@@ -829,8 +829,8 @@ namespace HfSunSdr.App
                 string Label(CwMacro x) => _s.ToFriendly(x.Name);
                 _macroButtons[i].Content = $"{(_shiftBank ? "⇧" : "")}F{i + 1} {Label(m)}";
                 _macroButtons[i].Foreground = _shiftBank ? Brushes.LightSkyBlue : Brushes.White;
-                ToolTip.SetTip(_macroButtons[i], (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)") : _s.ToFriendly(m.Text)) +
-                    $"\n{(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)") : _s.ToFriendly(other.Text))}");
+                ToolTip.SetTip(_macroButtons[i], (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(vacía)") : _s.ToFriendly(m.Text)) +
+                    $"\n{(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)", "(vacía)") : _s.ToFriendly(other.Text))}");
             }
         }
 
@@ -892,7 +892,7 @@ namespace HfSunSdr.App
             if (string.IsNullOrWhiteSpace(m.Text)) return;
             if (_s.MyCall.Length == 0 && m.Text.Contains("{MYCALL}", StringComparison.OrdinalIgnoreCase))
             {
-                Flash(Lang.T("Scrivi prima il tuo nominativo in ⚙ › Operatore", "First enter your callsign in ⚙ › Operator"), 6, error: true);
+                Flash(Lang.T("Scrivi prima il tuo nominativo in ⚙ › Operatore", "First enter your callsign in ⚙ › Operator", "Primero introduce tu indicativo en ⚙ › Operador"), 6, error: true);
                 return;
             }
             if ((_s.CqZone.Length == 0 || _s.ItuZone.Length == 0) && _engine.Cty?.Lookup(_s.MyCall) is { } me) { _s.CqZone = me.CqZone.ToString("D2", CultureInfo.InvariantCulture); _s.ItuZone = me.ItuZone.ToString("D2", CultureInfo.InvariantCulture); }
@@ -906,7 +906,7 @@ namespace HfSunSdr.App
             var t = _engine.Tci;
             text = text.Trim();
             if (t == null || text.Length == 0) return;
-            if (!t.Ready) { Log(Lang.T("Radio non collegata: niente trasmissione", "Radio not connected: nothing sent")); return; }
+            if (!t.Ready) { Log(Lang.T("Radio non collegata: niente trasmissione", "Radio not connected: nothing sent", "Radio no conectada: no se ha enviado nada")); return; }
             if (_sentWpm != _s.TxWpm || t.CwMacrosSpeed != _s.TxWpm)
             {
                 await t.SetCwMacrosSpeedAsync(_s.TxWpm);
@@ -969,7 +969,7 @@ namespace HfSunSdr.App
                 TxFrequencyHz = t != null && t.Split ? t.FreqB : 0, RstSent = _s.Rst, RstRcvd = "599", StationCall = _s.MyCall,
             };
             if (q.StartUtc > q.EndUtc || (q.EndUtc - q.StartUtc).TotalHours > 6) q.StartUtc = q.EndUtc;
-            if (quiet && q.Call.Length == 0) { Flash(Lang.T("Scrivi prima il nominativo", "Type the callsign first"), 4); return; }
+            if (quiet && q.Call.Length == 0) { Flash(Lang.T("Scrivi prima il nominativo", "Type the callsign first", "Escribe primero el indicativo"), 4); return; }
             if (_s.ContestMode) q.SerialSent = _s.Nr.ToString("D3", CultureInfo.InvariantCulture);
             if (!quiet && !await new QsoWindow(q).ShowDialog<bool>(this)) return;
             string rec = HfSunSdr.Logging.Adif.Record(q);
@@ -992,9 +992,9 @@ namespace HfSunSdr.App
                     else await HfSunSdr.Logging.WsjtxUdp.SendAsync(q, _s.LogUdpHost, _s.LogUdpPort, qsoLoggedMessage: _s.LogFormat == 1);
                     parts.Add($"Log4OM (UDP {_s.LogUdpPort})");
                 }
-                catch (Exception ex) { Log(Lang.T("Invio UDP: ", "UDP send: ") + ex.Message); }
+                catch (Exception ex) { Log(Lang.T("Invio UDP: ", "UDP send: ", "Envío UDP: ") + ex.Message); }
             }
-            _flash = parts.Count > 0 ? Lang.T($"QSO con {q.Call} registrato: {string.Join(" e ", parts)}", $"QSO with {q.Call} logged: {string.Join(" and ", parts)}") : Lang.T($"QSO con {q.Call} NON registrato", $"QSO with {q.Call} NOT logged");
+            _flash = parts.Count > 0 ? Lang.T($"QSO con {q.Call} registrato: {string.Join(" e ", parts)}", $"QSO with {q.Call} logged: {string.Join(" and ", parts)}", $"QSO con {q.Call} registrado: {string.Join(" y ", parts)}") : Lang.T($"QSO con {q.Call} NON registrato", $"QSO with {q.Call} NOT logged", $"QSO con {q.Call} NO registrado");
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
             Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");
             _call!.Text = "";
@@ -1047,7 +1047,7 @@ namespace HfSunSdr.App
                 if (at >= h.start && at <= h.end)
                 {
                     _call!.Text = h.call;
-                    Flash(Lang.T($"✓ {h.call} (dal database nominativi)", $"✓ {h.call} (from the callsign database)"), 4);
+                    Flash(Lang.T($"✓ {h.call} (dal database nominativi)", $"✓ {h.call} (from the callsign database)", $"✓ {h.call} (de la base de datos de indicativos)"), 4);
                     return;
                 }
         }
@@ -1067,18 +1067,18 @@ namespace HfSunSdr.App
             while (e + 1 < text.Length && In(text[e + 1])) e++;
             string word = text[s..(e + 1)].Trim('/');
             var cty = _engine.Cty;
-            if (cty == null) { Flash(Lang.T("cty.dat non ancora caricato", "cty.dat not loaded yet"), 3); return; }
+            if (cty == null) { Flash(Lang.T("cty.dat non ancora caricato", "cty.dat not loaded yet", "cty.dat aún no cargado"), 3); return; }
             var r = cty.Check(word);
             if (r.Valid)
             {
                 _call!.Text = r.Call;
                 Flash($"✓ {r.Call} · {r.Entity!.Name} ({r.Entity.Continent}, CQ {r.Entity.CqZone})", 5);
-                Log(Lang.T($"Nominativo dal testo: {r.Call} ({r.Entity.Name})", $"Callsign from the text: {r.Call} ({r.Entity.Name})"));
+                Log(Lang.T($"Nominativo dal testo: {r.Call} ({r.Entity.Name})", $"Callsign from the text: {r.Call} ({r.Entity.Name})", $"Indicativo del texto: {r.Call} ({r.Entity.Name})"));
             }
             else
             {
                 Flash($"✗ {r.Call}: {r.Reason}", 5, error: true);
-                Log(Lang.T($"«{r.Call}» non è un nominativo valido: {r.Reason}", $"\"{r.Call}\" is not a valid callsign: {r.Reason}"));
+                Log(Lang.T($"«{r.Call}» non è un nominativo valido: {r.Reason}", $"\"{r.Call}\" is not a valid callsign: {r.Reason}", $"«{r.Call}» no es un indicativo válido: {r.Reason}"));
             }
             _rx.ClearSelection();
         }
@@ -1130,7 +1130,7 @@ namespace HfSunSdr.App
                     string text = ch.Text.Trim();
                     CopyFromSkimmer(ch.FrequencyHz, Callsign.Find(text, _engine.Calls), text);
                 }
-                Log(Lang.T($"Nuova frequenza {Qrg(f)}: schermo pulito", $"New frequency {Qrg(f)}: screen cleared") + (ch != null ? Lang.T(", testo dallo skimmer", ", text from the skimmer") : ""));
+                Log(Lang.T($"Nuova frequenza {Qrg(f)}: schermo pulito", $"New frequency {Qrg(f)}: screen cleared", $"Nueva frecuencia {Qrg(f)}: pantalla borrada") + (ch != null ? Lang.T(", testo dallo skimmer", ", text from the skimmer", ", texto desde el skimmer") : ""));
             }
             _qsyBase = f; _qsyPending = 0;
         }
@@ -1200,7 +1200,7 @@ namespace HfSunSdr.App
             if (_xitSplit && !t.Split && (DateTime.UtcNow - _xitAt).TotalSeconds > 2)
             {
                 _s.XitOn = false; _xitSplit = false; _xit.IsChecked = false; _dirty = true;
-                Flash(Lang.T("Split spento dalla radio: XIT spento", "Split turned off on the radio: XIT off"), 3);
+                Flash(Lang.T("Split spento dalla radio: XIT spento", "Split turned off on the radio: XIT off", "Split desactivado en la radio: XIT desactivado"), 3);
             }
         }
 
@@ -1220,7 +1220,7 @@ namespace HfSunSdr.App
             _callSentAt = DateTime.MaxValue;
             _lastStatusCall = _s.Call; _lastStatusHz = hz; _statusAt = now;
             try { await HfSunSdr.Logging.WsjtxUdp.SendStatusAsync(_s.LogUdpHost, _s.LogUdpPort, hz, _s.Call, _s.MyCall, _engine.Tci?.Trx == true); }
-            catch (Exception ex) { Log(Lang.T("Stato a Log4OM: ", "Status to Log4OM: ") + ex.Message); }
+            catch (Exception ex) { Log(Lang.T("Stato a Log4OM: ", "Status to Log4OM: ", "Estado a Log4OM: ") + ex.Message); }
         }
 
         private void ClearDecode() { _rxText.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars(); }
@@ -1294,13 +1294,13 @@ namespace HfSunSdr.App
                 bool fresh = _updateInfo == null || _updateInfo.Version != u.Version;   // si avvisa una volta sola per versione
                 _updateInfo = u;
                 _update.Content = $"⬆ {u.Version.ToString(3)}";
-                ToolTip.SetTip(_update, Lang.T($"È uscito {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} is out: click to open the release page and pick the file"));
+                ToolTip.SetTip(_update, Lang.T($"È uscito {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} is out: click to open the release page and pick the file", $"Ha salido {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: haz clic para abrir la página de la versión y elegir el archivo"));
                 _update.IsVisible = true;
                 if (!fresh) return;
-                Flash(Lang.T($"Nuova versione {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: click ⬆ at the top"), 8);
-                Log(Lang.T($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}", $"Update available: {u.Tag} → {u.DownloadUrl}"));
+                Flash(Lang.T($"Nuova versione {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: click ⬆ at the top", $"Nueva versión {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: haz clic en ⬆ arriba"), 8);
+                Log(Lang.T($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}", $"Update available: {u.Tag} → {u.DownloadUrl}", $"Actualización disponible: {u.Tag} → {u.DownloadUrl}"));
             }
-            catch (Exception ex) { Log(Lang.T("Controllo aggiornamenti non riuscito: ", "Update check failed: ") + ex.Message); }
+            catch (Exception ex) { Log(Lang.T("Controllo aggiornamenti non riuscito: ", "Update check failed: ", "Búsqueda de actualizaciones fallida: ") + ex.Message); }
         }
         private static readonly IBrush ClusterTextBrush = new SolidColorBrush(Color.FromRgb(90, 210, 255));
         private double _afcLast = double.NaN;
@@ -1331,18 +1331,18 @@ namespace HfSunSdr.App
             try
             {
                 var a = _engine.Receiver.LastAudio(60);
-                if (a.Length < 8000) { Log(Lang.T("Niente da registrare: manca l'audio della radio", "Nothing to record: no audio from the radio")); return; }
+                if (a.Length < 8000) { Log(Lang.T("Niente da registrare: manca l'audio della radio", "Nothing to record: no audio from the radio", "Nada que grabar: no llega audio de la radio")); return; }
                 string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder);
                 System.IO.Directory.CreateDirectory(dir);
                 long qrg = _engine.Tci?.FreqA ?? 0;
                 string path = System.IO.Path.Combine(dir, $"rx-{DateTime.Now:yyyyMMdd-HHmmss}-{qrg / 1000.0:0.00}kHz-pitch{_engine.Receiver.PitchHz:0}.wav".Replace(',', '.'));
                 HfSunSdr.Dsp.WavFile.WriteMono16(path, a, HfSunSdr.Dsp.CwReceiver.Rate);
-                Log(Lang.T($"Registrato: {path}", $"Recorded: {path}"));
-                _flash = Lang.T($"Salvato in Documenti › {HfSunSdr.Brand.Name}: ", $"Saved in Documents › {HfSunSdr.Brand.Name}: ") + System.IO.Path.GetFileName(path);
+                Log(Lang.T($"Registrato: {path}", $"Recorded: {path}", $"Grabado: {path}"));
+                _flash = Lang.T($"Salvato in Documenti › {HfSunSdr.Brand.Name}: ", $"Saved in Documents › {HfSunSdr.Brand.Name}: ", $"Guardado en Documentos › {HfSunSdr.Brand.Name}: ") + System.IO.Path.GetFileName(path);
                 _flashUntil = DateTime.UtcNow.AddSeconds(8);
                 _status.Text = _flash;
             }
-            catch (Exception ex) { Log(Lang.T("Registrazione non riuscita: ", "Recording failed: ") + ex.Message); }
+            catch (Exception ex) { Log(Lang.T("Registrazione non riuscita: ", "Recording failed: ", "Grabación fallida: ") + ex.Message); }
         }
 
         /// <summary>Pitch preso dalla radio: si segue se cambia di almeno 8 Hz.</summary>
@@ -1372,7 +1372,7 @@ namespace HfSunSdr.App
             for (int i = 0; i < _reports.Count; i++)
             {
                 string label = "599-" + (string.IsNullOrEmpty(_reports[i].call) ? (i + 1).ToString(CultureInfo.InvariantCulture) : _reports[i].call);
-                _ = t.SpotAsync(label, _reports[i].hz, i == 0 ? _s.Spot599LastColor : _s.Spot599PrevColor, i == 0 ? Lang.T("ultimo 599", "last 599") : Lang.T("penultimo 599", "previous 599"));
+                _ = t.SpotAsync(label, _reports[i].hz, i == 0 ? _s.Spot599LastColor : _s.Spot599PrevColor, i == 0 ? Lang.T("ultimo 599", "last 599", "último 599") : Lang.T("penultimo 599", "previous 599", "penúltimo 599"));
                 _sent599.Add(label);
             }
         }
@@ -1423,9 +1423,9 @@ namespace HfSunSdr.App
             if (t == null)
             {
                 if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
-                else _status.Text = Lang.T("Radio scollegata (tasto Collega)", "Radio disconnected (Connect button)");
+                else _status.Text = Lang.T("Radio scollegata (tasto Collega)", "Radio disconnected (Connect button)", "Radio desconectada (botón Conectar)");
                 _dot.Background = Brushes.Gray;
-                ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected"));
+                ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected", "Desconectado"));
                 return;
             }
             var d = _engine.Receiver.Decoder;
@@ -1437,16 +1437,16 @@ namespace HfSunSdr.App
                 _notReadySince = DateTime.MaxValue;
                 string mode = t.Modulation.ToUpperInvariant();
                 _status.Text = $"{Qrg(t.FreqA)} {mode}{(t.Split ? " SPLIT" : "")}{(t.Trx ? " TX" : "")}";
-                ToolTip.SetTip(_status, $"{t.Device} via {t.LinkName} {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}") : ""));
+                ToolTip.SetTip(_status, $"{t.Device} via {t.LinkName} {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}", $" · TX en {Qrg(t.FreqB)}") : ""));
                 _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
-                ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode"));
+                ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode", "Conectado, modo CW") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode", "Conectado: pon la radio en CW para decodificar"));
             }
             else
             {
                 if (_notReadySince == DateTime.MaxValue) _notReadySince = DateTime.UtcNow;
                 // dopo qualche secondo senza radio: cosa controllare, in parole semplici
                 string? hint = (DateTime.UtcNow - _notReadySince).TotalSeconds > 6 ? ConnectionHint(t.Connected) : null;
-                _status.Text = hint ?? (t.Connected ? Lang.T($"{t.LinkName} collegato, attendo la radio", $"{t.LinkName} connected, waiting for the radio") : Lang.T($"{t.LinkName} {t.Endpoint} non raggiungibile", $"{t.LinkName} {t.Endpoint} not reachable"));
+                _status.Text = hint ?? (t.Connected ? Lang.T($"{t.LinkName} collegato, attendo la radio", $"{t.LinkName} connected, waiting for the radio", $"{t.LinkName} conectado, esperando la radio") : Lang.T($"{t.LinkName} {t.Endpoint} non raggiungibile", $"{t.LinkName} {t.Endpoint} not reachable", $"{t.LinkName} {t.Endpoint} no accesible"));
                 ToolTip.SetTip(_status, hint != null ? ConnectionHelp(t.Connected) : null);
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
@@ -1467,7 +1467,7 @@ namespace HfSunSdr.App
             // con un segnale: velocità, rapporto linea/punto misurato e S/N (il pitch passa nel suggerimento)
             string ratio = d.DashRatio.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
             _rxInfo.Text = d.SnrDb > 6 ? $"{d.Wpm:0} WPM {ratio}:1 {d.SnrDb:0} dB" : $"{_engine.Receiver.PitchHz:0} Hz";
-            ToolTip.SetTip(_rxInfo, (_engine.DeepActive ? Lang.T("Decodifica DeepCW", "DeepCW decoding") : Lang.T("Decodifica classica", "Classic decoding")) + Lang.T($" · pitch {_engine.Receiver.PitchHz:0} Hz, segnale a {_engine.Receiver.DecodeHz:0} Hz · linea/punto {ratio}:1 (si adatta da 2:1 a 4:1), peso {d.Weight * 100:+0;-0;0} %", $" · pitch {_engine.Receiver.PitchHz:0} Hz, signal at {_engine.Receiver.DecodeHz:0} Hz · dash/dot {ratio}:1 (adapts from 2:1 to 4:1), weight {d.Weight * 100:+0;-0;0} %"));
+            ToolTip.SetTip(_rxInfo, (_engine.DeepActive ? Lang.T("Decodifica DeepCW", "DeepCW decoding", "Decodificación DeepCW") : Lang.T("Decodifica classica", "Classic decoding", "Decodificación clásica")) + Lang.T($" · pitch {_engine.Receiver.PitchHz:0} Hz, segnale a {_engine.Receiver.DecodeHz:0} Hz · linea/punto {ratio}:1 (si adatta da 2:1 a 4:1), peso {d.Weight * 100:+0;-0;0} %", $" · pitch {_engine.Receiver.PitchHz:0} Hz, signal at {_engine.Receiver.DecodeHz:0} Hz · dash/dot {ratio}:1 (adapts from 2:1 to 4:1), weight {d.Weight * 100:+0;-0;0} %", $" · tono {_engine.Receiver.PitchHz:0} Hz, señal a {_engine.Receiver.DecodeHz:0} Hz · raya/punto {ratio}:1 (se adapta de 2:1 a 4:1), peso {d.Weight * 100:+0;-0;0} %"));
         }
 
         /// <summary>
@@ -1511,7 +1511,7 @@ namespace HfSunSdr.App
         private void UpdateSkimmer()
         {
             var sk = _engine.Skimmer;
-            if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? Lang.T("attendo il flusso IQ…", "waiting for the IQ stream…") : Lang.T("radio non collegata", "radio not connected"); return; }
+            if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? Lang.T("attendo il flusso IQ…", "waiting for the IQ stream…", "esperando el flujo IQ…") : Lang.T("radio non collegata", "radio not connected", "radio no conectada"); return; }
             var chans = sk.Channels;
             var seen = new HashSet<int>();
             var cty = _engine.Cty;
@@ -1592,7 +1592,7 @@ namespace HfSunSdr.App
             _strip.InvalidateVisual();
             int logs = _engine.SpotServer?.ClientCount ?? 0;
             int deepN = sk.DeepChannelCount;
-            _skimInfo.Text = Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected") : "");
+            _skimInfo.Text = Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals", $"{_rows.Count} estaciones · {sk.SampleRate / 1000} kHz · {chans.Count} señales") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected", $" · {logs} programas de log conectados") : "");
         }
 
         /// <summary>Il file .adi dei QSO: quello scelto in ⚙ oppure Documenti › CWKey › cwkey.adi.</summary>
@@ -1616,28 +1616,28 @@ namespace HfSunSdr.App
         private string ConnectionHint(bool connected)
         {
             if (_s.IsIcom)
-                return Lang.T("Icom non trovato: cavo USB sulla presa [USB 1] (IC-7610) o [USB B] (IC-7760)? (passa sopra per l'aiuto)", "Icom not found: USB cable on the [USB 1] (IC-7610) or [USB B] (IC-7760) socket? (hover for help)");
+                return Lang.T("Icom non trovato: cavo USB sulla presa [USB 1] (IC-7610) o [USB B] (IC-7760)? (passa sopra per l'aiuto)", "Icom not found: USB cable on the [USB 1] (IC-7610) or [USB B] (IC-7760) socket? (hover for help)", "Icom no encontrada: ¿cable USB en la toma [USB 1] (IC-7610) o [USB B] (IC-7760)? (pasa el ratón para ayuda)");
             if (_s.IsFlex)
                 return connected
-                    ? Lang.T("Flex collegato: apri SmartSDR o Maestro (passa sopra per l'aiuto)", "Flex connected: open SmartSDR or Maestro (hover for help)")
-                    : Lang.T("FlexRadio non trovato: è acceso e in rete? (passa sopra per l'aiuto)", "FlexRadio not found: is it on and on the network? (hover for help)");
+                    ? Lang.T("Flex collegato: apri SmartSDR o Maestro (passa sopra per l'aiuto)", "Flex connected: open SmartSDR or Maestro (hover for help)", "Flex conectada: abre SmartSDR o Maestro (pasa el ratón para ayuda)")
+                    : Lang.T("FlexRadio non trovato: è acceso e in rete? (passa sopra per l'aiuto)", "FlexRadio not found: is it on and on the network? (hover for help)", "FlexRadio no encontrada: ¿está encendida y en la red? (pasa el ratón para ayuda)");
             return connected
-                ? Lang.T("TCI collegato: premi Start in ExpertSDR3 (passa sopra per l'aiuto)", "TCI connected: press Start in ExpertSDR3 (hover for help)")
-                : Lang.T($"ExpertSDR3 non risponde: è aperto, con il TCI acceso? (passa sopra per l'aiuto)", $"ExpertSDR3 does not answer: is it open, with TCI on? (hover for help)");
+                ? Lang.T("TCI collegato: premi Start in ExpertSDR3 (passa sopra per l'aiuto)", "TCI connected: press Start in ExpertSDR3 (hover for help)", "TCI conectado: pulsa Start en ExpertSDR3 (pasa el ratón para ayuda)")
+                : Lang.T($"ExpertSDR3 non risponde: è aperto, con il TCI acceso? (passa sopra per l'aiuto)", $"ExpertSDR3 does not answer: is it open, with TCI on? (hover for help)", $"ExpertSDR3 no responde: ¿está abierto, con TCI activado? (pasa el ratón para ayuda)");
         }
 
         /// <summary>Spiegazione passo per passo nel suggerimento della riga di stato.</summary>
         private string ConnectionHelp(bool connected)
         {
             if (_s.IsIcom)
-                return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB 1] sul retro dell'IC-7610, o alla presa [USB B] sul retro del controller dell'IC-7760 (driver «USB Driver» di Icom installato).\n2. {HfSunSdr.Brand.Name} prova da solo le porte COM; se vuoi, sceglila in ⚙ › Connessione.\n3. Per skimmer e decodificatore collega anche il cavo USB 3.0 alla presa [USB 2] dell'IC-7610, o alla presa [USB] del deck RF dell'IC-7760, e installa il «USB I/Q Package» di Icom per la tua radio. Chiudi HDSDR se è aperto.\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.", $"1. Switch on the radio and connect the USB cable to the [USB 1] socket on the back of the IC-7610, or to the [USB B] socket on the back of the IC-7760 controller (Icom \"USB Driver\" installed).\n2. {HfSunSdr.Brand.Name} tries the COM ports by itself; if you like, choose it in ⚙ › Connection.\n3. For the skimmer and the decoder also connect the USB 3.0 cable to the [USB 2] socket of the IC-7610, or to the [USB] socket of the IC-7760 RF deck, and install the Icom \"USB I/Q Package\" for your radio. Close HDSDR if it is open.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.");
+                return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB 1] sul retro dell'IC-7610, o alla presa [USB B] sul retro del controller dell'IC-7760 (driver «USB Driver» di Icom installato).\n2. {HfSunSdr.Brand.Name} prova da solo le porte COM; se vuoi, sceglila in ⚙ › Connessione.\n3. Per skimmer e decodificatore collega anche il cavo USB 3.0 alla presa [USB 2] dell'IC-7610, o alla presa [USB] del deck RF dell'IC-7760, e installa il «USB I/Q Package» di Icom per la tua radio. Chiudi HDSDR se è aperto.\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.", $"1. Switch on the radio and connect the USB cable to the [USB 1] socket on the back of the IC-7610, or to the [USB B] socket on the back of the IC-7760 controller (Icom \"USB Driver\" installed).\n2. {HfSunSdr.Brand.Name} tries the COM ports by itself; if you like, choose it in ⚙ › Connection.\n3. For the skimmer and the decoder also connect the USB 3.0 cable to the [USB 2] socket of the IC-7610, or to the [USB] socket of the IC-7760 RF deck, and install the Icom \"USB I/Q Package\" for your radio. Close HDSDR if it is open.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.", $"1. Enciende la radio y conecta el cable USB a la toma [USB 1] de la parte trasera del IC-7610, o a la toma [USB B] de la parte trasera del controlador del IC-7760 (controlador «USB Driver» de Icom instalado).\n2. {HfSunSdr.Brand.Name} prueba los puertos COM por sí solo; si quieres, elígelo en ⚙ › Conexión.\n3. Para el skimmer y el decodificador conecta también el cable USB 3.0 a la toma [USB 2] del IC-7610, o a la toma [USB] del módulo RF del IC-7760, e instala el «USB I/Q Package» de Icom para tu radio. Cierra HDSDR si está abierto.\n4. Para las macros CW pon el break-in (BK-IN) en SEMI o FULL.");
             if (_s.IsFlex)
                 return connected
-                    ? Lang.T($"{HfSunSdr.Brand.Name} è collegato alla radio ma aspetta una postazione SmartSDR o Maestro a cui agganciarsi.\n1. Apri SmartSDR (o accendi Maestro) e collegalo alla radio.\n2. Controlla che ci sia una slice in CW.\n3. Se audio o skimmer non arrivano: su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall, sia per le reti private sia per quelle pubbliche.", $"{HfSunSdr.Brand.Name} is connected to the radio but is waiting for a SmartSDR or Maestro station to bind to.\n1. Open SmartSDR (or switch on Maestro) and connect it to the radio.\n2. Check there is a slice in CW.\n3. If audio or the skimmer do not arrive: on Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall, for both private and public networks.")
-                    : Lang.T($"1. Controlla che il FlexRadio sia acceso e collegato alla stessa rete del PC.\n2. In ⚙ › Radio lascia vuoto l'indirizzo per cercarlo da solo, oppure scrivi l'IP che vedi in SmartSDR.\n3. Su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall (reti private e pubbliche).\n4. Poi premi Collega.", $"1. Check the FlexRadio is on and on the same network as the PC.\n2. In ⚙ › Radio leave the address empty to find it automatically, or type the IP shown in SmartSDR.\n3. On Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall (private and public networks).\n4. Then press Connect.");
+                    ? Lang.T($"{HfSunSdr.Brand.Name} è collegato alla radio ma aspetta una postazione SmartSDR o Maestro a cui agganciarsi.\n1. Apri SmartSDR (o accendi Maestro) e collegalo alla radio.\n2. Controlla che ci sia una slice in CW.\n3. Se audio o skimmer non arrivano: su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall, sia per le reti private sia per quelle pubbliche.", $"{HfSunSdr.Brand.Name} is connected to the radio but is waiting for a SmartSDR or Maestro station to bind to.\n1. Open SmartSDR (or switch on Maestro) and connect it to the radio.\n2. Check there is a slice in CW.\n3. If audio or the skimmer do not arrive: on Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall, for both private and public networks.", $"{HfSunSdr.Brand.Name} está conectado a la radio pero espera una estación SmartSDR o Maestro a la que enlazarse.\n1. Abre SmartSDR (o enciende Maestro) y conéctalo a la radio.\n2. Comprueba que hay una slice en CW.\n3. Si no llegan el audio o el skimmer: en Windows añade {HfSunSdr.Brand.Name} a las aplicaciones permitidas en el cortafuegos, para redes privadas y públicas.")
+                    : Lang.T($"1. Controlla che il FlexRadio sia acceso e collegato alla stessa rete del PC.\n2. In ⚙ › Radio lascia vuoto l'indirizzo per cercarlo da solo, oppure scrivi l'IP che vedi in SmartSDR.\n3. Su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall (reti private e pubbliche).\n4. Poi premi Collega.", $"1. Check the FlexRadio is on and on the same network as the PC.\n2. In ⚙ › Radio leave the address empty to find it automatically, or type the IP shown in SmartSDR.\n3. On Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall (private and public networks).\n4. Then press Connect.", $"1. Comprueba que la FlexRadio está encendida y en la misma red que el PC.\n2. En ⚙ › Radio deja la dirección vacía para encontrarla automáticamente, o escribe la IP que muestra SmartSDR.\n3. En Windows añade {HfSunSdr.Brand.Name} a las aplicaciones permitidas en el cortafuegos (redes privadas y públicas).\n4. Después pulsa Conectar.");
             return connected
-                ? Lang.T("Il TCI risponde ma la radio non è partita.\n1. In ExpertSDR3 premi il tasto Start (in alto a sinistra) per accendere la radio.\n2. Aspetta che compaia la cascata: CWKey si aggancia da solo.", "TCI answers but the radio has not started.\n1. In ExpertSDR3 press the Start button (top left) to switch the radio on.\n2. Wait for the waterfall to appear: CWKey connects by itself.")
-                : Lang.T($"1. Apri ExpertSDR3.\n2. In ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable».\n3. La porta lì deve essere la stessa di ⚙ › Radio in {HfSunSdr.Brand.Name} (adesso {_s.TciPort}); l'indirizzo è 127.0.0.1 se ExpertSDR3 è su questo PC.\n4. Poi premi Collega.", $"1. Open ExpertSDR3.\n2. In ExpertSDR3 go to Options › TCI and tick \"Enable\".\n3. The port there must be the same as in ⚙ › Radio in {HfSunSdr.Brand.Name} (now {_s.TciPort}); the address is 127.0.0.1 if ExpertSDR3 is on this PC.\n4. Then press Connect.");
+                ? Lang.T("Il TCI risponde ma la radio non è partita.\n1. In ExpertSDR3 premi il tasto Start (in alto a sinistra) per accendere la radio.\n2. Aspetta che compaia la cascata: CWKey si aggancia da solo.", "TCI answers but the radio has not started.\n1. In ExpertSDR3 press the Start button (top left) to switch the radio on.\n2. Wait for the waterfall to appear: CWKey connects by itself.", "TCI responde pero la radio no ha arrancado.\n1. En ExpertSDR3 pulsa el botón Start (arriba a la izquierda) para encender la radio.\n2. Espera a que aparezca la cascada: CWKey se conecta por sí solo.")
+                : Lang.T($"1. Apri ExpertSDR3.\n2. In ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable».\n3. La porta lì deve essere la stessa di ⚙ › Radio in {HfSunSdr.Brand.Name} (adesso {_s.TciPort}); l'indirizzo è 127.0.0.1 se ExpertSDR3 è su questo PC.\n4. Poi premi Collega.", $"1. Open ExpertSDR3.\n2. In ExpertSDR3 go to Options › TCI and tick \"Enable\".\n3. The port there must be the same as in ⚙ › Radio in {HfSunSdr.Brand.Name} (now {_s.TciPort}); the address is 127.0.0.1 if ExpertSDR3 is on this PC.\n4. Then press Connect.", $"1. Abre ExpertSDR3.\n2. En ExpertSDR3 ve a Opciones › TCI y marca «Enable».\n3. El puerto allí debe ser el mismo que en ⚙ › Radio de {HfSunSdr.Brand.Name} (ahora {_s.TciPort}); la dirección es 127.0.0.1 si ExpertSDR3 está en este PC.\n4. Después pulsa Conectar.");
         }
 
         /// <summary>Banda su cui si sta ascoltando (dal VFO A).</summary>
@@ -1663,8 +1663,8 @@ namespace HfSunSdr.App
             var st = _worked.Status(c, CurrentBand());
             string label = st switch
             {
-                HfSunSdr.Logging.WorkedStatus.Dupe => Lang.T("DOPPIO", "DUPE"),
-                HfSunSdr.Logging.WorkedStatus.OtherBand => Lang.T("altra banda", "other band"),
+                HfSunSdr.Logging.WorkedStatus.Dupe => Lang.T("DOPPIO", "DUPE", "DUPLICADO"),
+                HfSunSdr.Logging.WorkedStatus.OtherBand => Lang.T("altra banda", "other band", "otra banda"),
                 _ => "",
             };
             if (_s.WorkedColorsOn && st != HfSunSdr.Logging.WorkedStatus.New) _call.Foreground = st == HfSunSdr.Logging.WorkedStatus.Dupe ? _dupeBrush : _bandBrush;
@@ -1700,7 +1700,7 @@ namespace HfSunSdr.App
             _contest.IsChecked = on;
             _contest.Foreground = on ? Brushes.Gold : Brushes.LightGray;
             _contest.Content = "Contest";
-            _call.Watermark = Lang.T("Nominativo", "Callsign");
+            _call.Watermark = Lang.T("Nominativo", "Callsign", "Indicativo");
             UpdateCallHint();
         }
 
@@ -1731,48 +1731,48 @@ namespace HfSunSdr.App
             var inl = new Avalonia.Controls.Documents.InlineCollection();
             void Add(string t, IBrush b, bool bold = false) => inl.Add(new Avalonia.Controls.Documents.Run(t) { Foreground = b, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal });
             // una riga sola, poche cose: chi, dove, da che parte ascolta, chi è passato, ultimo 599, prossimo
-            char dec = Lang.T(",", ".")[0];
+            char dec = Lang.T(",", ".", ".")[0];
             if (pi != null)
             {
                 Add("PILE UP  ", Brushes.Orange, true);
                 Add($"{(pi.DxCall.Length > 0 ? pi.DxCall + " " : "DX ")}{Qrg(pi.DxHz)}  ", Brushes.Gold, true);
-                Add(pi.Up ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN"), Brushes.LightGreen, true);
+                Add(pi.Up ? Lang.T("↑ SU", "↑ UP", "↑ ARRIBA") : Lang.T("↓ GIÙ", "↓ DOWN", "↓ ABAJO"), Brushes.LightGreen, true);
                 if (_reports.Count > 0) Add("   ·   ", Brushes.Gray);
             }
             else
             {
                 Add("PILE UP  ", Brushes.Orange, true);
                 if (DxHeard) Add($"{_dx} {Qrg(_dxHz)}   ·   ", Brushes.Gold, true);
-                else if (_dx.Length > 0) Add(_dx + Lang.T(" non ancora sentito   ·   ", " not heard yet   ·   "), Brushes.Gold, true);
+                else if (_dx.Length > 0) Add(_dx + Lang.T(" non ancora sentito   ·   ", " not heard yet   ·   ", " aún no oído   ·   "), Brushes.Gold, true);
             }
             if (_reports.Count == 0)
-                Add(Lang.T("in ascolto: ancora nessun 599 decodificato", "listening: no 599 decoded yet"), Brushes.LightGray);
+                Add(Lang.T("in ascolto: ancora nessun 599 decodificato", "listening: no 599 decoded yet", "escuchando: aún ningún 599 decodificado"), Brushes.LightGray);
             if (_reports.Count > 0)
             {
                 if (_reports.Count > 1)
                 {
-                    Add(Lang.T("penultimo ", "previous "), Brushes.Gray);
+                    Add(Lang.T("penultimo ", "previous ", "penúltimo "), Brushes.Gray);
                     Add(Qrg(_reports[1].hz), BandStrip.PrevBrush, true);
                     Add("   ·   ", Brushes.Gray);
                 }
-                Add(Lang.T("ultimo ", "last "), Brushes.Gray);
+                Add(Lang.T("ultimo ", "last ", "último "), Brushes.Gray);
                 Add(Qrg(_reports[0].hz), BandStrip.LastBrush, true);
                 if (_reports.Count > 1)
                 {
                     long d = _reports[0].hz - _reports[1].hz;
                     string delta = (Math.Abs(d) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', dec);
-                    if (Math.Abs(d) < HfSunSdr.Spots.Pileup599.SameHz) Add(Lang.T("   ·   = fermo", "   ·   = same"), Brushes.LightGray, true);
+                    if (Math.Abs(d) < HfSunSdr.Spots.Pileup599.SameHz) Add(Lang.T("   ·   = fermo", "   ·   = same", "   ·   = igual"), Brushes.LightGray, true);
                     else
                     {
-                        Add("   ·   " + (d > 0 ? Lang.T("↑ SU", "↑ UP") : Lang.T("↓ GIÙ", "↓ DOWN")), d > 0 ? Brushes.LightGreen : Brushes.Orange, true);
+                        Add("   ·   " + (d > 0 ? Lang.T("↑ SU", "↑ UP", "↑ ARRIBA") : Lang.T("↓ GIÙ", "↓ DOWN", "↓ ABAJO")), d > 0 ? Brushes.LightGreen : Brushes.Orange, true);
                         Add($" {(d > 0 ? "+" : "−")}{delta} kHz", Brushes.White, true);
                     }
                 }
                 var (pat, _, next) = _pile.Analyze();
-                if (pat == HfSunSdr.Spots.PileupPattern.Fixed) Add(Lang.T("   ·   sempre lì", "   ·   same spot"), Brushes.LightGray);
+                if (pat == HfSunSdr.Spots.PileupPattern.Fixed) Add(Lang.T("   ·   sempre lì", "   ·   same spot", "   ·   mismo punto"), Brushes.LightGray);
                 else if (next > 0)
                 {
-                    Add(Lang.T("   ·   prossimo ≈ ", "   ·   next ≈ "), BandStrip.NextBrush);
+                    Add(Lang.T("   ·   prossimo ≈ ", "   ·   next ≈ ", "   ·   próximo ≈ "), BandStrip.NextBrush);
                     Add(Qrg(next), BandStrip.NextBrush, true);
                     _strip.NextHz = next;
                 }
