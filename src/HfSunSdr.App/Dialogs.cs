@@ -125,7 +125,7 @@ namespace HfSunSdr.App
     public sealed class CreditsWindow : Window
     {
         /// <summary>Sostenitori del progetto, nell'ordine voluto da Ivan (il primo in cima).</summary>
-        public static readonly string[] Supporters = { "Antonio I0NUM" };
+        public static readonly string[] Supporters = { "Antonio I0NUM", "IK0ZIO" };
 
         public static Version AppVersion => typeof(CreditsWindow).Assembly.GetName().Version ?? new Version(0, 0, 0);
 
