@@ -166,26 +166,3 @@ jobs:
             docs/CWKey-Manual-FR.pdf
             docs/CWKey-Manual-DE.pdf
             docs/CWKey-Manual-RU.pdf
-
-  # SOLO PROVA (ramo qw029j): mette gli zip Mac nella cartella test/ del ramo, da togliere prima del merge
-  prova-mac:
-    runs-on: ubuntu-latest
-    needs: linux
-    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/project-thread-qw029j'
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: CWKey-linux
-          path: dist
-      - run: |
-          mkdir -p test
-          cp dist/CWKey-macOS-Intel.zip test/CWKey-macOS-Intel-ftdi-prova.zip
-          cp dist/CWKey-macOS-AppleSilicon.zip test/CWKey-macOS-AppleSilicon-ftdi-prova.zip
-          git config user.name "github-actions[bot]"
-          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          git add test/*-ftdi-prova.zip
-          git commit -m "Zip Mac di prova con la libreria FTDI [skip ci]"
-          git push
