@@ -53,6 +53,19 @@ namespace HfSunSdr.App
         public static readonly IBrush NextBrush = new SolidColorBrush(Color.FromRgb(0, 229, 255));
         public event Action<long>? LeftClicked;
         public event Action<long>? RightClicked;
+        /// <summary>Striscia trascinata (solo se <see cref="DragMovesCenter"/>): di quanti Hz spostare il centro.</summary>
+        public event Action<long>? CenterDragged;
+        /// <summary>Acceso: con il tasto sinistro si trascina la striscia (manina) invece di cliccare.</summary>
+        public bool DragMovesCenter
+        {
+            get => _dragOn;
+            set { if (_dragOn == value) return; _dragOn = value; Cursor = new Cursor(value ? StandardCursorType.Hand : StandardCursorType.Cross); }
+        }
+        private bool _dragOn;
+        private double? _dragX;          // dove è iniziato il trascinamento
+        private bool _dragging;
+        private double _dragOffset;      // Hz: spostamento mostrato finché arriva il nuovo centro
+        private DateTime _dragAt;
 
         public static readonly IBrush LastBrush = new SolidColorBrush(Color.FromRgb(255, 64, 64));
         public static readonly IBrush PrevBrush = new SolidColorBrush(Color.FromRgb(255, 170, 40));
@@ -61,12 +74,13 @@ namespace HfSunSdr.App
 
         public void SetSpectrum(float[] row, long centerHz, int rate)
         {
+            if (centerHz != _center || (DateTime.UtcNow - _dragAt).TotalSeconds > 3) { if (!_dragging) _dragOffset = 0; }
             _row = row; _center = centerHz; _rate = rate;
             if (_viewCenter == 0) _viewCenter = centerHz;
         }
 
         private double Span => _spanHz <= 0 || _rate == 0 ? Math.Max(1, _rate * 0.96) : Math.Min(_spanHz, _rate * 0.96);
-        private double ViewCenter => _spanHz <= 0 ? _center : _viewCenter;
+        private double ViewCenter => (_spanHz <= 0 ? _center : _viewCenter) + _dragOffset;
         private double X(double hz) => (hz - (ViewCenter - Span / 2)) / Span * Bounds.Width;
         private long Hz(double x) => (long)Math.Round(ViewCenter - Span / 2 + x / Bounds.Width * Span);
 
@@ -237,7 +251,40 @@ namespace HfSunSdr.App
             var p = e.GetCurrentPoint(this);
             long hz = (long)Math.Round(Hz(p.Position.X) / 10.0) * 10;
             if (p.Properties.IsRightButtonPressed) RightClicked?.Invoke(hz);
+            else if (_dragOn) { _dragX = p.Position.X; _dragging = false; e.Pointer.Capture(this); }
             else LeftClicked?.Invoke(hz);
+        }
+
+        protected override void OnPointerMoved(PointerEventArgs e)
+        {
+            base.OnPointerMoved(e);
+            if (_dragX is not double x0 || _rate == 0 || Bounds.Width <= 0) return;
+            double dx = e.GetPosition(this).X - x0;
+            if (!_dragging && Math.Abs(dx) < 4) return;
+            _dragging = true;
+            // trascinando verso destra si vedono frequenze più basse: il centro scende
+            _dragOffset = -dx / Bounds.Width * Span;
+            InvalidateVisual();
+        }
+
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
+        {
+            base.OnPointerReleased(e);
+            if (_dragX is not double x0) return;
+            _dragX = null;
+            e.Pointer.Capture(null);
+            if (!_dragging)
+            {
+                // clic senza trascinare: come sempre, ascolto su quella frequenza
+                long hz = (long)Math.Round(Hz(e.GetPosition(this).X) / 10.0) * 10;
+                LeftClicked?.Invoke(hz);
+                return;
+            }
+            _dragging = false;
+            _dragAt = DateTime.UtcNow;
+            long delta = (long)Math.Round(_dragOffset / 100.0) * 100;
+            if (delta != 0) CenterDragged?.Invoke(delta);
+            else { _dragOffset = 0; InvalidateVisual(); }
         }
     }
 }
