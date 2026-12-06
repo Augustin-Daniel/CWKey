@@ -7,7 +7,7 @@ Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **
 - **LED «Collegato»** e **modello della radio** (SunSDR2 DX, SunSDR MB1, FLEX-8600, IC-7610, IC-7760…) sotto Collega / Scollega.
 - **SunSDR**: nuova casella «Permetti a CWKey di spostare il centro del panorama» (⚙ › Skimmer e spot, spenta di serie): trascinando la striscia dello skimmer sposti il centro di ExpertSDR3, per esempio per avere lo skimmer a 48 kHz da 14.000. Il VFO non cambia.
 - **IC-7610**: la porta COM viene trovata subito (prima con alcune radio serviva qualche minuto).
-- **Contributo volontario**: la finestra compare ogni 20 QSO registrati, finché non spunti «Non mostrare più». CWKey resta gratuito.
+- **Sostenitori anche nella finestra di benvenuto**; la lista si aggiorna da sola da GitHub, senza nuova versione.
 - **Sostenitori**: grazie ad Antonio I0NUM, Claudio IK0ZIO, Jabi EA2ARU e Franco I1FQH!
 - Manuale IT/EN aggiornato.
 

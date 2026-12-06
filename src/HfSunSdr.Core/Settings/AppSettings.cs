@@ -178,9 +178,6 @@ namespace HfSunSdr.Settings
         public int ContestUses { get; set; }
         /// <summary>Primo avvio (con questa versione o successive): da qui si conta il mese per la finestra del contributo.</summary>
         public DateTime? FirstUseUtc { get; set; }
-        /// <summary>Giorno (aaaa-mm-gg) e quante volte la finestra del contributo è comparsa quel giorno (al massimo 2).</summary>
-        public string SupportDay { get; set; } = "";
-        public int SupportCount { get; set; }
         /// <summary>Spuntato «Non mostrare più» nella finestra del contributo.</summary>
         public bool SupportHidden { get; set; }
         /// <summary>La finestra del contributo compare all'accensione del contest dopo 5 usi o un mese di utilizzo, finché non si spunta «Non mostrare più».</summary>

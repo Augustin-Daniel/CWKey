@@ -324,52 +324,6 @@ public static class Manual
         Environment.Exit(0);
     }
     /// <summary>Anteprima della finestra Credits in italiano e in inglese.</summary>
-    /// <summary>Anteprima: finestra del contributo al momento giusto (fine contest, traguardo di QSO).</summary>
-    public static void PreviewMilestone(string dir)
-    {
-        Directory.CreateDirectory(dir);
-        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        int port = 40783;
-        using var sim = new TciSimulator(port) { Text = "CQ CQ DE OH2BH OH2BH K", Wpm = 24, PitchHz = 640, SnrDb = 16 };
-        sim.Start();
-        foreach (var lang in new[] { "it", "en", "es", "fr", "ru", "de" })
-        {
-            Lang.Code = lang;
-            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1 };
-            s.LocalizeMacroNames();
-            var w = new MainWindow(s);
-            w.Show(); Run(1);
-            var next = typeof(MainWindow).GetField("_supportNext", Bf)!;
-            var tick = typeof(MainWindow).GetMethod("SupportTickAsync", Bf)!;
-            Console.WriteLine($"  [{lang}] prima comparsa tra {(((DateTime)next.GetValue(w)!) - DateTime.Now).TotalMinutes:0} min");
-            int shown = 0;
-            // 4 "momenti dovuti" nello stesso giorno: devono comparire solo i primi 2
-            for (int k = 0; k < 4; k++)
-            {
-                next.SetValue(w, DateTime.Now.AddSeconds(-1));
-                _ = tick.Invoke(w, null); Run(0.4);
-                var open = System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<SupportWindow>(w.OwnedWindows));
-                if (open != null)
-                {
-                    shown++;
-                    Console.WriteLine($"  [{lang}] comparsa {shown}, prossima tra {(((DateTime)next.GetValue(w)!) - DateTime.Now).TotalHours:0.0} h");
-                    if (shown == 1) Save(open, dir, $"contributo-{lang}");
-                    var ok = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<Avalonia.Controls.Button>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(open)), b => (b.Content as string) == "OK");
-                    ok.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent)); Run(0.4);
-                    Console.WriteLine($"  [{lang}] OK premuto: finestra chiusa = {!System.Linq.Enumerable.Any(w.OwnedWindows)}");
-                }
-            }
-            Console.WriteLine($"  [{lang}] comparse oggi = {shown} (SupportCount={s.SupportCount})");
-            // giorno dopo: si riparte da zero
-            s.SupportDay = "2000-01-01";
-            next.SetValue(w, DateTime.Now.AddSeconds(-1));
-            _ = tick.Invoke(w, null); Run(0.4);
-            Console.WriteLine($"  [{lang}] giorno nuovo: comparsa = {System.Linq.Enumerable.Any(System.Linq.Enumerable.OfType<SupportWindow>(w.OwnedWindows))}");
-            foreach (var o in System.Linq.Enumerable.ToList(w.OwnedWindows)) o.Close();
-            w.Close();
-        }
-        Environment.Exit(0);
-    }
     /// <summary>Prova del trascinamento della striscia: CWKey chiede a ExpertSDR3 (simulato) di spostare il centro.</summary>
     public static void DragDds(string dir)
     {
@@ -443,6 +397,25 @@ public static class Manual
             sup.Show();
             Run(0.5);
             Save(sup, dir, "anteprima-contributo-sostenitori-" + lang);
+            sup.Close();
+        }
+        Environment.Exit(0);
+    }
+    /// <summary>Anteprima 1.0: prima apertura con i sostenitori e finestra contributo, in tutte le lingue.</summary>
+    public static void PreviewWelcome(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en", "es", "fr", "de", "ru" })
+        {
+            Lang.Code = lang;
+            var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY" });
+            fr.Show(); Run(0.5);
+            Save(fr, dir, "benvenuto-" + lang);
+            fr.Close();
+            var sup = new SupportWindow();
+            sup.Show(); Run(0.5);
+            Save(sup, dir, "contributo-" + lang);
             sup.Close();
         }
         Environment.Exit(0);

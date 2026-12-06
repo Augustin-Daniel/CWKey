@@ -86,7 +86,6 @@ CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando
 | **LED «Collegato»** e **modello della radio** (SunSDR2 DX, SunSDR MB1, FLEX-8600, IC-7610, IC-7760…) sotto Collega / Scollega | in alto a sinistra | 8 |
 | **SunSDR**: casella «Permetti a CWKey di spostare il centro del panorama»: trascinando la striscia dello skimmer sposti il centro di ExpertSDR3, il VFO non cambia | ⚙ › Skimmer e spot | 20 |
 | **IC-7610**: la porta COM viene trovata subito anche con le radio che perdevano le risposte | ⚙ › Connessione | 7 |
-| **Contributo**: la finestra compare ogni 20 QSO registrati, finché non spunti «Non mostrare più» | Log QSO | 3, 27 |
 
 ### Le novità della 0.9 e 0.9.1 in breve
 
@@ -213,7 +212,7 @@ La nuova lingua vale **dal prossimo avvio** di CWKey.
 
 ![Finestra del contributo](manual/it/v07-support.png)
 
-CWKey è gratuito. Ogni **20 QSO registrati** con CWKey compare la finestra del **contributo volontario**, con il numero di QSO fatti e i nomi di chi ha già contribuito: se ti piace puoi mandare un piccolo contributo con il pulsante **Contributo con PayPal (a piacere)**, oppure chiuderla. Con **Non mostrare più** non torna. Non blocca niente e il programma funziona tutto in ogni caso. Si può riaprire da **⚙ › Log e aggiornamenti › Finestra contributo…** (capitolo 27).
+CWKey è gratuito. Dopo un po' che lo usi (più di 5 usi del tasto Contest, oppure un mese) compare una volta la finestra del **contributo volontario**: se ti piace puoi mandare un piccolo contributo con il pulsante **Contributo con PayPal (a piacere)**, oppure chiuderla. Con **Non mostrare più** non torna. Non blocca niente e il programma funziona tutto in ogni caso. Si può riaprire da **⚙ › Log e aggiornamenti › Finestra contributo…** (capitolo 27).
 
 ## 4. Collegare un SunSDR con ExpertSDR3 (TCI)
 
@@ -1097,11 +1096,11 @@ Non devi cercarlo: in **⚙ › Log e aggiornamenti** premi **Apri la cartella d
 
 CWKey è **gratuito per tutti** e nasce dalla passione per il CW. Se ti piace e lo usi regolarmente, considera di mandare un piccolo contributo a chi lo ha sviluppato: anche un piccolo gesto aiuta a farlo crescere.
 
-<div class="donate"><a class="pp free" href="https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey">Contributo con PayPal (a piacere)</a></div>
+<div class="donate"><a class="pp free" href="https://paypal.me/IvanDeCesaris">Contributo con PayPal (a piacere)</a></div>
 
 Nel programma la stessa finestra si apre da **©** (crediti) e da **⚙ › Log e aggiornamenti › Finestra contributo…**
 
-La finestra del contributo compare da sola **ogni 20 QSO registrati** con CWKey, finché non spunti **Non mostrare più**. Dentro trovi quanti QSO hai fatto e i nomi di chi ha già sostenuto lo sviluppo; chi contribuisce riceve per primo le versioni di prova. Nei crediti c'è la lista completa dei **Sostenitori**: grazie!
+In fondo alla finestra contributo e nei crediti c'è la lista dei **Sostenitori**, chi ha già contribuito: grazie!
 
 ![Crediti](manual/it/v09-credits.png)
 
