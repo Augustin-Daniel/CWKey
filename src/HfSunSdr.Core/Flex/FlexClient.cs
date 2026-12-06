@@ -257,6 +257,9 @@ namespace HfSunSdr.Flex
             int udpPort = ((IPEndPoint)_udp!.Client.LocalEndPoint!).Port;
             var r = await CommandAsync($"client udpport {udpPort}");
             if (r.code != 0) Write(Lang.T($"SmartSDR: porta UDP {udpPort} non registrata (codice {r.code:X8})", $"SmartSDR: UDP port {udpPort} not registered (code {r.code:X8})", $"SmartSDR: puerto UDP {udpPort} no registrado (código {r.code:X8})", $"SmartSDR : port UDP {udpPort} non enregistré (code {r.code:X8})", $"SmartSDR: UDP-порт {udpPort} не зарегистрирован (код {r.code:X8})", $"SmartSDR: UDP-Port {udpPort} nicht registriert (Code {r.code:X8})"));
+            // modello della radio (FLEX-8600…) anche quando l'indirizzo è scritto a mano e non c'è il discovery
+            var info = await CommandAsync("info");
+            if (info.code == 0 && ModelFromInfo(info.body) is { Length: > 0 } im) Device = im;
             foreach (var sub in new[] { "client all", "radio all", "slice all", "tx all", "cwx all", "pan all", "spot all", "daxiq all", "dax all" })
                 await CommandAsync("sub " + sub);
             // legame alla postazione di SmartSDR o Maestro: CWX e DAX sono quelli di quella postazione.
@@ -393,7 +396,7 @@ namespace HfSunSdr.Flex
                     break;
                 case "cwx": OnCwx(kv); break;
                 case "radio":
-                    if (kv.TryGetValue("model", out var model) && model.Length > 0) Device = model;
+                    if (kv.TryGetValue("model", out var model) && model.Trim('"').Length > 0) Device = model.Trim('"');
                     break;
                 case "client":
                     if (obj.Length >= 2 && TryHex(obj[1], out uint ch))
@@ -498,6 +501,18 @@ namespace HfSunSdr.Flex
         // ================================================================ comandi
 
         /// <summary>Manda un comando e aspetta la risposta (codice 0 = riuscito; -1 = nessuna risposta).</summary>
+        /// <summary>Il modello dalla risposta a «info»: model="FLEX-8600",chassis_serial=…</summary>
+        public static string ModelFromInfo(string body)
+        {
+            foreach (var part in body.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int eq = part.IndexOf('=');
+                if (eq > 0 && part[..eq].Trim().Equals("model", StringComparison.OrdinalIgnoreCase))
+                    return part[(eq + 1)..].Trim().Trim('"').Trim();
+            }
+            return "";
+        }
+
         public async Task<(int code, string body)> CommandAsync(string command, int timeoutMs = 3000)
         {
             var st = _stream;

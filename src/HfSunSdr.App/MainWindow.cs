@@ -1452,6 +1452,7 @@ namespace HfSunSdr.App
         {
             string d = (t.Device ?? "").Trim();
             if (_s.IsMb1 || d.Contains("MB1", StringComparison.OrdinalIgnoreCase)) return "SunSDR MB1";
+            if (_s.IsFlex && d.Length == 0) return "FlexRadio";     // modello non ancora arrivato dalla radio
             if (d.Contains('/')) return _s.IsIcom ? "Icom" : d;      // modello Icom non ancora riconosciuto
             foreach (var suf in new[] { "DX", "PRO", "QRP" })
                 if (d.StartsWith("SunSDR", StringComparison.OrdinalIgnoreCase) && d.EndsWith(suf, StringComparison.OrdinalIgnoreCase) && d.Length > suf.Length && d[d.Length - suf.Length - 1] != ' ')

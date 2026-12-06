@@ -70,6 +70,14 @@ namespace HfSunSdr.Tests
         /// accorda, manda il CWX e riceve l'eco dei caratteri e l'audio DAX in UDP.
         /// </summary>
         [Fact]
+        public void Modello_dalla_risposta_info()
+        {
+            Assert.Equal("FLEX-8600", FlexClient.ModelFromInfo("model=\"FLEX-8600\",chassis_serial=\"1234\",name=\"x\""));
+            Assert.Equal("FLEX-6400", FlexClient.ModelFromInfo("name=a,model=FLEX-6400"));
+            Assert.Equal("", FlexClient.ModelFromInfo("name=a"));
+        }
+
+        [Fact]
         public async Task Sessione_con_radio_finta()
         {
             var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -86,7 +94,7 @@ namespace HfSunSdr.Tests
                 await w.WriteLineAsync("V1.4.0.0");
                 await w.WriteLineAsync("H5A5A0001");
                 await w.WriteLineAsync("S5A5A0001|client 0x11223344 connected local_ptt=1 client_id=ABCD-1234 program=SmartSDR-Win station=IZ0JNY");
-                await w.WriteLineAsync("S5A5A0001|radio model=FLEX-8600 slices=4");
+                await w.WriteLineAsync("S5A5A0001|radio slices=4 panadapters=4");
                 await w.WriteLineAsync("S5A5A0001|transmit freq=14.025 pitch=650 speed=28");
                 await w.WriteLineAsync("S5A5A0001|display pan 0x40000000 center=14.050000 bandwidth=0.2");
                 await w.WriteLineAsync("S5A5A0001|slice 0 in_use=1 RF_frequency=7.010000 mode=LSB index_letter=A client_handle=0x11223344 tx=0 pan=0x40000000 dax=0");
@@ -99,6 +107,7 @@ namespace HfSunSdr.Tests
                     lock (cmds) cmds.Add(cmd);
                     string body = "";
                     if (cmd.StartsWith("client udpport ")) udpPort = int.Parse(cmd[15..]);
+                    if (cmd == "info") body = "model=\"FLEX-8600\",chassis_serial=\"1234-5678\",name=\"FLEX\",callsign=\"IZ0JNY\"";
                     if (cmd.StartsWith("stream create type=dax_rx")) body = "04000008";
                     if (cmd.StartsWith("cwx send")) body = "10,1";
                     if (cmd.StartsWith("slice create")) body = "2";

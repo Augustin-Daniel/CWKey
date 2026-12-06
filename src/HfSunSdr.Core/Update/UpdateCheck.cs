@@ -1,3 +1,4 @@
+using System.Linq;
 // HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
 // Copyright (C) 2026 IZ0JNY
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -65,6 +66,17 @@ namespace HfSunSdr.Update
             return Brand.Name + "-Setup.exe";
         }
 
+        /// <summary>Il file della release è quello per questo sistema: «CWKey-Setup.exe» oppure con la versione nel nome, «CWKey-1.0.1-Setup.exe».</summary>
+        public static bool IsAsset(string? name, string asset)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            if (string.Equals(name, asset, StringComparison.OrdinalIgnoreCase)) return true;
+            string head = Brand.Name + "-", tail = asset.StartsWith(head, StringComparison.OrdinalIgnoreCase) ? asset[(head.Length - 1)..] : "-" + asset;
+            if (!name.StartsWith(head, StringComparison.OrdinalIgnoreCase) || !name.EndsWith(tail, StringComparison.OrdinalIgnoreCase)) return false;
+            string mid = name[head.Length..^tail.Length];
+            return mid.Length > 0 && char.IsDigit(mid[0]) && mid.All(c => char.IsDigit(c) || c == '.');
+        }
+
         /// <summary>Legge la risposta di «releases/latest»: null se non è più nuova di <paramref name="current"/>.</summary>
         public static UpdateInfo? Parse(string json, Version current, string asset, string prefix = Brand.TagPrefix)
         {
@@ -96,9 +108,9 @@ namespace HfSunSdr.Update
             string url = page, file = "";
             if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
                 foreach (var a in assets.EnumerateArray())
-                    if (a.TryGetProperty("name", out var n) && string.Equals(n.GetString(), asset, StringComparison.OrdinalIgnoreCase)
+                    if (a.TryGetProperty("name", out var n) && IsAsset(n.GetString(), asset)
                         && a.TryGetProperty("browser_download_url", out var u))
-                    { url = u.GetString() ?? page; file = asset; break; }
+                    { url = u.GetString() ?? page; file = n.GetString() ?? asset; break; }
             return new UpdateInfo(v, tag, url, page, file);
         }
 
