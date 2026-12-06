@@ -384,7 +384,7 @@ public static class Manual
     {
         Directory.CreateDirectory(dir);
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        foreach (var lang in new[] { "it", "en", "es", "fr", "de", "ru" })
+        foreach (var lang in new[] { "it", "en", "es", "fr", "de", "ru", "ro" })
         {
             Lang.Code = lang;
             var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY" });

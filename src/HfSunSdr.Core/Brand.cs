@@ -40,7 +40,11 @@ namespace HfSunSdr
         /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3 o SmartSDR.</summary>
         /// <summary>La radio scelta è un Icom IC-7610 / IC-7760 (CI-V e IQ via USB).</summary>
         public static volatile bool Icom;
-        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "Icom" : "ExpertSDR3";
+        /// <summary>La radio scelta è collegata via TCI a Thetis (Hermes Lite 2, ANAN, Red Pitaya).</summary>
+        public static volatile bool Thetis;
+        /// <summary>La radio scelta è collegata via TCI a un altro programma (deskHPSDR, piHPSDR, Quisk…).</summary>
+        public static volatile bool OtherTci;
+        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "Icom" : Thetis ? "Thetis" : OtherTci ? Lang.T("il programma TCI", "the TCI program", "el programa TCI", "le programme TCI", "программа TCI", "das TCI-Programm", "programul TCI") : "ExpertSDR3";
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
         public static string Link => Flex ? "SmartSDR" : Icom ? "CI-V" : "TCI";
     }
