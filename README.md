@@ -1,3 +1,7 @@
+<a href="https://github.com/IZ0JNY/CWKey/releases/latest"><img src="docs/images/cwkey-banner.png" alt="Download CWKey 1.0 · Scarica CWKey 1.0" width="100%"></a>
+
+**[⬇ Scarica CWKey 1.0 / Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
+
 # HF-Sun-SDR · CWKey
 
 *English: CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR via TCI and for FlexRadio 6000/8000 series via the SmartSDR API, for Windows, Linux and macOS, with an Italian/English interface. See the [English manual](docs/MANUAL.md).*
@@ -27,7 +31,7 @@ Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **Ex
 CWKey è gratuito per tutti. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con PayPal.  
 *CWKey is free for everyone. But if you use it, like it and want to contribute to its development and to the hours spent making it, even a token amount via PayPal is appreciated.*
 
-[![PayPal 5 €](https://img.shields.io/badge/PayPal-5%20%E2%82%AC-8a949c?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=5&currency_code=EUR&item_name=CWKey) [![PayPal 10 €](https://img.shields.io/badge/PayPal-10%20%E2%82%AC-b5952f?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=10&currency_code=EUR&item_name=CWKey) [![PayPal 25 €](https://img.shields.io/badge/PayPal-25%20%E2%82%AC-b87333?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=25&currency_code=EUR&item_name=CWKey) [![PayPal 50 €](https://img.shields.io/badge/PayPal-50%20%E2%82%AC-c9a227?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&amount=50&currency_code=EUR&item_name=CWKey) [![PayPal Offerta libera · Any amount](https://img.shields.io/badge/PayPal-Offerta%20libera%20%C2%B7%20Any%20amount-5f6b78?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=CWKey)
+[![PayPal 5 €](https://img.shields.io/badge/PayPal-5%20%E2%82%AC-8a949c?logo=paypal&logoColor=white)](https://paypal.me/IZ0JNY/5EUR) [![PayPal 10 €](https://img.shields.io/badge/PayPal-10%20%E2%82%AC-b5952f?logo=paypal&logoColor=white)](https://paypal.me/IZ0JNY/10EUR) [![PayPal 25 €](https://img.shields.io/badge/PayPal-25%20%E2%82%AC-b87333?logo=paypal&logoColor=white)](https://paypal.me/IZ0JNY/25EUR) [![PayPal 50 €](https://img.shields.io/badge/PayPal-50%20%E2%82%AC-c9a227?logo=paypal&logoColor=white)](https://paypal.me/IZ0JNY/50EUR) [![PayPal Offerta libera · Any amount](https://img.shields.io/badge/PayPal-Offerta%20libera%20%C2%B7%20Any%20amount-5f6b78?logo=paypal&logoColor=white)](https://paypal.me/IZ0JNY)
 
 ---
 
@@ -77,7 +81,7 @@ Classico e DeepCW insieme usano lo 0,9 % di un core.
 
 ## Scaricare e installare
 
-Dalla pagina [Releases](https://github.com/IZ0JNY/HF-Sun-SDR/releases/latest):
+Dalla pagina [Releases](https://github.com/IZ0JNY/CWKey/releases/latest):
 
 - **Manuale** con tutte le schermate: [italiano](docs/MANUALE.md) ([PDF](docs/CWKey-Manuale.pdf)) · [English](docs/MANUAL.md) ([PDF](docs/CWKey-Manual.pdf)).
 - **Windows 10/11 (64 bit)**: `CWKey-Setup.exe` è l'installer con la scelta della lingua (italiano o inglese). Windows avvisa che non è firmato: «Ulteriori informazioni» › «Esegui comunque».
