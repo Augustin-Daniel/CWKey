@@ -36,6 +36,7 @@ SunKey (HF-Sun-SDR) — componenti e codice di terzi
    Libreria per la presa I/Q USB 3.0 dell'Icom IC-7610 ([USB 2]) e IC-7760 ([USB] del deck RF). È dentro il programma e si usa solo se
    il sistema non ne ha già una; il driver FTDI D3XX va installato con il «USB I/Q Package» di Icom per la radio.
    Distribuita secondo la licenza dei driver FTDI (uso con dispositivi basati su chip FTDI).
+   Su macOS: libftd3xx.dylib (universale x86_64 + arm64, contiene libusb) dentro CWKey.app; licenza in packaging/ftdi/FTDI-DRIVER-LICENSE.txt.
 
 10. ic7610ftdi — Christoph Berg DF7CB, https://github.com/df7cb/ic7610ftdi — licenza MIT.
     Riferimento per i comandi della presa I/Q dell'IC-7610 (1A 0B, tubi 0x02/0x82/0x84).

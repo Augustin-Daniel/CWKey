@@ -89,6 +89,8 @@ jobs:
             dotnet publish src/HfSunSdr.App -c Release -r osx-$a -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -o pub-$a
             rm -f pub-$a/*.pdb
             cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
+            # libreria FTDI D3XX per l'IQ dell'Icom IC-7610/IC-7760 (universale): l'utente non deve installarla
+            cp packaging/ftdi/libftd3xx.dylib pub-$a/
           done
           sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$VER" "$SIGN" "$PWD/CWKey-macOS-AppleSilicon.zip"
           sh packaging/macos/build-app-linux.sh "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS-Intel.zip"
