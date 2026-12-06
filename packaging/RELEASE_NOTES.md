@@ -1,6 +1,6 @@
 **CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**, dalla 1.0 in sei lingue: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
 
-Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in sei lingue: italiano (**CWKey-Manuale.pdf**), inglese (**CWKey-Manual.pdf**), spagnolo (**CWKey-Manual-ES.pdf**), francese (**CWKey-Manual-FR.pdf**), tedesco (**CWKey-Manual-DE.pdf**) e russo (**CWKey-Manual-RU.pdf**).
+Scarica **CWKey-1.0-Setup.exe** per Windows, **CWKey-1.0-x86_64.AppImage** per Linux, **CWKey-1.0-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-1.0-macOS-Intel.zip**. Il manuale dettagliato è allegato in sei lingue: italiano (**CWKey-Manuale.pdf**), inglese (**CWKey-Manual.pdf**), spagnolo (**CWKey-Manual-ES.pdf**), francese (**CWKey-Manual-FR.pdf**), tedesco (**CWKey-Manual-DE.pdf**) e russo (**CWKey-Manual-RU.pdf**).
 
 ### Novità della 1.0
 - **Sei lingue**: italiano, inglese, spagnolo, francese, russo e tedesco, scelte da sole con la lingua del sistema o in ⚙ › Stazione.

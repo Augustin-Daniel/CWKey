@@ -124,6 +124,16 @@ jobs:
           for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf docs/CWKey-Manual-ES.pdf docs/CWKey-Manual-FR.pdf docs/CWKey-Manual-DE.pdf docs/CWKey-Manual-RU.pdf; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
+      - name: Versione nel nome dei file (CWKey-1.0-Setup.exe…); via i vecchi file senza versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          for s in Setup.exe x86_64.AppImage macOS-AppleSilicon.zip macOS-Intel.zip; do
+            mv "dist/CWKey-$s" "dist/CWKey-$VER-$s"
+            gh release delete-asset "v$VER" "CWKey-$s" -y -R "$GITHUB_REPOSITORY" || true
+          done
+          echo "VER=$VER" >> "$GITHUB_ENV"
       - name: Via l'app unica per macOS dalla 0.6.3 (si chiudeva all'avvio)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,10 +154,10 @@ jobs:
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
           files: |
-            dist/CWKey-Setup.exe
-            dist/CWKey-x86_64.AppImage
-            dist/CWKey-macOS-AppleSilicon.zip
-            dist/CWKey-macOS-Intel.zip
+            dist/CWKey-${{ env.VER }}-Setup.exe
+            dist/CWKey-${{ env.VER }}-x86_64.AppImage
+            dist/CWKey-${{ env.VER }}-macOS-AppleSilicon.zip
+            dist/CWKey-${{ env.VER }}-macOS-Intel.zip
             docs/CWKey-Manuale.pdf
             docs/CWKey-Manual.pdf
             docs/CWKey-Manual-ES.pdf
