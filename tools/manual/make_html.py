@@ -30,6 +30,14 @@ li { margin: 2pt 0; }
 .toc ol { margin: 0; padding-left: 18pt; }
 h2 { page-break-before: auto; }
 """
+import re as _re
+_m = _re.search(r'manual/(\w\w)/', md)
+lang = _m.group(1) if _m else 'en'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cover import cover_html, COVER_CSS
 title = md.splitlines()[0].lstrip('# ').strip()
 html = f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title><style>{css}</style></head><body>{body}</body></html>"
 open(out, 'w', encoding='utf-8').write(html)
+# copertina a parte (pagina intera senza margini): render.js la mette davanti
+cov = f"<!doctype html><html><head><meta charset='utf-8'><style>@page {{ size: A4; margin: 0; }} body {{ margin: 0; }} {COVER_CSS}</style></head><body>{cover_html(lang, base)}</body></html>"
+open(out[:-5] + '.cover.html' if out.endswith('.html') else out + '.cover.html', 'w', encoding='utf-8').write(cov)
