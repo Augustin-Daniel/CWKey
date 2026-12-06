@@ -81,6 +81,8 @@ namespace HfSunSdr.Settings
         /// <summary>Versione delle impostazioni salvate (per aggiornare i valori predefiniti cambiati).</summary>
         public int SettingsVersion { get; set; } = 4;
         public bool SkimmerMirror { get; set; }
+        /// <summary>SunSDR: trascinando la striscia dello skimmer CWKey sposta il centro del panorama di ExpertSDR3 (DDS). Spenta di serie: la radio comanda.</summary>
+        public bool MoveDdsCenter { get; set; }
         /// <summary>Dove si vedono i nominativi decodificati: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT), 2 entrambi.</summary>
         public int SpotsWhere { get; set; } = ShowBoth;
         /// <summary>Dove si vedono l'ultimo e il penultimo 599: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT rosso/arancione), 2 entrambi.</summary>

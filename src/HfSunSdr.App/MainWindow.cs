@@ -516,7 +516,17 @@ namespace HfSunSdr.App
                 await _engine.Tci.SetFreqBAsync(next);
                 if (!_engine.Tci.Split) await _engine.Tci.SetSplitAsync(true);
             };
-            ToolTip.SetTip(_strip, Lang.T("Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom", "Arrows: red = last 599, orange = the one before. Click: listen (VFO A). Right-click: transmit in split (VFO B). Wheel: zoom"));
+            ToolTip.SetTip(_strip, Lang.T("Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom. Con «Permetti a CWKey di spostare il centro» (⚙ › Skimmer e spot) trascina con la manina per spostare il centro del panorama di ExpertSDR3", "Arrows: red = last 599, orange = the one before. Click: listen (VFO A). Right-click: transmit in split (VFO B). Wheel: zoom. With «Allow CWKey to move the panorama centre» (⚙ › Skimmer & spots) drag with the hand to move the ExpertSDR3 panorama centre"));
+            _strip.DragMovesCenter = _s.MoveDdsCenter && !_s.IsFlex && !_s.IsIcom;
+            _strip.CenterDragged += async delta =>
+            {
+                if (_engine.Tci is HfSunSdr.Tci.TciClient tci && tci.DdsHz > 0)
+                {
+                    long to = tci.DdsHz + delta;
+                    Engine.LogToFile($"Centro di ExpertSDR3 spostato da CWKey: {tci.DdsHz} → {to} Hz");
+                    await tci.SetDdsAsync(to);
+                }
+            };
             _strip.LeftClicked += async hz => { if (_engine.Tci != null) await _engine.Tci.SetFreqAAsync(hz); };
             _strip.RightClicked += async hz =>
             {
@@ -758,6 +768,7 @@ namespace HfSunSdr.App
 
         private void ApplySettings()
         {
+            _strip.DragMovesCenter = _s.MoveDdsCenter && !_s.IsFlex && !_s.IsIcom;
             var rx = _engine.Receiver;
             rx.AutoTrack = _s.AutoTrack;
             rx.UseDeep = _s.UseDeep;

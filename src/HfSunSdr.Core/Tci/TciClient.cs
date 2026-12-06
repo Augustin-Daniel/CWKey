@@ -334,6 +334,8 @@ namespace HfSunSdr.Tci
             finally { _sendLock.Release(); }
         }
 
+        /// <summary>Sposta il centro del panorama di ExpertSDR3 (DDS) e quindi dell'IQ; il VFO non cambia.</summary>
+        public Task<bool> SetDdsAsync(long hz) => hz > 0 ? SendAsync($"dds:{I(_receiver)},{I(hz)};") : Task.FromResult(false);
         public Task<bool> SetFreqAAsync(long hz) { FreqA = hz; return SendAsync($"vfo:{I(_receiver)},0,{I(hz)};"); }
         /// <summary>VFO B: la frequenza di trasmissione in split.</summary>
         public Task<bool> SetFreqBAsync(long hz) { FreqB = hz; return SendAsync($"vfo:{I(_receiver)},1,{I(hz)};"); }

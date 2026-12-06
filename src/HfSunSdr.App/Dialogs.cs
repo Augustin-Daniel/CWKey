@@ -771,6 +771,9 @@ namespace HfSunSdr.App
             var deepN = Add(Lang.T("Segnali con DeepCW", "Signals with DeepCW"), Num(s.SkimmerDeepChannels, 0, 200, 4));
             ToolTip.SetTip(deepN, Lang.T("I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)", "The strongest skimmer signals decoded with the neural network; each costs about 0.6 % of one core (the work is spread over the PC cores)"));
             var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q") });
+            var moveDds = new CheckBox { IsChecked = s.MoveDdsCenter, Content = new StackPanel { Children = { new TextBlock { Text = Lang.T("Permetti a CWKey di spostare il centro del panorama", "Allow CWKey to move the panorama centre") }, new TextBlock { Text = Lang.T("Trascina la striscia con il mouse. Il VFO non cambia.", "Drag the strip with the mouse. The VFO does not change."), Foreground = Brushes.Gray, FontSize = 11 } } } };
+            ToolTip.SetTip(moveDds, Lang.T("Solo SunSDR / ExpertSDR3. Spuntata: sulla striscia dello skimmer compare la manina; trascinando, CWKey chiede a ExpertSDR3 di spostare il centro del panorama (e dello skimmer). Un clic senza trascinare sposta ancora l'ascolto. Spenta: CWKey non tocca il panorama", "SunSDR / ExpertSDR3 only. Ticked: a hand appears on the skimmer strip; dragging, CWKey asks ExpertSDR3 to move the panorama (and skimmer) centre. A click without dragging still moves the listening frequency. Off: CWKey does not touch the panorama"));
+            if (!s.IsFlex && !s.IsIcom) Add(Lang.T("Centro di ExpertSDR3", "ExpertSDR3 centre"), moveDds);
             string[] where = { Lang.T($"solo su {HfSunSdr.Brand.Name}", $"on {HfSunSdr.Brand.Name} only"), Lang.T($"solo su {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.RadioApp} only"), Lang.T($"su {HfSunSdr.Brand.Name} ed {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.Name} and {HfSunSdr.Brand.RadioApp}") };
             var spotsWhere = Add(Lang.T("Nominativi decodificati", "Decoded callsigns"), new ComboBox { ItemsSource = where, SelectedIndex = s.SpotsWhere });
             ToolTip.SetTip(spotsWhere, Lang.T($"{HfSunSdr.Brand.Name}: in verde sulla cascata. {HfSunSdr.Brand.RadioApp}: spot verdi sul panorama della radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: in green on the waterfall. {HfSunSdr.Brand.RadioApp}: green spots on the radio panorama (via {HfSunSdr.Brand.Link})"));
@@ -876,6 +879,7 @@ namespace HfSunSdr.App
                 s.IqRate = iq.SelectedIndex switch { 0 => 48000, 2 => 192000, _ => 96000 };
                 s.SkimmerDetectDb = (double)(det.Value ?? 8);
                 s.SkimmerMirror = mir.IsChecked == true;
+                s.MoveDdsCenter = moveDds.IsChecked == true;
                 s.SkimmerDeepChannels = (int)(deepN.Value ?? 48);
                 s.SpotsWhere = Math.Max(0, spotsWhere.SelectedIndex);
                 s.Where599 = Math.Max(0, where599.SelectedIndex);

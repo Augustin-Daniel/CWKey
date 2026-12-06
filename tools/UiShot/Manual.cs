@@ -324,6 +324,40 @@ public static class Manual
         Environment.Exit(0);
     }
     /// <summary>Anteprima della finestra Credits in italiano e in inglese.</summary>
+    /// <summary>Prova del trascinamento della striscia: CWKey chiede a ExpertSDR3 (simulato) di spostare il centro.</summary>
+    public static void DragDds(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40781;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 14_030_000 };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (bool on in new[] { false, true })
+        {
+            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, WinW = 900, WinH = 400, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1, MoveDdsCenter = on };
+            var w = new MainWindow(s);
+            w.Show();
+            typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+            Run(8);
+            var strip = F<BandStrip>(w, "_strip");
+            var p0 = strip.TranslatePoint(new Point(strip.Bounds.Width / 2, 30), w)!.Value;
+            long vfo0 = sim.Frequency, dds0 = sim.DdsHz;
+            Save(w, dir, $"drag-{(on ? "on" : "off")}-prima");
+            w.MouseDown(p0, Avalonia.Input.MouseButton.Left);
+            for (int i = 1; i <= 10; i++) { w.MouseMove(p0 + new Point(30 * i, 0)); Run(0.05); }
+            Save(w, dir, $"drag-{(on ? "on" : "off")}-durante");
+            w.MouseUp(p0 + new Point(300, 0), Avalonia.Input.MouseButton.Left);
+            Run(3);
+            Save(w, dir, $"drag-{(on ? "on" : "off")}-dopo");
+            Console.WriteLine($"casella {(on ? "ON" : "OFF")}: VFO {vfo0} -> {sim.Frequency}, DDS chiesto {dds0} -> {sim.DdsHz}");
+            // clic senza trascinare: ascolto
+            w.MouseDown(p0 + new Point(-100, 0), Avalonia.Input.MouseButton.Left); w.MouseUp(p0 + new Point(-100, 0), Avalonia.Input.MouseButton.Left); Run(1.5);
+            Console.WriteLine($"casella {(on ? "ON" : "OFF")}: dopo un clic semplice VFO {sim.Frequency}, DDS {sim.DdsHz}");
+            w.Close(); Run(1);
+        }
+        Environment.Exit(0);
+    }
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);

@@ -28,6 +28,8 @@ namespace HfSunSdr.Tci
 
         public int Port { get; }
         public long Frequency { get; set; } = 7_025_000;
+        /// <summary>Ultimo centro del panorama (DDS) chiesto dal programma; 0 = mai.</summary>
+        public long DdsHz { get; private set; }
         public long FrequencyB { get; set; }
         public bool Split { get; set; }
         public string Modulation { get; set; } = "cw";
@@ -161,6 +163,10 @@ namespace HfSunSdr.Tci
                                 break;
                             case "audio_stop":
                                 audio = false; audioCts.Cancel(); audioCts = new CancellationTokenSource();
+                                break;
+                            case "dds":
+                                var dv = arg.Split(',');
+                                if (dv.Length >= 2 && long.TryParse(dv[1], out long dd)) { DdsHz = dd; await Send($"dds:0,{F(dd)};"); }
                                 break;
                             case "vfo":
                                 var v = arg.Split(',');
