@@ -177,6 +177,7 @@ namespace HfSunSdr.App
         private readonly Dictionary<int, string> _spotted = new();
         private readonly StringBuilder _rxText = new();
         private readonly StringBuilder _echoText = new();
+        private bool _donorsLine;
         private readonly ToggleButton _xit;
         private bool _xitSent;
         private int _ticks;
@@ -588,6 +589,12 @@ namespace HfSunSdr.App
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
             bottom.Children.AddRange(new Control[] { macros, txRow, _echo });
+            // all'avvio, nella riga del testo trasmesso: chi ha già sostenuto lo sviluppo (clic: finestra del contributo); sparisce alla prima trasmissione
+            if (!_s.SupportHidden && SupportWindow.DonorsAsk() is { Length: > 0 } ask)
+            {
+                _echo.Text = "♥ " + ask; _echo.Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)); _donorsLine = true;
+                _echo.PointerReleased += async (_, e) => { if (_donorsLine && e.InitialPressMouseButton == MouseButton.Left) await ShowSupportAsync(); };
+            }
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -1263,6 +1270,7 @@ namespace HfSunSdr.App
             if (echo)
             {
                 if (_echoText.Length > 200) _echoText.Remove(0, _echoText.Length - 200);
+                if (_donorsLine) { _donorsLine = false; _echo.Foreground = Brushes.Orange; }
                 _echo.Text = "TX › " + _echoText;
             }
             _level.Value = _engine.Receiver.Decoder.Level;

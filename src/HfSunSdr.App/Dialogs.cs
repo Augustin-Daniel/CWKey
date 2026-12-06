@@ -406,7 +406,26 @@ namespace HfSunSdr.App
             return p;
         }
 
-        public SupportWindow()
+        public SupportWindow() : this(null) { }
+
+        /// <summary>«I0NUM, IK0ZIO e EA2ARU hanno già sostenuto lo sviluppo. Che aspetti a farlo anche tu?» con i nominativi dei Sostenitori (al massimo 4, poi «e altri»).</summary>
+        public static string DonorsAsk()
+        {
+            var calls = CreditsWindow.Supporters.Select(x => x.Split(' ')[^1]).ToList();
+            if (calls.Count == 0) return "";
+            string and = Lang.T("e", "and", "y", "et", "и", "und"), others = Lang.T("e altri", "and others", "y otros", "et d'autres", "и другие", "und andere");
+            string names = calls.Count > 4 ? string.Join(", ", calls.Take(4)) + " " + others
+                : calls.Count == 1 ? calls[0] : string.Join(", ", calls.Take(calls.Count - 1)) + " " + and + " " + calls[^1];
+            return Lang.T($"{names} hanno già sostenuto lo sviluppo. Che aspetti a farlo anche tu?",
+                $"{names} have already supported the development. What are you waiting for?",
+                $"{names} ya han apoyado el desarrollo. ¿A qué esperas para hacerlo tú también?",
+                $"{names} ont déjà soutenu le développement. Qu'attendez-vous pour le faire aussi ?",
+                $"{names} уже поддержали разработку. А вы чего ждёте?",
+                $"{names} haben die Entwicklung schon unterstützt. Worauf wartest du noch?");
+        }
+
+        /// <summary>Con un traguardo (fine contest, QSO registrati) la finestra si apre con quella riga in evidenza.</summary>
+        public SupportWindow(string? milestone)
         {
             Title = Lang.T($"Contributo volontario per {HfSunSdr.Brand.Name}", $"Voluntary contribution to {HfSunSdr.Brand.Name}", $"Contribución voluntaria a {HfSunSdr.Brand.Name}", $"Contribution volontaire à {HfSunSdr.Brand.Name}", $"Добровольная поддержка {HfSunSdr.Brand.Name}", $"Freiwilliger Beitrag zu {HfSunSdr.Brand.Name}");
             Width = 440; SizeToContent = SizeToContent.Height;
@@ -415,7 +434,11 @@ namespace HfSunSdr.App
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
             p.Children.Add(Header(this));
+            if (milestone != null)
+                p.Children.Add(new TextBlock { Text = milestone, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(120, 220, 120)) });
             p.Children.Add(Panel(this));
+            p.Children.Add(new TextBlock { Text = DonorsAsk(), FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
+            p.Children.Add(new TextBlock { Text = Lang.T("Chi contribuisce riceve per primo le versioni di prova delle novità.", "Contributors get the test versions of new features first.", "Quien contribuye recibe primero las versiones de prueba de las novedades.", "Les contributeurs reçoivent en premier les versions d'essai des nouveautés.", "Те, кто поддержал проект, первыми получают тестовые версии новинок.", "Wer beiträgt, bekommt die Testversionen der Neuheiten als Erster."), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.LightSkyBlue });
             var donors = new StackPanel { Spacing = 2 };
             donors.Children.Add(new TextBlock { Text = Lang.T("Sostenitori", "Donors", "Donantes", "Donateurs", "Спонсоры", "Unterstützer"), FontSize = 13, FontWeight = FontWeight.Bold });
             donors.Children.Add(new TextBlock { Text = string.Join("\n", CreditsWindow.Supporters), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });

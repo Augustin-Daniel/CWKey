@@ -324,6 +324,41 @@ public static class Manual
         Environment.Exit(0);
     }
     /// <summary>Anteprima della finestra Credits in italiano e in inglese.</summary>
+    /// <summary>Anteprima: finestra del contributo al momento giusto (fine contest, traguardo di QSO).</summary>
+    public static void PreviewMilestone(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en", "es", "fr", "ru", "de" })
+        {
+            Lang.Code = lang;
+            foreach (var (name, text) in new[]
+            {
+                ("fine-contest", Lang.T("Contest finito: 187 QSO con CWKey. Complimenti!", "Contest over: 187 QSOs with CWKey. Well done!", "Contest terminado: 187 QSO con CWKey. ¡Enhorabuena!", "Contest terminé : 187 QSO avec CWKey. Bravo !", "Контест окончен: 187 QSO с CWKey. Поздравляем!", "Contest vorbei: 187 QSOs mit CWKey. Glückwunsch!")),
+                ("500-qso", Lang.T("Hai registrato 500 QSO con CWKey!", "You have logged 500 QSOs with CWKey!", "¡Has registrado 500 QSO con CWKey!", "Vous avez enregistré 500 QSO avec CWKey !", "Вы записали 500 QSO с CWKey!", "Du hast 500 QSOs mit CWKey geloggt!")),
+            })
+            {
+                var w = new SupportWindow(text);
+                w.Show(); Run(0.5);
+                Save(w, dir, $"momento-{name}-{lang}");
+                w.Close();
+            }
+        }
+        int port = 40783;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE OH2BH OH2BH K", Wpm = 24, PitchHz = 640, SnrDb = 16 };
+        sim.Start();
+        foreach (var lang in new[] { "it", "en" })
+        {
+            Lang.Code = lang;
+            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1 };
+            s.LocalizeMacroNames();
+            var w = new MainWindow(s);
+            w.Show(); Run(8);
+            Save(w, dir, $"avvio-sostenitori-{lang}");
+            w.Close();
+        }
+        Environment.Exit(0);
+    }
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);
