@@ -45,7 +45,7 @@ public static class Manual
     public static void Make(string dir, string lang)
     {
         Directory.CreateDirectory(dir);
-        Lang.English = lang == "en";
+        Lang.Code = lang;
         int port = 40778;
         using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16 };
         sim.Start();
@@ -131,29 +131,7 @@ public static class Manual
             look.Invoke(w, null);
         }
 
-        // impostazioni in tre parti (si scorre la finestra)
-        var set = new SettingsWindow(s) { Height = 760, SizeToContent = SizeToContent.Manual };
-        set.Show();
-        Run(0.5);
-        var sv = (ScrollViewer)set.Content!;
-        double total = sv.Extent.Height, view = sv.Viewport.Height;
-        int part = 1;
-        for (double y = 0; part <= 4; y += view - 30, part++)
-        {
-            sv.Offset = new Vector(0, Math.Min(y, Math.Max(0, total - view)));
-            Save(set, dir, $"settings-{part}");
-            if (y + view >= total) break;
-        }
-        set.Close();
-
-        // collegamento con un FlexRadio (API SmartSDR)
-        s.Radio = "flex";
-        var setFlex = new SettingsWindow(s) { Height = 520, SizeToContent = SizeToContent.Manual };
-        setFlex.Show();
-        Save(setFlex, dir, "settings-flex");
-        setFlex.Close();
-        s.Radio = "sunsdr";
-
+        // (le schermate delle impostazioni si fanno con «preview»)
         var cr = new CreditsWindow();
         cr.Show();
         Save(cr, dir, "credits");
@@ -424,7 +402,7 @@ public static class Manual
     public static void PreviewIcom(string dir, string lang = "it")
     {
         Directory.CreateDirectory(dir);
-        Lang.English = lang == "en";
+        Lang.Code = lang;
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "icom", CheckUpdates = false, UiScale = 1 };
         var set = new SettingsWindow(s);
@@ -439,6 +417,17 @@ public static class Manual
         Save(set, dir, "anteprima-icom-elenco-radio");
         cbs[0].IsDropDownOpen = false;
         set.Close();
+        // scheda Skimmer e spot con Icom e con Flex: senza la riga "Centro di ExpertSDR3"
+        foreach (var radio in new[] { "icom", "flex" })
+        {
+            HfSunSdr.Brand.Flex = radio == "flex"; HfSunSdr.Brand.Icom = radio == "icom";
+            var sk = new SettingsWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = radio, CheckUpdates = false, UiScale = 1 });
+            sk.Show(); Run(0.5); sk.Height = 760; Run(0.3);
+            var tcs = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sk)));
+            tcs.SelectedIndex = 4; Run(0.4);
+            Save(sk, dir, $"anteprima-{radio}-skimmer");
+            sk.Close();
+        }
         var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY", Radio = "icom" });
         fr.Show();
         Run(0.5);

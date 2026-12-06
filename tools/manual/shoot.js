@@ -23,7 +23,7 @@ const EN = {
   '← ExpertSDR3: CW da trasmettere, split, spot sul panorama': '← ExpertSDR3: CW to send, split, spots on the panorama',
   'decodifica · skimmer': 'decoder · skimmer', 'connessione JT_MESSAGE': 'JT_MESSAGE connection', '(la stessa di JTDX)': '(the same as JTDX)',
   'UDP 2237 · nominativo e QSO': 'UDP 2237 · callsign and QSO', 'telnet 7373 · spot cluster': 'telnet 7373 · cluster spots',
-  'Spot dello skimmer: telnet://localhost:7300': 'Skimmer spots: telnet://localhost:7300', 'per N1MM+, Log4OM e altri programmi': 'for N1MM+, Log4OM and other programs',
+  'Spot dello skimmer: telnet://localhost:7300': 'Skimmer spots: telnet://localhost:7300', 'per Log4OM e altri programmi': 'for Log4OM and other programs',
   'Documenti\\CWKey': 'Documents\\CWKey', 'immagine simulata': 'simulated image',
   '◐ trasparenza': '◐ transparency', '📌 sempre sopra': '📌 always on top', 'il testo resta pieno': 'text stays solid',
   'Clic: acceso / spento': 'Click: on / off', 'Rotella: ±10 Hz · Maiusc + rotella: ±1 Hz': 'Wheel: ±10 Hz · Shift + wheel: ±1 Hz',
@@ -70,20 +70,21 @@ const EN = {
   '› Sfoglia › CWKey.exe › Aggiungi': '› Browse › CWKey.exe › Add', 'Spunta Privata': 'Tick Private', 'e Pubblica': 'and Public', 'OK, poi riavvia CWKey': 'OK, then restart CWKey',
 };
 (async () => {
-  const lang = process.argv[2] === 'en' ? 'en' : 'it';
+  const lang = ['en', 'es', 'fr', 'de', 'ru'].includes(process.argv[2]) ? process.argv[2] : 'it';
+  const MAP = lang === 'en' ? EN : lang === 'it' ? null : require('./figures-i18n.json')[lang];
   const b = await chromium.launch();
   const p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 800 } });
   await p.goto('file://' + path.resolve(__dirname, 'figures.html'), { waitUntil: 'load' });
-  if (lang === 'en') {
-    const missing = await p.evaluate(async (map) => {
-      for (const img of document.images) img.src = img.src.replace('/manual/it/', '/manual/en/');
+  if (MAP) {
+    const missing = await p.evaluate(async ([map, lang]) => {
+      for (const img of document.images) img.src = img.src.replace('/manual/it/', '/manual/' + lang + '/');
       for (const e of document.querySelectorAll('.sh')) e.style.left = (parseFloat(e.style.left) + 13) + 'px';
       for (const e of document.querySelectorAll('[data-enw]')) e.style.width = e.dataset.enw + 'px';
       await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; const miss = [];
       while (n = w.nextNode()) { const s = n.nodeValue.trim(); if (!s) continue; if (map[s] !== undefined) n.nodeValue = n.nodeValue.replace(s, map[s]); else if (/[àèéìòù]|\b(il|la|di|che|del|della|sul|sulla)\b/.test(s)) miss.push(s); }
       return miss;
-    }, EN);
+    }, [MAP, lang]);
     if (missing.length) console.log('senza traduzione:', missing);
   }
   const mb1 = process.argv[3] === 'mb1';

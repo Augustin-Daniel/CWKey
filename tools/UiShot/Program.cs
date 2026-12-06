@@ -17,6 +17,7 @@ public static class Shot
         if (args.Length >= 2 && args[0] == "icom") { Manual.PreviewIcom(args[1], args.Length >= 3 ? args[2] : "it"); return; }
         if (args.Length >= 2 && args[0] == "led") { Manual.Led(args[1]); return; }
         if (args.Length >= 2 && args[0] == "dragdds") { Manual.DragDds(args[1]); return; }
+        if (args.Length >= 1 && args[0] == "donors") { HfSunSdr.Update.Donors.RefreshAsync().GetAwaiter().GetResult(); Console.WriteLine(string.Join(" | ", HfSunSdr.Update.Donors.List)); return; }
         if (args.Length >= 2 && args[0] == "welcome") { Manual.PreviewWelcome(args[1]); return; }
         if (args.Length >= 2 && args[0] == "credits") { Manual.PreviewCredits(args[1]); return; }
         if (args.Length >= 2 && args[0] == "preview") { Manual.Preview(args[1], args.Length >= 3 ? args[2] : "it"); return; }

@@ -1,6 +1,6 @@
 **CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**, dalla 1.0 in sei lingue: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
 
-Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in italiano (**CWKey-Manuale.pdf**) e in inglese (**CWKey-Manual.pdf**).
+Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in sei lingue: italiano (**CWKey-Manuale.pdf**), inglese (**CWKey-Manual.pdf**), spagnolo (**CWKey-Manual-ES.pdf**), francese (**CWKey-Manual-FR.pdf**), tedesco (**CWKey-Manual-DE.pdf**) e russo (**CWKey-Manual-RU.pdf**).
 
 ### Novità della 1.0
 - **Sei lingue**: italiano, inglese, spagnolo, francese, russo e tedesco, scelte da sole con la lingua del sistema o in ⚙ › Stazione.
@@ -9,7 +9,7 @@ Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **
 - **IC-7610**: la porta COM viene trovata subito (prima con alcune radio serviva qualche minuto).
 - **Sostenitori anche nella finestra di benvenuto**; la lista si aggiorna da sola da GitHub, senza nuova versione.
 - **Sostenitori**: grazie ad Antonio I0NUM, Claudio IK0ZIO, Jabi EA2ARU e Franco I1FQH!
-- Manuale IT/EN aggiornato.
+- **Manuale in sei lingue**, con le schermate in ogni lingua; le impostazioni hanno un capitolo per ogni radio (SunSDR, MB1, Flex, Icom).
 
 ### Novità della 0.9.1
 - **Tasto 599** accanto a Contest: accende o spegne le frecce dell'ultimo (1, rossa) e penultimo (2) 599, gli spot 599 sulla radio e l'analisi dei 599 per il Pile Up.

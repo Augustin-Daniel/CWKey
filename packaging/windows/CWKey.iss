@@ -58,6 +58,10 @@ Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\docs\CWKey-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\CWKey-Manual.pdf"; DestDir: "{app}"; Languages: en; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual-ES.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual-FR.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual-DE.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual-RU.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [INI]
 ; lingua scelta nell'installer: CWKey la usa finché non se ne sceglie un'altra in ⚙

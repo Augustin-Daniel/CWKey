@@ -403,7 +403,7 @@ namespace HfSunSdr.App
             };
             main.Click += (_, _) => CreditsWindow.Open(owner, PayPal);
             p.Children.Add(main);
-            p.Children.Add(new TextBlock { Text = Lang.T("Pagamento PayPal a: ivan.decesaris@gmail.com", "PayPal payment to: ivan.decesaris@gmail.com", "Pago PayPal a: ivan.decesaris@gmail.com", "Paiement PayPal à : ivan.decesaris@gmail.com", "Платёж PayPal: ivan.decesaris@gmail.com", "PayPal-Zahlung an: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = Lang.T("Contatto: ivan@iz0jny.it", "Contact: ivan@iz0jny.it", "Contacto: ivan@iz0jny.it", "Contact : ivan@iz0jny.it", "Контакт: ivan@iz0jny.it", "Kontakt: ivan@iz0jny.it"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
             p.Children.Add(new TextBlock { Text = Lang.T("Grazie e buoni DX! 73 de IZ0JNY", "Thank you and good DX! 73 de IZ0JNY", "¡Gracias y buenos DX! 73 de IZ0JNY", "Merci et bons DX ! 73 de IZ0JNY", "Спасибо и хороших DX! 73 de IZ0JNY", "Danke und gute DX! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 12 });
             return p;
         }
