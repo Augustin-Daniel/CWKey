@@ -1462,7 +1462,7 @@ Pas besoin de le chercher : dans **⚙ › Log et mises à jour** cliquez sur **
 
 CWKey est **gratuit pour tous** et il est né de la passion pour la CW. S'il vous plaît et que vous l'utilisez régulièrement, pensez à envoyer une petite contribution à celui qui l'a développé : même un petit geste l'aide à grandir.
 
-<div class="donate"><a class="pp free" href="https://paypal.me/IvanDeCesaris">Contribuer avec PayPal (à votre gré)</a></div>
+<div class="donate"><a class="pp free" href="https://paypal.me/IZ0JNY">Contribuer avec PayPal (à votre gré)</a></div>
 
 Dans le programme la même fenêtre s'ouvre depuis **©** (crédits) et depuis **⚙ › Log et mises à jour › Fenêtre de contribution…**
 

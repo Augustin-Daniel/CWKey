@@ -1463,7 +1463,7 @@ Non devi cercarlo: in **⚙ › Log e aggiornamenti** premi **Apri la cartella d
 
 CWKey è **gratuito per tutti** e nasce dalla passione per il CW. Se ti piace e lo usi regolarmente, considera di mandare un piccolo contributo a chi lo ha sviluppato: anche un piccolo gesto aiuta a farlo crescere.
 
-<div class="donate"><a class="pp free" href="https://paypal.me/IvanDeCesaris">Contributo con PayPal (a piacere)</a></div>
+<div class="donate"><a class="pp free" href="https://paypal.me/IZ0JNY">Contributo con PayPal (a piacere)</a></div>
 
 Nel programma la stessa finestra si apre da **©** (crediti) e da **⚙ › Log e aggiornamenti › Finestra contributo…**
 

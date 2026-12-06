@@ -372,7 +372,7 @@ namespace HfSunSdr.App
     {
         /// <summary>Spuntato «Non mostrare più».</summary>
         public bool DontShowAgain { get; private set; }
-        internal const string PayPal = "https://paypal.me/IvanDeCesaris";
+        internal const string PayPal = "https://paypal.me/IZ0JNY";
 
         /// <summary>Intestazione grande: nome del programma, chi l'ha sviluppato e il sito (uguale nel contributo e nei credits).</summary>
         internal static StackPanel Header(Visual owner, string? version = null)

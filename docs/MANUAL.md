@@ -1463,7 +1463,7 @@ You do not have to look for it: in **⚙ › Log & updates** press **Open the lo
 
 CWKey is **free for everyone** and was born from a passion for CW. If you like it and use it regularly, please consider sending a small contribution to its developer: even a small gesture helps it grow.
 
-<div class="donate"><a class="pp free" href="https://paypal.me/IvanDeCesaris">Contribute with PayPal (as you wish)</a></div>
+<div class="donate"><a class="pp free" href="https://paypal.me/IZ0JNY">Contribute with PayPal (as you wish)</a></div>
 
 In the program the same window opens from **©** (credits) and from **⚙ › Log & updates › Contribution window…**
 

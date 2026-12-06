@@ -1463,7 +1463,7 @@ Du musst es nicht suchen: in **⚙ › Log und Updates** drücke **Protokollordn
 
 CWKey ist **für alle kostenlos** und aus der Leidenschaft für CW entstanden. Wenn es dir gefällt und du es regelmäßig benutzt, denk bitte an einen kleinen Beitrag für den Entwickler: auch eine kleine Geste hilft, es weiterzuentwickeln.
 
-<div class="donate"><a class="pp free" href="https://paypal.me/IvanDeCesaris">Mit PayPal unterstützen (nach Belieben)</a></div>
+<div class="donate"><a class="pp free" href="https://paypal.me/IZ0JNY">Mit PayPal unterstützen (nach Belieben)</a></div>
 
 Im Programm öffnet sich dasselbe Fenster über **©** (Credits) und über **⚙ › Log und Updates › Unterstützungsfenster…**
 
