@@ -2,7 +2,7 @@
 
 **CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) and Icom IC-7610 / IC-7760 (USB)**
 
-Version 0.9.1 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 1.0 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in Decode mode](manual/en/v07-decode.png)
 
@@ -12,7 +12,7 @@ Version 0.9.1 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GN
 
 **Part 1 — Getting started**
 
-1. What CWKey is and what is new in 0.9.1
+1. What CWKey is and what is new in 1.0
 2. Installation
 3. First start: welcome, language, contribution
 4. Connecting a SunSDR with ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Version 0.9.1 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GN
 
 # Part 1 — Getting started
 
-## 1. What CWKey is and what is new in 0.9.1
+## 1. What CWKey is and what is new in 1.0
 
 CWKey is a lightweight CW program. From version 0.8 it is **one program for four kinds of radio**:
 
@@ -77,6 +77,16 @@ No audio cables, virtual sound cards or programs in between. In one window, whic
 - **Log QSO** to Log4OM and to an ADIF file.
 
 CWKey **never changes your receive frequency** by itself: the radio moves only when you ask (click on the waterfall or the skimmer, XIT, AFC).
+
+### What is new in 1.0
+
+| New | Where | Chapter |
+|---|---|---|
+| **Six languages**: Italian, English, Spanish, French, Russian and German, chosen by themselves from the system language | ⚙ › Station › Language | 3, 16 |
+| **"Connected" LED** and **radio model** (SunSDR2 DX, SunSDR MB1, FLEX-8600, IC-7610, IC-7760…) under Connect / Disconnect | top left | 8 |
+| **SunSDR**: checkbox "Allow CWKey to move the panorama centre": dragging the skimmer strip moves the ExpertSDR3 centre, the VFO does not change | ⚙ › Skimmer & spots | 20 |
+| **IC-7610**: the COM port is found at once, also with radios that used to lose replies | ⚙ › Connection | 7 |
+| **Contribution**: the window appears every 20 logged QSOs, until you tick "Don't show again" | Log QSO | 3, 27 |
 
 ### What is new in 0.9 and 0.9.1
 
@@ -190,10 +200,12 @@ Everything you choose here can be changed later with the **⚙** button. To see 
 
 ### Language
 
-CWKey speaks Italian and English. In **⚙ › Station › Language** choose:
+CWKey speaks **Italian, English, Spanish, French, Russian and German**. In **⚙ › Station › Language** choose:
 
-- **Automatic**: the language chosen in the installer; if there is none, the Windows or system language.
-- **Italiano** or **English**: always that language.
+- **Automatic**: the language chosen in the installer; if there is none, the Windows or system language (English if it is not one of the six).
+- **Italiano**, **English**, **Español**, **Français**, **Русский** or **Deutsch**: always that language.
+
+The manual is in Italian and English.
 
 The new language applies **from the next start** of CWKey.
 
@@ -201,7 +213,7 @@ The new language applies **from the next start** of CWKey.
 
 ![Contribution window](manual/en/v07-support.png)
 
-CWKey is free. After you have used it for a while (more than 5 uses of the Contest button, or one month) the **voluntary contribution** window appears once: if you like CWKey you can send a small contribution with the **Contribute with PayPal (as you wish)** button, or just close it. With **Don't show again** it will not come back. It blocks nothing and the whole program works in any case. It can be opened again from **⚙ › Log & updates › Contribution window…** (chapter 27).
+CWKey is free. Every **20 QSOs logged** with CWKey the **voluntary contribution** window appears, with the number of QSOs made and the names of those who have already contributed: if you like CWKey you can send a small contribution with the **Contribute with PayPal (as you wish)** button, or just close it. With **Don't show again** it will not come back. It blocks nothing and the whole program works in any case. It can be opened again from **⚙ › Log & updates › Contribution window…** (chapter 27).
 
 ## 4. Connecting a SunSDR with ExpertSDR3 (TCI)
 
@@ -480,7 +492,7 @@ The Icom IQ packages are **for Windows**. On Linux and macOS CI-V works through 
 
 | No. | Button or area | What it is for |
 |---|---|---|
-| 1 | **Disconnect / Connect** | Closes or reopens the link with the radio without closing CWKey. |
+| 1 | **Disconnect / Connect** | Closes or reopens the link with the radio without closing CWKey. Below it, the **"Connected" LED** (lit green with the radio connected, grey otherwise) and the **radio model** CWKey found. |
 | 2 | **Dot, frequency and mode** | Connection state (chapter 4) and VFO A frequency. **SPLIT** shows when split is on, **TX** while transmitting. |
 | 3 | **XIT** with **⌃ ⌄** arrows | Small transmit split for pile-ups, up to ±50 Hz. Click the badge: on/off. Arrows or wheel: ±10 Hz. Shift + wheel: ±1 Hz. Right-click: change the sign. Chapter 11. |
 | 4 | **WPM, ratio, S/N** | Speed of the received station, dash/dot ratio and signal-to-noise in dB. Without a signal it shows the pitch. |
@@ -866,7 +878,7 @@ The **⚙** button at the top right opens the settings. They are split into **se
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Lingua / Language** | Automatic (installer or system language), Italiano or English. Applies from the next start. | Automatic |
+| **Lingua / Language / Idioma** | Automatic (installer or system language), Italiano, English, Español, Français, Русский or Deutsch. Applies from the next start. | Automatic |
 | **My callsign** | Your callsign: used in macros for `{MYCALL}`, in the log and in the cluster login. | — |
 | **My zones (CQ, ITU)** | Detected from the callsign; change them only if you are in a different zone from your prefix. | from the callsign |
 | **My name** | Used in macros for `{NAME}`. | — |
@@ -947,6 +959,7 @@ The screens for the MB1, the Flex and the Icoms are in chapters 5, 6 and 7.
 | **Detection threshold (dB)** | How far a signal must stand out of the noise to be decoded (4–20). Higher = fewer weak signals, less CPU. | 5 |
 | **Signals with DeepCW** | How many of the strongest signals to decode with the neural network (each about 0.6 % of one core). | 48 |
 | **Inverted spectrum** | Swaps I and Q, if the spectrum arrives upside down. | off |
+| **ExpertSDR3 centre** (SunSDR only) | "Allow CWKey to move the panorama centre": a hand appears on the skimmer strip and dragging moves the ExpertSDR3 centre, for example to start the 48 kHz skimmer at 14.000. The VFO does not change; a click without dragging tunes as always. | off |
 | **Decoded callsigns** | Where to show callsigns: on CWKey only, on ExpertSDR3/SmartSDR only, or on both. | both |
 | **Last and previous 599** | Where to show the 599 arrows: on CWKey only, on the radio only, or on both. | both |
 | **Spot colour on ExpertSDR3 / SmartSDR** | Colour of the callsigns on the radio panorama. Font and size are set by the radio program. | green |
@@ -1088,7 +1101,7 @@ CWKey is **free for everyone** and was born from a passion for CW. If you like i
 
 In the program the same window opens from **©** (credits) and from **⚙ › Log & updates › Contribution window…**
 
-At the bottom of the contribution window and in the credits there is the list of **Donors**, those who have already contributed: thank you!
+The contribution window appears by itself **every 20 QSOs logged** with CWKey, until you tick **Don't show again**. It shows how many QSOs you have made and the names of those who have already supported the development; contributors get the test versions first. The credits hold the full list of **Donors**: thank you!
 
 ![Credits](manual/en/v09-credits.png)
 

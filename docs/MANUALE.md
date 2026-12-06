@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) e Icom IC-7610 / IC-7760 (USB)**
 
-Versione 0.9.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versione 1.0 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in modalità Decode](manual/it/v07-decode.png)
 
@@ -12,7 +12,7 @@ Versione 0.9.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 ·
 
 **Parte 1 — Per cominciare**
 
-1. Cos'è CWKey e cosa c'è di nuovo nella 0.9.1
+1. Cos'è CWKey e cosa c'è di nuovo nella 1.0
 2. Installazione
 3. La prima apertura: benvenuto, lingua, contributo
 4. Collegare un SunSDR con ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Versione 0.9.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 ·
 
 # Parte 1 — Per cominciare
 
-## 1. Cos'è CWKey e cosa c'è di nuovo nella 0.9.1
+## 1. Cos'è CWKey e cosa c'è di nuovo nella 1.0
 
 CWKey è un programma leggero per il CW. Dalla versione 0.8 è **un solo programma per quattro tipi di radio**:
 
@@ -77,6 +77,16 @@ Non servono cavi audio, schede audio virtuali o programmi in mezzo. In un'unica 
 - il **Log QSO** verso Log4OM e su un file ADIF.
 
 CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando sei tu a chiederlo (clic sulla cascata o sullo skimmer, XIT, AFC).
+
+### Le novità della 1.0 in breve
+
+| Novità | Dove si trova | Capitolo |
+|---|---|---|
+| **Sei lingue**: italiano, inglese, spagnolo, francese, russo e tedesco, scelte da sole con la lingua del sistema | ⚙ › Stazione › Lingua | 3, 16 |
+| **LED «Collegato»** e **modello della radio** (SunSDR2 DX, SunSDR MB1, FLEX-8600, IC-7610, IC-7760…) sotto Collega / Scollega | in alto a sinistra | 8 |
+| **SunSDR**: casella «Permetti a CWKey di spostare il centro del panorama»: trascinando la striscia dello skimmer sposti il centro di ExpertSDR3, il VFO non cambia | ⚙ › Skimmer e spot | 20 |
+| **IC-7610**: la porta COM viene trovata subito anche con le radio che perdevano le risposte | ⚙ › Connessione | 7 |
+| **Contributo**: la finestra compare ogni 20 QSO registrati, finché non spunti «Non mostrare più» | Log QSO | 3, 27 |
 
 ### Le novità della 0.9 e 0.9.1 in breve
 
@@ -190,10 +200,12 @@ Tutto quello che scegli qui si può cambiare dopo con il tasto **⚙**. Per rive
 
 ### La lingua
 
-CWKey parla italiano e inglese. In **⚙ › Stazione › Lingua** scegli:
+CWKey parla **italiano, inglese, spagnolo, francese, russo e tedesco**. In **⚙ › Stazione › Lingua** scegli:
 
-- **Automatica**: la lingua scelta nell'installer; se manca, quella di Windows o del sistema. Attenzione: con Windows in inglese, «Automatica» vuol dire inglese.
-- **Italiano** oppure **English**: sempre quella lingua.
+- **Automatica**: la lingua scelta nell'installer; se manca, quella di Windows o del sistema (se non è una delle sei, inglese).
+- **Italiano**, **English**, **Español**, **Français**, **Русский** o **Deutsch**: sempre quella lingua.
+
+Il manuale è in italiano e in inglese.
 
 La nuova lingua vale **dal prossimo avvio** di CWKey.
 
@@ -201,7 +213,7 @@ La nuova lingua vale **dal prossimo avvio** di CWKey.
 
 ![Finestra del contributo](manual/it/v07-support.png)
 
-CWKey è gratuito. Dopo un po' che lo usi (più di 5 usi del tasto Contest, oppure un mese) compare una volta la finestra del **contributo volontario**: se ti piace puoi mandare un piccolo contributo con il pulsante **Contributo con PayPal (a piacere)**, oppure chiuderla. Con **Non mostrare più** non torna. Non blocca niente e il programma funziona tutto in ogni caso. Si può riaprire da **⚙ › Log e aggiornamenti › Finestra contributo…** (capitolo 27).
+CWKey è gratuito. Ogni **20 QSO registrati** con CWKey compare la finestra del **contributo volontario**, con il numero di QSO fatti e i nomi di chi ha già contribuito: se ti piace puoi mandare un piccolo contributo con il pulsante **Contributo con PayPal (a piacere)**, oppure chiuderla. Con **Non mostrare più** non torna. Non blocca niente e il programma funziona tutto in ogni caso. Si può riaprire da **⚙ › Log e aggiornamenti › Finestra contributo…** (capitolo 27).
 
 ## 4. Collegare un SunSDR con ExpertSDR3 (TCI)
 
@@ -480,7 +492,7 @@ I pacchetti Icom per l'IQ sono **per Windows**. Su Linux e macOS il CI-V funzion
 
 | N. | Pulsante o zona | A cosa serve |
 |---|---|---|
-| 1 | **Scollega / Collega** | Chiude o riapre il collegamento con la radio senza chiudere CWKey. |
+| 1 | **Scollega / Collega** | Chiude o riapre il collegamento con la radio senza chiudere CWKey. Sotto, il **LED «Collegato»** (verde acceso con la radio collegata, grigio altrimenti) e il **modello della radio** trovato da CWKey. |
 | 2 | **Pallino, frequenza e modo** | Stato del collegamento (capitolo 4) e frequenza del VFO A. Compaiono **SPLIT** quando lo split è acceso e **TX** in trasmissione. |
 | 3 | **XIT** con freccette **⌃ ⌄** | Piccolo split di trasmissione per i pileup, fino a ±50 Hz. Clic sulla targhetta: acceso/spento. Freccette o rotella: ±10 Hz. Maiusc + rotella: ±1 Hz. Clic destro: cambia il segno. Capitolo 11. |
 | 4 | **WPM, rapporto, S/N** | Velocità della stazione ricevuta, rapporto linea/punto e segnale/rumore in dB. Senza segnale mostra il pitch. |
@@ -866,7 +878,7 @@ Il tasto **⚙** in alto a destra apre le impostazioni. Sono divise in **sette s
 
 | Impostazione | Cosa fa | Di serie |
 |---|---|---|
-| **Lingua / Language** | Automatica (lingua dell'installer o del sistema), Italiano o English. Vale dal prossimo avvio. | Automatica |
+| **Lingua / Language / Idioma** | Automatica (lingua dell'installer o del sistema), Italiano, English, Español, Français, Русский o Deutsch. Vale dal prossimo avvio. | Automatica |
 | **Il mio nominativo** | Il tuo nominativo: va nelle macro al posto di `{MYCALL}`, nel log e nel login del cluster. | — |
 | **Le mie zone (CQ, ITU)** | Si riconoscono da sole dal nominativo; correggile solo se sei in una zona diversa da quella del prefisso. | dal nominativo |
 | **Il mio nome** | Va nelle macro al posto di `{NAME}`. | — |
@@ -947,6 +959,7 @@ Le schermate per la MB1, il Flex e gli Icom sono nei capitoli 5, 6 e 7.
 | **Soglia di rilevamento (dB)** | Quanto deve sporgere un segnale dal rumore per essere decodificato (4–20). Più alta = meno segnali deboli, meno CPU. | 5 |
 | **Segnali con DeepCW** | Quanti dei segnali più forti decodificare con la rete neurale (ognuno circa lo 0,6 % di un core). | 48 |
 | **Spettro rovesciato** | Scambia I e Q, se lo spettro arriva al contrario. | spenta |
+| **Centro di ExpertSDR3** (solo SunSDR) | «Permetti a CWKey di spostare il centro del panorama»: sulla striscia dello skimmer compare la manina e trascinando sposti il centro di ExpertSDR3, per esempio per far partire lo skimmer a 48 kHz da 14.000. Il VFO non cambia; un clic senza trascinare sposta l'ascolto come sempre. | spenta |
 | **Nominativi decodificati** | Dove vedere i nominativi: solo su CWKey, solo su ExpertSDR3/SmartSDR o su entrambi. | entrambi |
 | **Ultimo e penultimo 599** | Dove vedere le frecce dei 599: solo su CWKey, solo sulla radio o su entrambi. | entrambi |
 | **Colore spot su ExpertSDR3 / SmartSDR** | Colore dei nominativi sul panorama della radio. Carattere e grandezza li decide il programma della radio. | verde |
@@ -1088,7 +1101,7 @@ CWKey è **gratuito per tutti** e nasce dalla passione per il CW. Se ti piace e 
 
 Nel programma la stessa finestra si apre da **©** (crediti) e da **⚙ › Log e aggiornamenti › Finestra contributo…**
 
-In fondo alla finestra contributo e nei crediti c'è la lista dei **Sostenitori**, chi ha già contribuito: grazie!
+La finestra del contributo compare da sola **ogni 20 QSO registrati** con CWKey, finché non spunti **Non mostrare più**. Dentro trovi quanti QSO hai fatto e i nomi di chi ha già sostenuto lo sviluppo; chi contribuisce riceve per primo le versioni di prova. Nei crediti c'è la lista completa dei **Sostenitori**: grazie!
 
 ![Crediti](manual/it/v09-credits.png)
 
