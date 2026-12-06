@@ -1,0 +1,6 @@
+# Sostenitori di CWKey: un nome per riga, nell'ordine in cui devono comparire.
+# CWKey legge questo file all'avvio (le righe che iniziano con # non compaiono).
+Antonio I0NUM
+Claudio IK0ZIO
+Jabi EA2ARU
+Franco I1FQH
