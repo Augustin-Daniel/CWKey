@@ -500,7 +500,7 @@ Pachetele IQ Icom sunt **pentru Windows**. Pe Linux și macOS, CI-V merge prin p
 
 De la versiunea 1.0.1, CWKey lucrează și cu stațiile **OpenHPSDR**: **Hermes Lite 2** (HL2 și HL2+), **ANAN** (Apache Labs) și **Red Pitaya** (cu firmware compatibil HPSDR). CWKey nu comandă stația direct: o comandă **Thetis**, iar CWKey se leagă la **serverul TCI din Thetis**, la fel ca la ExpertSDR3. Thetis rămâne cu tot ce are; CWKey adaugă decodarea, skimmer-ul, Pile Up, Contest și macro-urile.
 
-> ⚠️ Partea aceasta **nu a fost încă probată pe o stație reală**: a fost probată cu un server TCI simulat care se comportă ca Thetis. Dacă ceva nu merge, trimite fișierul jurnal (capitolul 24).
+> Probat pe un **Hermes Lite 2 cu Thetis**: conectare, decodare, skimmer și emisie. Cu ANAN, Red Pitaya și alte programe TCI nu a fost încă probat: dacă ceva nu merge, trimite fișierul jurnal (capitolul 24).
 
 ### Ce îți trebuie
 

@@ -6,7 +6,7 @@
 - **Limba română**, a șaptea limbă a interfeței, cu manualul complet în română și româna în installerul Windows.
 - **Hermes Lite 2, ANAN și Red Pitaya** prin serverul TCI din **Thetis** (2.10.3.13 sau mai nou): în ⚙ › Conexiune alegi „Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)”, portul trece singur pe 50001. Merge și cu alte programe cu server TCI (deskHPSDR, piHPSDR, Quisk…).
 - Legătură TCI mai tolerantă, cu mesaje clare în jurnal despre audio și IQ.
-- ⚠️ **Versiune de probă**: partea Thetis a fost probată cu un server simulat, nu încă pe o stație reală. Rapoartele sunt binevenite.
+- **Probat pe un Hermes Lite 2 cu Thetis**: conectare, decodare, skimmer și emisie (verificată pe un WebSDR).
 
 ### Ce descarci
 
@@ -21,9 +21,9 @@
 
 Programul a fost creat de **IZ0JNY** cu **IC8TEM** (Italia). Versiunea în limba română și suportul Hermes Lite 2 / Thetis: **YO7SY cu Claude (Anthropic)**. Software liber, licența GNU GPL 3.0.
 
-**English:** CWKey 1.0.1 adds **Romanian** (interface, manual, installer) and **Hermes Lite 2 / ANAN / Red Pitaya via the Thetis TCI server** (Thetis 2.10.3.13+) on top of IZ0JNY's CWKey 1.0. Test build: the Thetis part was tested against a simulated server only.
+**English:** CWKey 1.0.1 adds **Romanian** (interface, manual, installer) and **Hermes Lite 2 / ANAN / Red Pitaya via the Thetis TCI server** (Thetis 2.10.3.13+) on top of IZ0JNY's CWKey 1.0. Tested on a Hermes Lite 2 with Thetis: connection, decoding, skimmer and transmit.
 
-**Italiano:** CWKey 1.0.1 aggiunge il **romeno** (interfaccia, manuale, installer) e **Hermes Lite 2 / ANAN / Red Pitaya tramite il server TCI di Thetis** (Thetis 2.10.3.13 o più recente) alla CWKey 1.0 di IZ0JNY. Versione di prova: la parte Thetis è stata provata solo con un server simulato.
+**Italiano:** CWKey 1.0.1 aggiunge il **romeno** (interfaccia, manuale, installer) e **Hermes Lite 2 / ANAN / Red Pitaya tramite il server TCI di Thetis** (Thetis 2.10.3.13 o più recente) alla CWKey 1.0 di IZ0JNY. Provata su un Hermes Lite 2 con Thetis: collegamento, decodifica, skimmer e trasmissione.
 
 ---
 

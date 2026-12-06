@@ -152,8 +152,8 @@ jobs:
           tag_name: v${{ env.VER }}
           target_commitish: ${{ github.sha }}
           name: "CWKey ${{ env.VER }} · Limba română · Hermes Lite 2 / Thetis"
-          prerelease: true
-          make_latest: false
+          prerelease: false
+          make_latest: true
           body_path: packaging/RELEASE_NOTES.md
           files: |
             dist/CWKey-${{ env.VER }}-Setup.exe
