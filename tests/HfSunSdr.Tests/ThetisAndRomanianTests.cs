@@ -6,6 +6,7 @@ using Xunit;
 namespace HfSunSdr.Tests
 {
     /// <summary>Lingua romena e server TCI diversi da ExpertSDR3 (Thetis per Hermes Lite 2, ANAN, Red Pitaya).</summary>
+    [Collection("Lang")]
     public class ThetisAndRomanianTests
     {
         [Fact]
