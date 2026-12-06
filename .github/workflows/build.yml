@@ -146,7 +146,7 @@ jobs:
   release-mb1:
     runs-on: ubuntu-latest
     needs: [windows-mb1]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-38wwz3' || github.ref == 'refs/heads/claude/project-thread-j9isqu')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ro-hl2' || github.ref == 'refs/heads/claude/project-thread-38wwz3' || github.ref == 'refs/heads/claude/project-thread-j9isqu')
     permissions:
       contents: write
     steps:
@@ -192,7 +192,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     needs: [windows, linux]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-38wwz3' || github.ref == 'refs/heads/claude/project-thread-j9isqu')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ro-hl2' || github.ref == 'refs/heads/claude/project-thread-38wwz3' || github.ref == 'refs/heads/claude/project-thread-j9isqu')
     permissions:
       contents: write
     steps:
