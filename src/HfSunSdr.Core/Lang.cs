@@ -11,31 +11,35 @@ using System.Runtime.InteropServices;
 namespace HfSunSdr
 {
     /// <summary>
-    /// Lingua dell'interfaccia: italiano, inglese, spagnolo, francese, russo o tedesco. Si sceglie in ⚙, con l'installer di Windows (file «language.ini»
+    /// Lingua dell'interfaccia: italiano, inglese, spagnolo, francese, russo, tedesco o romeno. Si sceglie in ⚙, con l'installer di Windows (file «language.ini»
     /// accanto al programma) o, se nessuno dei due la indica, dalla lingua del sistema.
     /// </summary>
     public static class Lang
     {
-        /// <summary>Codice della lingua: «it», «en», «es», «fr», «ru» o «de».</summary>
+        /// <summary>Codice della lingua: «it», «en», «es», «fr», «ru», «de» o «ro».</summary>
         public static string Code { get; set; } = "it";
         public static bool English { get => Code == "en"; set => Code = value ? "en" : "it"; }
         public static bool Spanish => Code == "es";
+        public static bool Romanian => Code == "ro";
 
-        /// <summary>Il testo nella lingua scelta (spagnolo, francese, russo, tedesco: se manca, inglese).</summary>
-        public static string T(string it, string en, string? es = null, string? fr = null, string? ru = null, string? de = null) => Code switch
+        /// <summary>Il testo nella lingua scelta (spagnolo, francese, russo, tedesco, romeno: se manca, inglese).</summary>
+        public static string T(string it, string en, string? es = null, string? fr = null, string? ru = null, string? de = null, string? ro = null) => Code switch
         {
-            "en" => en, "es" => es ?? en, "fr" => fr ?? en, "ru" => ru ?? en, "de" => de ?? en, _ => it,
+            "en" => en, "es" => es ?? en, "fr" => fr ?? en, "ru" => ru ?? en, "de" => de ?? en, "ro" => ro ?? en, _ => it,
         };
 
-        private static bool Known(string c) => c is "it" or "en" or "es" or "fr" or "ru" or "de";
+        /// <summary>Il testo nella lingua scelta da un elenco nell'ordine it, en, es, fr, ru, de, ro (le voci mancanti ricadono sull'inglese).</summary>
+        public static string Pick(string[] n) => T(n[0], n[1], n.Length > 2 ? n[2] : null, n.Length > 3 ? n[3] : null, n.Length > 4 ? n[4] : null, n.Length > 5 ? n[5] : null, n.Length > 6 ? n[6] : null);
 
-        /// <summary>Imposta la lingua: «it», «en», «es», «fr», «ru», «de» o vuoto (installer, poi sistema).</summary>
+        private static bool Known(string c) => c is "it" or "en" or "es" or "fr" or "ru" or "de" or "ro";
+
+        /// <summary>Imposta la lingua: «it», «en», «es», «fr», «ru», «de», «ro» o vuoto (installer, poi sistema).</summary>
         public static void Init(string? setting)
         {
             string code = (setting ?? "").Trim().ToLowerInvariant();
             if (!Known(code))
             {
-                // l'installer offre solo italiano e inglese: un sistema in spagnolo, francese, russo o tedesco vince
+                // l'installer offre italiano, inglese e romeno: un sistema in spagnolo, francese, russo o tedesco vince
                 string sys = FromSystem();
                 code = sys is "es" or "fr" or "ru" or "de" ? sys : FromInstaller() ?? sys;
             }
@@ -69,23 +73,23 @@ namespace HfSunSdr
         {
             try
             {
-                if (OperatingSystem.IsWindows()) return (GetUserDefaultUILanguage() & 0x3FF) switch { 0x10 => "it", 0x0A => "es", 0x0C => "fr", 0x19 => "ru", 0x07 => "de", _ => "en" };
+                if (OperatingSystem.IsWindows()) return (GetUserDefaultUILanguage() & 0x3FF) switch { 0x10 => "it", 0x0A => "es", 0x0C => "fr", 0x19 => "ru", 0x07 => "de", 0x18 => "ro", _ => "en" };
                 string env = new[] { "LC_ALL", "LC_MESSAGES", "LANG" }.Select(Environment.GetEnvironmentVariable).FirstOrDefault(v => !string.IsNullOrEmpty(v)) ?? "";
                 if (env.Length >= 2 && !env.StartsWith("C", StringComparison.Ordinal) && !env.StartsWith("POSIX", StringComparison.Ordinal))
-                    return Pick(env);
+                    return PickLocale(env);
                 if (OperatingSystem.IsMacOS())
                 {
                     var p = Process.Start(new ProcessStartInfo("defaults", "read -g AppleLocale") { RedirectStandardOutput = true, UseShellExecute = false });
                     string o = p?.StandardOutput.ReadToEnd() ?? "";
                     p?.WaitForExit(2000);
-                    if (o.Trim().Length >= 2) return Pick(o.Trim());
+                    if (o.Trim().Length >= 2) return PickLocale(o.Trim());
                 }
             }
             catch { }
             return "it";
         }
 
-        private static string Pick(string locale)
+        private static string PickLocale(string locale)
         {
             string c = locale.Length >= 2 ? locale[..2].ToLowerInvariant() : "";
             return Known(c) ? c : "en";

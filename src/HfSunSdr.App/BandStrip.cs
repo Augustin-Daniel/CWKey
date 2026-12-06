@@ -190,7 +190,7 @@ namespace HfSunSdr.App
                     }
                     ctx.DrawGeometry(null, new Pen(NextBrush, 1.5), arrow);
                     ctx.DrawLine(new Pen(NextBrush, 1.2, new DashStyle(new double[] { 3, 3 }, 0)), new Point(x, 16), new Point(x, h));
-                    var ft = new FormattedText(Lang.T("dopo?", "next?", "¿siguiente?", "suivant ?", "дальше?", "nächster?"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 10, NextBrush);
+                    var ft = new FormattedText(Lang.T("dopo?", "next?", "¿siguiente?", "suivant ?", "дальше?", "nächster?", "următorul?"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 10, NextBrush);
                     // sopra una freccia del 599 la scritta scende, così non si sovrappone
                     bool busy = Reports.Take(2).Any(r => Math.Abs(X(r.hz) - x) < 40);
                     ctx.DrawText(ft, new Point(Math.Min(x + 8, w - ft.Width), busy ? 20 : 3));
