@@ -1,6 +1,6 @@
-<a href="https://github.com/IZ0JNY/CWKey/releases/latest"><img src="docs/images/cwkey-banner.png" alt="Download CWKey 1.0 · Scarica CWKey 1.0" width="100%"></a>
+<a href="https://github.com/IZ0JNY/CWKey/releases/latest"><img src="docs/images/cwkey-banner.png" alt="Download CWKey 1.0" width="100%"></a>
 
-**[⬇ Scarica CWKey 1.0 / Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
+**[⬇ Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
 
 # HF-Sun-SDR · CWKey
 
