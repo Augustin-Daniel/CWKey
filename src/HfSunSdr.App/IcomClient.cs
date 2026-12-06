@@ -37,7 +37,7 @@ namespace HfSunSdr.App
         public IcomClient(string port)
         {
             _portChoice = (port ?? "").Trim();
-            Status = Lang.T($"{M}: cerco la radio sulle porte USB", $"{M}: looking for the radio on the USB ports", $"{M}: buscando la radio en los puertos USB");
+            Status = Lang.T($"{M}: cerco la radio sulle porte USB", $"{M}: looking for the radio on the USB ports", $"{M}: buscando la radio en los puertos USB", $"{M} : recherche de la radio sur les ports USB", $"{M}: поиск трансивера на USB-портах", $"{M}: suche das Funkgerät an den USB-Ports");
         }
 
         public event Action<string>? Log;
@@ -105,8 +105,8 @@ namespace HfSunSdr.App
                     if (found == null)
                     {
                         string msg = _portChoice.Length > 0
-                            ? Lang.T($"{M} non risponde su {_portChoice}", $"{M} does not answer on {_portChoice}", $"{M} no responde en {_portChoice}")
-                            : Lang.T($"{M} non trovato sulle porte COM (cavo USB sulla presa {CatSocket}, driver Icom installato?)", $"{M} not found on the COM ports (USB cable on the {CatSocket} socket, Icom driver installed?)", $"{M} no encontrada en los puertos COM (¿cable USB en la toma {CatSocket}, controlador Icom instalado?)");
+                            ? Lang.T($"{M} non risponde su {_portChoice}", $"{M} does not answer on {_portChoice}", $"{M} no responde en {_portChoice}", $"{M} ne répond pas sur {_portChoice}", $"{M} не отвечает на {_portChoice}", $"{M} antwortet nicht auf {_portChoice}")
+                            : Lang.T($"{M} non trovato sulle porte COM (cavo USB sulla presa {CatSocket}, driver Icom installato?)", $"{M} not found on the COM ports (USB cable on the {CatSocket} socket, Icom driver installed?)", $"{M} no encontrada en los puertos COM (¿cable USB en la toma {CatSocket}, controlador Icom instalado?)", $"{M} introuvable sur les ports COM (câble USB sur la prise {CatSocket}, pilote Icom installé ?)", $"{M} не найден на COM-портах (USB-кабель в разъёме {CatSocket}, драйвер Icom установлен?)", $"{M} an den COM-Ports nicht gefunden (USB-Kabel an Buchse {CatSocket}, Icom-Treiber installiert?)");
                         if (_usb == null) Status = msg;
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         Changed();
@@ -115,7 +115,7 @@ namespace HfSunSdr.App
                     }
                     _port = found;
                     lastErr = "";
-                    Status = Lang.T($"{M} collegato su {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"{M} connected on {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"{M} conectada en {found.PortName} ({found.BaudRate} baudios, CI-V {_addr:X2}h)");
+                    Status = Lang.T($"{M} collegato su {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"{M} connected on {found.PortName} ({found.BaudRate} baud, CI-V {_addr:X2}h)", $"{M} conectada en {found.PortName} ({found.BaudRate} baudios, CI-V {_addr:X2}h)", $"{M} connectée sur {found.PortName} ({found.BaudRate} bauds, CI-V {_addr:X2}h)", $"{M} подключён на {found.PortName} ({found.BaudRate} бод, CI-V {_addr:X2}h)", $"{M} verbunden an {found.PortName} ({found.BaudRate} Baud, CI-V {_addr:X2}h)");
                     Write(Status);
                     Changed();
                     await RunPortAsync(found, ct);
@@ -123,7 +123,7 @@ namespace HfSunSdr.App
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    string msg = Lang.T($"{M}: {ex.Message}", $"{M}: {ex.Message}", $"{M}: {ex.Message}");
+                    string msg = Lang.T($"{M}: {ex.Message}", $"{M}: {ex.Message}", $"{M}: {ex.Message}", $"{M} : {ex.Message}", $"{M}: {ex.Message}", $"{M}: {ex.Message}");
                     if (msg != lastErr) { lastErr = msg; Write(msg); }
                 }
                 var p = _port;
@@ -266,7 +266,7 @@ namespace HfSunSdr.App
                 if (tick % 20 == 0) { Send(0x14, 0x0C); Send(0x14, 0x09); }
                 tick++;
                 await Task.Delay(250, ct);
-                if ((DateTime.UtcNow - _lastRx).TotalSeconds > 6) throw new Exception(Lang.T("la radio non risponde più sulla porta COM", "the radio stopped answering on the COM port", "la radio ha dejado de responder en el puerto COM"));
+                if ((DateTime.UtcNow - _lastRx).TotalSeconds > 6) throw new Exception(Lang.T("la radio non risponde più sulla porta COM", "the radio stopped answering on the COM port", "la radio ha dejado de responder en el puerto COM", "la radio ne répond plus sur le port COM", "трансивер перестал отвечать на COM-порту", "das Funkgerät antwortet nicht mehr am COM-Port"));
             }
         }
 
@@ -450,7 +450,7 @@ namespace HfSunSdr.App
         public Task<bool> SetCwMacrosDelayAsync(int ms)
         {
             CwMacrosDelay = Math.Clamp(ms, 0, 1000);
-            if (!_delayNoted) { _delayNoted = true; Write(Lang.T($"{M}: il ritardo tra PTT e CW si regola nella radio", $"{M}: the PTT to CW delay is set in the radio", $"{M}: el retardo PTT → CW se ajusta en la radio")); }
+            if (!_delayNoted) { _delayNoted = true; Write(Lang.T($"{M}: il ritardo tra PTT e CW si regola nella radio", $"{M}: the PTT to CW delay is set in the radio", $"{M}: el retardo PTT → CW se ajusta en la radio", $"{M} : le délai PTT → CW se règle dans la radio", $"{M}: задержка PTT → CW настраивается в трансивере", $"{M}: die Verzögerung PTT → CW wird im Funkgerät eingestellt")); }
             return Task.FromResult(true);
         }
 
@@ -556,7 +556,7 @@ namespace HfSunSdr.App
                 {
                     if (!Ftd3xx.Load())
                     {
-                        if (!libNoted) { libNoted = true; Write(Lang.T($"{M}: IQ non disponibile ({Ftd3xx.LibraryError}); lo skimmer e il decodificatore hanno bisogno del cavo USB 3.0", $"{M}: IQ not available ({Ftd3xx.LibraryError}); the skimmer and the decoder need the USB 3.0 cable", $"{M}: IQ no disponible ({Ftd3xx.LibraryError}); el skimmer y el decodificador necesitan el cable USB 3.0")); }
+                        if (!libNoted) { libNoted = true; Write(Lang.T($"{M}: IQ non disponibile ({Ftd3xx.LibraryError}); lo skimmer e il decodificatore hanno bisogno del cavo USB 3.0", $"{M}: IQ not available ({Ftd3xx.LibraryError}); the skimmer and the decoder need the USB 3.0 cable", $"{M}: IQ no disponible ({Ftd3xx.LibraryError}); el skimmer y el decodificador necesitan el cable USB 3.0", $"{M} : IQ non disponible ({Ftd3xx.LibraryError}) ; le skimmer et le décodeur ont besoin du câble USB 3.0", $"{M}: IQ недоступен ({Ftd3xx.LibraryError}); скиммеру и декодеру нужен кабель USB 3.0", $"{M}: IQ nicht verfügbar ({Ftd3xx.LibraryError}); Skimmer und Decoder brauchen das USB-3.0-Kabel")); }
                         ct.WaitHandle.WaitOne(10000);
                         continue;
                     }
@@ -565,7 +565,7 @@ namespace HfSunSdr.App
                     var dev = devs.FirstOrDefault(d => d.description.Contains("7610", StringComparison.OrdinalIgnoreCase) || d.description.Contains("7760", StringComparison.OrdinalIgnoreCase) || d.description.Contains("FIFO", StringComparison.OrdinalIgnoreCase));
                     if (dev.description == null)
                     {
-                        string msg = Lang.T($"{M}: presa {IqSocket} (IQ) non trovata: cavo USB 3.0 collegato e driver «{M} USB I/Q Package» installato?", $"{M}: {IqSocket} socket (IQ) not found: USB 3.0 cable connected and \"{M} USB I/Q Package\" driver installed?", $"{M}: toma {IqSocket} (IQ) no encontrada: ¿cable USB 3.0 conectado y controlador «{M} USB I/Q Package» instalado?");
+                        string msg = Lang.T($"{M}: presa {IqSocket} (IQ) non trovata: cavo USB 3.0 collegato e driver «{M} USB I/Q Package» installato?", $"{M}: {IqSocket} socket (IQ) not found: USB 3.0 cable connected and \"{M} USB I/Q Package\" driver installed?", $"{M}: toma {IqSocket} (IQ) no encontrada: ¿cable USB 3.0 conectado y controlador «{M} USB I/Q Package» instalado?", $"{M} : prise {IqSocket} (IQ) introuvable : câble USB 3.0 branché et pilote «{M} USB I/Q Package» installé ?", $"{M}: разъём {IqSocket} (IQ) не найден: кабель USB 3.0 подключён и драйвер «{M} USB I/Q Package» установлен?", $"{M}: Buchse {IqSocket} (IQ) nicht gefunden: USB-3.0-Kabel angeschlossen und Treiber «{M} USB I/Q Package» installiert?");
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         ct.WaitHandle.WaitOne(3000);
                         continue;
@@ -573,7 +573,7 @@ namespace HfSunSdr.App
                     var usb = Ftd3xx.Open(dev.index, out uint st);
                     if (usb == null)
                     {
-                        string msg = Lang.T($"{M}: non riesco ad aprire «{dev.description}» (codice {st}); è aperto da un altro programma (HDSDR)?", $"{M}: cannot open \"{dev.description}\" (code {st}); is another program (HDSDR) using it?", $"{M}: no puedo abrir «{dev.description}» (código {st}); ¿lo está usando otro programa (HDSDR)?");
+                        string msg = Lang.T($"{M}: non riesco ad aprire «{dev.description}» (codice {st}); è aperto da un altro programma (HDSDR)?", $"{M}: cannot open \"{dev.description}\" (code {st}); is another program (HDSDR) using it?", $"{M}: no puedo abrir «{dev.description}» (código {st}); ¿lo está usando otro programa (HDSDR)?", $"{M} : impossible d'ouvrir «{dev.description}» (code {st}) ; un autre programme (HDSDR) l'utilise-t-il ?", $"{M}: не удаётся открыть «{dev.description}» (код {st}); его использует другая программа (HDSDR)?", $"{M}: kann «{dev.description}» nicht öffnen (Code {st}); benutzt es ein anderes Programm (HDSDR)?");
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         ct.WaitHandle.WaitOne(3000);
                         continue;
@@ -624,8 +624,8 @@ namespace HfSunSdr.App
             // IQ dal ricevitore Main
             var r = UsbCmd(usb, 0x1A, 0x0B, 0x01);
             bool ok = r.Any(f => f.Cmd == CiV.Ok);
-            Write(Lang.T($"{M}: IQ acceso su «{name}» ({(ok ? "OK" : "nessuna conferma")})", $"{M}: IQ on via \"{name}\" ({(ok ? "OK" : "no confirmation")})", $"{M}: IQ activado en «{name}» ({(ok ? "OK" : "sin confirmación")})"));
-            if (_port == null) Status = Lang.T($"{M}: solo IQ (manca la porta COM per frequenza e macro)", $"{M}: IQ only (no COM port for frequency and macros)", $"{M}: solo IQ (sin puerto COM para frecuencia y macros)");
+            Write(Lang.T($"{M}: IQ acceso su «{name}» ({(ok ? "OK" : "nessuna conferma")})", $"{M}: IQ on via \"{name}\" ({(ok ? "OK" : "no confirmation")})", $"{M}: IQ activado en «{name}» ({(ok ? "OK" : "sin confirmación")})", $"{M} : IQ activé sur «{name}» ({(ok ? "OK" : "sans confirmation")})", $"{M}: IQ включён через «{name}» ({(ok ? "OK" : "без подтверждения")})", $"{M}: IQ an über «{name}» ({(ok ? "OK" : "ohne Bestätigung")})"));
+            if (_port == null) Status = Lang.T($"{M}: solo IQ (manca la porta COM per frequenza e macro)", $"{M}: IQ only (no COM port for frequency and macros)", $"{M}: solo IQ (sin puerto COM para frecuencia y macros)", $"{M} : IQ seulement (pas de port COM pour la fréquence et les macros)", $"{M}: только IQ (нет COM-порта для частоты и макросов)", $"{M}: nur IQ (kein COM-Port für Frequenz und Makros)");
             var buf = new byte[256 * 1024];
             float[] iq = new float[buf.Length / 2];
             int carry = 0;
@@ -646,8 +646,8 @@ namespace HfSunSdr.App
                     foreach (var f in UsbCmd(usb, 0x25, 0x00)) OnFrame(f);
                 }
                 int n = usb.Read(Ftd3xx.IqIn, buf, 1000);
-                if (n < 0) throw new Exception(Lang.T($"lettura IQ non riuscita (codice {usb.LastStatus})", $"IQ read failed (code {usb.LastStatus})", $"Lectura IQ fallida (código {usb.LastStatus})"));
-                if (n == 0) { if (++zeroReads == 3) Write(Lang.T($"{M}: la presa {IqSocket} non manda IQ", $"{M}: the {IqSocket} socket sends no IQ", $"{M}: la toma {IqSocket} no envía IQ")); continue; }
+                if (n < 0) throw new Exception(Lang.T($"lettura IQ non riuscita (codice {usb.LastStatus})", $"IQ read failed (code {usb.LastStatus})", $"Lectura IQ fallida (código {usb.LastStatus})", $"Lecture IQ échouée (code {usb.LastStatus})", $"Ошибка чтения IQ (код {usb.LastStatus})", $"IQ-Lesen fehlgeschlagen (Code {usb.LastStatus})"));
+                if (n == 0) { if (++zeroReads == 3) Write(Lang.T($"{M}: la presa {IqSocket} non manda IQ", $"{M}: the {IqSocket} socket sends no IQ", $"{M}: la toma {IqSocket} no envía IQ", $"{M} : la prise {IqSocket} n'envoie pas d'IQ", $"{M}: разъём {IqSocket} не передаёт IQ", $"{M}: die Buchse {IqSocket} liefert kein IQ")); continue; }
                 zeroReads = 0;
                 if (!IqActive) { IqActive = true; Changed(); }
                 bytes += n;
