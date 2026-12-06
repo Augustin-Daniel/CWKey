@@ -180,7 +180,7 @@ public static class Manual
     public static void Preview(string dir, string lang = "it")
     {
         Directory.CreateDirectory(dir);
-        Lang.English = lang == "en";
+        Lang.Code = lang;
         int port = 40779;
         using var sim = new TciSimulator(port) { Text = "CQ TEST DE OH2BH OH2BH", Wpm = 26, PitchHz = 640, SnrDb = 16 };
         // un DX che lavora in split: dice UP e fa QSO brevi (lo skimmer accende da solo Pile Up)

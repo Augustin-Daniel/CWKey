@@ -51,9 +51,9 @@ namespace HfSunSdr.App
             {
                 var c = Morse.CtyDat.Load();
                 Cty = c;
-                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} paesi, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} entities, {c.Version} ({c.Source})"));
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} paesi, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} entities, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} entidades, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat : {c.EntityCount} entités, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} территорий, {c.Version} ({c.Source})", $"{DateTime.Now:HH:mm:ss} cty.dat: {c.EntityCount} Gebiete, {c.Version} ({c.Source})"));
             }
-            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} cty.dat non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat not read: {ex.Message}")); }
+            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} cty.dat non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat not read: {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat no leído: {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat non lu : {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat не прочитан: {ex.Message}", $"{DateTime.Now:HH:mm:ss} cty.dat nicht gelesen: {ex.Message}")); }
         });
 
         public void LoadCalls()
@@ -67,10 +67,10 @@ namespace HfSunSdr.App
                     if (db == null && string.IsNullOrWhiteSpace(path)) db = DownloadScp();
                     Calls = db;
                     LogLines.Enqueue(db != null
-                        ? Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi: {db.Count} da {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Callsign database: {db.Count} from {System.IO.Path.GetFileName(db.Path)}")
-                        : Lang.T($"{DateTime.Now:HH:mm:ss} Nessun database nominativi (SCP.DB o MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} No callsign database (SCP.DB or MASTER.SCP)"));
+                        ? Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi: {db.Count} da {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Callsign database: {db.Count} from {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Base de datos de indicativos: {db.Count} de {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Base d'indicatifs : {db.Count} depuis {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} База позывных: {db.Count} из {System.IO.Path.GetFileName(db.Path)}", $"{DateTime.Now:HH:mm:ss} Rufzeichen-Datenbank: {db.Count} aus {System.IO.Path.GetFileName(db.Path)}")
+                        : Lang.T($"{DateTime.Now:HH:mm:ss} Nessun database nominativi (SCP.DB o MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} No callsign database (SCP.DB or MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} Sin base de datos de indicativos (SCP.DB o MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} Pas de base d'indicatifs (SCP.DB ou MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} Нет базы позывных (SCP.DB или MASTER.SCP)", $"{DateTime.Now:HH:mm:ss} Keine Rufzeichen-Datenbank (SCP.DB oder MASTER.SCP)"));
                 }
-                catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Callsign database not read: {ex.Message}")); }
+                catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Database nominativi non letto: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Callsign database not read: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Base de datos de indicativos no leída: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Base d'indicatifs non lue : {ex.Message}", $"{DateTime.Now:HH:mm:ss} База позывных не прочитана: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Rufzeichen-Datenbank nicht gelesen: {ex.Message}")); }
             });
         }
         /// <summary>
@@ -90,12 +90,12 @@ namespace HfSunSdr.App
                 if (data.Length < 10000) return null;
                 System.IO.File.WriteAllBytes(file + ".tmp", data);
                 System.IO.File.Move(file + ".tmp", file, true);
-                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Scaricato MASTER.SCP in {dir}", $"{DateTime.Now:HH:mm:ss} Downloaded MASTER.SCP to {dir}"));
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Scaricato MASTER.SCP in {dir}", $"{DateTime.Now:HH:mm:ss} Downloaded MASTER.SCP to {dir}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP descargado en {dir}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP téléchargé dans {dir}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP загружен в {dir}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP heruntergeladen nach {dir}"));
                 return Morse.CallDatabase.Load(file);
             }
             catch (Exception ex)
             {
-                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} MASTER.SCP non scaricato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP not downloaded: {ex.Message}"));
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} MASTER.SCP non scaricato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP not downloaded: {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP no descargado: {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP non téléchargé : {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP не загружен: {ex.Message}", $"{DateTime.Now:HH:mm:ss} MASTER.SCP nicht heruntergeladen: {ex.Message}"));
                 return null;
             }
         }
@@ -132,9 +132,9 @@ namespace HfSunSdr.App
                 var srv = new Spots.SpotServer(Settings.SpotServerPort, Settings.MyCall);
                 srv.Start();
                 SpotServer = srv;
-                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Spot per i programmi di log su telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots for logging programs on telnet://localhost:{Settings.SpotServerPort}"));
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Spot per i programmi di log su telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots for logging programs on telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots para los programas de log en telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots pour les logiciels de log sur telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Споты для программ-журналов на telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots für Logprogramme auf telnet://localhost:{Settings.SpotServerPort}"));
             }
-            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Server degli spot non avviato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot server not started: {ex.Message}")); }
+            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Server degli spot non avviato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot server not started: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Servidor de spots no iniciado: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Serveur de spots non démarré : {ex.Message}", $"{DateTime.Now:HH:mm:ss} Сервер спотов не запущен: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot-Server nicht gestartet: {ex.Message}")); }
         }
         public volatile bool TxQueueEmpty = true;
 
@@ -143,7 +143,7 @@ namespace HfSunSdr.App
             Settings = s;
             HfSunSdr.Brand.Flex = s.IsFlex;
             HfSunSdr.Brand.Icom = s.IsIcom;
-            try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found"); }
+            try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found", "Modelo DeepCW no encontrado", "Modèle DeepCW introuvable", "Модель DeepCW не найдена", "DeepCW-Modell nicht gefunden"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
             Receiver.Decoder.ThresholdFactor = s.Threshold;
@@ -156,7 +156,7 @@ namespace HfSunSdr.App
                 deep.PendingChanged += (t, l) => { if (DeepActive) Pending = (t, l); };
             }
             Receiver.SpectrumRow += (r, t) => { if (Rows.Count < 128) Rows.Enqueue(((float[])r.Clone(), t)); };
-            if (ModelError != null) LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico", $"{DateTime.Now:HH:mm:ss} DeepCW not available ({ModelError}): using the classic decoder"));
+            if (ModelError != null) LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico", $"{DateTime.Now:HH:mm:ss} DeepCW not available ({ModelError}): using the classic decoder", $"{DateTime.Now:HH:mm:ss} DeepCW no disponible ({ModelError}): uso el decodificador clásico", $"{DateTime.Now:HH:mm:ss} DeepCW non disponible ({ModelError}) : j'utilise le décodeur classique", $"{DateTime.Now:HH:mm:ss} DeepCW недоступен ({ModelError}): использую классический декодер", $"{DateTime.Now:HH:mm:ss} DeepCW nicht verfügbar ({ModelError}): nutze den klassischen Decoder"));
         }
 
         /// <summary>
@@ -242,7 +242,7 @@ namespace HfSunSdr.App
         {
             var sb = new System.Text.StringBuilder();
             sb.AppendLine(SystemLine(s));
-            sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Lang.T("registro", "log")}: {LogPath}");
+            sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Lang.T("registro", "log", "log", "journal", "журнал", "Protokoll")}: {LogPath}");
             sb.AppendLine("----");
             try
             {
@@ -264,7 +264,7 @@ namespace HfSunSdr.App
             Tci = null;
             Skimmer = null;
             t?.Dispose();
-            LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Radio scollegata", $"{DateTime.Now:HH:mm:ss} Radio disconnected"));
+            LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Radio scollegata", $"{DateTime.Now:HH:mm:ss} Radio disconnected", $"{DateTime.Now:HH:mm:ss} Radio desconectada", $"{DateTime.Now:HH:mm:ss} Radio déconnectée", $"{DateTime.Now:HH:mm:ss} Трансивер отключён", $"{DateTime.Now:HH:mm:ss} Funkgerät getrennt"));
         }
 
         public void Connect()
@@ -316,7 +316,7 @@ namespace HfSunSdr.App
             if (t != null && t.Ready && t.IsCw && t.CwPitchHz is >= 200 and <= 1500)
             {
                 // SmartSDR dice il pitch CW (transmit pitch=)
-                source = Lang.T($"pitch CW di {t.LinkName}", $"{t.LinkName} CW pitch");
+                source = Lang.T($"pitch CW di {t.LinkName}", $"{t.LinkName} CW pitch", $"tono CW de {t.LinkName}", $"tonalité CW de {t.LinkName}", $"тон CW {t.LinkName}", $"CW-Tonhöhe von {t.LinkName}");
                 return t.CwPitchHz;
             }
             if (t != null && t.Ready && t.RxFilterKnown && t.IsCw && t is TciClient)
@@ -325,11 +325,11 @@ namespace HfSunSdr.App
                 if ((lo > 0 && hi > 0) || (lo < 0 && hi < 0))
                 {
                     double c = Math.Abs((lo + hi) / 2.0);
-                    if (c >= 200 && c <= 1500) { source = Lang.T($"filtro di {HfSunSdr.Brand.RadioApp}", $"{HfSunSdr.Brand.RadioApp} filter"); return Math.Round(c); }
+                    if (c >= 200 && c <= 1500) { source = Lang.T($"filtro di {HfSunSdr.Brand.RadioApp}", $"{HfSunSdr.Brand.RadioApp} filter", $"filtro de {HfSunSdr.Brand.RadioApp}", $"filtre de {HfSunSdr.Brand.RadioApp}", $"фильтр {HfSunSdr.Brand.RadioApp}", $"Filter von {HfSunSdr.Brand.RadioApp}"); return Math.Round(c); }
                 }
             }
             double p = Receiver.Passband.CenterHz;
-            if (!double.IsNaN(p) && p >= 200 && p <= 1500) { source = Lang.T("centro del filtro nell'audio", "filter centre in the audio"); return p; }
+            if (!double.IsNaN(p) && p >= 200 && p <= 1500) { source = Lang.T("centro del filtro nell'audio", "filter centre in the audio", "centro del filtro en el audio", "centre du filtre dans l'audio", "центр фильтра в звуке", "Filtermitte im Audio"); return p; }
             return null;
         }
 
@@ -357,12 +357,12 @@ namespace HfSunSdr.App
                 var c = new CatSerial(new Cat.TciCatRig(() => Tci), Settings.CatPort, Settings.CatBaud, Settings.CatId, Settings.CatAutoSend);
                 c.Log += l => LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
                 Cat = c;
-                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT Kenwood su {c.PortName} a {c.Baud} baud", $"{DateTime.Now:HH:mm:ss} Kenwood CAT on {c.PortName} at {c.Baud} baud"));
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT Kenwood su {c.PortName} a {c.Baud} baud", $"{DateTime.Now:HH:mm:ss} Kenwood CAT on {c.PortName} at {c.Baud} baud", $"{DateTime.Now:HH:mm:ss} CAT Kenwood en {c.PortName} a {c.Baud} baudios", $"{DateTime.Now:HH:mm:ss} CAT Kenwood sur {c.PortName} à {c.Baud} bauds", $"{DateTime.Now:HH:mm:ss} CAT Kenwood на {c.PortName}, {c.Baud} бод", $"{DateTime.Now:HH:mm:ss} Kenwood-CAT auf {c.PortName} mit {c.Baud} Baud"));
             }
             catch (Exception ex)
             {
                 CatError = ex.Message;
-                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT: non riesco ad aprire {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: cannot open {Settings.CatPort} ({ex.Message})"));
+                LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} CAT: non riesco ad aprire {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: cannot open {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: no puedo abrir {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT : impossible d'ouvrir {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: не удаётся открыть {Settings.CatPort} ({ex.Message})", $"{DateTime.Now:HH:mm:ss} CAT: kann {Settings.CatPort} nicht öffnen ({ex.Message})"));
             }
         }
 
