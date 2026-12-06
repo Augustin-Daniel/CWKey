@@ -335,30 +335,37 @@ public static class Manual
         foreach (var lang in new[] { "it", "en", "es", "fr", "ru", "de" })
         {
             Lang.Code = lang;
-            string adi = Path.Combine(Path.GetTempPath(), $"cwkey-momento-{lang}.adi");
-            File.Delete(adi);
-            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1, LogFile = adi, LogUdpOn = false };
+            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1 };
             s.LocalizeMacroNames();
             var w = new MainWindow(s);
             w.Show(); Run(1);
-            var callBox = F<Avalonia.Controls.TextBox>(w, "_call");
-            var log = typeof(MainWindow).GetMethod("LogQsoAsync", Bf)!;
-            int windows = 0;
-            for (int i = 1; i <= 40; i++)
+            var next = typeof(MainWindow).GetField("_supportNext", Bf)!;
+            var tick = typeof(MainWindow).GetMethod("SupportTickAsync", Bf)!;
+            Console.WriteLine($"  [{lang}] prima comparsa tra {(((DateTime)next.GetValue(w)!) - DateTime.Now).TotalMinutes:0} min");
+            int shown = 0;
+            // 4 "momenti dovuti" nello stesso giorno: devono comparire solo i primi 2
+            for (int k = 0; k < 4; k++)
             {
-                callBox.Text = $"IK{i % 10}A{(char)('A' + i % 26)}{(char)('A' + i / 26)}"; Run(0.1);
-                _ = log.Invoke(w, new object[] { true });
-                Run(0.15);
+                next.SetValue(w, DateTime.Now.AddSeconds(-1));
+                _ = tick.Invoke(w, null); Run(0.4);
                 var open = System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<SupportWindow>(w.OwnedWindows));
                 if (open != null)
                 {
-                    windows++;
-                    Console.WriteLine($"  [{lang}] finestra del contributo dopo il QSO {i}");
-                    if (windows == 1) Save(open, dir, $"ogni-20-qso-{lang}");
-                    open.Close(); Run(0.2);
+                    shown++;
+                    Console.WriteLine($"  [{lang}] comparsa {shown}, prossima tra {(((DateTime)next.GetValue(w)!) - DateTime.Now).TotalHours:0.0} h");
+                    if (shown == 1) Save(open, dir, $"contributo-{lang}");
+                    var ok = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<Avalonia.Controls.Button>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(open)), b => (b.Content as string) == "OK");
+                    ok.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent)); Run(0.4);
+                    Console.WriteLine($"  [{lang}] OK premuto: finestra chiusa = {!System.Linq.Enumerable.Any(w.OwnedWindows)}");
                 }
             }
-            Console.WriteLine($"  [{lang}] QsoLogged={s.QsoLogged}, finestre={windows}");
+            Console.WriteLine($"  [{lang}] comparse oggi = {shown} (SupportCount={s.SupportCount})");
+            // giorno dopo: si riparte da zero
+            s.SupportDay = "2000-01-01";
+            next.SetValue(w, DateTime.Now.AddSeconds(-1));
+            _ = tick.Invoke(w, null); Run(0.4);
+            Console.WriteLine($"  [{lang}] giorno nuovo: comparsa = {System.Linq.Enumerable.Any(System.Linq.Enumerable.OfType<SupportWindow>(w.OwnedWindows))}");
+            foreach (var o in System.Linq.Enumerable.ToList(w.OwnedWindows)) o.Close();
             w.Close();
         }
         Environment.Exit(0);

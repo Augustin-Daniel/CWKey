@@ -658,6 +658,9 @@ namespace HfSunSdr.App
             // aggiornamenti: all'avvio e poi ogni 2 ore finché SunKey è aperto
             DispatcherTimer.RunOnce(() => { if (_s.CheckUpdates) CheckForUpdate(); }, TimeSpan.FromSeconds(4));
             new DispatcherTimer(TimeSpan.FromHours(2), DispatcherPriority.Background, (_, _) => { if (_s.CheckUpdates) CheckForUpdate(); }).Start();
+            // contributo volontario: due volte al giorno, in momenti a caso mentre CWKey è aperto; OK la chiude
+            _supportNext = DateTime.Now.AddMinutes(Random.Shared.Next(10, 61));
+            new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, async (_, _) => await SupportTickAsync()).Start();
             if (_s.SkimmerOn) ShowTab(1);
             Closing += (_, _) =>
             {
@@ -1012,10 +1015,6 @@ namespace HfSunSdr.App
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
             Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");
             _call!.Text = "";
-            // contributo volontario: ogni 20 QSO registrati con CWKey (Ivan: niente «Non mostrare più»)
-            _s.QsoLogged++; _dirty = true;
-            if (_s.QsoLogged % 20 == 0)
-                await ShowSupportAsync(Lang.T($"Hai registrato {_s.QsoLogged} QSO con {HfSunSdr.Brand.Name}!", $"You have logged {_s.QsoLogged} QSOs with {HfSunSdr.Brand.Name}!", $"¡Has registrado {_s.QsoLogged} QSO con {HfSunSdr.Brand.Name}!", $"Vous avez enregistré {_s.QsoLogged} QSO avec {HfSunSdr.Brand.Name} !", $"Вы записали {_s.QsoLogged} QSO с {HfSunSdr.Brand.Name}!", $"Du hast {_s.QsoLogged} QSOs mit {HfSunSdr.Brand.Name} geloggt!"));
         }
 
         private static readonly IBrush ScpBrush = new SolidColorBrush(Color.FromRgb(255, 165, 40));
@@ -1837,9 +1836,25 @@ namespace HfSunSdr.App
             _engine.StartCat();
         }
 
-        private async System.Threading.Tasks.Task ShowSupportAsync(string? milestone = null)
+        private DateTime _supportNext;
+        private bool _supportOpen;
+
+        /// <summary>Ogni minuto: se è l'ora, mostra la finestra del contributo (al massimo 2 volte al giorno, almeno 3 ore tra le due, mai mentre si trasmette).</summary>
+        private async System.Threading.Tasks.Task SupportTickAsync()
         {
-            var w = new SupportWindow(milestone) { Topmost = Topmost };
+            string today = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (_s.SupportDay != today) { _s.SupportDay = today; _s.SupportCount = 0; _dirty = true; }
+            if (_s.SupportCount >= 2 || DateTime.Now < _supportNext || _supportOpen) return;
+            if (_engine.Tci is { Trx: true } || OwnedWindows.Count > 0) { _supportNext = DateTime.Now.AddMinutes(2); return; }
+            _s.SupportCount++; _dirty = true;
+            _supportNext = DateTime.Now.AddMinutes(Random.Shared.Next(180, 361));
+            _supportOpen = true;
+            try { await ShowSupportAsync(); } finally { _supportOpen = false; }
+        }
+
+        private async System.Threading.Tasks.Task ShowSupportAsync()
+        {
+            var w = new SupportWindow { Topmost = Topmost };
             w.Opened += (_, _) => w.Activate();
             await w.ShowDialog(this);
         }

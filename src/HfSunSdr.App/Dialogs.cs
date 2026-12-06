@@ -334,8 +334,8 @@ namespace HfSunSdr.App
     }
 
     /// <summary>
-    /// Dopo 5 accensioni del modo contest o un mese di utilizzo: CWKey è gratuito, e chi lo trova utile può sostenerne lo sviluppo con PayPal
-    /// (25 € in evidenza, gli altri importi facoltativi). Non blocca nulla: «Continua» chiude e il contest resta acceso; «Non mostrare più» la spegne per sempre.
+    /// Finestra del contributo: compare due volte al giorno in momenti a caso; CWKey è gratuito e chi lo trova utile può sostenerne lo sviluppo con PayPal
+    /// (a piacere). Non blocca nulla: «OK» la chiude.
     /// </summary>
     /// <summary>Hunt DX: il nominativo del DX da cercare (vuoto = nessuno).</summary>
     public sealed class HuntWindow : Window
@@ -399,12 +399,11 @@ namespace HfSunSdr.App
             };
             main.Click += (_, _) => CreditsWindow.Open(owner, PayPal);
             p.Children.Add(main);
-            p.Children.Add(new TextBlock { Text = Lang.T("Pagamento PayPal a: ivan.decesaris@gmail.com", "PayPal payment to: ivan.decesaris@gmail.com", "Pago PayPal a: ivan.decesaris@gmail.com", "Paiement PayPal à : ivan.decesaris@gmail.com", "Платёж PayPal: ivan.decesaris@gmail.com", "PayPal-Zahlung an: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+            p.Children.Add(new TextBlock { Text = Lang.T("Con PayPal scegli «Amici e familiari» e invia a: ivan.decesaris@gmail.com", "In PayPal choose «Friends and Family» and send to: ivan.decesaris@gmail.com", "En PayPal elige «Amigos y familiares» y envía a: ivan.decesaris@gmail.com", "Dans PayPal choisissez « Amis et famille » et envoyez à : ivan.decesaris@gmail.com", "В PayPal выберите «Друзьям и родственникам» и отправьте на: ivan.decesaris@gmail.com", "In PayPal «Freunde und Familie» wählen und senden an: ivan.decesaris@gmail.com"), Foreground = Brushes.LightGray, FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
             p.Children.Add(new TextBlock { Text = Lang.T("Grazie e buoni DX! 73 de IZ0JNY", "Thank you and good DX! 73 de IZ0JNY", "¡Gracias y buenos DX! 73 de IZ0JNY", "Merci et bons DX ! 73 de IZ0JNY", "Спасибо и хороших DX! 73 de IZ0JNY", "Danke und gute DX! 73 de IZ0JNY"), Foreground = Brushes.Gray, FontSize = 12 });
             return p;
         }
 
-        public SupportWindow() : this(null) { }
 
         /// <summary>«I0NUM, IK0ZIO e EA2ARU hanno già sostenuto lo sviluppo. Che aspetti a farlo anche tu?» con i nominativi dei Sostenitori (al massimo 4, poi «e altri»).</summary>
         public static string DonorsAsk()
@@ -422,8 +421,7 @@ namespace HfSunSdr.App
                 $"{names} haben die Entwicklung schon unterstützt. Worauf wartest du noch?");
         }
 
-        /// <summary>Con un traguardo (fine contest, QSO registrati) la finestra si apre con quella riga in evidenza.</summary>
-        public SupportWindow(string? milestone)
+        public SupportWindow()
         {
             Title = Lang.T($"Contributo volontario per {HfSunSdr.Brand.Name}", $"Voluntary contribution to {HfSunSdr.Brand.Name}", $"Contribución voluntaria a {HfSunSdr.Brand.Name}", $"Contribution volontaire à {HfSunSdr.Brand.Name}", $"Добровольная поддержка {HfSunSdr.Brand.Name}", $"Freiwilliger Beitrag zu {HfSunSdr.Brand.Name}");
             Width = 440; SizeToContent = SizeToContent.Height;
@@ -432,8 +430,6 @@ namespace HfSunSdr.App
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
             p.Children.Add(Header(this));
-            if (milestone != null)
-                p.Children.Add(new TextBlock { Text = milestone, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(120, 220, 120)) });
             p.Children.Add(Panel(this));
             p.Children.Add(new TextBlock { Text = DonorsAsk(), FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
             p.Children.Add(new TextBlock { Text = Lang.T("Chi contribuisce riceve per primo le versioni di prova delle novità.", "Contributors get the test versions of new features first.", "Quien contribuye recibe primero las versiones de prueba de las novedades.", "Les contributeurs reçoivent en premier les versions d'essai des nouveautés.", "Те, кто поддержал проект, первыми получают тестовые версии новинок.", "Wer beiträgt, bekommt die Testversionen der Neuheiten als Erster."), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.LightSkyBlue });
@@ -441,7 +437,7 @@ namespace HfSunSdr.App
             donors.Children.Add(new TextBlock { Text = Lang.T("Sostenitori", "Donors", "Donantes", "Donateurs", "Спонсоры", "Unterstützer"), FontSize = 13, FontWeight = FontWeight.Bold });
             donors.Children.Add(new TextBlock { Text = string.Join("\n", CreditsWindow.Supporters), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
             p.Children.Add(donors);
-            var cont = new Button { Content = Lang.T("Continua", "Continue", "Continuar", "Continuer", "Продолжить", "Weiter"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
+            var cont = new Button { Content = "OK", MinWidth = 70, HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
             cont.Click += (_, _) => Close();
             p.Children.Add(cont);
             Content = p;
