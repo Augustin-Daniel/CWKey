@@ -1012,9 +1012,9 @@ namespace HfSunSdr.App
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
             Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");
             _call!.Text = "";
-            // contributo volontario: ogni 20 QSO registrati con CWKey, finché non si spunta «Non mostrare più»
+            // contributo volontario: ogni 20 QSO registrati con CWKey (Ivan: niente «Non mostrare più»)
             _s.QsoLogged++; _dirty = true;
-            if (!_s.SupportHidden && _s.QsoLogged % 20 == 0)
+            if (_s.QsoLogged % 20 == 0)
                 await ShowSupportAsync(Lang.T($"Hai registrato {_s.QsoLogged} QSO con {HfSunSdr.Brand.Name}!", $"You have logged {_s.QsoLogged} QSOs with {HfSunSdr.Brand.Name}!", $"¡Has registrado {_s.QsoLogged} QSO con {HfSunSdr.Brand.Name}!", $"Vous avez enregistré {_s.QsoLogged} QSO avec {HfSunSdr.Brand.Name} !", $"Вы записали {_s.QsoLogged} QSO с {HfSunSdr.Brand.Name}!", $"Du hast {_s.QsoLogged} QSOs mit {HfSunSdr.Brand.Name} geloggt!"));
         }
 
@@ -1842,7 +1842,6 @@ namespace HfSunSdr.App
             var w = new SupportWindow(milestone) { Topmost = Topmost };
             w.Opened += (_, _) => w.Activate();
             await w.ShowDialog(this);
-            if (w.DontShowAgain) { _s.SupportHidden = true; _s.Save(); }
         }
 
         /// <summary>La stazione chiama CQ (o TEST, nei contest) negli ultimi caratteri decodificati.</summary>

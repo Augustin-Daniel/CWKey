@@ -368,8 +368,6 @@ namespace HfSunSdr.App
 
     public sealed class SupportWindow : Window
     {
-        /// <summary>Spuntato «Non mostrare più».</summary>
-        public bool DontShowAgain { get; private set; }
         internal const string PayPal = "https://www.paypal.com/donate/?business=ivan.decesaris%40gmail.com&currency_code=EUR&item_name=" + HfSunSdr.Brand.Name;
 
         /// <summary>Intestazione grande: nome del programma, chi l'ha sviluppato e il sito (uguale nel contributo e nei credits).</summary>
@@ -443,15 +441,9 @@ namespace HfSunSdr.App
             donors.Children.Add(new TextBlock { Text = Lang.T("Sostenitori", "Donors", "Donantes", "Donateurs", "Спонсоры", "Unterstützer"), FontSize = 13, FontWeight = FontWeight.Bold });
             donors.Children.Add(new TextBlock { Text = string.Join("\n", CreditsWindow.Supporters), FontSize = 12, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
             p.Children.Add(donors);
-            var never = new CheckBox { Content = Lang.T("Non mostrare più", "Don't show again", "No volver a mostrar", "Ne plus afficher", "Больше не показывать", "Nicht mehr anzeigen"), FontSize = 12 };
-            never.IsCheckedChanged += (_, _) => DontShowAgain = never.IsChecked == true;
             var cont = new Button { Content = Lang.T("Continua", "Continue", "Continuar", "Continuer", "Продолжить", "Weiter"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(14, 4) };
             cont.Click += (_, _) => Close();
-            var bottom = new DockPanel();
-            DockPanel.SetDock(cont, Dock.Right);
-            bottom.Children.Add(cont);
-            bottom.Children.Add(never);
-            p.Children.Add(bottom);
+            p.Children.Add(cont);
             Content = p;
         }
     }

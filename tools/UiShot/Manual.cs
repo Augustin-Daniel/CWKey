@@ -359,12 +359,6 @@ public static class Manual
                 }
             }
             Console.WriteLine($"  [{lang}] QsoLogged={s.QsoLogged}, finestre={windows}");
-            if (lang == "it")
-            {
-                s.SupportHidden = true;
-                for (int i = 41; i <= 60; i++) { callBox.Text = $"DL{i}ABC"; Run(0.1); _ = log.Invoke(w, new object[] { true }); Run(0.1); }
-                Console.WriteLine($"  [it] con Non mostrare più: QsoLogged={s.QsoLogged}, finestre aperte={System.Linq.Enumerable.Count(w.OwnedWindows)}");
-            }
             w.Close();
         }
         Environment.Exit(0);
