@@ -358,6 +358,29 @@ public static class Manual
         Environment.Exit(0);
     }
 
+    /// <summary>Anteprima del LED «Collegato» e del modello della radio sotto Collega/Scollega.</summary>
+    public static void Led(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40782;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 14_030_000 };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        Run(6);
+        Save(w, dir, "led-sunsdr-vero");
+        var set = typeof(MainWindow).GetMethod("SetLed", Bf)!;
+        foreach (var (on, m, n) in new[] { (true, "SunSDR MB1", "mb1"), (true, "FLEX-8600", "flex"), (true, "IC-7610", "ic7610"), (true, "IC-7760", "ic7760"), (false, "", "scollegato") })
+        {
+            set.Invoke(w, new object[] { on, m });
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            w.CaptureRenderedFrame()?.Save(Path.Combine(dir, "led-" + n + ".png"));
+        }
+        Environment.Exit(0);
+    }
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);

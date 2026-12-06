@@ -130,6 +130,10 @@ namespace HfSunSdr.App
             return grid;
         }
         private readonly Button _link;
+        // sotto Collega/Scollega: LED «Collegato» e il modello della radio trovata
+        private readonly Border _led = new() { Width = 7, Height = 7, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 3, 0) };
+        private readonly TextBlock _ledText = new() { FontSize = 9, VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock _radioName = new() { FontSize = 9, Foreground = Brushes.Gray, HorizontalAlignment = HorizontalAlignment.Center };
         private readonly ListBox _skimList;
         private readonly SolidColorBrush _textBrush = new(Colors.White);
         private readonly ProgressBar _level;
@@ -345,7 +349,11 @@ namespace HfSunSdr.App
             xitBox.VerticalAlignment = VerticalAlignment.Center;
             _rxInfo.TextTrimming = TextTrimming.CharacterEllipsis;
             // in alto a sinistra: frequenza e modo, poi lo split di trasmissione, poi velocità e S/N
-            left.Children.AddRange(new Control[] { _link, _dot, _status, xitBox, _rxInfo });
+            var ledRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 0), Children = { _led, _ledText } };
+            var linkBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), Children = { _link, ledRow, _radioName } };
+            _link.Margin = new Thickness(0);
+            SetLed(false, "");
+            left.Children.AddRange(new Control[] { linkBox, _dot, _status, xitBox, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica
@@ -1427,6 +1435,29 @@ namespace HfSunSdr.App
             _strip.InvalidateVisual();
         }
 
+        /// <summary>LED «Collegato» sotto Collega/Scollega: acceso verde con la radio pronta, spento altrimenti; sotto, il modello.</summary>
+        private void SetLed(bool on, string model)
+        {
+            _led.Background = on ? Brushes.LimeGreen : new SolidColorBrush(Color.FromRgb(60, 60, 60));
+            _led.BoxShadow = on ? new BoxShadows(new BoxShadow { Blur = 5, Color = Color.FromArgb(200, 50, 255, 50) }) : default;
+            _ledText.Text = Lang.T("Collegato", "Connected");
+            _ledText.Foreground = on ? Brushes.LimeGreen : Brushes.DimGray;
+            _radioName.Text = model;
+            _radioName.IsVisible = model.Length > 0;
+        }
+
+        /// <summary>Modello della radio: dal TCI (SunSDR2DX → «SunSDR2 DX»), MB1, dal Flex (FLEX-8600) o dall'indirizzo CI-V (IC-7610 / IC-7760).</summary>
+        private string RadioModel(Rig.IRadio t)
+        {
+            string d = (t.Device ?? "").Trim();
+            if (_s.IsMb1 || d.Contains("MB1", StringComparison.OrdinalIgnoreCase)) return "SunSDR MB1";
+            if (d.Contains('/')) return _s.IsIcom ? "Icom" : d;      // modello Icom non ancora riconosciuto
+            foreach (var suf in new[] { "DX", "PRO", "QRP" })
+                if (d.StartsWith("SunSDR", StringComparison.OrdinalIgnoreCase) && d.EndsWith(suf, StringComparison.OrdinalIgnoreCase) && d.Length > suf.Length && d[d.Length - suf.Length - 1] != ' ')
+                    return d[..^suf.Length] + " " + d[^suf.Length..];
+            return d;
+        }
+
         private void UpdateStatus()
         {
             var t = _engine.Tci;
@@ -1437,6 +1468,7 @@ namespace HfSunSdr.App
                 else _status.Text = Lang.T("Radio scollegata (tasto Collega)", "Radio disconnected (Connect button)");
                 _dot.Background = Brushes.Gray;
                 ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected"));
+                SetLed(false, "");
                 return;
             }
             var d = _engine.Receiver.Decoder;
@@ -1451,6 +1483,7 @@ namespace HfSunSdr.App
                 ToolTip.SetTip(_status, $"{t.Device} via {t.LinkName} {t.Endpoint}" + (t.Split ? Lang.T($" · TX su {Qrg(t.FreqB)}", $" · TX on {Qrg(t.FreqB)}") : ""));
                 _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
                 ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode"));
+                SetLed(true, RadioModel(t));
             }
             else
             {
@@ -1461,6 +1494,7 @@ namespace HfSunSdr.App
                 ToolTip.SetTip(_status, hint != null ? ConnectionHelp(t.Connected) : null);
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
+                SetLed(false, "");
             }
             // con la radio pronta la scritta frequenza/modo ha larghezza fissa (posto per "28025.00 CW SPLIT"):
             // così la targhetta XIT resta sempre nello stesso punto, anche quando compare SPLIT o TX
