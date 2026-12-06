@@ -329,32 +329,42 @@ public static class Manual
     {
         Directory.CreateDirectory(dir);
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        foreach (var lang in new[] { "it", "en", "es", "fr", "ru", "de" })
-        {
-            Lang.Code = lang;
-            foreach (var (name, text) in new[]
-            {
-                ("fine-contest", Lang.T("Contest finito: 187 QSO con CWKey. Complimenti!", "Contest over: 187 QSOs with CWKey. Well done!", "Contest terminado: 187 QSO con CWKey. ¡Enhorabuena!", "Contest terminé : 187 QSO avec CWKey. Bravo !", "Контест окончен: 187 QSO с CWKey. Поздравляем!", "Contest vorbei: 187 QSOs mit CWKey. Glückwunsch!")),
-                ("500-qso", Lang.T("Hai registrato 500 QSO con CWKey!", "You have logged 500 QSOs with CWKey!", "¡Has registrado 500 QSO con CWKey!", "Vous avez enregistré 500 QSO avec CWKey !", "Вы записали 500 QSO с CWKey!", "Du hast 500 QSOs mit CWKey geloggt!")),
-            })
-            {
-                var w = new SupportWindow(text);
-                w.Show(); Run(0.5);
-                Save(w, dir, $"momento-{name}-{lang}");
-                w.Close();
-            }
-        }
         int port = 40783;
         using var sim = new TciSimulator(port) { Text = "CQ CQ DE OH2BH OH2BH K", Wpm = 24, PitchHz = 640, SnrDb = 16 };
         sim.Start();
-        foreach (var lang in new[] { "it", "en" })
+        foreach (var lang in new[] { "it", "en", "es", "fr", "ru", "de" })
         {
             Lang.Code = lang;
-            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1 };
+            string adi = Path.Combine(Path.GetTempPath(), $"cwkey-momento-{lang}.adi");
+            File.Delete(adi);
+            var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1, LogFile = adi, LogUdpOn = false };
             s.LocalizeMacroNames();
             var w = new MainWindow(s);
-            w.Show(); Run(8);
-            Save(w, dir, $"avvio-sostenitori-{lang}");
+            w.Show(); Run(1);
+            var callBox = F<Avalonia.Controls.TextBox>(w, "_call");
+            var log = typeof(MainWindow).GetMethod("LogQsoAsync", Bf)!;
+            int windows = 0;
+            for (int i = 1; i <= 40; i++)
+            {
+                callBox.Text = $"IK{i % 10}A{(char)('A' + i % 26)}{(char)('A' + i / 26)}"; Run(0.1);
+                _ = log.Invoke(w, new object[] { true });
+                Run(0.15);
+                var open = System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<SupportWindow>(w.OwnedWindows));
+                if (open != null)
+                {
+                    windows++;
+                    Console.WriteLine($"  [{lang}] finestra del contributo dopo il QSO {i}");
+                    if (windows == 1) Save(open, dir, $"ogni-20-qso-{lang}");
+                    open.Close(); Run(0.2);
+                }
+            }
+            Console.WriteLine($"  [{lang}] QsoLogged={s.QsoLogged}, finestre={windows}");
+            if (lang == "it")
+            {
+                s.SupportHidden = true;
+                for (int i = 41; i <= 60; i++) { callBox.Text = $"DL{i}ABC"; Run(0.1); _ = log.Invoke(w, new object[] { true }); Run(0.1); }
+                Console.WriteLine($"  [it] con Non mostrare più: QsoLogged={s.QsoLogged}, finestre aperte={System.Linq.Enumerable.Count(w.OwnedWindows)}");
+            }
             w.Close();
         }
         Environment.Exit(0);

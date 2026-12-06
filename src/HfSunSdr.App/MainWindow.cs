@@ -177,7 +177,6 @@ namespace HfSunSdr.App
         private readonly Dictionary<int, string> _spotted = new();
         private readonly StringBuilder _rxText = new();
         private readonly StringBuilder _echoText = new();
-        private bool _donorsLine;
         private readonly ToggleButton _xit;
         private bool _xitSent;
         private int _ticks;
@@ -281,15 +280,10 @@ namespace HfSunSdr.App
             };
             _contest = new ToggleButton { Content = "Contest", IsChecked = s.ContestMode, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_contest, Lang.T("Modo contest. Acceso: Invio nella casella del nominativo manda la macro giusta (vuota → CQ con F1; con il nominativo → lo scambio con Maiusc + F2; ancora Invio → TU con Maiusc + F3 e il QSO si registra da solo). Il progressivo {NR} sale solo dopo il log. Spento: tutto come prima", "Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before", "Modo contest. Activado: Intro en la casilla del indicativo envía la macro adecuada (vacía → CQ con F1; con un indicativo → el intercambio con Mayús + F2; Intro otra vez → TU con Mayús + F3 y el QSO se registra solo). El número {NR} sube solo después del registro. Desactivado: todo como antes", "Mode contest. Activé : Entrée dans la case de l'indicatif envoie la bonne macro (vide → CQ avec F1 ; avec un indicatif → l'échange avec Maj + F2 ; Entrée encore → TU avec Maj + F3 et le QSO est enregistré tout seul). Le numéro {NR} n'augmente qu'après l'enregistrement. Désactivé : tout comme avant", "Режим contest. Вкл.: Enter в поле позывного передаёт нужный макрос (пусто → CQ кнопкой F1; с позывным → контрольный номер кнопкой Shift + F2; ещё Enter → TU кнопкой Shift + F3, и связь записывается сама). Номер {NR} растёт только после записи. Выкл.: всё как раньше", "Contest-Modus. An: Enter im Rufzeichenfeld sendet das passende Makro (leer → CQ mit F1; mit Rufzeichen → den Austausch mit Umschalt + F2; nochmals Enter → TU mit Umschalt + F3 und das QSO wird von selbst geloggt). Die Nummer {NR} steigt erst nach dem Loggen. Aus: alles wie bisher"));
-            _contest.Click += async (_, _) =>
+            _contest.Click += (_, _) =>
             {
                 _s.ContestMode = _contest.IsChecked == true; _contestStep = 0; _dirty = true; UpdateContestLook(); RefreshMacros();
-                // contributo volontario: dopo 5 usi del contest o un mese, finché non si spunta «Non mostrare più»; non blocca nulla
-                if (_s.ContestMode)
-                {
-                    _s.ContestUses++;
-                    if (_s.SupportDue(DateTime.UtcNow)) await ShowSupportAsync();
-                }
+                if (_s.ContestMode) _s.ContestUses++;
             };
             _b599 = new ToggleButton { Content = "599", IsChecked = s.Show599, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_b599, Lang.T("Funzione 599: acceso, CWKey segna con le frecce rossa (1, ultimo) e arancione (2, penultimo) dove ha sentito gli ultimi rapporti 599 o 5NN, e li usa per il Pile Up. Spento: niente frecce, niente spot 599 e niente analisi dei 599", "599 function: on, CWKey marks with the red (1, last) and orange (2, previous) arrows where it heard the last 599 or 5NN reports, and uses them for Pile Up. Off: no arrows, no 599 spots and no 599 analysis", "Función 599: activada, CWKey marca con las flechas roja (1, último) y naranja (2, penúltimo) dónde ha oído los últimos reportes 599 o 5NN, y los usa para Pile Up. Desactivada: sin flechas, sin spots 599 y sin análisis 599", "Fonction 599 : activée, CWKey marque avec les flèches rouge (1, dernier) et orange (2, avant-dernier) où il a entendu les derniers reports 599 ou 5NN, et les utilise pour Pile Up. Désactivée : pas de flèches, pas de spots 599 et pas d'analyse des 599", "Функция 599: включена — CWKey отмечает красной (1, последний) и оранжевой (2, предпоследний) стрелками, где он слышал последние рапорты 599 или 5NN, и использует их для Pile Up. Выключена: без стрелок, без спотов 599 и без анализа 599", "599-Funktion: an, markiert CWKey mit dem roten (1, letztes) und orangen (2, vorletztes) Pfeil, wo es die letzten 599- oder 5NN-Rapporte gehört hat, und nutzt sie für Pile Up. Aus: keine Pfeile, keine 599-Spots und keine 599-Auswertung"));
@@ -589,12 +583,6 @@ namespace HfSunSdr.App
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
             bottom.Children.AddRange(new Control[] { macros, txRow, _echo });
-            // all'avvio, nella riga del testo trasmesso: chi ha già sostenuto lo sviluppo (clic: finestra del contributo); sparisce alla prima trasmissione
-            if (!_s.SupportHidden && SupportWindow.DonorsAsk() is { Length: > 0 } ask)
-            {
-                _echo.Text = "♥ " + ask; _echo.Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)); _donorsLine = true;
-                _echo.PointerReleased += async (_, e) => { if (_donorsLine && e.InitialPressMouseButton == MouseButton.Left) await ShowSupportAsync(); };
-            }
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -1005,6 +993,10 @@ namespace HfSunSdr.App
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
             Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");
             _call!.Text = "";
+            // contributo volontario: ogni 20 QSO registrati con CWKey, finché non si spunta «Non mostrare più»
+            _s.QsoLogged++; _dirty = true;
+            if (!_s.SupportHidden && _s.QsoLogged % 20 == 0)
+                await ShowSupportAsync(Lang.T($"Hai registrato {_s.QsoLogged} QSO con {HfSunSdr.Brand.Name}!", $"You have logged {_s.QsoLogged} QSOs with {HfSunSdr.Brand.Name}!", $"¡Has registrado {_s.QsoLogged} QSO con {HfSunSdr.Brand.Name}!", $"Vous avez enregistré {_s.QsoLogged} QSO avec {HfSunSdr.Brand.Name} !", $"Вы записали {_s.QsoLogged} QSO с {HfSunSdr.Brand.Name}!", $"Du hast {_s.QsoLogged} QSOs mit {HfSunSdr.Brand.Name} geloggt!"));
         }
 
         private static readonly IBrush ScpBrush = new SolidColorBrush(Color.FromRgb(255, 165, 40));
@@ -1270,7 +1262,6 @@ namespace HfSunSdr.App
             if (echo)
             {
                 if (_echoText.Length > 200) _echoText.Remove(0, _echoText.Length - 200);
-                if (_donorsLine) { _donorsLine = false; _echo.Foreground = Brushes.Orange; }
                 _echo.Text = "TX › " + _echoText;
             }
             _level.Value = _engine.Receiver.Decoder.Level;
@@ -1801,9 +1792,9 @@ namespace HfSunSdr.App
             _engine.StartCat();
         }
 
-        private async System.Threading.Tasks.Task ShowSupportAsync()
+        private async System.Threading.Tasks.Task ShowSupportAsync(string? milestone = null)
         {
-            var w = new SupportWindow { Topmost = Topmost };
+            var w = new SupportWindow(milestone) { Topmost = Topmost };
             w.Opened += (_, _) => w.Activate();
             await w.ShowDialog(this);
             if (w.DontShowAgain) { _s.SupportHidden = true; _s.Save(); }
