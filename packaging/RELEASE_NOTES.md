@@ -1,5 +1,12 @@
 **CWKey** (prima si chiamava SunKey) è un decodificatore, skimmer e keyer CW leggero per **SunSDR2 DX** e le altre radio con **ExpertSDR3** (collegamento **TCI**) e, da questa versione, anche per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4. Niente cavi audio e niente schede virtuali.
 
+### Noutăți în 0.7.0 / Novità della 0.7.0 / What's new in 0.7.0
+- **Limba română**: toată interfața, mesajele, manualul (CWKey-Manual-RO.pdf) și installerul Windows. *Interfaccia e manuale in romeno. Romanian interface and manual.*
+- **Hermes Lite 2, ANAN, Red Pitaya** prin TCI din **Thetis 2.10.3.13+**: în ⚙ › Stația alege „Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)”, portul 50001. *Hermes Lite 2 / ANAN / Red Pitaya via Thetis TCI (port 50001).*
+- **Alt program cu server TCI** (deskHPSDR, piHPSDR, Quisk…). *Other TCI servers.*
+- Legătura TCI e mai tolerantă: pornește și fără „ready”, citește audio int16/stereo, folosește VFO A drept centru IQ dacă serverul nu trimite DDS și scrie în jurnal ce sosește. *More tolerant TCI link with clearer log messages.*
+- ⚠️ Partea Thetis a fost probată cu un server simulat, nu încă pe o stație reală. *Thetis support tested against a simulated server only.*
+
 ### Novità della 0.6.5
 - **Aspetto del testo** in ⚙: carattere, dimensione del testo decodificato, dell'elenco dello skimmer e dei tasti macro, colore del testo.
 - **Colori degli spot** sul panorama di ExpertSDR3 o SmartSDR, in ⚙ › Skimmer: nominativi decodificati, ultimo e penultimo 599 (carattere e dimensione li decide il programma della radio).

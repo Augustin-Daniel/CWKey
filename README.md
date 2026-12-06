@@ -6,6 +6,8 @@
 
 *English: CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR via TCI and for FlexRadio 6000/8000 series via the SmartSDR API, for Windows, Linux and macOS, with an Italian/English interface. See the [English manual](docs/MANUAL.md).*
 
+*Română: CWKey este un decodor, skimmer și keyer CW ușor pentru SunSDR (TCI), FlexRadio 6000/8000 (API SmartSDR) și, de la versiunea 0.7.0, pentru **Hermes Lite 2, ANAN și Red Pitaya** prin serverul TCI din **Thetis** (2.10.3.13 sau mai nou). Interfața are și limba română. Vezi [manualul în limba română](docs/MANUAL-RO.md).*
+
 Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**, e per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4: niente cavi audio, niente schede virtuali. La radio si sceglie in ⚙ › Radio. Prima si chiamava **SunKey**. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
 
 ### FlexRadio (API SmartSDR)

@@ -1,8 +1,8 @@
 # CWKey — Manuale d'uso
 
-**Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio (SmartSDR)**
+**Decodificatore, skimmer e keyer CW per SunSDR (TCI), FlexRadio (SmartSDR) e Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Versione 0.6.5 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
+Versione 0.7.0 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Versione romena e supporto Hermes Lite 2: YO7SY con Claude (Anthropic) · Licenza GNU GPL 3.0 · <https://github.com/IZ0JNY/HF-Sun-SDR>
 
 ![CWKey in decodifica](manual/it/decode.png)
 
@@ -15,25 +15,26 @@ Versione 0.6.5 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · 
 3. Installazione
 4. Prima configurazione con un SunSDR
 5. FlexRadio (SmartSDR): configurazione e differenze
-6. Le impostazioni (⚙) una per una
-7. La schermata Decodifica: tutti i pulsanti
-8. **Come ingrandire i caratteri e cambiare i colori**
-9. La cascata
-10. Il nominativo: doppio clic, clic sull'arancione, casella
-11. Lo skimmer: tutti i pulsanti
-12. Pileup e split: XIT e frecce del 599
-13. Gli spot sul panorama di ExpertSDR3 o SmartSDR
-14. Trasmissione e macro
-15. Un QSO completo, passo per passo
-16. Log4OM: nominativo e Log QSO
-17. DX cluster sulla cascata
-18. Database dei nominativi (SCP) e cty.dat
-19. Finestra trasparente sopra il programma della radio
-20. Aggiornamenti e crediti
-21. Tasti rapidi
-22. Problemi comuni
-23. Segnalare un problema e mandare il registro
-24. Offrimi un caffè
+6. **Hermes Lite 2, ANAN e Red Pitaya con Thetis (TCI)**
+7. Le impostazioni (⚙) una per una
+8. La schermata Decodifica: tutti i pulsanti
+9. **Come ingrandire i caratteri e cambiare i colori**
+10. La cascata
+11. Il nominativo: doppio clic, clic sull'arancione, casella
+12. Lo skimmer: tutti i pulsanti
+13. Pileup e split: XIT e frecce del 599
+14. Gli spot sul panorama di ExpertSDR3 o SmartSDR
+15. Trasmissione e macro
+16. Un QSO completo, passo per passo
+17. Log4OM: nominativo e Log QSO
+18. DX cluster sulla cascata
+19. Database dei nominativi (SCP) e cty.dat
+20. Finestra trasparente sopra il programma della radio
+21. Aggiornamenti e crediti
+22. Tasti rapidi
+23. Problemi comuni
+24. Segnalare un problema e mandare il registro
+25. Offrimi un caffè
 
 </div>
 
@@ -41,10 +42,11 @@ Versione 0.6.5 (prima si chiamava SunKey) · Sviluppato da IZ0JNY con IC8TEM · 
 
 ## 1. Cos'è CWKey
 
-CWKey (fino alla versione 0.5 si chiamava **SunKey**) è un programma leggero per il CW che funziona con due famiglie di radio:
+CWKey (fino alla versione 0.5 si chiamava **SunKey**) è un programma leggero per il CW che funziona con tre famiglie di radio:
 
 - le **SunSDR** e le altre radio gestite da **ExpertSDR3** (per esempio MB1), collegate con il **TCI**;
-- i **FlexRadio serie 6000 e 8000** (FLEX-6400, 6500, 6600, 6700, FLEX-8400, 8600 e Aurora) con **SmartSDR v3 o v4**, collegati con l'**API di SmartSDR** in rete.
+- i **FlexRadio serie 6000 e 8000** (FLEX-6400, 6500, 6600, 6700, FLEX-8400, 8600 e Aurora) con **SmartSDR v3 o v4**, collegati con l'**API di SmartSDR** in rete;
+- l'**Hermes Lite 2**, gli **ANAN**, la **Red Pitaya** e le altre radio OpenHPSDR gestite da **Thetis**, collegate con il **server TCI di Thetis** (dalla versione 0.7.0). Allo stesso modo funzionano altri programmi con server TCI, come deskHPSDR, piHPSDR o Quisk.
 
 La radio si sceglie in **⚙ › Radio**. In tutti e due i casi non servono cavi audio, schede audio virtuali, porte seriali o CAT. In un'unica piccola finestra, che può stare trasparente sopra il panorama della radio, hai:
 
@@ -65,7 +67,7 @@ DeepCW (di e04) non conta le lunghezze di punti e linee come i decodificatori cl
 
 ## 2. Come si collega: lo schema
 
-Questo è lo schema con un **SunSDR**. Con un **FlexRadio** il posto di ExpertSDR3 lo prende SmartSDR, con l'API in rete al posto del TCI: lo schema è nel capitolo 5. Log4OM, cluster e file ADIF funzionano allo stesso modo con tutte e due le radio.
+Questo è lo schema con un **SunSDR**. Con un **FlexRadio** il posto di ExpertSDR3 lo prende SmartSDR, con l'API in rete al posto del TCI: lo schema è nel capitolo 5. Con un **Hermes Lite 2** o un'altra radio OpenHPSDR il posto di ExpertSDR3 lo prende **Thetis** e il collegamento resta il TCI, sulla porta **50001** (capitolo 6). Log4OM, cluster e file ADIF funzionano allo stesso modo con tutte le radio.
 
 ![Schema dei collegamenti con un SunSDR](manual/it/ill-schema.png)
 
@@ -81,7 +83,7 @@ Tutti i file si scaricano dalla pagina **Releases**: <https://github.com/IZ0JNY/
 
 ### Windows 10 e 11 (64 bit)
 
-Per Windows c'è un solo file, **CWKey-Setup.exe**: è l'installer. All'inizio chiede la lingua (italiano o inglese), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
+Per Windows c'è un solo file, **CWKey-Setup.exe**: è l'installer. All'inizio chiede la lingua (italiano, inglese o romeno), che sarà anche la lingua del programma. Crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
 
 Il programma non è firmato digitalmente, quindi Windows SmartScreen può avvisare «Windows ha protetto il PC». Scegli **Ulteriori informazioni** e poi **Esegui comunque**.
 
@@ -107,7 +109,7 @@ ExpertSDR3 e SmartSDR girano su Windows. Su Linux e macOS CWKey si collega in re
 
 ## 4. Prima configurazione con un SunSDR
 
-Segui questi passi una volta sola, la prima volta che usi CWKey. Servono circa cinque minuti. **Se hai un FlexRadio**, fai i passi del capitolo 5 al posto dei passi 1–3 (compreso il firewall di Windows) e poi torna qui dal passo 4: tutto il resto è uguale.
+Segui questi passi una volta sola, la prima volta che usi CWKey. Servono circa cinque minuti. **Se hai un FlexRadio**, fai i passi del capitolo 5 al posto dei passi 1–3 (compreso il firewall di Windows). **Se hai un Hermes Lite 2, un ANAN o una Red Pitaya con Thetis**, fai invece i passi del capitolo 6. Poi torna qui dal passo 4: tutto il resto è uguale.
 
 ### Passo 1 — Attiva il TCI in ExpertSDR3
 
@@ -146,11 +148,11 @@ Metti la potenza bassa o un carico fittizio. Scrivi `TEST` nella riga in basso e
 
 ### Passo 7 — (facoltativo) Log4OM e DX cluster
 
-Se usi Log4OM segui il capitolo 16 per il nominativo e il Log QSO e il capitolo 17 per gli spot del cluster. Se non usi Log4OM, i QSO restano comunque nel file `Documenti\CWKey\cwkey.adi`.
+Se usi Log4OM segui il capitolo 17 per il nominativo e il Log QSO e il capitolo 18 per gli spot del cluster. Se non usi Log4OM, i QSO restano comunque nel file `Documenti\CWKey\cwkey.adi`.
 
 ### Passo 8 — Sistema la finestra
 
-Ridimensiona la finestra e mettila sopra il panorama di ExpertSDR3. Con **◐** regoli la trasparenza dello sfondo e con **📌** la tieni sempre in primo piano (capitolo 19). Posizione e dimensioni vengono ricordate.
+Ridimensiona la finestra e mettila sopra il panorama di ExpertSDR3. Con **◐** regoli la trasparenza dello sfondo e con **📌** la tieni sempre in primo piano (capitolo 20). Posizione e dimensioni vengono ricordate.
 
 ## 5. FlexRadio (SmartSDR): configurazione e differenze
 
@@ -235,7 +237,7 @@ Scrivi il tuo nominativo in **⚙ › Operatore** e premi **Salva**: dalla 0.6.3
 
 ### Il registro: cwkey-log.txt
 
-CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita, flussi audio e IQ, pacchetti ricevuti, errori) nel file **Documenti › CWKey › cwkey-log.txt**. Se qualcosa non va, è il file da mandare con la segnalazione: come fare è spiegato nel capitolo 23.
+CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita, flussi audio e IQ, pacchetti ricevuti, errori) nel file **Documenti › CWKey › cwkey-log.txt**. Se qualcosa non va, è il file da mandare con la segnalazione: come fare è spiegato nel capitolo 24.
 
 ### Cosa cambia con il Flex
 
@@ -251,20 +253,92 @@ CWKey scrive tutto quello che succede con la radio (radio trovata, slice seguita
 | Abbreviazioni unite | tutte (`\|SK\|`, `\|KN\|`, `\|AR\|`, `\|BT\|`) | solo `\|AR\|` e `\|BT\|`; `\|SK\|` e `\|KN\|` partono come lettere separate |
 | Spot e 599 | sul panorama di ExpertSDR3 | sul panadapter di SmartSDR |
 
-Se qualcosa non va, passa il mouse sul pallino per leggere il motivo e manda il file **cwkey-log.txt** con la segnalazione (capitolo 23).
+Se qualcosa non va, passa il mouse sul pallino per leggere il motivo e manda il file **cwkey-log.txt** con la segnalazione (capitolo 24).
 
-## 6. Le impostazioni (⚙) una per una
+## 6. Hermes Lite 2, ANAN e Red Pitaya con Thetis (TCI)
+
+Dalla versione 0.7.0 CWKey funziona anche con le radio **OpenHPSDR**: **Hermes Lite 2** (HL2 e HL2+), **ANAN** (Apache Labs) e **Red Pitaya** (con firmware compatibile HPSDR). CWKey non comanda la radio direttamente: la comanda **Thetis**, e CWKey si collega al **server TCI di Thetis**, proprio come con un SunSDR ed ExpertSDR3. Continui a usare Thetis con tutto quello che ha (panorama, filtri, AGC, trasmissione) e CWKey aggiunge decodifica, skimmer e macro.
+
+> ⚠️ La parte Thetis **non è ancora stata provata su una radio vera**: è stata provata con un server TCI simulato che si comporta come Thetis. Se qualcosa non va, manda il registro (capitolo 24).
+
+### Cosa serve
+
+- **Thetis 2.10.3.13 o più recente**. Solo da questa versione Thetis manda via TCI l'**audio** (per il decodificatore) e il **flusso IQ** (per lo skimmer) e accetta le **macro CW** (per trasmettere). Con le versioni precedenti il TCI di Thetis fa solo il controllo della radio, senza audio né IQ.
+- Per l'Hermes Lite 2 si usa di solito la versione di Thetis adattata all'HL2 (per esempio quella curata da MI0BOT). Controlla nelle sue note di rilascio che abbia audio e IQ via TCI.
+- Thetis e CWKey possono stare sullo stesso PC (la cosa più semplice) o su PC diversi della stessa rete.
+
+**Un solo programma comanda la radio.** Il protocollo OpenHPSDR ammette un solo programma «padrone» sull'HL2: è Thetis. CWKey non parla mai direttamente con l'HL2, solo con Thetis, quindi i due non si pestano i piedi.
+
+### Passo 1 — Accendi il server TCI in Thetis
+
+1. In Thetis apri **Setup** e cerca la sezione **TCI Server**. Nelle versioni recenti è in **Setup › Serial/Network/Midi CAT › Network**; il nome esatto può cambiare un po' da una versione all'altra.
+2. Accendi il server TCI. La porta di serie di Thetis è **50001**. Se sullo stesso PC gira un altro server TCI sulla 50001 (per esempio un ExpertSDR3 recente), scegli un'altra porta, per esempio 50051.
+3. Spunta **TCI emulate ExpertSDR3**. Nelle installazioni nuove da Thetis 2.10.3.14 è già spuntata. Così Thetis si comporta come ExpertSDR3 e i programmi TCI, CWKey compreso, ricevono tutto quello che si aspettano.
+4. Se CWKey gira su un altro PC, il server TCI di Thetis deve ascoltare sull'indirizzo di rete del PC (non solo su `127.0.0.1`). Annota l'indirizzo IP del PC con Thetis.
+
+### Passo 2 — Metti la radio in CW
+
+In Thetis scegli **CWU** o **CWL** e un filtro CW normale. CWKey legge frequenza e modo via TCI. Il pitch lo prende dal **centro del filtro di ricezione** che Thetis dichiara o, se non si può, dal centro del filtro visto nell'audio. Lascia spuntato **⚙ › Decodificatore › Pitch dalla radio**.
+
+### Passo 3 — Scegli la radio in CWKey
+
+Apri **⚙** e in **Radio › Tipo di radio** scegli **Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**. Il titolo della sezione diventa **Collegamento TCI (Thetis › Setup › Network › TCI Server)** e la porta passa da sola a **50001**.
+
+| Impostazione | A cosa serve |
+|---|---|
+| **Indirizzo** | `127.0.0.1` se Thetis è sullo stesso PC, altrimenti l'indirizzo IP del passo 1. |
+| **Porta** | La porta del server TCI di Thetis: **50001** o quella che hai scelto. |
+| **Ricevitore (TRX)** | **0** per l'RX1 di Thetis, **1** per l'RX2. |
+
+Premi **Salva**. Il pallino ha gli stessi colori che con un SunSDR (capitolo 4, passo 3).
+
+### Passo 4 — Prova la ricezione e lo skimmer
+
+1. Sintonizza una stazione CW in Thetis: la traccia compare nella cascata di CWKey, con il testo decodificato sotto.
+2. Apri la scheda **Skimmer** e accendilo. Lo skimmer chiede a Thetis il flusso IQ con la larghezza scelta in **⚙ › Skimmer (flusso IQ) › Larghezza di banda** (48, 96 o 192 kHz).
+3. Se i nominativi dello skimmer compaiono su frequenze «a specchio» (una stazione sopra appare sotto), spunta **⚙ › Skimmer › Spettro invertito (scambia I e Q)**. Con alcune versioni di Thetis e alcune radio I e Q arrivano scambiati.
+
+In **Documenti › CWKey › cwkey-log.txt** e nell'elenco del registro vedi messaggi come questi, utili quando qualcosa non va:
+
+| Messaggio | Cosa vuol dire |
+|---|---|
+| «TCI: arriva l'audio (48000 Hz, 2 can., formato 0)» | l'audio arriva da Thetis; formato e canali contano solo per capire i problemi |
+| «TCI: arriva il flusso IQ (… Hz …)» | lo skimmer riceve dati |
+| «Thetis non ha mandato «ready»: parto con lo stato ricevuto» | normale con alcune versioni di Thetis; CWKey va avanti da solo |
+| «Thetis non dice il centro dell'IQ (DDS): uso la frequenza del VFO» | Thetis non dice dove è centrato il flusso IQ, quindi lo skimmer assume il VFO A. Se in Thetis usi il CTUN (panorama spostato rispetto al VFO), le frequenze dello skimmer possono risultare spostate |
+| «TCI: nessun audio da Thetis…» | Thetis è troppo vecchio o «emulate ExpertSDR3» non è spuntato (passo 1) |
+
+### Passo 5 — La trasmissione
+
+CWKey trasmette con le **macro CW del TCI** (lo stesso comando che con ExpertSDR3), che Thetis accetta dalla 2.10.3.13. Prova prima con poca potenza o su un carico fittizio: scrivi `TEST` nella riga in basso e premi **Invio**. **Esc** o **Stop** la fermano subito. Se la radio non trasmette, controlla in Thetis che il CW sia configurato (break-in, keyer) e che la trasmissione non sia bloccata.
+
+### Cosa cambia con Thetis
+
+| Funzione | SunSDR (ExpertSDR3) | Hermes Lite 2 / ANAN / Red Pitaya (Thetis) |
+|---|---|---|
+| Collegamento | TCI, porta 40001 | TCI, porta **50001** |
+| Versione minima | — | **Thetis 2.10.3.13** (audio, IQ e macro CW via TCI) |
+| Audio del decodificatore | flusso audio TCI | flusso audio TCI di Thetis |
+| Skimmer | flusso IQ TCI, centrato sul DDS | flusso IQ TCI; se Thetis non dà il centro, si usa il VFO A |
+| Trasmissione | keyer di ExpertSDR3 | macro CW di Thetis |
+| Spot e 599 | sul panorama di ExpertSDR3 | sul panorama di Thetis (spot TCI) |
+
+### Altri programmi con server TCI
+
+Per **deskHPSDR**, **piHPSDR**, **Quisk**, **AetherSDR** o un altro programma con server TCI, scegli **Altro programma con server TCI** e scrivi indirizzo e porta del suo server (di solito 50001). CWKey usa solo i comandi TCI standard. Quanto funziona dipende da cosa manda ciascun programma: alcuni danno solo frequenza e modo, senza audio né IQ. I messaggi del registro (tabella sopra) mostrano cosa arriva.
+
+## 7. Le impostazioni (⚙) una per una
 
 Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: qui sotto è divisa in tre parti. Le modifiche valgono dopo **Salva**.
 
 ![Impostazioni, prima parte](manual/it/settings-1.png)
 
-- **Lingua / Language**: italiano, inglese o automatica, cioè quella scelta nell'installer o, se manca, quella del sistema. Vale dal prossimo avvio.
-- **Radio › Tipo di radio**: **SunSDR (ExpertSDR3, TCI)** oppure **FlexRadio (SmartSDR)**. Le righe che seguono cambiano secondo la radio; per il Flex vedi il capitolo 5.
-- **Collegamento TCI** (solo SunSDR): indirizzo e porta di ExpertSDR3. `127.0.0.1` se è sullo stesso PC, altrimenti l'IP del PC con la radio. Con **Ricevitore** scegli TRX 0 o 1 (il primo o il secondo ricevitore di ExpertSDR3).
+- **Lingua / Language / Limba**: italiano, inglese, romeno o automatica, cioè quella scelta nell'installer o, se manca, quella del sistema. Vale dal prossimo avvio.
+- **Radio › Tipo di radio**: **SunSDR (ExpertSDR3, TCI)**, **Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**, **FlexRadio (SmartSDR)** oppure **Altro programma con server TCI**. Le righe che seguono cambiano secondo la radio; per il Flex vedi il capitolo 5, per Thetis il capitolo 6.
+- **Collegamento TCI** (tutte le radio tranne il Flex): indirizzo e porta del programma della radio. `127.0.0.1` se è sullo stesso PC, altrimenti l'IP del PC con la radio. Con **Ricevitore** scegli TRX 0 o 1 (il primo o il secondo ricevitore di ExpertSDR3).
 - **Operatore**: nominativo, nome, rapporto e numero progressivo usati dalle macro.
 - **Ritardo PTT → CW**: il tempo tra la commutazione in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna. Di serie 30 ms. Con un Flex questo valore si regola in SmartSDR (TX Delay).
-- **Log QSO (Log4OM)**: invio UDP, formato, indirizzo, porta e file ADIF (capitolo 16).
+- **Log QSO (Log4OM)**: invio UDP, formato, indirizzo, porta e file ADIF (capitolo 17).
 
 ![Impostazioni, seconda parte](manual/it/settings-2.png)
 
@@ -273,23 +347,23 @@ Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: q
     - motore **classico**: risponde subito, ma è meno robusto.
 - **Pitch dalla radio** e **Aggancio automatico**: lasciali accesi. Il primo legge il pitch da ExpertSDR3 o da SmartSDR, il secondo fa inseguire al decodificatore la stazione anche se è qualche decina di Hz fuori.
 - **Autocentratura (AFC)**: spenta di serie. Se la accendi, CWKey sposta il VFO per tenere il segnale sul pitch.
-- **Intensità**, **Bianco dei segnali forti** e **Zoom interfaccia**: regolano la cascata e la dimensione di tutta la finestra (capitolo 8).
-<!--v065-->- **Aspetto del testo** (dalla 0.6.5): carattere, dimensioni di decodifica, skimmer e tasti macro, colore del testo (capitolo 8).
+- **Intensità**, **Bianco dei segnali forti** e **Zoom interfaccia**: regolano la cascata e la dimensione di tutta la finestra (capitolo 9).
+<!--v065-->- **Aspetto del testo** (dalla 0.6.5): carattere, dimensioni di decodifica, skimmer e tasti macro, colore del testo (capitolo 9).
 <!--/v065-->
-- **Skimmer**: la larghezza di banda del flusso IQ (48, 96 o 192 kHz) e quanti segnali decodificare con DeepCW. Più banda e più segnali chiedono più CPU.<!--v065--> Dalla 0.6.5 qui scegli anche i colori degli spot e dei due 599 sul panorama della radio (capitolo 8).<!--/v065-->
+- **Skimmer**: la larghezza di banda del flusso IQ (48, 96 o 192 kHz) e quanti segnali decodificare con DeepCW. Più banda e più segnali chiedono più CPU.<!--v065--> Dalla 0.6.5 qui scegli anche i colori degli spot e dei due 599 sul panorama della radio (capitolo 9).<!--/v065-->
 
 ![Impostazioni, terza parte](manual/it/settings-3.png)
 
-- **Nominativi decodificati** e **Ultimo e penultimo 599**: dove vederli, **solo su CWKey**, **solo sul programma della radio** (ExpertSDR3 o SmartSDR) o **su entrambi** (di serie: entrambi). Vedi il capitolo 13.
+- **Nominativi decodificati** e **Ultimo e penultimo 599**: dove vederli, **solo su CWKey**, **solo sul programma della radio** (ExpertSDR3 o SmartSDR) o **su entrambi** (di serie: entrambi). Vedi il capitolo 14.
 - **Spot ai programmi di log**: il piccolo DX cluster di CWKey su `telnet://localhost:7300` con le stazioni dello skimmer.
-- **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (di serie `127.0.0.1:7373`, capitolo 17).
+- **DX cluster**: indirizzo e porta del cluster da cui prendere gli spot (di serie `127.0.0.1:7373`, capitolo 18).
 - **Cambio di frequenza**: pulisce lo schermo di decodifica quando cambi frequenza.
 - **Aggiornamenti**: controllo delle nuove versioni all'avvio e poi ogni 2 ore.
-<!--v065-->- **Registro per lo sviluppatore**: il tasto **Apri la cartella del registro** apre la cartella con cwkey-log.txt (capitolo 23).
+<!--v065-->- **Registro per lo sviluppatore**: il tasto **Apri la cartella del registro** apre la cartella con cwkey-log.txt (capitolo 24).
 <!--/v065-->
-- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA da usare (capitolo 18). Vuoto = CWKey usa quello che ha già dentro.
+- **Database nominativi**: il file SCP.DB, MASTER.SCP o MASTER.DTA da usare (capitolo 19). Vuoto = CWKey usa quello che ha già dentro.
 
-## 7. La schermata Decodifica: tutti i pulsanti
+## 8. La schermata Decodifica: tutti i pulsanti
 
 ![Schermata Decodifica con i numeri](manual/it/ann-decode.png)
 
@@ -297,17 +371,17 @@ Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: q
 |---|---|---|
 | 1 | **Scollega / Collega** | Chiude o riapre il collegamento con la radio senza chiudere CWKey. Da scollegato la riga di stato dice «Radio scollegata (tasto Collega)». <!--v065-->(dalla 0.6.5)<!--/v065--> |
 | 2 | **Pallino, frequenza e modo** | Stato del collegamento (verde, arancione, rosso, grigio: vedi capitolo 4) e frequenza del VFO A. Compaiono **SPLIT** quando è attivo lo split e **TX** in trasmissione. |
-| 3 | **XIT** | Piccolo split in trasmissione per i pileup, fino a ±50 Hz. Clic: acceso/spento. Rotella: ±10 Hz. Maiusc + rotella: ±1 Hz. Clic destro: cambia il segno. Dettagli nel capitolo 12. |
+| 3 | **XIT** | Piccolo split in trasmissione per i pileup, fino a ±50 Hz. Clic: acceso/spento. Rotella: ±10 Hz. Maiusc + rotella: ±1 Hz. Clic destro: cambia il segno. Dettagli nel capitolo 13. |
 | 4 | **WPM, rapporto, S/N** | Velocità della stazione ricevuta, rapporto linea/punto (si adatta da 2:1 a 4:1) e segnale/rumore in dB. |
 | 5 | **Decodifica / Skimmer / Macro** | Le tre schede del programma. Quando lo skimmer lavora dietro, la sua scheda mostra un pallino (**Skimmer ●**). |
 | 6 | **◐ 📌 © ⚙** | ◐ trasparenza della finestra; 📌 sempre in primo piano (blu = acceso); © crediti e controllo aggiornamenti; ⚙ impostazioni. Quando c'è una nuova versione compare anche il tasto verde **⬆**. |
-| 7 | **Cascata** | Il segnale nel tempo, da sinistra (passato) a destra (presente). La scala a sinistra è in Hz audio. Vedi capitolo 9. |
+| 7 | **Cascata** | Il segnale nel tempo, da sinistra (passato) a destra (presente). La scala a sinistra è in Hz audio. Vedi capitolo 10. |
 | 8 | **Riga blu (pitch)** | La frequenza audio su cui il decodificatore ascolta. Clic su un'altra traccia: la radio la porta qui. |
 | 9 | **Lettere sotto i segni** | Ogni lettera compare sotto i segni che l'hanno prodotta: bianca se sicura, grigia mentre DeepCW ci lavora. |
 | 10 | **Nominativi a destra** | In verde i nominativi decodificati, in azzurro con ◆ quelli del DX cluster, all'altezza della loro frequenza. |
 | 11 | **☀ (cursore)** | Quanto diventano bianchi i segnali forti nella cascata. Utile con stazioni molto forti. |
 | 12 | **Cluster · AFC · ● Rec · ✕ Pulisci** | Cluster: mostra o nasconde gli spot del cluster. AFC: autocentratura del VFO. ● Rec: salva l'ultimo minuto di audio in un WAV in Documenti › CWKey. ✕ Pulisci (Ctrl + Canc): svuota lo schermo. |
-| 13 | **Testo decodificato** | I nominativi presenti nel database diventano **arancioni**: un clic li copia nella casella Nominativo. Doppio clic su una parola: controllo con cty.dat (capitolo 10). |
+| 13 | **Testo decodificato** | I nominativi presenti nel database diventano **arancioni**: un clic li copia nella casella Nominativo. Doppio clic su una parola: controllo con cty.dat (capitolo 11). |
 | 14 | **F1 … F8** | Le macro del primo banco. Con Maiusc premuto i tasti mostrano il secondo banco (Maiusc + F1 … F8). |
 | 15 | **Riga di testo** | Scrivi e premi **Invio** per trasmettere quello che hai scritto. |
 | 16 | **Nominativo** | Il nominativo della stazione che stai lavorando. Va nelle macro al posto di `{CALL}` e anche in Log4OM. |
@@ -316,7 +390,7 @@ Il tasto **⚙** in alto a destra apre le impostazioni. La finestra si scorre: q
 
 Sotto il testo, il **bordo grigio** tra cascata e testo si trascina con il mouse per allargare o stringere la cascata.
 
-## 8. Come ingrandire i caratteri e cambiare i colori
+## 9. Come ingrandire i caratteri e cambiare i colori
 
 ### Ingrandire tutto (zoom dell'interfaccia)
 
@@ -347,7 +421,7 @@ Premi **Salva**: il cambio vale subito. I nominativi arancioni del database rest
 
 ### I colori degli spot sul panorama della radio
 
-In **⚙ › Skimmer** scegli i colori dei nominativi che CWKey disegna sul panorama di ExpertSDR3 o SmartSDR (capitolo 13):
+In **⚙ › Skimmer** scegli i colori dei nominativi che CWKey disegna sul panorama di ExpertSDR3 o SmartSDR (capitolo 14):
 
 - **Colore spot su ExpertSDR3/SmartSDR**: i nominativi decodificati (di serie verde);
 - **Colore ultimo 599** (di serie rosso) e **Colore penultimo 599** (di serie arancione).
@@ -355,7 +429,7 @@ In **⚙ › Skimmer** scegli i colori dei nominativi che CWKey disegna sul pano
 Il carattere e la grandezza di quelle scritte li decide ExpertSDR3 o SmartSDR: il TCI e l'API del Flex non permettono di cambiarli.
 <!--/v065-->
 
-## 9. La cascata
+## 10. La cascata
 
 ![La cascata spiegata](manual/it/ill-cascata.png)
 
@@ -367,7 +441,7 @@ La cascata di CWKey è **orizzontale**: il tempo scorre da sinistra a destra e l
 - **Maiusc + rotella**: quanto diventano bianchi i segnali forti (lo stesso del cursore ☀).
 - I nominativi a destra: **verdi** quelli decodificati da CWKey, **azzurri con ◆** quelli del DX cluster.
 
-## 10. Il nominativo: doppio clic, clic sull'arancione, casella
+## 11. Il nominativo: doppio clic, clic sull'arancione, casella
 
 La casella **Nominativo** in basso è il «centro» del QSO: le macro la usano al posto di `{CALL}`, il Log QSO la registra e Log4OM la riceve subito e cerca i dati della stazione. Ci sono tre modi per riempirla.
 
@@ -397,7 +471,7 @@ Scrivi direttamente nella casella. Anche così il nominativo arriva a Log4OM.
 
 Quando giri la manopola o cambi banda, lo schermo di decodifica si pulisce da solo (spostamenti di almeno 300 Hz, a manopola ferma). Se vai su un segnale che lo **skimmer** stava già seguendo, lo schermo riparte con il testo che lo skimmer aveva decodificato. I clic sulla cascata non puliscono lo schermo. L'opzione si spegne in ⚙ › Cambio di frequenza.
 
-## 11. Lo skimmer: tutti i pulsanti
+## 12. Lo skimmer: tutti i pulsanti
 
 Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flusso IQ del TCI (48, 96 o 192 kHz), mentre tu continui a lavorare.
 
@@ -408,7 +482,7 @@ Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flu
 | 1 | **Riga di stato** | Quante stazioni ha trovato, la larghezza di banda e quanti segnali sta decodificando con DeepCW. |
 | 2 | **Skimmer acceso** | Accende e spegne lo skimmer. Resta acceso anche quando passi a Decodifica o Macro. |
 | 3 | **Striscia della banda** | Spettro della banda con frequenze, VFO e nominativi trovati (in azzurro quelli del cluster). Clic: ascolto su VFO A. Clic destro: trasmissione in split su VFO B. Rotella: zoom. |
-| 4 | **Frecce rossa (1) e arancione (2)** | Ultimo e penultimo «599/5NN» decodificato: nei pileup ti dicono dove ascolta il DX (capitolo 12). |
+| 4 | **Frecce rossa (1) e arancione (2)** | Ultimo e penultimo «599/5NN» decodificato: nei pileup ti dicono dove ascolta il DX (capitolo 13). |
 | 5 | **Linea tratteggiata TX** | Dove trasmetti tu quando sei in split. |
 | 6 | **▶ a sinistra delle righe** | Segna le righe che contengono il 599 (rossa l'ultima, arancione la penultima). |
 | 7 | **Frequenza** | Frequenza di ogni segnale. |
@@ -420,7 +494,7 @@ Lo skimmer decodifica **tutti** i segnali CW della banda ricevuta, usando il flu
 
 ![Dallo skimmer alla decodifica](manual/it/from-skimmer.png)
 
-## 12. Pileup e split: XIT e frecce del 599
+## 13. Pileup e split: XIT e frecce del 599
 
 ### XIT: lo split per un pileup «stretto»
 
@@ -445,7 +519,7 @@ Nei pileup DX con «UP», il DX ascolta una stazione alla volta su una frequenza
 3. **Clic destro** sulla striscia nel punto scelto: il VFO B va lì e trasmetti in split. Con un Flex lo scarto va nell'XIT della slice (fino a ±99 kHz).
 4. Chiama con **F2** (il tuo nominativo) e guarda la decodifica: se il DX ti risponde, vedrai il tuo nominativo nel testo.
 
-## 13. Gli spot sul panorama di ExpertSDR3 o SmartSDR
+## 14. Gli spot sul panorama di ExpertSDR3 o SmartSDR
 
 CWKey può disegnare i suoi risultati **direttamente sul panorama della radio**, come spot. Così tieni gli occhi sul panorama e CWKey può anche stare ridotta.
 
@@ -457,9 +531,9 @@ CWKey può disegnare i suoi risultati **direttamente sul panorama della radio**,
 - L'**ultimo 599** compare come «599-NOMINATIVO» in **rosso**, il **penultimo** in **arancione**.
 - Un clic sullo spot in ExpertSDR3 o in SmartSDR porta la radio su quella stazione, come fai di solito con gli spot.
 
-<!--v065-->I colori degli spot si cambiano in ⚙ › Skimmer (capitolo 8). <!--/v065-->In ⚙ scegli, separatamente per i nominativi e per i 599, se vederli **solo su CWKey**, **solo su ExpertSDR3/SmartSDR** o **su entrambi** (di serie entrambi).
+<!--v065-->I colori degli spot si cambiano in ⚙ › Skimmer (capitolo 9). <!--/v065-->In ⚙ scegli, separatamente per i nominativi e per i 599, se vederli **solo su CWKey**, **solo su ExpertSDR3/SmartSDR** o **su entrambi** (di serie entrambi).
 
-## 14. Trasmissione e macro
+## 15. Trasmissione e macro
 
 In basso ci sono i tasti delle macro **F1–F8**, la riga per scrivere a mano, la casella **Nominativo**, la velocità in WPM, **Log QSO** e **Stop**.
 
@@ -515,7 +589,7 @@ Apri la scheda **Macro**. Ogni macro ha un nome, che compare sul tasto, e un tes
 
 Con `>` e `<` puoi accelerare o rallentare un pezzo della macro. Alla fine della macro la velocità torna sempre a quella di base. Esempio: `5NN >TU<` manda «5NN» alla velocità normale e «TU» 2 WPM più veloce, come fanno molti contester.
 
-## 15. Un QSO completo, passo per passo
+## 16. Un QSO completo, passo per passo
 
 ![Un QSO in cinque passi (simulato)](manual/it/ill-qso.png)
 
@@ -526,7 +600,7 @@ Con `>` e `<` puoi accelerare o rallentare un pezzo della macro. Alla fine della
 5. **Registra** con **Ctrl + Invio** (Log QSO): controlla i rapporti e premi **Log**. Il QSO va a Log4OM e nel file cwkey.adi.
 6. **Saluta** con **F4** (TU 73 SK) e passa alla stazione successiva: lo schermo si pulisce da solo quando cambi frequenza.
 
-## 16. Log4OM: nominativo e Log QSO
+## 17. Log4OM: nominativo e Log QSO
 
 CWKey parla con Log4OM con lo stesso protocollo UDP di **WSJT-X e JTDX**, quindi va bene la connessione che usi già per JTDX.
 
@@ -543,7 +617,7 @@ Il risultato:
 
 Se usi un altro programma di log, scegli il formato «ADIF in testo» e, in Log4OM, una connessione di tipo ADIF_MESSAGE. Altrimenti importa il file .adi.
 
-## 17. DX cluster sulla cascata
+## 18. DX cluster sulla cascata
 
 CWKey può mostrare sulla cascata e sulla striscia dello skimmer anche i nominativi del **DX cluster**, in azzurro con ◆:
 
@@ -554,14 +628,14 @@ Il tasto **Cluster** sopra il testo accende e spegne gli spot. Gli spot restano 
 
 Nella direzione opposta, CWKey è anche un piccolo cluster: i programmi di log o di contest (N1MM+, Log4OM e altri) possono collegarsi a `telnet://localhost:7300` e ricevere le stazioni trovate dallo skimmer.
 
-## 18. Database dei nominativi (SCP) e cty.dat
+## 19. Database dei nominativi (SCP) e cty.dat
 
 - **Database nominativi** (Super Check Partial): CWKey ha già dentro un **SCP.DB** e lo usa da solo. Se preferisci il tuo file (SCP.DB, MASTER.SCP o MASTER.DTA), mettilo accanto al programma o in Documenti › CWKey, oppure sceglilo in ⚙. Con il database:
     - nel testo decodificato i nominativi noti sono **arancioni** e si copiano con un clic;
     - lo skimmer preferisce i nominativi noti e corregge quelli sbagliati di un solo punto o linea.
 - **cty.dat** è già dentro CWKey e serve per il doppio clic sui nominativi (paese e validità). Per aggiornarlo, metti un `cty.dat` più recente (da <https://www.country-files.com>) accanto al programma o in Documenti › CWKey.
 
-## 19. Finestra trasparente sopra il programma della radio
+## 20. Finestra trasparente sopra il programma della radio
 
 ![CWKey trasparente sopra il panorama (simulato)](manual/it/ill-trasparenza.png)
 
@@ -569,9 +643,9 @@ CWKey è pensata per stare **sopra** ExpertSDR3 o SmartSDR senza coprirli:
 
 - **◐**: regola la trasparenza dello **sfondo**. Il testo, le lettere e i pulsanti restano pieni e leggibili; sotto si vede il panorama.
 - **📌**: tiene la finestra **sempre in primo piano** (blu = acceso), anche quando clicchi su ExpertSDR3 o SmartSDR.
-- **Zoom interfaccia**: ingrandisce o rimpicciolisce tutto, utile sugli schermi 4K. Come si fa è spiegato passo per passo nel capitolo 8.
+- **Zoom interfaccia**: ingrandisce o rimpicciolisce tutto, utile sugli schermi 4K. Come si fa è spiegato passo per passo nel capitolo 9.
 
-## 20. Aggiornamenti e crediti
+## 21. Aggiornamenti e crediti
 
 ![Aggiornamento disponibile (simulato)](manual/it/ill-update.png)
 
@@ -581,7 +655,7 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 
 ![Crediti](manual/it/credits.png)
 
-## 21. Tasti rapidi
+## 22. Tasti rapidi
 
 | Tasto | Cosa fa |
 |---|---|
@@ -601,7 +675,7 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 | Clic destro sulla striscia | trasmissione in split su VFO B |
 | Doppio clic su una riga dello skimmer | va su quella stazione e apre la decodifica |
 
-## 22. Problemi comuni
+## 23. Problemi comuni
 
 - **SunSDR: il pallino resta grigio**: il TCI di ExpertSDR3 non è attivo, oppure indirizzo e porta in ⚙ non sono giusti. Se CWKey gira su un altro PC, controlla anche il firewall di Windows sulla porta 40001.
 - **Il pallino è arancione**: la radio non è in CW, oppure ExpertSDR3 non ha ancora mandato il suo stato.
@@ -612,6 +686,10 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 - **Il QSO non arriva a Log4OM**: controlla che la connessione UDP 2237 di tipo JT_MESSAGE sia attiva in Log4OM e che in CWKey ci sia «Invio UDP». In ogni caso il QSO è salvato nel file .adi.
 - **Niente nominativi del cluster**: controlla che il Cluster server di Log4OM sia attivo, la porta in ⚙ e il tasto **Cluster**.
 - **Niente spot su ExpertSDR3 o SmartSDR**: in ⚙ controlla che nominativi e 599 siano impostati sul programma della radio o su «entrambi», e che lo skimmer sia acceso.
+- **Thetis: il pallino resta grigio**: il server TCI di Thetis non è acceso o la porta non coincide (Thetis usa di serie la **50001**). Con due PC, il server TCI di Thetis deve ascoltare sull'indirizzo di rete e il firewall di Windows sul PC con Thetis deve lasciar passare la porta.
+- **Thetis: pallino verde ma cascata vuota**: Thetis non manda l'audio via TCI. Serve **Thetis 2.10.3.13** o più recente con **emulate ExpertSDR3** spuntato (capitolo 6, passo 1). Il registro dice «nessun audio da Thetis».
+- **Thetis: skimmer vuoto**: Thetis non manda il flusso IQ via TCI (stessa versione minima). Il registro dice «nessun flusso IQ».
+- **Thetis: nominativi dello skimmer su frequenze sbagliate**: se sono a specchio, spunta **Spettro invertito** in ⚙ › Skimmer. Se sono tutti spostati della stessa quantità e in Thetis usi il CTUN, probabilmente Thetis non dice il centro dell'IQ: riporta il panorama sul VFO (CTUN spento) e riprova.
 - **Flex: il pallino resta grigio**: SmartSDR (o Maestro) deve essere aperto e collegato alla radio. Se la radio non viene trovata da sola, scrivi il suo indirizzo IP in ⚙ › Radio. Controlla il firewall di Windows come nel passo 2 del capitolo 5.
 - **Flex: le macro non trasmettono**: accendi il break-in (QSK o semi) in SmartSDR e controlla che la slice seguita sia quella con la TX.
 - **Flex: pallino verde ma niente audio o IQ (cascata e skimmer vuoti)**: il firewall di Windows blocca i flussi UDP della radio, di solito perché la rete è impostata come «Pubblica». Segui il passo 2 del capitolo 5: aggiungi CWKey.exe in «Consenti app attraverso Windows Firewall» con Privata **e** Pubblica spuntate, poi riavvia CWKey.
@@ -621,7 +699,7 @@ Puoi controllare anche a mano con **©** › **Controlla aggiornamenti**. Il con
 - **Flex: CWKey segue la slice sbagliata**: in ⚙ › Slice scegli la lettera giusta invece di «Automatica».
 - **macOS dice che l'app è danneggiata**: usa il comando `xattr -cr /Applications/CWKey.app` del capitolo 3.
 
-## 23. Segnalare un problema e mandare il registro
+## 24. Segnalare un problema e mandare il registro
 
 Se qualcosa non funziona, il modo più veloce per farlo sistemare è mandare allo sviluppatore il **registro** di CWKey: un file di testo in cui CWKey scrive tutto quello che succede con la radio (collegamento, slice, flussi audio e IQ, errori).
 
@@ -645,7 +723,7 @@ Se qualcosa non funziona, il modo più veloce per farlo sistemare è mandare all
 
 **Sul Mac**, se CWKey si chiude appena lo apri, macOS mostra una finestra con il pulsante **Segnala…** (Report…): copia il testo che compare e mandalo insieme al registro, è utile quanto il registro.
 
-## 24. Offrimi un caffè
+## 25. Offrimi un caffè
 
 CWKey è **gratuito per tutti**. Però, se lo usi, ti piace e vuoi contribuire allo sviluppo e alle ore spese per realizzarlo, è apprezzata una quota anche simbolica con **PayPal**. Basta un clic su uno dei pulsanti qui sotto (nel PDF sono collegamenti attivi):
 
@@ -655,4 +733,4 @@ Grazie! 73 de IZ0JNY.
 
 ---
 
-CWKey è software libero (GNU GPL 3.0) ed è fornito senza garanzie. Sviluppato da IZ0JNY con IC8TEM (parti da IP-TRX-CTRL). DeepCW è di e04 (licenza MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat è di AD1C (<https://www.country-files.com>). Le immagini indicate come «simulate» sono ricostruzioni dell'interfaccia: nominativi e versioni sono esempi. Segnalazioni e idee: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>
+CWKey è software libero (GNU GPL 3.0) ed è fornito senza garanzie. Sviluppato da IZ0JNY con IC8TEM (parti da IP-TRX-CTRL). Versione romena e supporto Hermes Lite 2 / Thetis: YO7SY con Claude (Anthropic). DeepCW è di e04 (licenza MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat è di AD1C (<https://www.country-files.com>). Le immagini indicate come «simulate» sono ricostruzioni dell'interfaccia: nominativi e versioni sono esempi. Segnalazioni e idee: <https://github.com/IZ0JNY/HF-Sun-SDR/issues>

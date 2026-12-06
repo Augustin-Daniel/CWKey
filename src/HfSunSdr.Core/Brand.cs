@@ -4,6 +4,19 @@
 
 namespace HfSunSdr
 {
+    /// <summary>Tipo di radio e di programma a cui si collega CWKey.</summary>
+    public enum RadioKind
+    {
+        /// <summary>SunSDR / MB1 con ExpertSDR3 (TCI).</summary>
+        SunSdr,
+        /// <summary>FlexRadio 6000/8000 con SmartSDR (API di rete).</summary>
+        Flex,
+        /// <summary>Thetis (TCI): Hermes Lite 2, ANAN, Red Pitaya e le altre radio OpenHPSDR.</summary>
+        Thetis,
+        /// <summary>Un altro programma con server TCI (deskHPSDR, piHPSDR, Quisk, AetherSDR…).</summary>
+        OtherTci,
+    }
+
     /// <summary>
     /// Nome dell'edizione: CWKey (normale, prima si chiamava SunKey) o SunKeyMB1 (per il PC interno dell'Expert Electronics MB1),
     /// scelto alla compilazione con «-p:Edition=MB1». Tutto ciò che porta il nome del programma passa da qui.
@@ -31,10 +44,22 @@ namespace HfSunSdr
         /// <summary>Edizione con release proprie (tag con prefisso), che non sono la «latest» del repository.</summary>
         public const bool IsSideEdition = IsMB1;
 
-        /// <summary>La radio scelta nelle impostazioni è un FlexRadio (API SmartSDR) invece di un SunSDR (TCI).</summary>
-        public static volatile bool Flex;
-        /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3 o SmartSDR.</summary>
-        public static string RadioApp => Flex ? "SmartSDR" : "ExpertSDR3";
+        /// <summary>Tipo di radio scelto nelle impostazioni.</summary>
+        public static volatile RadioKind Kind = RadioKind.SunSdr;
+        /// <summary>La radio scelta nelle impostazioni è un FlexRadio (API SmartSDR) invece di una radio TCI.</summary>
+        public static bool Flex
+        {
+            get => Kind == RadioKind.Flex;
+            set => Kind = value ? RadioKind.Flex : (Kind == RadioKind.Flex ? RadioKind.SunSdr : Kind);
+        }
+        /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3, Thetis, SmartSDR o un altro server TCI.</summary>
+        public static string RadioApp => Kind switch
+        {
+            RadioKind.Flex => "SmartSDR",
+            RadioKind.Thetis => "Thetis",
+            RadioKind.OtherTci => Lang.T("il programma TCI", "the TCI program", "programul TCI"),
+            _ => "ExpertSDR3",
+        };
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
         public static string Link => Flex ? "SmartSDR" : "TCI";
     }

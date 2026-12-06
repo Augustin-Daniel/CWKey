@@ -19,9 +19,18 @@ namespace HfSunSdr.Settings
     /// <summary>Impostazioni salvate in settings.json nella cartella dei dati (Windows: %APPDATA%\HF-Sun-SDR).</summary>
     public sealed class AppSettings
     {
-        /// <summary>Radio: «sunsdr» (ExpertSDR3 via TCI) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).</summary>
+        /// <summary>
+        /// Radio: «sunsdr» (ExpertSDR3 via TCI), «thetis» (Thetis via TCI: Hermes Lite 2, ANAN, Red Pitaya e le altre
+        /// radio OpenHPSDR), «tci» (un altro server TCI: deskHPSDR, piHPSDR, Quisk…) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).
+        /// </summary>
         public string Radio { get; set; } = "sunsdr";
         public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
+        public bool IsThetis => string.Equals(Radio, "thetis", StringComparison.OrdinalIgnoreCase);
+        public bool IsOtherTci => string.Equals(Radio, "tci", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Il tipo di radio per il nome del programma e i comportamenti propri del server.</summary>
+        public RadioKind Kind => IsFlex ? RadioKind.Flex : IsThetis ? RadioKind.Thetis : IsOtherTci ? RadioKind.OtherTci : RadioKind.SunSdr;
+        /// <summary>Porta TCI predefinita: ExpertSDR3 40001 (le versioni recenti 50001), Thetis e gli altri server 50001.</summary>
+        public static int DefaultTciPort(RadioKind k) => k == RadioKind.SunSdr ? 40001 : 50001;
 
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;
@@ -169,10 +178,10 @@ namespace HfSunSdr.Settings
         /// <summary>Nomi di partenza delle macro nella lingua scelta (quelli cambiati dall'utente restano com'erano).</summary>
         public void LocalizeMacroNames()
         {
-            var pairs = new[] { ("Risposta", "Answer"), ("Rapporto", "Report"), ("Scambio", "Exchange"), ("Nome/QTH", "Name/QTH") };
+            var names = new[] { ("Risposta", "Answer", "Răspuns"), ("Rapporto", "Report", "Raport"), ("Scambio", "Exchange", "Schimb"), ("Nome/QTH", "Name/QTH", "Nume/QTH") };
             foreach (var m in Macros)
-                foreach (var (it, en) in pairs)
-                    if (m.Name == it || m.Name == en) m.Name = Lang.T(it, en);
+                foreach (var (it, en, ro) in names)
+                    if (m.Name == it || m.Name == en || m.Name == ro) m.Name = Lang.T(it, en, ro);
         }
 
         /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>

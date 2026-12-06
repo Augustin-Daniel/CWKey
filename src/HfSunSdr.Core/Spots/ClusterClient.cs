@@ -91,14 +91,14 @@ namespace HfSunSdr.Spots
                 try
                 {
                     using var tcp = new TcpClient();
-                    Status = $"collegamento a {Host}:{Port}…";
+                    Status = Lang.T($"collegamento a {Host}:{Port}…", $"connecting to {Host}:{Port}…", $"conectare la {Host}:{Port}…");
                     using (var t = CancellationTokenSource.CreateLinkedTokenSource(ct))
                     {
                         t.CancelAfter(TimeSpan.FromSeconds(8));
                         await tcp.ConnectAsync(Host, Port, t.Token);
                     }
                     Connected = true;
-                    Status = $"collegato a {Host}:{Port}";
+                    Status = Lang.T($"collegato a {Host}:{Port}", $"connected to {Host}:{Port}", $"conectat la {Host}:{Port}");
                     using var stream = tcp.GetStream();
                     var buf = new byte[4096];
                     var sb = new StringBuilder();
@@ -130,7 +130,7 @@ namespace HfSunSdr.Spots
                     }
                 }
                 catch (OperationCanceledException) { break; }
-                catch (Exception ex) { Status = $"{Host}:{Port} non raggiungibile ({ex.Message})"; }
+                catch (Exception ex) { Status = Lang.T($"{Host}:{Port} non raggiungibile ({ex.Message})", $"{Host}:{Port} not reachable ({ex.Message})", $"{Host}:{Port} inaccesibil ({ex.Message})"); }
                 Connected = false;
                 try { await Task.Delay(10000, ct); } catch { break; }
             }

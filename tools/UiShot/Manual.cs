@@ -45,7 +45,7 @@ public static class Manual
     public static void Make(string dir, string lang)
     {
         Directory.CreateDirectory(dir);
-        Lang.English = lang == "en";
+        Lang.Code = Lang.IsKnown(lang) ? lang : "en";
         int port = 40778;
         using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16 };
         sim.Start();

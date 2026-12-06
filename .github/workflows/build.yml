@@ -41,7 +41,7 @@ jobs:
           Copy-Item THIRD-PARTY-NOTICES.txt publish/
           Remove-Item publish/*.pdb -ErrorAction SilentlyContinue
           Remove-Item publish/*.lib -ErrorAction SilentlyContinue
-      - name: Installer (Inno Setup, italiano e inglese)
+      - name: Installer (Inno Setup, italiano, inglese e romeno)
         shell: pwsh
         run: |
           $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
@@ -126,7 +126,7 @@ jobs:
           Remove-Item publish/*.lib -ErrorAction SilentlyContinue
           Compress-Archive -Path publish/* -DestinationPath SunKeyMB1-win-x64.zip
           Copy-Item publish/SunKeyMB1.exe SunKeyMB1.exe
-      - name: Installer (Inno Setup, italiano e inglese)
+      - name: Installer (Inno Setup, italiano, inglese e romeno)
         shell: pwsh
         run: |
           $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
@@ -207,7 +207,7 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf; do
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf docs/CWKey-Manual-RO.pdf; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
       - name: Via l'app unica per macOS dalla 0.6.3 (si chiudeva all'avvio)
@@ -216,9 +216,9 @@ jobs:
         run: gh release delete-asset v0.6.3 CWKey-macOS.zip -y -R "$GITHUB_REPOSITORY" || true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.5
+          tag_name: v0.7.0
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.6.5
+          name: CWKey 0.7.0
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
@@ -229,3 +229,4 @@ jobs:
             dist/CWKey-macOS-Intel.zip
             docs/CWKey-Manuale.pdf
             docs/CWKey-Manual.pdf
+            docs/CWKey-Manual-RO.pdf
