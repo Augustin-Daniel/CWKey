@@ -433,6 +433,78 @@ namespace HfSunSdr.App
         }
     }
 
+    /// <summary>Versione demo (dalla 1.0): spiega che la trasmissione è bloccata, porta a PayPal e accetta il codice di sblocco legato al nominativo.</summary>
+    public sealed class UnlockWindow : Window
+    {
+        /// <summary>Vero quando il codice inserito è valido per il nominativo.</summary>
+        public bool Unlocked { get; private set; }
+
+        public UnlockWindow(AppSettings s, Func<string, string, bool> check)
+        {
+            Title = Lang.T($"Sblocca {HfSunSdr.Brand.Name}", $"Unlock {HfSunSdr.Brand.Name}");
+            Width = 460; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(SupportWindow.Header(this, "1.0"));
+            p.Children.Add(new TextBlock
+            {
+                Text = Lang.T("Versione demo: trasmissione bloccata", "Demo version: transmit is locked"),
+                FontSize = 16, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.FromRgb(255, 170, 40)),
+            });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap, FontSize = 13,
+                Text = Lang.T($"In demo {HfSunSdr.Brand.Name} riceve, decodifica e usa lo skimmer, ma non trasmette. Per sbloccare la trasmissione fai una donazione a piacere con PayPal e scrivi nella nota il tuo nominativo: riceverai un codice di sblocco valido per il tuo nominativo.",
+                    $"In demo mode {HfSunSdr.Brand.Name} receives, decodes and runs the skimmer, but does not transmit. To unlock transmit, make a donation of any amount with PayPal and write your callsign in the note: you will receive an unlock code for your callsign."),
+            });
+            var pay = new Button
+            {
+                Content = Lang.T("Donazione con PayPal (a piacere)", "Donate with PayPal (any amount)"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(10, 7), FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromRgb(255, 196, 57)),
+            };
+            pay.Click += (_, _) => CreditsWindow.Open(this, SupportWindow.PayPal);
+            p.Children.Add(pay);
+
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), Margin = new Thickness(0, 6, 0, 0) };
+            var l1 = new TextBlock { Text = Lang.T("Nominativo", "Callsign"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 6) };
+            var call = new TextBlock { Text = s.MyCall.Length > 0 ? s.MyCall : Lang.T("(scrivilo in ⚙ › Stazione)", "(enter it in ⚙ › Station)"), FontWeight = FontWeight.Bold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 6) };
+            var l2 = new TextBlock { Text = Lang.T("Codice di sblocco", "Unlock code"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+            var code = new TextBox { Watermark = "XXXX-XXXX-XXXX-XXXX", FontFamily = new FontFamily("Consolas, DejaVu Sans Mono, monospace"), Text = s.UnlockCode };
+            Grid.SetRow(call, 0); Grid.SetColumn(call, 1); Grid.SetRow(l2, 1); Grid.SetRow(code, 1); Grid.SetColumn(code, 1);
+            grid.Children.AddRange(new Control[] { l1, call, l2, code });
+            p.Children.Add(grid);
+            var msg = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+            p.Children.Add(msg);
+
+            var close = new Button { Content = Lang.T("Chiudi", "Close"), IsCancel = true, Padding = new Thickness(14, 4) };
+            close.Click += (_, _) => Close();
+            var ok = new Button { Content = Lang.T("Sblocca", "Unlock"), IsDefault = true, Padding = new Thickness(14, 4), Background = new SolidColorBrush(Color.FromRgb(40, 100, 60)) };
+            ok.Click += (_, _) =>
+            {
+                string c = (code.Text ?? "").Trim().ToUpperInvariant();
+                msg.IsVisible = true;
+                if (s.MyCall.Length > 0 && check(s.MyCall, c))
+                {
+                    Unlocked = true; s.UnlockCode = c;
+                    msg.Foreground = Brushes.LightGreen;
+                    msg.Text = Lang.T($"Sbloccato per {s.MyCall}. Grazie per il sostegno! 73", $"Unlocked for {s.MyCall}. Thank you for your support! 73");
+                    ok.IsEnabled = false; code.IsReadOnly = true;
+                }
+                else
+                {
+                    msg.Foreground = new SolidColorBrush(Color.FromRgb(255, 90, 90));
+                    msg.Text = Lang.T("Codice non valido per questo nominativo", "Code not valid for this callsign");
+                }
+            };
+            var bottom = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+            bottom.Children.AddRange(new Control[] { ok, close });
+            p.Children.Add(bottom);
+            Content = p;
+        }
+    }
+
     public sealed class SettingsWindow : Window
     {
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>

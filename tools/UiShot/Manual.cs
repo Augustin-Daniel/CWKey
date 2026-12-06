@@ -324,6 +324,42 @@ public static class Manual
         Environment.Exit(0);
     }
     /// <summary>Anteprima della finestra Credits in italiano e in inglese.</summary>
+    /// <summary>Anteprima della versione demo (dalla 1.0): finestra principale bloccata e finestra di sblocco.</summary>
+    public static void PreviewDemo(string dir, string lang)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.Code = lang;
+        int port = 40781;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE OH2BH OH2BH K", Wpm = 24, PitchHz = 640, SnrDb = 16 };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, ScpPath = WriteScp(), WinW = 900, WinH = 600, WaterfallHeight = 150, CheckUpdates = false, UiScale = 1, Call = "OH2BH" };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(12);
+        Save(w, dir, $"demo-{lang}-1-finestra");
+        var u = new UnlockWindow(s, HfSunSdr.License.Check);
+        u.Show(); Run(0.5);
+        Save(u, dir, $"demo-{lang}-2-sblocco");
+        var code = Find<Avalonia.Controls.TextBox>(u);
+        var ok = Find<Avalonia.Controls.Button>(u, b => b.IsDefault);
+        code.Text = "ABCD-EFGH-JKLM-NPQR";
+        ok.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent)); Run(0.3);
+        Save(u, dir, $"demo-{lang}-3-codice-errato");
+        code.Text = HfSunSdr.License.Make("IZ0JNY");
+        ok.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent)); Run(0.3);
+        Save(u, dir, $"demo-{lang}-4-sbloccato");
+        u.Close();
+        typeof(MainWindow).GetMethod("UpdateDemo", Bf)!.Invoke(w, null);
+        Run(1);
+        Save(w, dir, $"demo-{lang}-5-finestra-sbloccata");
+        Console.WriteLine("ricevuti dal simulatore: " + string.Join(" | ", sim.Received));
+        Environment.Exit(0);
+    }
+    private static T Find<T>(Avalonia.Visual root, Func<T, bool>? ok = null) where T : Avalonia.Visual
+        => System.Linq.Enumerable.First(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(root), v => v is T t && (ok == null || ok(t))) as T ?? throw new InvalidOperationException();
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);

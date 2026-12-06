@@ -543,6 +543,7 @@ namespace HfSunSdr.App
             }
             _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Texto a enviar (Intro)", "Texte à envoyer (Entrée)", "Текст для передачи (Enter)", "Zu sendender Text (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 0), MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center };
             _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
+            _tx.AddHandler(PointerPressedEvent, (_, _) => { if (Demo) ShowUnlock(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
             _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
             ToolTip.SetTip(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Velocidad de transmisión en WPM (rueda o flechas arriba/abajo)", "Vitesse d'émission en WPM (molette ou flèches haut/bas)", "Скорость передачи в WPM (колесо или стрелки вверх/вниз)", "Sendetempo in WPM (Mausrad oder Pfeile auf/ab)"));
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
@@ -588,6 +589,7 @@ namespace HfSunSdr.App
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
             bottom.Children.AddRange(new Control[] { macros, txRow, _echo });
+            UpdateDemo();
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -888,6 +890,7 @@ namespace HfSunSdr.App
 
         private void SendMacro(int i)
         {
+            if (Demo) { ShowUnlock(); return; }
             var m = _s.ActiveMacros[i];
             if (string.IsNullOrWhiteSpace(m.Text)) return;
             if (_s.MyCall.Length == 0 && m.Text.Contains("{MYCALL}", StringComparison.OrdinalIgnoreCase))
@@ -901,8 +904,28 @@ namespace HfSunSdr.App
             if (!_s.ContestMode && m.Text.Contains("{NR}", StringComparison.OrdinalIgnoreCase)) _s.Nr++;
         }
 
+        /// <summary>Dalla 1.0: senza codice di sblocco valido per il nominativo non si trasmette.</summary>
+        private bool Demo => !HfSunSdr.License.Check(_s.MyCall, _s.UnlockCode);
+
+        private async void ShowUnlock()
+        {
+            var w = new UnlockWindow(_s, HfSunSdr.License.Check);
+            await w.ShowDialog(this);
+            if (w.Unlocked) { _s.Save(); UpdateDemo(); }
+        }
+
+        private void UpdateDemo()
+        {
+            bool demo = Demo;
+            _tx.IsReadOnly = demo;
+            _tx.Watermark = demo ? Lang.T("DEMO · trasmissione bloccata: clic qui per sbloccare", "DEMO · transmit locked: click here to unlock")
+                                 : Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Texto a enviar (Intro)", "Texte à envoyer (Entrée)", "Текст для передачи (Enter)", "Zu sendender Text (Enter)");
+            if (demo) _tx.Foreground = new SolidColorBrush(Color.FromRgb(255, 170, 40)); else _tx.ClearValue(TextBox.ForegroundProperty);
+        }
+
         private async void SendText(string text)
         {
+            if (Demo) { ShowUnlock(); return; }
             var t = _engine.Tci;
             text = text.Trim();
             if (t == null || text.Length == 0) return;

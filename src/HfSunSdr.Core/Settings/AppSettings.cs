@@ -187,6 +187,8 @@ namespace HfSunSdr.Settings
 
         /// <summary>Il proprio nominativo; vuoto finché non lo si scrive alla prima apertura.</summary>
         public string MyCall { get; set; } = "";
+        /// <summary>Codice di sblocco della versione demo (dalla 1.0), legato a MyCall.</summary>
+        public string UnlockCode { get; set; } = "";
         public string Call { get; set; } = "";
         public string Rst { get; set; } = "599";
         public int Nr { get; set; } = 1;
