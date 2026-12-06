@@ -1,35 +1,12 @@
-## 🇷🇴 CWKey 1.0.1 — limba română · Hermes Lite 2 / Thetis
-
-**CWKey** este un program gratuit pentru telegrafie (CW): decodează stația pe care o asculți, are skimmer (decodează toate stațiile CW din bandă deodată), keyer cu macro-uri și modurile Pile Up, Contest și DX Alert. Lucrează fără cabluri audio, direct cu programul stației.
-
-**Ce aduce 1.0.1** (pornind de la CWKey 1.0 al lui IZ0JNY):
-- **Limba română**, a șaptea limbă a interfeței, cu manualul complet în română și româna în installerul Windows.
-- **Hermes Lite 2, ANAN și Red Pitaya** prin serverul TCI din **Thetis** (2.10.3.13 sau mai nou): în ⚙ › Conexiune alegi „Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)”, portul trece singur pe 50001. Merge și cu alte programe cu server TCI (deskHPSDR, piHPSDR, Quisk…).
-- Legătură TCI mai tolerantă, cu mesaje clare în jurnal despre audio și IQ.
-- ⚠️ **Versiune de probă**: partea Thetis a fost probată cu un server simulat, nu încă pe o stație reală. Rapoartele sunt binevenite.
-
-### Ce descarci
-
-| Fișier | Pentru cine |
-|---|---|
-| **CWKey-1.0.1-Setup.exe** | **Windows 10/11** — installerul. La pornire alegi limba: **Română**, Italiano sau English. |
-| **CWKey-1.0.1-x86_64.AppImage** | **Linux** (64 de biți). Fă-l executabil și pornește-l cu dublu-clic. |
-| **CWKey-1.0.1-macOS-AppleSilicon.zip** | **Mac cu cip Apple** (M1, M2, M3, M4). |
-| **CWKey-1.0.1-macOS-Intel.zip** | **Mac cu procesor Intel**. |
-| **CWKey-Manual-Romana.pdf** | **Manualul în limba română**. |
-| CWKey-Manual.pdf / Manuale / ES / FR / DE / RU | Manualul în engleză, italiană, spaniolă, franceză, germană și rusă (cu noul capitol 8 despre Thetis). |
-
-Programul a fost creat de **IZ0JNY** cu **IC8TEM** (Italia). Versiunea în limba română și suportul Hermes Lite 2 / Thetis: **YO7SY cu Claude (Anthropic)**. Software liber, licența GNU GPL 3.0.
-
-**English:** CWKey 1.0.1 adds **Romanian** (interface, manual, installer) and **Hermes Lite 2 / ANAN / Red Pitaya via the Thetis TCI server** (Thetis 2.10.3.13+) on top of IZ0JNY's CWKey 1.0. Test build: the Thetis part was tested against a simulated server only.
-
-**Italiano:** CWKey 1.0.1 aggiunge il **romeno** (interfaccia, manuale, installer) e **Hermes Lite 2 / ANAN / Red Pitaya tramite il server TCI di Thetis** (Thetis 2.10.3.13 o più recente) alla CWKey 1.0 di IZ0JNY. Versione di prova: la parte Thetis è stata provata solo con un server simulato.
-
----
-
 **CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**, dalla 1.0 in sei lingue: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
 
 Scarica **CWKey-1.0-Setup.exe** per Windows, **CWKey-1.0-x86_64.AppImage** per Linux, **CWKey-1.0-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-1.0-macOS-Intel.zip**. Il manuale dettagliato è allegato in sei lingue: italiano (**CWKey-Manuale.pdf**), inglese (**CWKey-Manual.pdf**), spagnolo (**CWKey-Manual-ES.pdf**), francese (**CWKey-Manual-FR.pdf**), tedesco (**CWKey-Manual-DE.pdf**) e russo (**CWKey-Manual-RU.pdf**).
+
+### Novità della 1.0.1
+- **Romeno** come settima lingua: interfaccia, manuale (**CWKey-Manual-Romana.pdf**) e installer di Windows.
+- **Hermes Lite 2, ANAN e Red Pitaya** tramite il server TCI di **Thetis** (2.10.3.13 o più recente), e **altri programmi con server TCI** (deskHPSDR, piHPSDR, Quisk…): nuovo tipo di radio in ⚙ › Collegamento, porta 50001; nuovo capitolo 8 nei manuali in tutte le lingue. Provato su un Hermes Lite 2 con Thetis: collegamento, decodifica, skimmer e trasmissione.
+- Collegamento TCI più tollerante: parte anche senza «ready», legge audio int16/stereo, centro dell'IQ dal VFO A se il server non manda il DDS, messaggi nel registro su audio e IQ.
+- Romeno e supporto HL2/Thetis di YO7SY con Claude (Anthropic).
 
 ### Novità della 1.0
 - **Sei lingue**: italiano, inglese, spagnolo, francese, russo e tedesco, scelte da sole con la lingua del sistema o in ⚙ › Stazione.

@@ -148,7 +148,7 @@ DeepCW (de e04) nu măsoară lungimea punctelor și liniilor ca decodoarele clas
 
 ## 2. Instalare
 
-Versiunea în limba română (cu Hermes Lite 2 / Thetis) se descarcă de pe pagina **Releases** a proiectului YO7SY: <https://github.com/Augustin-Daniel/CWKey/releases>. Versiunea originală a lui IZ0JNY (fără română) e la <https://github.com/IZ0JNY/CWKey/releases/latest>.
+Toate fișierele sunt pe pagina **Releases**: <https://github.com/IZ0JNY/CWKey/releases/latest>
 
 | Sistem | Fișierul de descărcat |
 |---|---|
@@ -1518,7 +1518,7 @@ Nu trebuie să-l cauți: în **⚙ › Log și actualizări** apasă **Deschide 
 1. **Reprodu problema**, ca să ajungă în jurnal.
 2. Ține mouse-ul pe **bulină** și notează mesajul.
 3. În ⚙ › Log și actualizări apasă **Copiază raportul**: versiunea, sistemul, stația și ultimele rânduri din jurnal ajung în clipboard. Lipește-le (Ctrl + V) într-un mesaj.
-4. **Închide CWKey** și atașează **cel mai nou jurnal**. Pentru limba română și partea Hermes Lite 2 / Thetis: tichet la <https://github.com/Augustin-Daniel/CWKey/issues> sau mesaj către YO7SY. Pentru restul programului: tichet la <https://github.com/IZ0JNY/CWKey/issues> sau mesaj către IZ0JNY.
+4. **Închide CWKey** și atașează **cel mai nou jurnal**. Deschide un tichet la <https://github.com/IZ0JNY/CWKey/issues> sau trimite-l lui IZ0JNY; pentru limba română și partea Hermes Lite 2 / Thetis îl poți trimite și lui YO7SY.
 5. Scrie **stația** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760, Hermes Lite 2…), **programul stației și versiunea lui** (de exemplu Thetis 2.10.3.14), **sistemul** (Windows 11, macOS…), **versiunea CWKey** (la ©) și **ce ai făcut** înainte de problemă.
 
 ## 25. Contribuție voluntară
