@@ -1,6 +1,15 @@
-**CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
+**CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**, dalla 1.0 in sei lingue: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
 
 Scarica **CWKey-Setup.exe** per Windows, **CWKey-x86_64.AppImage** per Linux, **CWKey-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-macOS-Intel.zip**. Il manuale dettagliato è allegato in italiano (**CWKey-Manuale.pdf**) e in inglese (**CWKey-Manual.pdf**).
+
+### Novità della 1.0
+- **Sei lingue**: italiano, inglese, spagnolo, francese, russo e tedesco, scelte da sole con la lingua del sistema o in ⚙ › Stazione.
+- **LED «Collegato»** e **modello della radio** (SunSDR2 DX, SunSDR MB1, FLEX-8600, IC-7610, IC-7760…) sotto Collega / Scollega.
+- **SunSDR**: nuova casella «Permetti a CWKey di spostare il centro del panorama» (⚙ › Skimmer e spot, spenta di serie): trascinando la striscia dello skimmer sposti il centro di ExpertSDR3, per esempio per avere lo skimmer a 48 kHz da 14.000. Il VFO non cambia.
+- **IC-7610**: la porta COM viene trovata subito (prima con alcune radio serviva qualche minuto).
+- **Contributo volontario**: la finestra compare ogni 20 QSO registrati, finché non spunti «Non mostrare più». CWKey resta gratuito.
+- **Sostenitori**: grazie ad Antonio I0NUM, Claudio IK0ZIO, Jabi EA2ARU e Franco I1FQH!
+- Manuale IT/EN aggiornato.
 
 ### Novità della 0.9.1
 - **Tasto 599** accanto a Contest: accende o spegne le frecce dell'ultimo (1, rossa) e penultimo (2) 599, gli spot 599 sulla radio e l'analisi dei 599 per il Pile Up.
