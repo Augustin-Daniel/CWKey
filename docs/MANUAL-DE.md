@@ -2,7 +2,7 @@
 
 **CW-Decoder, Skimmer und Keyer für SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) und Icom IC-7610 / IC-7760 (USB)**
 
-Version 1.0 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 · Lizenz GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 · Lizenz GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey im Modus Dekodieren](manual/de/v07-decode.png)
 
@@ -12,7 +12,7 @@ Version 1.0 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 ·
 
 **Teil 1 — Erste Schritte**
 
-1. Was CWKey ist und was in 1.0 neu ist
+1. Was CWKey ist und was in 1.1 neu ist
 2. Installation
 3. Erster Start: Willkommen, Sprache, Unterstützung
 4. Eine SunSDR mit ExpertSDR3 verbinden (TCI)
@@ -52,7 +52,7 @@ Version 1.0 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 ·
 
 # Teil 1 — Erste Schritte
 
-## 1. Was CWKey ist und was in 1.0 neu ist
+## 1. Was CWKey ist und was in 1.1 neu ist
 
 CWKey ist ein schlankes CW-Programm. Seit Version 0.8 ist es **ein einziges Programm für vier Arten von Funkgeräten**:
 
@@ -74,6 +74,12 @@ Keine Audiokabel, keine virtuellen Soundkarten, keine Programme dazwischen. In e
 - **Log QSO** an Log4OM und in eine ADIF-Datei.
 
 CWKey **ändert deine Empfangsfrequenz nie von selbst**: das Funkgerät bewegt sich nur, wenn du es willst (Klick auf Wasserfall oder Skimmer, XIT, AFC).
+
+### Neu in 1.1
+
+- **Mac**: CWKey schließt sich auf Apple-Silicon-Macs mit macOS 27 beim Start nicht mehr. Die Fenster (⚙ Einstellungen, ©, DX Alert, QSO) öffnen sich auch bei eingeschaltetem 📌 im Vordergrund, und in der Menüleiste steht wieder der Name „CWKey“.
+- **SunSDR**: Der Empfänger in ⚙ heißt 1 oder 2, wie in ExpertSDR3 (vorher 0 oder 1). Ein bereits gewählter Empfänger bleibt derselbe.
+- **Lizenzen**: Die Datei THIRD-PARTY-NOTICES.txt enthält die vollständigen Lizenztexte der enthaltenen Komponenten, darunter die MIT-Lizenz von DeepCW (e04).
 
 ### Neu in 1.0
 
@@ -898,7 +904,7 @@ Alle Einstellungen in ⚙ mit einer SunSDR (SunSDR2 DX, PRO, QRP), verbunden üb
 | **Funkgerätetyp** | SunSDR mit ExpertSDR3 (TCI), SunSDR MB1, FlexRadio (SmartSDR) oder Icom IC-7610 / IC-7760 (USB). Die Zeilen darunter wechseln mit dem Funkgerät. | SunSDR |
 | **Adresse** | Wo ExpertSDR3 läuft: `127.0.0.1` auf demselben PC, sonst seine IP. | 127.0.0.1 |
 | **Port** | Der TCI-Port, derselbe wie in ExpertSDR3 › Options › TCI. | 40001 |
-| **Empfänger (TRX)** | Welcher ExpertSDR3-Empfänger benutzt wird (0 = der erste). | 0 |
+| **Empfänger (TRX)** | Welcher ExpertSDR3-Empfänger benutzt wird, gezählt wie in ExpertSDR3 (1 = der erste, 2 = der zweite). | 1 |
 | **Verzögerung PTT → CW (ms)** | Wartezeit zwischen dem Umschalten auf Senden und dem ersten Element, für Endstufen- und Antennenrelais. | 30 |
 
 ### Anzeige
@@ -1021,7 +1027,7 @@ Alle Einstellungen in ⚙ mit der SunSDR MB1: TCI von ExpertSDR3 wie bei den and
 | **Funkgerätetyp** | SunSDR mit ExpertSDR3 (TCI), SunSDR MB1, FlexRadio (SmartSDR) oder Icom IC-7610 / IC-7760 (USB). Die Zeilen darunter wechseln mit dem Funkgerät. | SunSDR |
 | **Adresse** | Wo ExpertSDR3 läuft: `127.0.0.1` auf demselben PC, sonst seine IP. | 127.0.0.1 |
 | **Port** | Der TCI-Port, derselbe wie in ExpertSDR3 › Options › TCI. | 40001 |
-| **Empfänger (TRX)** | Welcher ExpertSDR3-Empfänger benutzt wird (0 = der erste). | 0 |
+| **Empfänger (TRX)** | Welcher ExpertSDR3-Empfänger benutzt wird, gezählt wie in ExpertSDR3 (1 = der erste, 2 = der zweite). | 1 |
 | **CAT-Port** | Schaltet den Kenwood-CAT-Port für die Endstufe ein. | an, wenn MB1 im Willkommensfenster gewählt |
 | **COM-Port** | Der serielle Port des Kabels zur Endstufe. | COM1 |
 | **Geschwindigkeit (Baud)** | 1200…115200, 8N1, ohne Flusskontrolle. Wie an der Endstufe. | 4800 |
