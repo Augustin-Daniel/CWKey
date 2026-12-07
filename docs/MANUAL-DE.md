@@ -79,6 +79,7 @@ CWKey **ändert deine Empfangsfrequenz nie von selbst**: das Funkgerät bewegt s
 
 - **Mac**: CWKey schließt sich auf Apple-Silicon-Macs mit macOS 27 beim Start nicht mehr. Die Fenster (⚙ Einstellungen, ©, DX Alert, QSO) öffnen sich auch bei eingeschaltetem 📌 im Vordergrund, und in der Menüleiste steht wieder der Name „CWKey“.
 - **SunSDR**: Der Empfänger in ⚙ heißt 1 oder 2, wie in ExpertSDR3 (vorher 0 oder 1). Ein bereits gewählter Empfänger bleibt derselbe.
+- **SunSDR MB1**: Mit „Automatisch senden“ schickt der CAT die Frequenz ständig (jede halbe Sekunde und sofort bei jeder Änderung), wie es die Endstufe erwartet.
 - **Lizenzen**: Die Datei THIRD-PARTY-NOTICES.txt enthält die vollständigen Lizenztexte der enthaltenen Komponenten, darunter die MIT-Lizenz von DeepCW (e04).
 
 ### Neu in 1.0
@@ -282,7 +283,7 @@ Verbinde einen COM-Port auf der Rückseite der MB1 mit einem **seriellen Kabel**
 | **COM-Port** | der Port des Kabels: COM1…COM4 und die anderen am PC gefundenen | COM1 |
 | **Geschwindigkeit (Baud)** | 1200 bis 115200; immer 8 Bit, keine Parität, 1 Stoppbit (8N1), keine Flusssteuerung | 4800 |
 | **Emuliertes Funkgerät** | TS-2000 (ID019), TS-480 (ID020), TS-590S (ID021) oder TS-590SG (ID023): das, welches das Gerät erwartet | TS-2000 |
-| **Automatisch senden** | sendet die Frequenz (Befehl `IF;`) bei jeder Änderung von Frequenz, Betriebsart oder Band, für Geräte, die zuhören ohne zu fragen | an |
+| **Automatisch senden** | sendet die Frequenz (Befehl `IF;`) ständig: jede halbe Sekunde und sofort bei jeder Änderung von Frequenz, Betriebsart oder Band, für Geräte, die zuhören ohne zu fragen | an |
 
 3. Klicke auf **Speichern**: der Port öffnet sich sofort.
 
@@ -1032,7 +1033,7 @@ Alle Einstellungen in ⚙ mit der SunSDR MB1: TCI von ExpertSDR3 wie bei den and
 | **COM-Port** | Der serielle Port des Kabels zur Endstufe. | COM1 |
 | **Geschwindigkeit (Baud)** | 1200…115200, 8N1, ohne Flusskontrolle. Wie an der Endstufe. | 4800 |
 | **Emuliertes Funkgerät** | TS-2000, TS-480, TS-590S oder TS-590SG. | TS-2000 |
-| **Automatisch senden** | Sendet die Frequenz bei jeder Änderung, ohne auf eine Anfrage zu warten. | an |
+| **Automatisch senden** | Sendet die Frequenz ständig (jede halbe Sekunde und sofort bei jeder Änderung), ohne auf eine Anfrage zu warten. | an |
 | **Verzögerung PTT → CW (ms)** | Wartezeit zwischen dem Umschalten auf Senden und dem ersten Element, für Endstufen- und Antennenrelais. | 30 |
 
 ### Anzeige

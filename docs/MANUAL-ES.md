@@ -79,6 +79,7 @@ CWKey **nunca cambia por su cuenta tu frecuencia de recepción**: la radio solo 
 
 - **Mac**: CWKey ya no se cierra al arrancar en los Mac Apple Silicon con macOS 27. Las ventanas (⚙ Configuración, ©, DX Alert, QSO) se abren delante aunque el 📌 esté activado, y en la barra de menús vuelve a aparecer el nombre «CWKey».
 - **SunSDR**: el receptor en ⚙ se numera 1 o 2, como en ExpertSDR3 (antes 0 o 1). Si ya habías elegido un receptor, sigue siendo el mismo.
+- **SunSDR MB1**: con «Envío automático» el CAT envía la frecuencia continuamente (cada medio segundo y enseguida en cada cambio), como espera el amplificador.
 - **Licencias**: el archivo THIRD-PARTY-NOTICES.txt incluye el texto completo de las licencias de los componentes, entre ellas la licencia MIT de DeepCW (e04).
 
 ### Novedades de la 1.0
@@ -282,7 +283,7 @@ Conecta un puerto COM de la parte trasera de la MB1 a la toma **CAT** del amplif
 | **Puerto COM** | el puerto del cable: COM1…COM4 y los demás encontrados en el PC | COM1 |
 | **Velocidad (baudios)** | de 1200 a 115200; siempre 8 bits, sin paridad, 1 bit de parada (8N1), sin control de flujo | 4800 |
 | **Radio emulada** | TS-2000 (ID019), TS-480 (ID020), TS-590S (ID021) o TS-590SG (ID023): elige la que espera el aparato | TS-2000 |
-| **Envío automático** | envía la frecuencia (comando `IF;`) en cada cambio de frecuencia, modo o banda, para los aparatos que escuchan sin preguntar | activado |
+| **Envío automático** | envía la frecuencia (comando `IF;`) continuamente: cada medio segundo y enseguida en cada cambio de frecuencia, modo o banda, para los aparatos que escuchan sin preguntar | activado |
 
 3. Pulsa **Guardar**: el puerto se abre enseguida.
 
@@ -1031,7 +1032,7 @@ Todos los ajustes de ⚙ con la SunSDR MB1: el TCI de ExpertSDR3 como las otras 
 | **Puerto COM** | El puerto serie del cable hacia el amplificador. | COM1 |
 | **Velocidad (baudios)** | 1200…115200, 8N1, sin control de flujo. La misma que el amplificador. | 4800 |
 | **Radio emulada** | TS-2000, TS-480, TS-590S o TS-590SG. | TS-2000 |
-| **Envío automático** | Envía la frecuencia en cada cambio, sin esperar a que se la pidan. | activado |
+| **Envío automático** | Envía la frecuencia continuamente (cada medio segundo y enseguida en cada cambio), sin esperar a que se la pidan. | activado |
 | **Retardo PTT → CW (ms)** | Espera entre el paso a transmisión y el primer elemento, para los relés de amplificador y antena. | 30 |
 
 ### Visualización

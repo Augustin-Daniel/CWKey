@@ -7,6 +7,7 @@ Scarica **CWKey-1.1-Setup.exe** per Windows, **CWKey-1.1-x86_64.AppImage** per L
 - **Mac, finestre dietro**: con il 📌 acceso le finestre di ⚙ Impostazioni, ©, DX Alert e QSO si aprivano dietro la finestra principale e CWKey sembrava bloccato. Ora si aprono davanti.
 - **Mac**: nella barra dei menu c'è di nuovo il nome **CWKey** al posto di «Avalonia Application».
 - **SunSDR**: il ricevitore in ⚙ › Connessione si chiama **1 o 2**, come in ExpertSDR3 (prima 0 o 1). Chi aveva già scelto un ricevitore lo ritrova uguale.
+- **SunSDR MB1, CAT per l'amplificatore**: con «Invio automatico» acceso la frequenza di **trasmissione** (`IF;`; con split o XIT quella del VFO B) parte di continuo, ogni mezzo secondo e subito a ogni cambio, come si aspettano gli ampli SPE (prima solo quando cambiava qualcosa, ed era sempre la frequenza del VFO A).
 - **Licenze**: THIRD-PARTY-NOTICES.txt (nell'installer, nell'AppImage e negli zip per Mac) riporta il testo completo delle licenze di tutti i componenti inclusi, tra cui la **licenza MIT di DeepCW** di e04.
 - Manuale in sei lingue aggiornato.
 

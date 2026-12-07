@@ -79,6 +79,7 @@ CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando
 
 - **Mac**: CWKey non si chiude più all'avvio sui Mac Apple Silicon con macOS 27. Le finestre (⚙ Impostazioni, ©, DX Alert, QSO) si aprono davanti anche con il 📌 acceso, e nella barra dei menu c'è di nuovo il nome «CWKey».
 - **SunSDR**: il ricevitore in ⚙ si chiama 1 o 2, come in ExpertSDR3 (prima 0 o 1). Chi aveva già scelto un ricevitore lo ritrova uguale.
+- **SunSDR MB1**: con «Invio automatico» il CAT manda la frequenza di continuo (ogni mezzo secondo e subito a ogni cambio), come si aspetta l'amplificatore.
 - **Licenze**: il file THIRD-PARTY-NOTICES.txt riporta il testo completo delle licenze dei componenti inclusi, tra cui la licenza MIT di DeepCW (e04).
 
 ### Le novità della 1.0 in breve
@@ -283,7 +284,7 @@ Collega con un **cavo seriale** una porta **COM** del retro della MB1 alla presa
 | **Porta COM** | la porta del cavo: COM1…COM4 e le altre trovate nel PC | COM1 |
 | **Velocità (baud)** | da 1200 a 115200; sempre 8 bit, nessuna parità, 1 bit di stop (8N1), senza controllo di flusso | 4800 |
 | **Radio emulata** | TS-2000 (ID019), TS-480 (ID020), TS-590S (ID021) o TS-590SG (ID023): scegli quella che l'apparato si aspetta | TS-2000 |
-| **Invio automatico** | manda la frequenza (comando `IF;`) a ogni cambio di frequenza, modo o banda, per gli apparati che ascoltano senza fare domande | acceso |
+| **Invio automatico** | manda la frequenza (comando `IF;`) di continuo: ogni mezzo secondo e subito a ogni cambio di frequenza, modo o banda, per gli apparati che ascoltano senza fare domande | acceso |
 
 3. Premi **Salva**: la porta si apre subito.
 
@@ -1032,7 +1033,7 @@ Tutte le impostazioni di ⚙ con la SunSDR MB1: il TCI di ExpertSDR3 come le alt
 | **Porta COM** | La porta seriale del cavo verso l'amplificatore. | COM1 |
 | **Velocità (baud)** | 1200…115200, 8N1, senza controllo di flusso. Uguale all'amplificatore. | 4800 |
 | **Radio emulata** | TS-2000, TS-480, TS-590S o TS-590SG. | TS-2000 |
-| **Invio automatico** | Manda la frequenza a ogni cambio, senza aspettare la domanda. | acceso |
+| **Invio automatico** | Manda la frequenza di continuo (ogni mezzo secondo e subito a ogni cambio), senza aspettare la domanda. | acceso |
 | **Ritardo PTT → CW (ms)** | Attesa tra il passaggio in trasmissione e il primo segno, per i relè di amplificatore e antenna. | 30 |
 
 ### Visualizzazione

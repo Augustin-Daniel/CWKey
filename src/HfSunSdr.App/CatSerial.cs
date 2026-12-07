@@ -12,7 +12,8 @@ namespace HfSunSdr.App
     /// <summary>
     /// Solo SunKeyMB1: porta CAT Kenwood su una COM fisica del retro dell'MB1 (per esempio verso un
     /// amplificatore SPE Expert). Risponde ai comandi che arrivano e, se chiesto, manda da sé la
-    /// frequenza (IF;) ogni volta che la radio cambia frequenza, modo, split o TX.
+    /// frequenza (IF;) di continuo: subito quando la radio cambia frequenza, modo, split o TX, e
+    /// comunque ogni mezzo secondo anche se non cambia niente.
     /// </summary>
     public sealed class CatSerial : IDisposable
     {
@@ -23,6 +24,9 @@ namespace HfSunSdr.App
         private readonly Timer _timer;
         private readonly object _lock = new();
         private string _last = "";
+        private long _lastSent;
+        /// <summary>Con l'invio automatico la frequenza si ripete almeno ogni 500 ms (Ivan: «il CAT deve mandare frequenza continuamente»).</summary>
+        private const int RepeatMs = 500;
 
         public string PortName => _port.PortName;
         public int Baud => _port.BaudRate;
@@ -46,7 +50,7 @@ namespace HfSunSdr.App
             };
             _port.DataReceived += OnData;
             _port.Open();
-            // frequenza mandata da sola: controllo ogni 100 ms, si scrive solo se è cambiato qualcosa
+            // frequenza mandata da sola: controllo ogni 100 ms, si scrive subito se è cambiato qualcosa, altrimenti ogni 500 ms
             _timer = new Timer(_ => Tick(), null, 500, 100);
         }
 
@@ -74,8 +78,10 @@ namespace HfSunSdr.App
             if (!_rig.Ready || !(_autoSend || _cat.AutoInfo > 0)) return;
             string info;
             lock (_lock) info = _cat.Info();
-            if (info == _last) return;
+            long now = Environment.TickCount64;
+            if (info == _last && now - _lastSent < RepeatMs) return;
             _last = info;
+            _lastSent = now;
             Write(info);
         }
 
