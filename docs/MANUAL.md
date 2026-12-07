@@ -79,7 +79,7 @@ CWKey **never changes your receive frequency** by itself: the radio moves only w
 
 - **Mac**: CWKey no longer closes at startup on Apple Silicon Macs with macOS 27. Windows (⚙ Settings, ©, DX Alert, QSO) open in front even with 📌 on, and the menu bar shows the name «CWKey» again.
 - **SunSDR**: the receiver in ⚙ is numbered 1 or 2, as in ExpertSDR3 (it was 0 or 1). A receiver you already chose stays the same.
-- **SunSDR MB1**: with «Automatic send» the CAT port sends the frequency continuously (every half second and at once on every change), as the amplifier expects.
+- **SunSDR MB1**: with «Automatic send» the CAT port sends the transmit frequency continuously (VFO B with split or XIT) (every half second and at once on every change), as the amplifier expects.
 - **Licences**: THIRD-PARTY-NOTICES.txt now contains the full licence texts of the included components, among them the MIT licence of DeepCW (e04).
 
 ### What is new in 1.0
@@ -284,7 +284,7 @@ Connect a COM port at the back of the MB1 to the amplifier's **CAT** socket with
 | **COM port** | the port of the cable: COM1…COM4 and the others found on the PC | COM1 |
 | **Speed (baud)** | 1200 to 115200; always 8 bits, no parity, 1 stop bit (8N1), no flow control | 4800 |
 | **Emulated radio** | TS-2000 (ID019), TS-480 (ID020), TS-590S (ID021) or TS-590SG (ID023): pick the one the device expects | TS-2000 |
-| **Automatic send** | sends the frequency (`IF;` command) continuously: every half second and at once on every change of frequency, mode or band, for devices that listen without asking | on |
+| **Automatic send** | sends the transmit frequency (`IF;` command; with split or XIT the VFO B one) continuously: every half second and at once on every change of frequency, mode or band, for devices that listen without asking | on |
 
 3. Press **Save**: the port opens at once.
 
@@ -1033,7 +1033,7 @@ All the ⚙ settings with the SunSDR MB1: ExpertSDR3's TCI like the other SunSDR
 | **COM port** | The serial port of the cable to the amplifier. | COM1 |
 | **Speed (baud)** | 1200…115200, 8N1, no flow control. Same as the amplifier. | 4800 |
 | **Emulated radio** | TS-2000, TS-480, TS-590S or TS-590SG. | TS-2000 |
-| **Automatic send** | Sends the frequency continuously (every half second and at once on every change), without waiting to be asked. | on |
+| **Automatic send** | Sends the transmit frequency continuously (every half second and at once on every change), without waiting to be asked. | on |
 | **PTT → CW delay (ms)** | Wait between switching to transmit and the first element, for amplifier and antenna relays. | 30 |
 
 ### Display
