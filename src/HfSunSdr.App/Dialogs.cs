@@ -526,7 +526,7 @@ namespace HfSunSdr.App
             // le sei lingue scritte nel codice, poi quelle da file (per esempio il romeno)
             var langCodes = new List<string> { "", "it", "en", "es", "fr", "ru", "de" };
             var langNames = new List<string> { "Automatica / Automatic / Automático", "Italiano", "English", "Español", "Français", "Русский", "Deutsch" };
-            foreach (var (code, name) in Lang.FileLanguages) { langCodes.Add(code); langNames.Add(name); }
+            foreach (var fl in Lang.FileLanguages) { langCodes.Add(fl.Code); langNames.Add(fl.Name); }
             var lang = Add("Lingua / Language / Idioma", new ComboBox { ItemsSource = langNames, SelectedIndex = Math.Max(0, langCodes.IndexOf(s.Language ?? "")) });
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"El nuevo idioma se aplica desde el próximo inicio de {HfSunSdr.Brand.Name}", $"La nouvelle langue s'applique au prochain démarrage de {HfSunSdr.Brand.Name}", $"Новый язык будет применён при следующем запуске {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
