@@ -26,7 +26,9 @@ namespace HfSunSdr.App
             // più copie sullo stesso PC: «--session nome» (o «--sessione nome») apre quella sessione con le sue impostazioni
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] is "--session" or "--sessione" or "-s") Settings.AppSettings.Session = Settings.AppSettings.SafeSession(args[i + 1]);
-            Engine.LogToFile("Avvio · " + Engine.SystemLine() + (Settings.AppSettings.Session.Length > 0 ? " · sessione " + Settings.AppSettings.Session : ""));
+            // se la copia normale è già aperta la sessione si sceglie dopo: il registro si apre allora, col nome della sessione
+            if (Settings.AppSettings.Session.Length > 0 || !Instances.InUse(""))
+                Engine.LogToFile("Avvio · " + Engine.SystemLine() + (Settings.AppSettings.Session.Length > 0 ? " · sessione " + Settings.AppSettings.Session : ""));
             try { BuildAvaloniaApp().StartWithClassicDesktopLifetime(args); }
             catch (Exception ex) { Engine.LogToFile("ERRORE all'avvio: " + ex); throw; }
         }
@@ -93,6 +95,8 @@ namespace HfSunSdr.App
                     {
                         Settings.AppSettings.Session = name;
                         var s = Settings.AppSettings.Load();
+                        Engine.ResetLogPath();
+                        Engine.LogToFile("Avvio · " + Engine.SystemLine(s) + " · sessione " + name);
                         Lang.Init(s.Language);
                         s.LocalizeMacroNames();
                         var mw = new MainWindow(s);

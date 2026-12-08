@@ -178,13 +178,16 @@ namespace HfSunSdr.App
         /// </summary>
         public static string LogPath => _logPath ??= NewLogPath();
         private static string? _logPath;
+        /// <summary>Sessione scelta dopo l'avvio: il registro riparte con un nome nuovo (con la sessione).</summary>
+        public static void ResetLogPath() { lock (LogLock) _logPath = null; }
 
         private static string NewLogPath()
         {
             string call = "", radio = "";
             try
             {
-                string f = System.IO.Path.Combine(HfSunSdr.Settings.AppSettings.Folder, "settings.json");
+                string f = HfSunSdr.Settings.AppSettings.SettingsFile;
+                if (!System.IO.File.Exists(f)) f = System.IO.Path.Combine(HfSunSdr.Settings.AppSettings.Folder, "settings.json");
                 if (System.IO.File.Exists(f))
                 {
                     using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(f));

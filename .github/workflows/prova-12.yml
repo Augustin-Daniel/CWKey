@@ -129,4 +129,4 @@ jobs:
           git add -f test/CWKey-1.2-macOS-*-prova.zip
           git commit -m "Prova 1.2: zip Mac [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
-# run 7 (CWKey Multi-Session + registro dettagliato)
+# run 8 (CWKey Multi-Session + registro dettagliato, registro per sessione)
