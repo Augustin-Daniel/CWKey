@@ -425,6 +425,23 @@ public static class Manual
     }
 
     /// <summary>Anteprima: finestra delle sessioni (CWKey già aperto) e titolo con la sessione. UiShot sessioni cartella</summary>
+    public static void PreviewAudio(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en" })
+        {
+            Lang.Code = lang;
+            var set = new SettingsWindow(new AppSettings { MyCall = "YO9VA", FirstRunDone = true, Radio = "ftdx10", CheckUpdates = false, UiScale = 1 });
+            set.Show(); Run(0.5); set.Height = 760; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 1; Run(0.5);
+            Save(set, dir, "scheda-audio-ftdx10-" + lang);
+            set.Close();
+        }
+        Environment.Exit(0);
+    }
+
     public static void PreviewDetailed(string dir)
     {
         Directory.CreateDirectory(dir);

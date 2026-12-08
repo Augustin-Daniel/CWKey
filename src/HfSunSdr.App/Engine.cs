@@ -344,10 +344,10 @@ namespace HfSunSdr.App
             HfSunSdr.Brand.Yaesu = Settings.IsFtdx10;
             IRadio t = Settings.IsFtdx10
                 ? new HfSunSdr.Yaesu.YaesuClient(Settings.YaesuCatPort, Settings.YaesuBaud, Settings.YaesuKeyPort, Settings.YaesuKeyRts,
-                    () => new SoundInSource(l => { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}"); LogToFile(l); }),
+                    () => new SoundInSource(l => { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}"); LogToFile(l); }, Settings.AudioDevice),
                     (HfSunSdr.Yaesu.PttMode)Math.Clamp(Settings.YaesuPtt, 0, 3)) { KeyerMemory = Settings.YaesuKeyerMemory }
                 : Settings.IsIcom
-                ? new IcomClient(Settings.IcomPort, Settings.IsIc7300) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
+                ? new IcomClient(Settings.IcomPort, Settings.IsIc7300) { AudioDevice = Settings.AudioDevice, IqWanted = SkimmerOn ? Settings.IqRate : 0 }
                 : Settings.IsFlex
                 ? new HfSunSdr.Flex.FlexClient(Settings.FlexHost, Settings.FlexPort, Settings.FlexSlice, Settings.DaxChannel) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
                 : new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };

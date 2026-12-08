@@ -569,6 +569,8 @@ namespace HfSunSdr.App
         // ================================================================ IC-7300: audio USB e scope CI-V
 
         private SoundIn? _sound;
+        /// <summary>IC-7300: scheda audio scelta in ⚙ ("" = automatica).</summary>
+        public string AudioDevice { get; init; } = "";
         private AudioToIq? _toIq;
         private readonly ScopeAssembler _scope = new();
 
@@ -597,7 +599,7 @@ namespace HfSunSdr.App
         private void StartSound()
         {
             if (_sound != null) return;
-            var s = new SoundIn();
+            var s = new SoundIn { Device = AudioDevice };
             s.Log += l => Write($"{M}: {l}");
             s.Samples += OnAudio;
             _sound = s;

@@ -1710,3 +1710,30 @@ TR: scrie și spoturile, programele conectate și evenimentele stației
 
 EN: For testing: the log gets every callsign read by the skimmer (frequency, dB, WPM and decoded text), every spot sent on the Telnet port, the programs that connect or disconnect, radio state changes and the IQ received each minute. Each copy (session) writes its own file. After the test send the file to the developer with \"Open the log folder\", then turn it off
 TR: Pentru teste: în jurnal ajung fiecare indicativ citit de skimmer (frecvență, dB, WPM și textul decodat), fiecare spot trimis pe portul Telnet, programele care se conectează sau se deconectează, schimbările de stare ale stației și IQ-ul primit în fiecare minut. Fiecare copie (sesiune) scrie propriul fișier. După test trimite fișierul dezvoltatorului cu „Deschide folderul jurnalului”, apoi dezactivează-l
+
+EN: Automatic (radio USB Audio CODEC)
+TR: Automată (USB Audio CODEC al stației)
+
+EN: Sound card
+TR: Placă de sunet
+
+EN: Where the radio audio for the decoder and the skimmer comes from. Automatic: the radio \"USB Audio CODEC\" card, even if the PC has other \"CODEC\" cards (for example microHAM). Pick one only if automatic gets it wrong
+TR: De unde vine audio de la stație pentru decodor și skimmer. Automată: placa „USB Audio CODEC” a stației, chiar dacă în PC sunt și alte plăci „CODEC” (de exemplu microHAM). Alege una doar dacă alegerea automată greșește
+
+EN: sound card \"{0}\" chosen in ⚙ not found: choosing automatically
+TR: placa de sunet „{0}” aleasă în ⚙ nu a fost găsită: aleg automat
+
+EN: sound cards: {0}
+TR: plăci de sunet: {0}
+
+EN: radio \"USB Audio CODEC\" sound card not found (cards: {0})
+TR: placa de sunet „USB Audio CODEC” a stației nu a fost găsită (plăci: {0})
+
+EN: cannot open the sound card \"{0}\" (error {1})
+TR: nu pot deschide placa de sunet „{0}” (eroare {1})
+
+EN: the sound card \"{0}\" does not start
+TR: placa de sunet „{0}” nu pornește
+
+EN: the sound card \"{0}\" stopped sending audio
+TR: placa de sunet „{0}” nu mai trimite audio

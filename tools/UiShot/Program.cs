@@ -19,6 +19,19 @@ public static class Shot
         if (args.Length >= 2 && args[0] == "forzacw") { Manual.ForceCw(args[1]); return; }
         if (args.Length >= 2 && args[0] == "ftdx10") { Manual.PreviewFtdx10(args[1], args.Length >= 3 ? args[2] : "it"); return; }
         if (args.Length >= 3 && args[0] == "ftdx10sim") { Manual.SimFtdx10(args[1], args[2]); return; }
+        if (args.Length >= 1 && args[0] == "audiopick")
+        {
+            var cases = new[] {
+                (new[] { "Microphone (Realtek Audio)", "Line (microHAM CODEC)", "Line (USB AUDIO  CODEC)" }, ""),
+                (new[] { "Line (microHAM CODEC)", "Microfono (USB Audio CODEC )" }, ""),
+                (new[] { "Line (microHAM CODEC)", "Line (USB AUDIO  CODEC)" }, "Line (microHAM CODEC)"),
+                (new[] { "Line (microHAM CODEC)", "Line (USB AUDIO  CODEC)" }, "Line (Missing)"),
+                (new[] { "Realtek", "Line (microHAM CODEC)" }, ""),
+                (new[] { "Realtek" }, "") };
+            foreach (var (names, dev) in cases) { int i = HfSunSdr.App.SoundIn.Pick(names, dev, "CODEC", out bool miss); Console.WriteLine($"[{string.Join(" | ", names)}] scelta «{dev}» -> {(i < 0 ? "nessuna" : names[i])}{(miss ? " (scelta non trovata)" : "")}"); }
+            return;
+        }
+        if (args.Length >= 2 && args[0] == "audio") { Manual.PreviewAudio(args[1]); return; }
         if (args.Length >= 2 && args[0] == "dettagliato") { Manual.PreviewDetailed(args[1]); return; }
         if (args.Length >= 2 && args[0] == "sessioni") { Manual.PreviewSessions(args[1]); return; }
         if (args.Length >= 2 && args[0] == "v12") { Manual.Preview12(args[1]); return; }

@@ -14,6 +14,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish "-p:TestMark=special version for IT9EQO" "-p:TestName=Multi-Session"
+      - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish12
       - run: dotnet publish src/HfSunSdr.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o cli
       - name: Prove sull'exe con foto dello schermo
         shell: pwsh
@@ -85,15 +86,24 @@ jobs:
           Start-Process publish\CWKey.exe; Start-Sleep 10
           Shot "14-terza-copia-sessione-gia-aperta"
           Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Stop-Process -Id $sim.Id -Force; Start-Sleep 2
+          # 5. FTDX10 con la 1.2 normale: scheda audio scelta che non c'è -> scelta automatica, elenco delle schede nel registro
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $d "sessions")
+          '{"Radio":"ftdx10","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"YO9VA","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0","AudioDevice":"Line (Missing)"}' | Set-Content $set
+          Start-Process publish12\CWKey.exe; Start-Sleep 15
+          Shot "15-ftdx10-scheda-audio"
+          "schede audio di Windows: " + ((Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ", ") | Tee-Object -Append prova12/esito.txt
+          "titolo 1.2: " + ((Get-Process CWKey -ErrorAction SilentlyContinue | ForEach-Object { $_.MainWindowTitle }) -join " | ") | Tee-Object -Append prova12/esito.txt
+          Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
           Get-ChildItem -Recurse ([Environment]::GetFolderPath("MyDocuments")) -Filter "cwkey-log*.txt" -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName prova12/ }
           (Get-Item publish\CWKey.exe).VersionInfo.FileVersion | Tee-Object -Append prova12/esito.txt
           New-Item -ItemType Directory -Force test | Out-Null
           Compress-Archive -Path publish\CWKey.exe -DestinationPath test\CWKey-MultiSession-1.2-IT9EQO-prova.zip -Force
+          Compress-Archive -Path publish12\CWKey.exe -DestinationPath test\CWKey-1.2-prova.zip -Force
       - name: Salva nel ramo
         shell: bash
         run: |
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add -f prova12 test/CWKey-MultiSession-1.2-IT9EQO-prova.zip
+          git add -f prova12 test/CWKey-MultiSession-1.2-IT9EQO-prova.zip test/CWKey-1.2-prova.zip
           git commit -m "Prova 1.2: foto, registri e zip Windows dalla macchina Windows [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
   mac:
@@ -129,4 +139,4 @@ jobs:
           git add -f test/CWKey-1.2-macOS-*-prova.zip
           git commit -m "Prova 1.2: zip Mac [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
-# run 8 (CWKey Multi-Session + registro dettagliato, registro per sessione)
+# run 9 (scheda audio FTDX10/IC-7300 + zip 1.2 normale)

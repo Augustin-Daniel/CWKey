@@ -848,6 +848,13 @@ namespace HfSunSdr.App
             ToolTip.SetTip(yKey, Lang.T("Di solito la «Standard COM Port» del cavo USB. Nella radio imposta le stesse linee nei menu della porta USB (PC KEYING)", "Usually the \"Standard COM Port\" of the USB cable. On the radio set the same lines in the USB port menus (PC KEYING)", "Normalmente el «Standard COM Port» del cable USB. En la radio pon las mismas líneas en los menús del puerto USB (PC KEYING)", "En général le «Standard COM Port» du câble USB. Dans la radio réglez les mêmes lignes dans les menus du port USB (PC KEYING)", "Обычно «Standard COM Port» USB-кабеля. В трансивере задайте те же линии в меню USB-порта (PC KEYING)", "Meist der «Standard COM Port» des USB-Kabels. Im Funkgerät dieselben Leitungen in den Menüs des USB-Ports einstellen (PC KEYING)"));
             var yLine = Add(Lang.T("Linea KEY", "KEY line", "Línea KEY", "Ligne KEY", "Линия KEY", "KEY-Leitung"), new ComboBox { ItemsSource = new[] { "DTR", "RTS" }, SelectedIndex = s.YaesuKeyRts ? 1 : 0 });
             var yPtt = Add("PTT", new ComboBox { ItemsSource = new[] { "CAT (TX1)", "DTR", "RTS", Lang.T("Nessuno (break-in della radio)", "None (radio break-in)", "Ninguno (break-in de la radio)", "Aucun (break-in de la radio)", "Нет (break-in трансивера)", "Keiner (Break-in des Funkgeräts)") }, SelectedIndex = Math.Clamp(s.YaesuPtt, 0, 3) });
+            // FTDX10 / IC-7300: scheda audio della radio (Automatica = «USB Audio CODEC»)
+            var audioNames = new System.Collections.Generic.List<string> { Lang.T("Automatica (USB Audio CODEC della radio)", "Automatic (radio USB Audio CODEC)", "Automática (USB Audio CODEC de la radio)", "Automatique (USB Audio CODEC de la radio)", "Автоматически (USB Audio CODEC трансивера)", "Automatisch (USB Audio CODEC des Funkgeräts)") };
+            var audioKeys = new System.Collections.Generic.List<string> { "" };
+            foreach (var (_, an) in SoundIn.WindowsDevices()) if (!audioKeys.Contains(an)) { audioNames.Add(an); audioKeys.Add(an); }
+            if (!string.IsNullOrWhiteSpace(s.AudioDevice) && !audioKeys.Contains(s.AudioDevice)) { audioNames.Add(s.AudioDevice); audioKeys.Add(s.AudioDevice); }
+            var audioDev = Add(Lang.T("Scheda audio", "Sound card", "Tarjeta de sonido", "Carte son", "Звуковая карта", "Soundkarte"), new ComboBox { ItemsSource = audioNames, SelectedIndex = Math.Max(0, audioKeys.IndexOf(s.AudioDevice ?? "")) });
+            ToolTip.SetTip(audioDev, Lang.T("Da dove arriva l'audio della radio per il decodificatore e lo skimmer. Automatica: la scheda «USB Audio CODEC» della radio, anche se nel PC ci sono altre schede «CODEC» (per esempio microHAM). Scegline una solo se l'automatica sbaglia", "Where the radio audio for the decoder and the skimmer comes from. Automatic: the radio \"USB Audio CODEC\" card, even if the PC has other \"CODEC\" cards (for example microHAM). Pick one only if automatic gets it wrong", "De dónde llega el audio de la radio para el decodificador y el skimmer. Automática: la tarjeta «USB Audio CODEC» de la radio, aunque el PC tenga otras tarjetas «CODEC» (por ejemplo microHAM). Elige una solo si la automática se equivoca", "D'où vient l'audio de la radio pour le décodeur et le skimmer. Automatique : la carte «USB Audio CODEC» de la radio, même si le PC a d'autres cartes «CODEC» (par exemple microHAM). N'en choisissez une que si l'automatique se trompe", "Откуда берётся звук трансивера для декодера и скиммера. Автоматически: карта «USB Audio CODEC» трансивера, даже если в ПК есть другие карты «CODEC» (например microHAM). Выбирайте вручную, только если автоматика ошибается", "Woher das Audio des Funkgeräts für Decoder und Skimmer kommt. Automatisch: die Karte «USB Audio CODEC» des Funkgeräts, auch wenn der PC andere «CODEC»-Karten hat (zum Beispiel microHAM). Nur wählen, wenn die Automatik falsch liegt"));
             var yNote = new TextBlock { Text = Ftdx10Text.Limit, Foreground = Brushes.Orange, FontSize = 12, TextWrapping = TextWrapping.Wrap };
             Add("", yNote);
 
@@ -878,6 +885,7 @@ namespace HfSunSdr.App
                 foreach (var c in new Control[] { yHead, yCat, yBaud, yTx, yNote }) SetRowVisible(c, ftdx10);
                 SetRowVisible(yMem, ftdx10 && !lines);
                 foreach (var c in new Control[] { yKey, yLine, yPtt }) SetRowVisible(c, ftdx10 && lines);
+                SetRowVisible(audioDev, ftdx10 || ic7300);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             yTx.SelectionChanged += (_, _) => ShowRadio();
@@ -1173,6 +1181,7 @@ namespace HfSunSdr.App
                 s.YaesuKeyRts = yLine.SelectedIndex == 1;
                 s.YaesuPtt = Math.Max(0, yPtt.SelectedIndex);
                 s.YaesuKeyerMemory = Math.Max(0, yMem.SelectedIndex) + 1;
+                s.AudioDevice = audioDev.SelectedIndex <= 0 || audioDev.SelectedIndex >= audioKeys.Count ? "" : audioKeys[audioDev.SelectedIndex];
                 s.CatEnabled = catOn.IsChecked == true;
                 s.CatPort = catPort.SelectedItem as string ?? "COM1";
                 s.CatBaud = catBaud.SelectedItem is int b ? b : 4800;

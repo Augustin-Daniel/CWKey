@@ -29,6 +29,28 @@ namespace HfSunSdr.App
         public string DeviceName { get; private set; } = "";
         /// <summary>Parte del nome da cercare fra le schede audio.</summary>
         public string Match { get; init; } = "CODEC";
+        /// <summary>Scheda audio scelta in ⚙ (nome esatto); vuoto = automatica.</summary>
+        public string Device { get; init; } = "";
+
+        private static string Norm(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\s+", " ").Trim();
+
+        /// <summary>
+        /// Quale scheda aprire: quella scelta in ⚙ se c'è; altrimenti prima quella col nome «USB Audio CODEC»
+        /// (Windows la chiama anche «USB AUDIO  CODEC», con due spazi), poi la prima con «CODEC» nel nome.
+        /// Così un'altra scheda «CODEC» (per esempio microHAM) non passa davanti a quella della radio.
+        /// </summary>
+        public static int Pick(IList<string> names, string device, string match, out bool chosenMissing)
+        {
+            chosenMissing = false;
+            if (!string.IsNullOrWhiteSpace(device))
+            {
+                for (int i = 0; i < names.Count; i++) if (string.Equals(Norm(names[i]), Norm(device), StringComparison.OrdinalIgnoreCase)) return i;
+                chosenMissing = true;
+            }
+            for (int i = 0; i < names.Count; i++) if (Norm(names[i]).Contains("USB AUDIO CODEC", StringComparison.OrdinalIgnoreCase)) return i;
+            for (int i = 0; i < names.Count; i++) if (names[i].Contains(match, StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
 
         public void Start()
         {
@@ -179,7 +201,8 @@ namespace HfSunSdr.App
         private void RunWinMm(CancellationToken ct)
         {
             var devs = WindowsDevices();
-            int idx = devs.FindIndex(d => d.name.Contains(Match, StringComparison.OrdinalIgnoreCase));
+            int idx = Pick(devs.ConvertAll(d => d.name), Device, Match, out bool missing);
+            if (missing) Say(Lang.T($"scheda audio «{Device}» scelta in ⚙ non trovata: scelgo da solo", $"sound card \"{Device}\" chosen in ⚙ not found: choosing automatically", $"tarjeta de sonido «{Device}» elegida en ⚙ no encontrada: elijo automáticamente", $"carte son «{Device}» choisie dans ⚙ introuvable : choix automatique", $"звуковая карта «{Device}», выбранная в ⚙, не найдена: выбираю сам", $"in ⚙ gewählte Soundkarte «{Device}» nicht gefunden: wähle automatisch"));
             if (idx < 0)
                 throw new Exception(Lang.T($"scheda audio «USB Audio CODEC» della radio non trovata (schede: {string.Join(", ", devs.ConvertAll(d => d.name))})", $"radio \"USB Audio CODEC\" sound card not found (cards: {string.Join(", ", devs.ConvertAll(d => d.name))})", $"tarjeta de sonido «USB Audio CODEC» de la radio no encontrada (tarjetas: {string.Join(", ", devs.ConvertAll(d => d.name))})", $"carte son «USB Audio CODEC» de la radio introuvable (cartes : {string.Join(", ", devs.ConvertAll(d => d.name))})", $"звуковая карта трансивера «USB Audio CODEC» не найдена (карты: {string.Join(", ", devs.ConvertAll(d => d.name))})", $"Soundkarte «USB Audio CODEC» des Funkgeräts nicht gefunden (Karten: {string.Join(", ", devs.ConvertAll(d => d.name))})"));
             var (id, name) = devs[idx];
@@ -203,6 +226,7 @@ namespace HfSunSdr.App
                 }
                 if (waveInStart(h) != 0) throw new Exception(Lang.T($"la scheda audio «{name}» non parte", $"the sound card \"{name}\" does not start", $"la tarjeta de sonido «{name}» no arranca", $"la carte son «{name}» ne démarre pas", $"звуковая карта «{name}» не запускается", $"Soundkarte «{name}» startet nicht"));
                 DeviceName = name;
+                Say(Lang.T($"schede audio: {string.Join(", ", devs.ConvertAll(d => d.name))}", $"sound cards: {string.Join(", ", devs.ConvertAll(d => d.name))}", $"tarjetas de sonido: {string.Join(", ", devs.ConvertAll(d => d.name))}", $"cartes son : {string.Join(", ", devs.ConvertAll(d => d.name))}", $"звуковые карты: {string.Join(", ", devs.ConvertAll(d => d.name))}", $"Soundkarten: {string.Join(", ", devs.ConvertAll(d => d.name))}"));
                 Say(Lang.T($"audio della radio da «{name}» (48 kHz)", $"radio audio from \"{name}\" (48 kHz)", $"audio de la radio de «{name}» (48 kHz)", $"audio de la radio depuis «{name}» (48 kHz)", $"звук трансивера с «{name}» (48 кГц)", $"Audio des Funkgeräts von «{name}» (48 kHz)"));
                 var pcm = new short[Block];
                 int next = 0;

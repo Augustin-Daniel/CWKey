@@ -56,6 +56,8 @@ namespace HfSunSdr.Settings
         public int YaesuPtt { get; set; }
         /// <summary>FTDX10: memoria del keyer della radio (1–5) usata per trasmettere; il suo messaggio viene rimesso dopo.</summary>
         public int YaesuKeyerMemory { get; set; } = 1;
+        /// <summary>FTDX10 / IC-7300: scheda audio della radio ("" = automatica: preferisce «USB Audio CODEC»).</summary>
+        public string AudioDevice { get; set; } = "";
         /// <summary>Radio con IQ o TCI: non il FTDX10.</summary>
         public bool IsTciRadio => !IsFlex && !IsIcom && !IsFtdx10;
         /// <summary>La porta CAT per l'amplificatore lavora solo con la radio MB1 scelta e la porta accesa.</summary>

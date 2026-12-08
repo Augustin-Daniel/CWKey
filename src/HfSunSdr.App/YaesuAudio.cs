@@ -10,10 +10,11 @@ namespace HfSunSdr.App
     /// <summary>Audio del FTDX10 dal suo «USB Audio CODEC», con <see cref="SoundIn"/> (Windows winmm, Linux arecord).</summary>
     public sealed class SoundInSource : IAudioSource
     {
-        private readonly SoundIn _in = new() { Match = "CODEC" };
+        private readonly SoundIn _in;
         public event Action<float[], int, int>? Samples;
-        public SoundInSource(Action<string>? log)
+        public SoundInSource(Action<string>? log, string device = "")
         {
+            _in = new SoundIn { Match = "CODEC", Device = device ?? "" };
             _in.Samples += (x, n) => Samples?.Invoke(x, n, SoundIn.Rate);
             if (log != null) _in.Log += log;
         }
