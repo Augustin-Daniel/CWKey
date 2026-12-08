@@ -35,7 +35,10 @@ TR: Anulează
 EN: CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio 6000 and 8000 series (SmartSDR API) and Icom IC-7610 / IC-7760 (USB)
 TR: Decodor, skimmer și keyer CW pentru SunSDR (TCI), SunSDR MB1, FlexRadio seriile 6000 și 8000 (API SmartSDR), Icom IC-7610 / IC-7760 (USB) și Hermes Lite 2 / ANAN / Red Pitaya (TCI din Thetis)
 
-EN: Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL. Romanian version and Hermes Lite 2 / Thetis support: YO7SY with Claude (Anthropic).
+EN: Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL.
+TR: Dezvoltat de IZ0JNY, cu IC8TEM (Costantino Cerrotta) co-dezvoltator: legătura TCI, decodorul, cascada și macro-urile vin din IP-TRX-CTRL al lui. Versiunea în limba română: YO7SY cu Claude (Anthropic).
+
+EN: Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL. Hermes Lite 2 / Thetis support: YO7SY with Claude (Anthropic).
 TR: Dezvoltat de IZ0JNY, cu IC8TEM (Costantino Cerrotta) co-dezvoltator: legătura TCI, decodorul, cascada și macro-urile vin din IP-TRX-CTRL al lui. Versiunea în limba română și suportul Hermes Lite 2 / Thetis: YO7SY cu Claude (Anthropic).
 
 EN: Donors
