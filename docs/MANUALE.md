@@ -1,8 +1,8 @@
 # CWKey — Manuale d'uso
 
-**Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 (USB) e Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
+**Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 / IC-7300 (USB), Yaesu FTDX10 (USB) e Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Versione 1.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Supporto Hermes Lite 2 / Thetis: YO7SY · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versione 1.2 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Supporto Hermes Lite 2 / Thetis: YO7SY · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in modalità Decode](manual/it/v07-decode.png)
 
@@ -12,7 +12,7 @@ Versione 1.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · S
 
 **Parte 1 — Per cominciare**
 
-1. Cos'è CWKey e cosa c'è di nuovo nella 1.1
+1. Cos'è CWKey e cosa c'è di nuovo nella 1.2
 2. Installazione
 3. La prima apertura: benvenuto, lingua, contributo
 4. Collegare un SunSDR con ExpertSDR3 (TCI)
@@ -46,14 +46,35 @@ Versione 1.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · S
 23. Problemi comuni
 24. Segnalare un problema e mandare il registro
 25. Contributo volontario
+26. Collegare uno Yaesu FTDX10 (USB, CAT)
+27. Collegare un Icom IC-7300 (USB)
+28. Più copie di CWKey sullo stesso PC
 
 </div>
 
 <div class="pb"></div>
 
+## Lo sviluppo di CWKey si ferma qui
+
+![Lo sviluppo di CWKey si ferma qui](manual/it/v12-fine.png)
+
+Con la versione 1.2 lo sviluppo pubblico di CWKey si ferma qui. Le richieste sono state tante, ma il tempo e i contributi sono pochi.
+
+CWKey è già completo e funzionante, e continuerà a funzionare così com'è. Il codice sorgente è libero (GNU GPL 3.0) su GitHub: chi vuole può prenderlo e portare avanti lo sviluppo.
+
+Chi è interessato a nuovi sviluppi e al supporto può scrivere all'autore: ivan@iz0jny.it
+
+Un grazie di cuore ai sostenitori che hanno contribuito: **Antonio I0NUM · Claudio IK0ZIO · Jabi EA2ARU · Franco I1FQH · Yasu JI0VIF**
+
+73 e buoni DX, Ivan IZ0JNY
+
+*Questa finestra compare una volta al primo avvio della 1.2, anche a chi aggiorna dalla 1.1.*
+
+<div class="pb"></div>
+
 # Parte 1 — Per cominciare
 
-## 1. Cos'è CWKey e cosa c'è di nuovo nella 1.1
+## 1. Cos'è CWKey e cosa c'è di nuovo nella 1.2
 
 CWKey è un programma leggero per il CW. Dalla versione 0.8 è **un solo programma per quattro tipi di radio**:
 
@@ -75,6 +96,20 @@ Non servono cavi audio, schede audio virtuali o programmi in mezzo. In un'unica 
 - il **Log QSO** verso Log4OM e su un file ADIF.
 
 CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando sei tu a chiederlo (clic sulla cascata o sullo skimmer, XIT, AFC).
+
+### Le novità della 1.2
+
+- **Yaesu FTDX10** con un solo cavo USB: CAT, decodifica dall'audio della radio e macro con il keyer della radio (capitolo 26).
+- **Icom IC-7300** con un solo cavo USB: CI-V, decodifica dall'audio della radio, panorama dallo scope della radio e macro (capitolo 27).
+- **Hermes Lite 2 / ANAN / Red Pitaya con Thetis** e **altri programmi con server TCI** (capitolo 8).
+- **Tasto SPLIT** accanto a XIT e, con lo split acceso, una **riga rossa** sotto la frequenza con la frequenza di trasmissione e lo scarto UP/DOWN (capitolo 12).
+- Al collegamento CWKey **mette la radio in CW** da sola, una volta, con tutte le radio.
+- **Scheda audio** a scelta per FTDX10 e IC-7300: in automatico CWKey prende la «USB Audio CODEC» della radio anche se nel PC ci sono altre schede «CODEC».
+- **Più copie di CWKey sullo stesso PC**, ognuna con le sue impostazioni e la sua porta spot; la porta spot può aprirsi **anche agli altri PC della rete** (capitolo 28).
+- **Icom IC-7610 / IC-7760 su Windows**: se manca il driver IQ di Icom, una finestra spiega cosa installare e apre la pagina giusta. **Su Mac** la libreria FTDI per l'IQ è già dentro CWKey.
+- **Registro dettagliato** per le prove, in ⚙ › Log e aggiornamenti (capitolo 24).
+- Interfaccia e manuale anche in **romeno** (YO7SY).
+- Nei sostenitori c'è anche **Yasu JI0VIF**.
 
 ### Le novità della 1.1
 
@@ -150,17 +185,17 @@ Tutti i file si scaricano dalla pagina **Releases**: <https://github.com/IZ0JNY/
 
 | Sistema | File da scaricare |
 |---|---|
-| Windows 10 e 11 (64 bit) | **CWKey-Setup.exe** |
-| Linux (x86_64) | **CWKey-x86_64.AppImage** |
-| Mac con chip Apple (M1, M2, M3, M4) | **CWKey-macOS-AppleSilicon.zip** |
-| Mac con processore Intel | **CWKey-macOS-Intel.zip** |
+| Windows 10 e 11 (64 bit) | **CWKey-1.2-Setup.exe** |
+| Linux (x86_64) | **CWKey-1.2-x86_64.AppImage** |
+| Mac con chip Apple (M1, M2, M3, M4) | **CWKey-1.2-macOS-AppleSilicon.zip** |
+| Mac con processore Intel | **CWKey-1.2-macOS-Intel.zip** |
 | Manuale | **CWKey-Manuale.pdf** (italiano), **CWKey-Manual.pdf** (inglese), **CWKey-Manual-ES.pdf** (spagnolo), **CWKey-Manual-FR.pdf** (francese), **CWKey-Manual-DE.pdf** (tedesco), **CWKey-Manual-RU.pdf** (russo) |
 
 Il database dei nominativi (**MASTER.SCP**) e l'elenco dei prefissi (**cty.dat**) sono già dentro il programma: non devi scaricare altro.
 
 ### Windows 10 e 11
 
-1. Scarica **CWKey-Setup.exe** e aprilo con un doppio clic.
+1. Scarica **CWKey-1.2-Setup.exe** e aprilo con un doppio clic.
 2. L'installer chiede la lingua (italiano o inglese). Con la lingua «Automatica» CWKey userà quella scelta qui.
 3. Segui i passi: l'installer crea l'icona nel menu Start e, se vuoi, sul desktop, e installa anche questo manuale.
 4. Il programma non è firmato digitalmente, quindi Windows SmartScreen può dire «Windows ha protetto il PC». Premi **Ulteriori informazioni** e poi **Esegui comunque**.
@@ -171,8 +206,8 @@ Il database dei nominativi (**MASTER.SCP**) e l'elenco dei prefissi (**cty.dat**
 
 ### Linux
 
-1. Scarica **CWKey-x86_64.AppImage**.
-2. Rendilo eseguibile: tasto destro › Proprietà › Permessi › «Consenti l'esecuzione», oppure dal terminale `chmod +x CWKey-x86_64.AppImage`.
+1. Scarica **CWKey-1.2-x86_64.AppImage**.
+2. Rendilo eseguibile: tasto destro › Proprietà › Permessi › «Consenti l'esecuzione», oppure dal terminale `chmod +x CWKey-1.2-x86_64.AppImage`.
 3. Avvialo con un doppio clic.
 
 ### macOS
@@ -736,6 +771,17 @@ Dalla 0.7 Pile Up si accende **solo a mano**: è CWKey che lavora per te quando 
 7. A fine pileup premi di nuovo **Pile Up** per spegnerlo e spegni lo split.
 
 **Con un Flex** il Pile Up acceso apre subito il **VFO B** in SmartSDR (una slice di trasmissione 1 kHz sopra) e spegnendolo la slice B si chiude da sola (capitolo 6). **Con un Icom** lo split usa il VFO non selezionato e il tasto SPLIT della radio, come con la SunSDR.
+
+### Tasto SPLIT e riga TX (dalla 1.2)
+
+Accanto a **XIT** c'è il tasto **SPLIT**. Si accende quando lo split è attivo nella radio, anche se l'hai acceso dalla radio.
+
+- **Premilo per accendere lo split**: la trasmissione (VFO B) resta dove l'hai messa con il clic destro sullo skimmer, se è entro 20 kHz; altrimenti va **1 kHz sopra** la ricezione.
+- **Premilo di nuovo per spegnere lo split**: si spegne anche l'XIT.
+- Con lo split acceso, sotto la frequenza compare una **riga rossa** con la frequenza di trasmissione e lo scarto, per esempio `TX 14027.50 · UP 2.50` (`DOWN` se trasmetti sotto).
+- Clic sinistro sullo skimmer o sulla cascata: ricezione. Clic destro: trasmissione.
+
+![Tasto SPLIT acceso e riga TX](manual/it/v12-split.png)
 
 ![Come si leggono le frecce del 599](manual/it/ill-pileup.png)
 
@@ -1515,6 +1561,10 @@ Non devi cercarlo: in **⚙ › Log e aggiornamenti** premi **Apri la cartella d
 4. **Chiudi CWKey** e allega il **registro più recente** a una segnalazione su <https://github.com/IZ0JNY/CWKey/issues>, oppure mandalo a IZ0JNY.
 5. Scrivi la **radio** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), il **sistema** (Windows 11, macOS…), la **versione di CWKey** (in ©) e **cosa hai fatto** prima del problema.
 
+### Registro dettagliato (dalla 1.2)
+
+In **⚙ › Log e aggiornamenti** c'è la casella **Registro dettagliato**. Accesa, nel registro finiscono anche ogni nominativo letto dallo skimmer (frequenza, dB, WPM e testo), ogni spot mandato sulla porta Telnet, i programmi che si collegano alla porta spot, i cambi di stato della radio e l'IQ ricevuto ogni minuto. Serve solo per le prove: accendila quando lo sviluppatore te lo chiede e spegnila dopo. Ogni copia di CWKey (capitolo 28) scrive il suo file, con il nome della sessione nel nome del file.
+
 ## 25. Contributo volontario
 
 CWKey è **gratuito per tutti** e nasce dalla passione per il CW. Se ti piace e lo usi regolarmente, considera di mandare un piccolo contributo a chi lo ha sviluppato: anche un piccolo gesto aiuta a farlo crescere.
@@ -1528,6 +1578,63 @@ In fondo alla finestra contributo e nei crediti c'è la lista dei **Sostenitori*
 ![Crediti](manual/it/v09-credits.png)
 
 Grazie! 73 de IZ0JNY.
+
+
+## 26. Collegare uno Yaesu FTDX10 (USB, CAT)
+
+Con il **FTDX10** basta **un cavo USB** tra la radio e il PC. Il driver **CP210x** di Silicon Labs crea due porte COM, **Enhanced COM Port** (CAT) e **Standard COM Port**, e la scheda audio **USB Audio CODEC** della radio.
+
+> Il FTDX10 manda al PC **solo l'audio**, non l'IQ: la decodifica e lo skimmer funzionano sulle stazioni **dentro il filtro della radio**. Lo skimmer su tutta la banda non c'è. L'audio della radio funziona su **Windows e Linux**; sul Mac non ancora.
+
+### Passo passo
+
+1. Installa il driver **CP210x** (sito Yaesu o Silicon Labs), collega il cavo USB e accendi la radio.
+2. Nel menu della radio guarda **CAT RATE** (di serie 38400).
+3. In CWKey apri **⚙ › Connessione** e in **Tipo di radio** scegli **Yaesu FTDX10 (USB, CAT)**.
+4. **Porta CAT**: lascia **Automatica** (CWKey prova le porte e usa quella dove risponde il FTDX10) oppure scegli la **Enhanced COM Port**.
+5. **Velocità (CAT RATE)**: la stessa del menu della radio.
+6. **Trasmissione CW**:
+    - **Keyer della radio (via CAT)**: le macro partono dal keyer del FTDX10. CWKey scrive il testo in una **Memoria del keyer** (1–5): il messaggio che c'era viene letto prima e rimesso uguale dopo la trasmissione. Tieni acceso il **break-in**.
+    - **DTR/RTS di una porta COM**: CWKey manipola con la linea DTR o RTS, di solito sulla **Standard COM Port**. Nel menu della radio imposta le stesse linee (PC KEYING). **PTT**: CAT, DTR, RTS o nessuno (break-in della radio).
+7. **Scheda audio**: lascia **Automatica**. CWKey prende la «USB Audio CODEC» della radio, anche se nel PC ci sono altre schede «CODEC» (per esempio un microHAM). Scegline una dall'elenco solo se l'automatica sbaglia.
+8. Premi **Salva**. Al collegamento CWKey mette la radio in CW.
+
+![Impostazioni del FTDX10](manual/it/v12-ftdx10.png)
+
+### Se non va
+
+- «CAT … non raggiungibile»: radio accesa? cavo USB e driver CP210x? **CAT RATE** uguale in radio e in CWKey? Un altro programma (log, OmniRig) usa la stessa porta?
+- Niente decodifica: nel registro (capitolo 24) cerca la riga «audio della radio da …» e controlla che sia la scheda della radio; altrimenti scegli la scheda giusta in ⚙ › Connessione › Scheda audio.
+
+## 27. Collegare un Icom IC-7300 (USB)
+
+Con l'**IC-7300** basta **un cavo USB** sulla presa **[USB]** dietro la radio. Il **USB Driver** di Icom crea la porta COM del CI-V e la scheda audio **USB Audio CODEC**.
+
+> L'IC-7300 non ha l'uscita IQ: la decodifica e lo skimmer funzionano sulle stazioni **dentro il filtro della radio** (circa 3 kHz). Il panorama in CWKey è lo **scope della radio**, con i tasti di ampiezza ±10, 25, 50 e 100 kHz. L'audio della radio funziona su **Windows e Linux**; sul Mac non ancora.
+
+### Passo passo
+
+1. Installa il **USB Driver** dal sito Icom (Supporto › Download), collega il cavo e accendi la radio.
+2. Nella radio: **MENU › SET › Connectors › CI-V**: **CI-V USB Port** = *Unlink from [REMOTE]* e **CI-V USB Baud Rate** = *115200*. In **Connectors**: **ACC/USB Output Select** = *AF*.
+3. In CWKey apri **⚙ › Connessione** e in **Tipo di radio** scegli **Icom IC-7300 (USB)**.
+4. **Porta USB**: lascia **Automatica** (CWKey trova da solo la porta dove risponde la radio).
+5. **Scheda audio**: lascia **Automatica** (la «USB Audio CODEC» della radio); scegline una solo se l'automatica sbaglia.
+6. Premi **Salva**. Al collegamento CWKey mette la radio in CW. Le macro partono dal keyer della radio.
+
+## 28. Più copie di CWKey sullo stesso PC
+
+Dalla 1.2 puoi aprire **più copie di CWKey insieme**, per esempio due skimmer su due ricevitori o su due radio. Ogni copia è una **sessione** con le sue impostazioni e la sua **porta spot**.
+
+1. Apri CWKey come sempre.
+2. Aprilo **una seconda volta**: compare la finestra **«Aprire un'altra copia di CWKey?»**.
+3. Scegli una sessione già fatta oppure scrivi il nome di una **nuova sessione** (per esempio *Skimmer2*) e premi **Apri**.
+4. La nuova sessione parte con una **copia delle impostazioni** di quella principale e con la **prima porta spot libera** (7301, 7302…). Cambia radio, ricevitore o porta in ⚙ come vuoi: le altre copie non cambiano.
+
+Il nome della sessione si vede nel titolo della finestra e nel nome del file di registro. Il file dei QSO (cwkey.adi) è lo stesso per tutte le copie. Per aprire subito una sessione puoi creare un collegamento con `CWKey.exe --session Skimmer2` (sul Mac: `open -n -a CWKey --args --session Skimmer2`).
+
+### Porta spot aperta alla rete
+
+In **⚙ › Skimmer e spot**, accanto alla porta Telnet, la casella **Dalla rete** (spenta di serie) fa collegare alla porta spot **anche gli altri PC della rete**, per esempio un programma che raccoglie gli spot di più skimmer. La prima volta Windows chiede il permesso nel firewall: consenti l'accesso.
 
 ---
 

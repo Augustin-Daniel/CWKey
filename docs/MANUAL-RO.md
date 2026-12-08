@@ -1,8 +1,8 @@
 # CWKey — Manual de utilizare
 
-**Decodor, skimmer și keyer CW pentru SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) și Icom IC-7610 / IC-7760 (USB)**
+**Decodor, skimmer și keyer CW pentru SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) și Icom IC-7610 / IC-7760 / IC-7300 (USB), Yaesu FTDX10 (USB) și Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Versiunea 1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Versiunea în limba română: YO7SY · Licență GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versiunea 1.2 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Versiunea în limba română: YO7SY · Licență GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey în modul Decodare](manual/en/v07-decode.png)
 
@@ -14,7 +14,7 @@ Versiunea 1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Vers
 
 **Partea 1 — Primii pași**
 
-1. Ce este CWKey și ce e nou în 1.1
+1. Ce este CWKey și ce e nou în 1.2
 2. Instalare
 3. Prima pornire: bun venit, limbă, contribuție
 4. Conectarea unui SunSDR cu ExpertSDR3 (TCI)
@@ -47,14 +47,36 @@ Versiunea 1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Vers
 22. Probleme frecvente
 23. Raportarea unei probleme și trimiterea fișierului jurnal
 24. Contribuție voluntară
+25. Conectarea unui Yaesu FTDX10 (USB, CAT)
+26. Conectarea unui Icom IC-7300 (USB)
+27. Mai multe copii CWKey pe același PC
+28. Conectarea unui Hermes Lite 2, ANAN sau Red Pitaya cu Thetis (TCI)
 
 </div>
 
 <div class="pb"></div>
 
+## Dezvoltarea CWKey se oprește aici
+
+![Dezvoltarea CWKey se oprește aici](manual/ro/v12-fine.png)
+
+Cu versiunea 1.2, dezvoltarea publică a CWKey se oprește aici. Cererile au fost multe, dar timpul și contribuțiile sunt puține.
+
+CWKey este deja complet și funcțional și va continua să funcționeze așa cum este. Codul sursă este liber (GNU GPL 3.0) pe GitHub: cine dorește îl poate prelua și poate continua dezvoltarea.
+
+Cine este interesat de dezvoltări noi și de asistență poate scrie autorului: ivan@iz0jny.it
+
+Mulțumiri din suflet donatorilor care au contribuit: **Antonio I0NUM · Claudio IK0ZIO · Jabi EA2ARU · Franco I1FQH · Yasu JI0VIF**
+
+73 și DX-uri bune, Ivan IZ0JNY
+
+*Această fereastră apare o singură dată, la prima pornire a versiunii 1.2, și pentru cei care actualizează de la 1.1.*
+
+<div class="pb"></div>
+
 # Partea 1 — Primii pași
 
-## 1. Ce este CWKey și ce e nou în 1.1
+## 1. Ce este CWKey și ce e nou în 1.2
 
 CWKey este un program CW ușor. De la versiunea 0.8 este **un singur program pentru mai multe tipuri de stații**:
 
@@ -80,6 +102,20 @@ CWKey **nu îți schimbă niciodată singur frecvența de recepție**: stația s
 
 - **Limba română** se adaugă ca fișier de limbă (`Lang/ro.txt`), alături de cele șase limbi ale programului, cu acest manual (CWKey-Manual-RO.pdf) și româna în installerul Windows.
 - Realizat de YO7SY.
+
+### Ce e nou în 1.2
+
+- **Yaesu FTDX10** cu un singur cablu USB: CAT, decodare din audio-ul stației și macro-uri cu keyer-ul stației (capitolul 25).
+- **Icom IC-7300** cu un singur cablu USB: CI-V, decodare din audio-ul stației, panoramă din scope-ul stației și macro-uri (capitolul 26).
+- **Hermes Lite 2 / ANAN / Red Pitaya cu Thetis** și **alte programe cu server TCI** (capitolul 28).
+- **Butonul SPLIT** lângă XIT și, cu split-ul pornit, o **linie roșie** sub frecvență cu frecvența de emisie și decalajul UP/DOWN (capitolul 11).
+- La conectare CWKey **trece singur stația pe CW**, o dată, cu toate stațiile.
+- **Placa de sunet** la alegere pentru FTDX10 și IC-7300: pe automat CWKey ia „USB Audio CODEC” a stației chiar dacă în PC sunt și alte plăci „CODEC”.
+- **Mai multe copii CWKey pe același PC**, fiecare cu setările și portul ei de spoturi; portul de spoturi se poate deschide **și pentru celelalte PC-uri din rețea** (capitolul 27).
+- **Icom IC-7610 / IC-7760 pe Windows**: dacă lipsește driverul IQ Icom, o fereastră explică ce trebuie instalat și deschide pagina potrivită. **Pe Mac** biblioteca FTDI pentru IQ e deja inclusă în CWKey.
+- **Jurnal detaliat** pentru teste, în ⚙ › Log și actualizări (capitolul 23).
+- Interfața și manualul și în **limba română** (YO7SY).
+- **Yasu JI0VIF** s-a alăturat donatorilor.
 
 ### Ce e nou în 1.1
 
@@ -692,6 +728,17 @@ De la 0.7, Pile Up se pornește **doar de mână**: CWKey lucrează pentru tine 
 7. La sfârșitul pile-up-ului apasă din nou **Pile Up** ca să-l oprești și oprește split-ul.
 
 **Cu un Flex**, pornirea Pile Up deschide imediat **VFO B** în SmartSDR (un slice de emisie cu 1 kHz mai sus), iar oprirea închide singură slice-ul B (capitolul 6). **Cu un Icom**, split-ul folosește VFO-ul neselectat și SPLIT-ul stației, ca la SunSDR.
+
+### Butonul SPLIT și linia TX (de la 1.2)
+
+Lângă **XIT** este butonul **SPLIT**. Se aprinde când split-ul e pornit în stație, chiar dacă l-ai pornit din stație.
+
+- **Apasă-l ca să pornești split-ul**: emisia (VFO B) rămâne unde ai pus-o cu clic dreapta pe skimmer, dacă e în limita a 20 kHz; altfel merge **cu 1 kHz deasupra** recepției.
+- **Apasă-l din nou ca să oprești split-ul**: se oprește și XIT.
+- Cu split-ul pornit, sub frecvență apare o **linie roșie** cu frecvența de emisie și decalajul, de exemplu `TX 14027.50 · UP 2.50` (`DOWN` dacă emiți mai jos).
+- Clic stânga pe skimmer sau pe cascadă: recepție. Clic dreapta: emisie.
+
+![Butonul SPLIT aprins și linia TX](manual/it/v12-split.png)
 
 ![Cum citești săgețile 599](manual/en/ill-pileup.png)
 
@@ -1462,6 +1509,10 @@ Nu trebuie să-l cauți: în **⚙ › Log și actualizări** apasă **Deschide 
 4. **Închide CWKey** și atașează **cel mai nou jurnal**. Deschide un tichet la <https://github.com/IZ0JNY/CWKey/issues> sau trimite-l lui IZ0JNY; pentru traducerea în română îl poți trimite și lui YO7SY.
 5. Scrie **stația** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), **programul stației și versiunea lui** (de exemplu ExpertSDR3 1.0.x), **sistemul** (Windows 11, macOS…), **versiunea CWKey** (la ©) și **ce ai făcut** înainte de problemă.
 
+### Jurnal detaliat (de la 1.2)
+
+În **⚙ › Log și actualizări** este căsuța **Jurnal detaliat**. Bifată, în jurnal ajung și fiecare indicativ citit de skimmer (frecvență, dB, WPM și text), fiecare spot trimis pe portul Telnet, programele care se conectează la portul de spoturi, schimbările de stare ale stației și IQ-ul primit în fiecare minut. E doar pentru teste: bifeaz-o când ți-o cere dezvoltatorul și debifeaz-o după. Fiecare copie CWKey (capitolul 27) scrie propriul fișier, cu numele sesiunii în numele fișierului.
+
 ## 24. Contribuție voluntară
 
 CWKey este **gratuit pentru toți** și s-a născut din pasiunea pentru CW. Dacă îți place și îl folosești des, te rog să te gândești la o mică contribuție pentru dezvoltatorul lui, IZ0JNY: chiar și un gest mic îl ajută să crească.
@@ -1475,6 +1526,77 @@ Jos în fereastra de contribuție și în credite e lista **Susținătorilor**, 
 ![Credite](manual/en/v09-credits.png)
 
 Mulțumesc! 73 de IZ0JNY.
+
+
+## 25. Conectarea unui Yaesu FTDX10 (USB, CAT)
+
+La **FTDX10** ajunge **un singur cablu USB** între stație și PC. Driverul Silicon Labs **CP210x** creează două porturi COM, **Enhanced COM Port** (CAT) și **Standard COM Port**, și placa de sunet **USB Audio CODEC** a stației.
+
+> FTDX10 trimite la PC **doar audio**, nu IQ: decodarea și skimmer-ul funcționează pe stațiile **din filtrul stației**. Nu există skimmer pe toată banda. Audio-ul stației funcționează pe **Windows și Linux**; pe Mac încă nu.
+
+### Pas cu pas
+
+1. Instalează driverul **CP210x** (site-ul Yaesu sau Silicon Labs), conectează cablul USB și pornește stația.
+2. În meniul stației uită-te la **CAT RATE** (implicit 38400).
+3. În CWKey deschide **⚙ › Conexiune** și la **Tipul stației** alege **Yaesu FTDX10 (USB, CAT)**.
+4. **Port CAT**: lasă **Automat** (CWKey încearcă porturile și îl folosește pe cel la care răspunde FTDX10) sau alege **Enhanced COM Port**.
+5. **Viteză (CAT RATE)**: aceeași ca în meniul stației.
+6. **Transmisie CW**:
+    - **Keyer-ul stației (prin CAT)**: macro-urile le trimite keyer-ul FTDX10. CWKey scrie textul într-o **Memorie a keyer-ului** (1–5): mesajul care era acolo e citit înainte și pus la loc neschimbat după emisie. Ține **break-in** pornit.
+    - **DTR/RTS de la un port COM**: CWKey manipulează cu linia DTR sau RTS, de obicei pe **Standard COM Port**. În meniul stației setează aceleași linii (PC KEYING). **PTT**: CAT, DTR, RTS sau niciunul (break-in-ul stației).
+7. **Placă de sunet**: lasă **Automat**. CWKey ia „USB Audio CODEC” a stației chiar dacă în PC sunt și alte plăci „CODEC” (de exemplu un microHAM). Alege una din listă doar dacă alegerea automată greșește.
+8. Apasă **Salvează**. La conectare CWKey trece stația pe CW.
+
+![Setările FTDX10](manual/en/v12-ftdx10.png)
+
+### Dacă nu merge
+
+- „CAT … nu răspunde”: stația e pornită? cablul USB și driverul CP210x? Același **CAT RATE** în stație și în CWKey? Folosește alt program (log, OmniRig) același port?
+- Nu decodează: în jurnal (capitolul 23) caută linia „audio de la stație din …” și verifică dacă e placa stației; altfel alege placa potrivită în ⚙ › Conexiune › Placă de sunet.
+
+## 26. Conectarea unui Icom IC-7300 (USB)
+
+La **IC-7300** ajunge **un singur cablu USB** în mufa **[USB]** din spatele stației. **USB Driver** de la Icom creează portul COM CI-V și placa de sunet **USB Audio CODEC**.
+
+> IC-7300 nu are ieșire IQ: decodarea și skimmer-ul funcționează pe stațiile **din filtrul stației** (circa 3 kHz). Panorama din CWKey este **scope-ul stației**, cu butoane de lățime ±10, 25, 50 și 100 kHz. Audio-ul stației funcționează pe **Windows și Linux**; pe Mac încă nu.
+
+### Pas cu pas
+
+1. Instalează **USB Driver** de pe site-ul Icom (Support › Downloads), conectează cablul și pornește stația.
+2. În stație: **MENU › SET › Connectors › CI-V**: **CI-V USB Port** = *Unlink from [REMOTE]* și **CI-V USB Baud Rate** = *115200*. În **Connectors**: **ACC/USB Output Select** = *AF*.
+3. În CWKey deschide **⚙ › Conexiune** și la **Tipul stației** alege **Icom IC-7300 (USB)**.
+4. **Port USB**: lasă **Automat** (CWKey găsește singur portul la care răspunde stația).
+5. **Placă de sunet**: lasă **Automat** („USB Audio CODEC” a stației); alege alta doar dacă alegerea automată greșește.
+6. Apasă **Salvează**. La conectare CWKey trece stația pe CW. Macro-urile le trimite keyer-ul stației.
+
+## 27. Mai multe copii CWKey pe același PC
+
+De la 1.2 poți deschide **mai multe copii CWKey în același timp**, de exemplu două skimmere pe două receptoare sau pe două stații. Fiecare copie este o **sesiune** cu setările ei și **portul ei de spoturi**.
+
+1. Deschide CWKey ca de obicei.
+2. Deschide-l **a doua oară**: apare fereastra **„Deschizi încă o copie a CWKey?”**.
+3. Alege o sesiune existentă sau scrie numele unei **sesiuni noi** (de exemplu *Skimmer2*) și apasă **Deschide**.
+4. Sesiunea nouă pornește cu o **copie a setărilor** celei principale și cu **primul port de spoturi liber** (7301, 7302…). Schimbă stația, receptorul sau portul în ⚙ cum vrei: celelalte copii nu se schimbă.
+
+Numele sesiunii se vede în titlul ferestrei și în numele fișierului jurnal. Fișierul QSO (cwkey.adi) este comun tuturor copiilor. Ca să deschizi direct o sesiune, fă o scurtătură cu `CWKey.exe --session Skimmer2` (pe Mac: `open -n -a CWKey --args --session Skimmer2`).
+
+### Portul de spoturi deschis rețelei
+
+În **⚙ › Skimmer și spoturi**, lângă portul Telnet, căsuța **Din rețea** (debifată implicit) permite **și celorlalte PC-uri din rețea** să se conecteze la portul de spoturi, de exemplu unui program care adună spoturile mai multor skimmere. Prima dată Windows cere permisiunea în firewall: permite accesul.
+
+## 28. Conectarea unui Hermes Lite 2, ANAN sau Red Pitaya cu Thetis (TCI)
+
+CWKey funcționează și cu stațiile **OpenHPSDR**: **Hermes Lite 2**, **ANAN** și **Red Pitaya**. CWKey nu comandă stația direct: o comandă **Thetis**, iar CWKey se conectează la **serverul TCI din Thetis**, ca la ExpertSDR3.
+
+> Testat pe un **Hermes Lite 2 cu Thetis** (YO7SY). Încă netestat cu ANAN, Red Pitaya sau alte programe TCI: dacă ceva nu merge, trimite fișierul jurnal.
+
+1. Ai nevoie de **Thetis 2.10.3.13 sau mai nou**: doar de la această versiune Thetis trimite prin TCI audio-ul (decodare) și fluxul IQ (skimmer) și acceptă macro-urile CW.
+2. În Thetis deschide **Setup** › **TCI Server** (în **Serial/Network/Midi CAT › Network**), pornește serverul (de obicei portul **50001**) și bifează **TCI emulate ExpertSDR3**.
+3. În Thetis alege **CWU** sau **CWL** și un filtru CW normal.
+4. În CWKey, în fereastra de bun venit sau în **⚙ › Conexiune**, alege **Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**. Portul trece singur pe **50001**; adresa este `127.0.0.1` dacă Thetis e pe același PC. **Receptorul** 1 este RX1 din Thetis, 2 este RX2. Apasă **Salvează**.
+5. Pornește skimmer-ul: dacă indicativele apar **în oglindă**, bifează **Spectru inversat (schimbă I și Q)** în ⚙ › Skimmer și spoturi.
+
+Pentru **deskHPSDR**, **piHPSDR**, **Quisk** sau alt program cu server TCI alege **Alt program cu server TCI** și scrie portul lui (des 50001).
 
 ---
 

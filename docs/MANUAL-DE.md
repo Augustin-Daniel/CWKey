@@ -1,8 +1,8 @@
 # CWKey — Benutzerhandbuch
 
-**CW-Decoder, Skimmer und Keyer für SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 (USB) und Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
+**CW-Decoder, Skimmer und Keyer für SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 / IC-7300 (USB), Yaesu FTDX10 (USB) und Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Version 1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 · Unterstützung für Hermes Lite 2 / Thetis: YO7SY · Lizenz GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 1.2 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 · Unterstützung für Hermes Lite 2 / Thetis: YO7SY · Lizenz GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey im Modus Dekodieren](manual/de/v07-decode.png)
 
@@ -12,7 +12,7 @@ Version 1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 ·
 
 **Teil 1 — Erste Schritte**
 
-1. Was CWKey ist und was in 1.1 neu ist
+1. Was CWKey ist und was in 1.2 neu ist
 2. Installation
 3. Erster Start: Willkommen, Sprache, Unterstützung
 4. Eine SunSDR mit ExpertSDR3 verbinden (TCI)
@@ -46,14 +46,35 @@ Version 1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 ·
 23. Häufige Probleme
 24. Ein Problem melden und die Protokolldatei senden
 25. Freiwillige Unterstützung
+26. Einen Yaesu FTDX10 anschließen (USB, CAT)
+27. Einen Icom IC-7300 anschließen (USB)
+28. Mehrere Kopien von CWKey auf demselben PC
 
 </div>
 
 <div class="pb"></div>
 
+## Die Entwicklung von CWKey endet hier
+
+![Die Entwicklung von CWKey endet hier](manual/de/v12-fine.png)
+
+Mit Version 1.2 endet die öffentliche Entwicklung von CWKey. Es gab viele Wünsche, aber Zeit und Spenden sind knapp.
+
+CWKey ist bereits vollständig und funktioniert, und es wird so weiter funktionieren, wie es ist. Der Quellcode ist frei (GNU GPL 3.0) auf GitHub: wer möchte, kann ihn übernehmen und die Entwicklung fortsetzen.
+
+Wer an neuen Entwicklungen und Support interessiert ist, schreibt bitte dem Autor: ivan@iz0jny.it
+
+Herzlichen Dank an die Unterstützer, die beigetragen haben: **Antonio I0NUM · Claudio IK0ZIO · Jabi EA2ARU · Franco I1FQH · Yasu JI0VIF**
+
+73 und gute DX, Ivan IZ0JNY
+
+*Dieses Fenster erscheint einmal beim ersten Start von 1.2, auch bei einem Update von 1.1.*
+
+<div class="pb"></div>
+
 # Teil 1 — Erste Schritte
 
-## 1. Was CWKey ist und was in 1.1 neu ist
+## 1. Was CWKey ist und was in 1.2 neu ist
 
 CWKey ist ein schlankes CW-Programm. Seit Version 0.8 ist es **ein einziges Programm für vier Arten von Funkgeräten**:
 
@@ -75,6 +96,20 @@ Keine Audiokabel, keine virtuellen Soundkarten, keine Programme dazwischen. In e
 - **Log QSO** an Log4OM und in eine ADIF-Datei.
 
 CWKey **ändert deine Empfangsfrequenz nie von selbst**: das Funkgerät bewegt sich nur, wenn du es willst (Klick auf Wasserfall oder Skimmer, XIT, AFC).
+
+### Neu in 1.2
+
+- **Yaesu FTDX10** mit einem einzigen USB-Kabel: CAT, Dekodierung aus dem Audio des Funkgeräts und Makros über den Keyer des Funkgeräts (Kapitel 26).
+- **Icom IC-7300** mit einem einzigen USB-Kabel: CI-V, Dekodierung aus dem Audio des Funkgeräts, Panorama aus dem Scope des Funkgeräts und Makros (Kapitel 27).
+- **Hermes Lite 2 / ANAN / Red Pitaya mit Thetis** und **andere Programme mit TCI-Server** (Kapitel 8).
+- **SPLIT-Taste** neben XIT und, bei eingeschaltetem Split, eine **rote Zeile** unter der Frequenz mit Sendefrequenz und UP/DOWN-Ablage (Kapitel 12).
+- Beim Verbinden **schaltet CWKey das Funkgerät selbst auf CW**, einmal, bei allen Funkgeräten.
+- **Soundkarte** wählbar für FTDX10 und IC-7300: auf Automatisch nimmt CWKey die «USB Audio CODEC» des Funkgeräts, auch wenn der PC andere «CODEC»-Karten hat.
+- **Mehrere Kopien von CWKey auf demselben PC**, jede mit eigenen Einstellungen und eigenem Spot-Port; der Spot-Port kann **auch für andere PCs im Netzwerk** geöffnet werden (Kapitel 28).
+- **Icom IC-7610 / IC-7760 unter Windows**: fehlt der IQ-Treiber von Icom, erklärt ein Fenster, was zu installieren ist, und öffnet die richtige Seite. **Auf dem Mac** ist die FTDI-Bibliothek für das IQ schon in CWKey enthalten.
+- **Ausführliches Protokoll** für Tests, in ⚙ › Log und Updates (Kapitel 24).
+- Oberfläche und Handbuch auch auf **Rumänisch** (YO7SY).
+- **Yasu JI0VIF** ist neu bei den Unterstützern.
 
 ### Neu in 1.1
 
@@ -149,17 +184,17 @@ Alle Dateien sind auf der Seite **Releases**: <https://github.com/IZ0JNY/CWKey/r
 
 | System | Herunterzuladende Datei |
 |---|---|
-| Windows 10 und 11 (64 Bit) | **CWKey-Setup.exe** |
-| Linux (x86_64) | **CWKey-x86_64.AppImage** |
-| Mac mit Apple-Chip (M1, M2, M3, M4) | **CWKey-macOS-AppleSilicon.zip** |
-| Mac mit Intel-Prozessor | **CWKey-macOS-Intel.zip** |
+| Windows 10 und 11 (64 Bit) | **CWKey-1.2-Setup.exe** |
+| Linux (x86_64) | **CWKey-1.2-x86_64.AppImage** |
+| Mac mit Apple-Chip (M1, M2, M3, M4) | **CWKey-1.2-macOS-AppleSilicon.zip** |
+| Mac mit Intel-Prozessor | **CWKey-1.2-macOS-Intel.zip** |
 | Handbuch | **CWKey-Manual-DE.pdf** (Deutsch), **CWKey-Manual.pdf** (Englisch), **CWKey-Manuale.pdf** (Italienisch), **CWKey-Manual-ES.pdf** (Spanisch), **CWKey-Manual-FR.pdf** (Französisch), **CWKey-Manual-RU.pdf** (Russisch) |
 
 Die Rufzeichen-Datenbank (**MASTER.SCP**) und die Präfixliste (**cty.dat**) sind schon im Programm: sonst ist nichts herunterzuladen.
 
 ### Windows 10 und 11
 
-1. Lade **CWKey-Setup.exe** herunter und doppelklicke darauf.
+1. Lade **CWKey-1.2-Setup.exe** herunter und doppelklicke darauf.
 2. Das Installationsprogramm fragt nach der Sprache (Italienisch oder Englisch). Mit der Sprache „Automatisch“ nimmt CWKey die Systemsprache, wenn sie eine der sechs ist; sonst die hier gewählte.
 3. Folge den Schritten: das Installationsprogramm legt das Symbol im Startmenü und auf Wunsch auf dem Desktop an und installiert auch dieses Handbuch.
 4. Das Programm ist nicht digital signiert, daher kann Windows SmartScreen „Der Computer wurde durch Windows geschützt“ melden. Klicke auf **Weitere Informationen** und dann auf **Trotzdem ausführen**.
@@ -170,8 +205,8 @@ Die Rufzeichen-Datenbank (**MASTER.SCP**) und die Präfixliste (**cty.dat**) sin
 
 ### Linux
 
-1. Lade **CWKey-x86_64.AppImage** herunter.
-2. Mache es ausführbar: Rechtsklick › Eigenschaften › Berechtigungen › „Ausführen erlauben“, oder im Terminal `chmod +x CWKey-x86_64.AppImage`.
+1. Lade **CWKey-1.2-x86_64.AppImage** herunter.
+2. Mache es ausführbar: Rechtsklick › Eigenschaften › Berechtigungen › „Ausführen erlauben“, oder im Terminal `chmod +x CWKey-1.2-x86_64.AppImage`.
 3. Doppelklicke darauf.
 
 ### macOS
@@ -735,6 +770,17 @@ Seit 0.7 wird Pile Up **nur von Hand** eingeschaltet: CWKey arbeitet für dich, 
 7. Am Ende des Pile-ups klicke wieder auf **Pile Up**, um es auszuschalten, und schalte den Split aus.
 
 **Beim Flex** öffnet das Einschalten von Pile Up sofort **VFO B** in SmartSDR (einen Sende-Slice 1 kHz höher), und das Ausschalten schließt Slice B von selbst (Kapitel 6). **Beim Icom** nutzt der Split den nicht gewählten VFO und den SPLIT des Geräts, wie bei der SunSDR.
+
+### SPLIT-Taste und TX-Zeile (ab 1.2)
+
+Neben **XIT** gibt es die Taste **SPLIT**. Sie leuchtet, wenn im Funkgerät Split eingeschaltet ist, auch wenn du ihn am Funkgerät eingeschaltet hast.
+
+- **Drücken schaltet Split ein**: die Sendefrequenz (VFO B) bleibt dort, wo du sie mit Rechtsklick im Skimmer gesetzt hast, wenn sie innerhalb von 20 kHz liegt; sonst geht sie **1 kHz über** die Empfangsfrequenz.
+- **Nochmal drücken schaltet Split aus**: auch XIT geht aus.
+- Bei eingeschaltetem Split zeigt eine **rote Zeile** unter der Frequenz die Sendefrequenz und die Ablage, zum Beispiel `TX 14027.50 · UP 2.50` (`DOWN`, wenn du darunter sendest).
+- Linksklick in Skimmer oder Wasserfall: Empfang. Rechtsklick: Senden.
+
+![SPLIT-Taste an und TX-Zeile](manual/it/v12-split.png)
 
 ![So liest man die 599-Pfeile](manual/de/ill-pileup.png)
 
@@ -1515,6 +1561,10 @@ Du musst es nicht suchen: in **⚙ › Log und Updates** drücke **Protokollordn
 4. **Schließe CWKey** und hänge das **neueste Protokoll** an ein Issue auf <https://github.com/IZ0JNY/CWKey/issues>, oder schicke es an IZ0JNY.
 5. Schreibe das **Funkgerät** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), das **System** (Windows 11, macOS…), die **CWKey-Version** (unter ©) und **was du getan hast**, bevor das Problem auftrat.
 
+### Ausführliches Protokoll (ab 1.2)
+
+In **⚙ › Log und Updates** gibt es das Kästchen **Ausführliches Protokoll**. Eingeschaltet kommen ins Protokoll auch jedes vom Skimmer gelesene Rufzeichen (Frequenz, dB, WPM und Text), jeder auf dem Telnet-Port gesendete Spot, die Programme, die sich mit dem Spot-Port verbinden, Zustandsänderungen des Funkgeräts und das jede Minute empfangene IQ. Es ist nur für Tests: schalte es ein, wenn der Entwickler darum bittet, und danach wieder aus. Jede Kopie von CWKey (Kapitel 28) schreibt ihre eigene Datei, mit dem Sitzungsnamen im Dateinamen.
+
 ## 25. Freiwillige Unterstützung
 
 CWKey ist **für alle kostenlos** und aus der Leidenschaft für CW entstanden. Wenn es dir gefällt und du es regelmäßig benutzt, denk bitte an einen kleinen Beitrag für den Entwickler: auch eine kleine Geste hilft, es weiterzuentwickeln.
@@ -1528,6 +1578,63 @@ Unten im Unterstützungsfenster und in den Credits steht die Liste der **Unterst
 ![Credits](manual/de/v09-credits.png)
 
 Danke! 73 de IZ0JNY.
+
+
+## 26. Einen Yaesu FTDX10 anschließen (USB, CAT)
+
+Beim **FTDX10** genügt **ein USB-Kabel** zwischen Funkgerät und PC. Der Silicon-Labs-Treiber **CP210x** legt zwei COM-Ports an, **Enhanced COM Port** (CAT) und **Standard COM Port**, und die Soundkarte **USB Audio CODEC** des Funkgeräts.
+
+> Der FTDX10 schickt dem PC **nur Audio**, kein IQ: Dekodierung und Skimmer arbeiten mit den Stationen **innerhalb des Filters des Funkgeräts**. Einen Skimmer über das ganze Band gibt es nicht. Das Audio des Funkgeräts funktioniert unter **Windows und Linux**; auf dem Mac noch nicht.
+
+### Schritt für Schritt
+
+1. Installiere den Treiber **CP210x** (Website von Yaesu oder Silicon Labs), schließe das USB-Kabel an und schalte das Funkgerät ein.
+2. Sieh im Menü des Funkgeräts bei **CAT RATE** nach (ab Werk 38400).
+3. Öffne in CWKey **⚙ › Verbindung** und wähle bei **Funkgerätetyp** **Yaesu FTDX10 (USB, CAT)**.
+4. **CAT-Port**: lass **Automatisch** (CWKey probiert die Ports und nimmt den, an dem der FTDX10 antwortet) oder wähle den **Enhanced COM Port**.
+5. **Geschwindigkeit (CAT RATE)**: dieselbe wie im Menü des Funkgeräts.
+6. **CW-Senden**:
+    - **Keyer des Funkgeräts (über CAT)**: die Makros sendet der Keyer des FTDX10. CWKey schreibt den Text in einen **Keyer-Speicher** (1–5): die vorhandene Nachricht wird vorher gelesen und nach dem Senden unverändert zurückgeschrieben. Lass **Break-in** eingeschaltet.
+    - **DTR/RTS eines COM-Ports**: CWKey tastet mit der Leitung DTR oder RTS, meist am **Standard COM Port**. Stelle im Menü des Funkgeräts dieselben Leitungen ein (PC KEYING). **PTT**: CAT, DTR, RTS oder keiner (Break-in des Funkgeräts).
+7. **Soundkarte**: lass **Automatisch**. CWKey nimmt die «USB Audio CODEC» des Funkgeräts, auch wenn der PC andere «CODEC»-Karten hat (zum Beispiel ein microHAM). Wähle nur dann eine aus der Liste, wenn die Automatik falsch liegt.
+8. Drücke **Speichern**. Beim Verbinden schaltet CWKey das Funkgerät auf CW.
+
+![Einstellungen des FTDX10](manual/en/v12-ftdx10.png)
+
+### Wenn es nicht geht
+
+- «CAT … nicht erreichbar»: Funkgerät an? USB-Kabel und Treiber CP210x? Gleiche **CAT RATE** im Funkgerät und in CWKey? Nutzt ein anderes Programm (Logbuch, OmniRig) denselben Port?
+- Keine Dekodierung: suche im Protokoll (Kapitel 24) die Zeile «Audio des Funkgeräts von …» und prüfe, ob es die Karte des Funkgeräts ist; sonst wähle die richtige Karte in ⚙ › Verbindung › Soundkarte.
+
+## 27. Einen Icom IC-7300 anschließen (USB)
+
+Beim **IC-7300** genügt **ein USB-Kabel** an der Buchse **[USB]** hinten am Funkgerät. Der **USB Driver** von Icom legt den CI-V-COM-Port und die Soundkarte **USB Audio CODEC** an.
+
+> Der IC-7300 hat keinen IQ-Ausgang: Dekodierung und Skimmer arbeiten mit den Stationen **innerhalb des Filters des Funkgeräts** (etwa 3 kHz). Das Panorama in CWKey ist das **Scope des Funkgeräts**, mit Breitentasten ±10, 25, 50 und 100 kHz. Das Audio des Funkgeräts funktioniert unter **Windows und Linux**; auf dem Mac noch nicht.
+
+### Schritt für Schritt
+
+1. Installiere den **USB Driver** von der Icom-Website (Support › Downloads), schließe das Kabel an und schalte das Funkgerät ein.
+2. Im Funkgerät: **MENU › SET › Connectors › CI-V**: **CI-V USB Port** = *Unlink from [REMOTE]* und **CI-V USB Baud Rate** = *115200*. Unter **Connectors**: **ACC/USB Output Select** = *AF*.
+3. Öffne in CWKey **⚙ › Verbindung** und wähle bei **Funkgerätetyp** **Icom IC-7300 (USB)**.
+4. **USB-Port**: lass **Automatisch** (CWKey findet den Port, an dem das Funkgerät antwortet, selbst).
+5. **Soundkarte**: lass **Automatisch** (die «USB Audio CODEC» des Funkgeräts); wähle nur dann eine, wenn die Automatik falsch liegt.
+6. Drücke **Speichern**. Beim Verbinden schaltet CWKey das Funkgerät auf CW. Die Makros sendet der Keyer des Funkgeräts.
+
+## 28. Mehrere Kopien von CWKey auf demselben PC
+
+Ab 1.2 kannst du **mehrere Kopien von CWKey gleichzeitig** öffnen, zum Beispiel zwei Skimmer auf zwei Empfängern oder zwei Funkgeräten. Jede Kopie ist eine **Sitzung** mit eigenen Einstellungen und eigenem **Spot-Port**.
+
+1. Öffne CWKey wie immer.
+2. Öffne es **ein zweites Mal**: es erscheint das Fenster **«Eine weitere Kopie von CWKey öffnen?»**.
+3. Wähle eine vorhandene Sitzung oder gib den Namen einer **neuen Sitzung** ein (zum Beispiel *Skimmer2*) und drücke **Öffnen**.
+4. Die neue Sitzung startet mit einer **Kopie der Einstellungen** der Hauptsitzung und mit dem **ersten freien Spot-Port** (7301, 7302…). Ändere Funkgerät, Empfänger oder Port in ⚙ nach Belieben: die anderen Kopien ändern sich nicht.
+
+Der Sitzungsname steht im Fenstertitel und im Namen der Protokolldatei. Die QSO-Datei (cwkey.adi) ist für alle Kopien dieselbe. Um eine Sitzung direkt zu öffnen, kannst du eine Verknüpfung mit `CWKey.exe --session Skimmer2` anlegen (auf dem Mac: `open -n -a CWKey --args --session Skimmer2`).
+
+### Spot-Port für das Netzwerk offen
+
+In **⚙ › Skimmer und Spots** lässt das Kästchen **Aus dem Netzwerk** neben dem Telnet-Port (ab Werk aus) **auch andere PCs im Netzwerk** mit dem Spot-Port verbinden, zum Beispiel ein Programm, das die Spots mehrerer Skimmer sammelt. Beim ersten Mal fragt Windows in der Firewall um Erlaubnis: Zugriff erlauben.
 
 ---
 
