@@ -438,6 +438,14 @@ public static class Manual
             w.Close();
         }
         Lang.Code = "it";
+        {
+            var set = new SettingsWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, SpotServerPort = 7301, SpotServerLan = true, CheckUpdates = false, UiScale = 1 });
+            set.Show(); Run(0.5); set.Height = 980; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 4; Run(0.5);
+            Save(set, dir, "sessione-porta-spot");
+            set.Close();
+        }
         AppSettings.Session = "Skimmer2";
         var mw = new MainWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, EndNoticeShownFor = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "", ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1, TciPort = 40999 });
         mw.Show(); Run(1);

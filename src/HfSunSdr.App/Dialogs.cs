@@ -527,6 +527,7 @@ namespace HfSunSdr.App
             CanResize = false;
             FontSize = 13;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Topmost = true;   // la copia già aperta di solito è «sempre in primo piano»: questa finestra deve stare sopra
             var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
             p.Children.Add(new TextBlock { Text = Lang.T("Aprire un'altra copia di CWKey?", "Open another copy of CWKey?", "¿Abrir otra copia de CWKey?", "Ouvrir une autre copie de CWKey ?", "Открыть ещё одну копию CWKey?", "Eine weitere Kopie von CWKey öffnen?"), FontSize = 16, FontWeight = FontWeight.Bold });
             p.Children.Add(new TextBlock
