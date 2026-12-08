@@ -1471,10 +1471,12 @@ namespace HfSunSdr.App
                 _dot.Background = Brushes.Gray;
                 ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected", "Desconectado", "Déconnecté", "Отключено", "Getrennt"));
                 SetLed(false, "");
+                _cwChecked = false;
                 return;
             }
             var d = _engine.Receiver.Decoder;
             WatchXit(t);
+            ForceCwOnConnect(t);
             if (_flashError && DateTime.UtcNow >= _flashUntil) { _flashError = false; _status.ClearValue(TextBlock.ForegroundProperty); }
             if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
             else if (t.Ready)
@@ -1658,6 +1660,23 @@ namespace HfSunSdr.App
         }
 
         private DateTime _notReadySince = DateTime.MaxValue;
+        private bool _cwChecked;
+
+        /// <summary>
+        /// Solo al collegamento: appena la radio dice in che modo è, se non è in CW (USB, LSB…) CWKey la mette in CW.
+        /// Dopo non la tocca più: se l'operatore passa a mano in USB, resta in USB. Si riarma a ogni nuovo collegamento.
+        /// </summary>
+        private void ForceCwOnConnect(HfSunSdr.Rig.IRadio t)
+        {
+            if (!t.Ready) { _cwChecked = false; return; }
+            if (_cwChecked || string.IsNullOrEmpty(t.Modulation)) return;
+            _cwChecked = true;
+            if (t.IsCw || t.Trx) return;
+            string old = t.Modulation.ToUpperInvariant();
+            _ = t.SetModulationAsync("cw");
+            Flash(Lang.T("Radio messa in CW", "Radio switched to CW", "Radio puesta en CW", "Radio passée en CW", "Трансивер переведён в CW", "Funkgerät auf CW umgeschaltet"), 3);
+            Log(Lang.T($"La radio era in {old}: messa in CW", $"The radio was in {old}: switched to CW", $"La radio estaba en {old}: puesta en CW", $"La radio était en {old} : passée en CW", $"Трансивер был в {old}: переведён в CW", $"Das Funkgerät war in {old}: auf CW umgeschaltet"));
+        }
 
         /// <summary>Riga di stato quando la radio non risponde: la cosa da controllare.</summary>
         private string ConnectionHint(bool connected)

@@ -359,6 +359,31 @@ public static class Manual
         Environment.Exit(0);
     }
 
+    /// <summary>Verifica: radio simulata in USB → al collegamento CWKey la mette in CW; poi l'utente torna in USB e CWKey non la tocca.</summary>
+    public static void ForceCw(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40783;
+        var cmds = new System.Collections.Generic.List<string>();
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 14_025_000, Modulation = "usb" };
+        sim.CommandReceived += c => { lock (cmds) cmds.Add(c); };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        for (int i = 0; i < 30 && sim.Modulation != "cw"; i++) Run(0.1);
+        Run(0.5);
+        Save(w, dir, "forza-cw-1-messaggio");
+        Run(3);
+        Console.WriteLine("dopo il collegamento: sim=" + sim.Modulation + " comandi modulation: " + string.Join(" | ", cmds.FindAll(c => c.StartsWith("modulation"))));
+        Run(4);
+        Save(w, dir, "forza-cw-2-normale");
+        Run(4);
+        Console.WriteLine("dopo altri 8 s (deve restare un solo comando): sim=" + sim.Modulation + " comandi modulation: " + string.Join(" | ", cmds.FindAll(c => c.StartsWith("modulation"))));
+        Environment.Exit(0);
+    }
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);
