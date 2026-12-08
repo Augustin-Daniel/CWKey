@@ -1658,3 +1658,32 @@ TR: {0}: pentru panoramă setează în stație MENU › SET › Connectors › C
 
 EN: {0}: {1} socket (IQ) not found: USB 3.0 cable connected and "{2} USB I/Q Package" driver installed?
 TR: {0}: mufa {1} (IQ) negăsită: cablul USB 3.0 conectat și driverul „{2} USB I/Q Package” instalat?
+
+# --- CWKey 1.2: sesioni (più copie sullo stesso PC) ---
+
+EN:   (already open)
+TR:   (deja deschisă)
+
+EN: A new session starts from the current settings (callsign, macros, colours) with the next free spot port (7301, 7302…). Then choose the radio, receiver or slice in ⚙.
+TR: O sesiune nouă pornește de la setările actuale (indicativ, macro-uri, culori) cu următorul port de spoturi liber (7301, 7302…). Apoi alege în ⚙ stația, receptorul sau slice-ul.
+
+EN: CWKey is already open
+TR: CWKey este deja deschis
+
+EN: CWKey is already open on this PC. To open another copy (for example a second skimmer on another radio or receiver) choose a session: each session has its own settings, spot port and log.
+TR: CWKey este deja deschis pe acest PC. Pentru a deschide încă o copie (de exemplu un al doilea skimmer pe altă stație sau alt receptor) alege o sesiune: fiecare sesiune are setările ei, portul ei de spoturi și registrul ei.
+
+EN: New session:
+TR: Sesiune nouă:
+
+EN: Open
+TR: Deschide
+
+EN: Open another copy of CWKey?
+TR: Deschizi încă o copie a CWKey?
+
+EN: Session "{0}" is already open: choose another one.
+TR: Sesiunea „{0}” este deja deschisă: alege alta.
+
+EN: Sessions
+TR: Sesiuni
