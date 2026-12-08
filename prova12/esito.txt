@@ -1,0 +1,8 @@
+settings dopo OK: "EndNoticeShownFor": "1.2.0.0"
+processi CWKey: 2
+titolo: CWKey Multi-Session · special version for IT9EQO · sviluppato da IZ0JNY
+titolo: CWKey Multi-Session · special version for IT9EQO · Skimmer2 · sviluppato da IZ0JNY
+porte in ascolto: 0.0.0.0:7301, 0.0.0.0:7300
+file sessione: C:\Users\runneradmin\AppData\Roaming\HF-Sun-SDR\sessions\Skimmer2
+file sessione: C:\Users\runneradmin\AppData\Roaming\HF-Sun-SDR\sessions\Skimmer2\settings.json
+1.2.0.0
