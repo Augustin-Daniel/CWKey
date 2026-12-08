@@ -438,7 +438,9 @@ namespace HfSunSdr.App
     /// <summary>IC-7610/IC-7760 su Windows: manca il driver IQ di Icom («USB I/Q Package for HDSDR»), cosa fare.</summary>
     public sealed class IcomDriverWindow : Window
     {
-        internal const string Ic7610Page = "https://icomamerica.com/support/firmware_driver/1956/";
+        // pagine Icom del «USB I/Q Package for HDSDR» (driver della presa IQ e ExtIO per HDSDR)
+        internal const string Ic7610Page = "https://www.icomjapan.com/support/firmware_driver/1956/";
+        internal const string Ic7760Page = "https://www.icomjapan.com/support/firmware_driver/4190/";
 
         public IcomDriverWindow(string model)
         {
@@ -476,13 +478,9 @@ namespace HfSunSdr.App
             var bottom = new DockPanel();
             DockPanel.SetDock(ok, Dock.Right);
             bottom.Children.Add(ok);
-            if (model != "IC-7760")
-            {
-                var page = new Button { Content = Lang.T("Apri la pagina Icom", "Open the Icom page", "Abrir la página de Icom", "Ouvrir la page Icom", "Открыть страницу Icom", "Icom-Seite öffnen"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 4) };
-                page.Click += (_, _) => CreditsWindow.Open(this, Ic7610Page);
-                bottom.Children.Add(page);
-            }
-            else bottom.Children.Add(new Border());
+            var page = new Button { Content = Lang.T("Apri la pagina Icom", "Open the Icom page", "Abrir la página de Icom", "Ouvrir la page Icom", "Открыть страницу Icom", "Icom-Seite öffnen"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 4) };
+            page.Click += (_, _) => CreditsWindow.Open(this, model == "IC-7760" ? Ic7760Page : Ic7610Page);
+            bottom.Children.Add(page);
             p.Children.Add(bottom);
             Content = p;
         }
