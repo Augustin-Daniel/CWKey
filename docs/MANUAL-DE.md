@@ -1,8 +1,8 @@
 # CWKey — Benutzerhandbuch
 
-**CW-Decoder, Skimmer und Keyer für SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) und Icom IC-7610 / IC-7760 (USB)**
+**CW-Decoder, Skimmer und Keyer für SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 (USB) und Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Version 1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 · Lizenz GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 1.1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 · Rumänische Version und Unterstützung für Hermes Lite 2 / Thetis: YO7SY mit Claude (Anthropic) · Lizenz GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey im Modus Dekodieren](manual/de/v07-decode.png)
 
@@ -19,32 +19,33 @@ Version 1.1 · Entwickelt von IZ0JNY mit IC8TEM · DeepCW-Dekodierung von e04 ·
 5. Eine SunSDR MB1 verbinden (TCI + CAT für die SPE-Endstufe)
 6. Ein FlexRadio verbinden (SmartSDR)
 7. Ein Icom IC-7610 oder IC-7760 verbinden (USB)
-8. Das CWKey-Fenster auf einen Blick
+8. Hermes Lite 2, ANAN oder Red Pitaya mit Thetis (TCI) verbinden
+9. Das CWKey-Fenster auf einen Blick
 
 **Teil 2 — Betriebsarten**
 
-9. Modus Dekodieren: eine Station hören und dekodieren
-10. Modus Skimmer: das ganze Band auf einen Blick
-11. Modus Pile Up: einen DX im Split arbeiten
-12. Modus Contest: Enter, Contest-Makros und laufende Nummern
-13. DX Alert: Hinweis, wenn ein DX auftaucht
-14. Senden und Makros
-15. Log QSO, Log4OM und DX-Cluster
+10. Modus Dekodieren: eine Station hören und dekodieren
+11. Modus Skimmer: das ganze Band auf einen Blick
+12. Modus Pile Up: einen DX im Split arbeiten
+13. Modus Contest: Enter, Contest-Makros und laufende Nummern
+14. DX Alert: Hinweis, wenn ein DX auftaucht
+15. Senden und Makros
+16. Log QSO, Log4OM und DX-Cluster
 
 **Teil 3 — Einstellungen, Funkgerät für Funkgerät**
 
-16. Einstellungen für SunSDR mit ExpertSDR3 (TCI)
-17. Einstellungen für SunSDR MB1
-18. Einstellungen für FlexRadio (SmartSDR)
-19. Einstellungen für Icom IC-7610 / IC-7760
+17. Einstellungen für SunSDR mit ExpertSDR3 (TCI)
+18. Einstellungen für SunSDR MB1
+19. Einstellungen für FlexRadio (SmartSDR)
+20. Einstellungen für Icom IC-7610 / IC-7760
 
 **Teil 4 — Weiteres**
 
-20. Transparentes Fenster, Hintergrundfarbe und Zoom
-21. Tastenkürzel und Maus
-22. Häufige Probleme
-23. Ein Problem melden und die Protokolldatei senden
-24. Freiwillige Unterstützung
+21. Transparentes Fenster, Hintergrundfarbe und Zoom
+22. Tastenkürzel und Maus
+23. Häufige Probleme
+24. Ein Problem melden und die Protokolldatei senden
+25. Freiwillige Unterstützung
 
 </div>
 
@@ -74,6 +75,13 @@ Keine Audiokabel, keine virtuellen Soundkarten, keine Programme dazwischen. In e
 - **Log QSO** an Log4OM und in eine ADIF-Datei.
 
 CWKey **ändert deine Empfangsfrequenz nie von selbst**: das Funkgerät bewegt sich nur, wenn du es willst (Klick auf Wasserfall oder Skimmer, XIT, AFC).
+
+### Neu in 1.1.1
+
+- **Rumänisch** als siebte Sprache der Oberfläche, mit dem rumänischen Handbuch (CWKey-Manual-Romana.pdf) und Rumänisch im Windows-Installer.
+- **Hermes Lite 2, ANAN und Red Pitaya** über den TCI-Server von **Thetis** (Thetis 2.10.3.13 oder neuer) sowie **andere Programme mit TCI-Server** (deskHPSDR, piHPSDR, Quisk…): Kapitel 8. Ausprobiert an einem Hermes Lite 2 mit Thetis.
+- Tolerantere TCI-Verbindung: startet auch ohne „ready“, liest int16/Stereo-Audio, nimmt VFO A als IQ-Mitte, wenn der Server kein DDS sendet, und meldet im Protokoll, ob Audio und IQ ankommen.
+- Von YO7SY mit Claude (Anthropic).
 
 ### Neu in 1.1
 
@@ -218,7 +226,7 @@ Die neue Sprache gilt **ab dem nächsten Start** von CWKey.
 
 ![Unterstützungsfenster](manual/de/v07-support.png)
 
-CWKey ist kostenlos. Nach einiger Nutzung (mehr als 5 Mal die Taste Contest, oder ein Monat) erscheint einmal das Fenster für die **freiwillige Unterstützung**: wenn dir CWKey gefällt, kannst du mit der Taste **Mit PayPal unterstützen (nach Belieben)** einen kleinen Beitrag schicken, oder es einfach schließen. Mit **Nicht mehr anzeigen** kommt es nicht wieder. Es blockiert nichts, und das ganze Programm funktioniert in jedem Fall. Es lässt sich wieder öffnen unter **⚙ › Log und Updates › Unterstützungsfenster…** (Kapitel 24).
+CWKey ist kostenlos. Nach einiger Nutzung (mehr als 5 Mal die Taste Contest, oder ein Monat) erscheint einmal das Fenster für die **freiwillige Unterstützung**: wenn dir CWKey gefällt, kannst du mit der Taste **Mit PayPal unterstützen (nach Belieben)** einen kleinen Beitrag schicken, oder es einfach schließen. Mit **Nicht mehr anzeigen** kommt es nicht wieder. Es blockiert nichts, und das ganze Programm funktioniert in jedem Fall. Es lässt sich wieder öffnen unter **⚙ › Log und Updates › Unterstützungsfenster…** (Kapitel 25).
 
 ## 4. Eine SunSDR mit ExpertSDR3 verbinden (TCI)
 
@@ -381,7 +389,7 @@ Nimmt ein CWKey den falschen Kanal, prüfe, ob die beiden DAX-Nummern in ⚙ ver
 
 Beim Flex ist der Split ein **echter Sende-Slice B** auf demselben Panadapter, wie wenn du in SmartSDR **SPLIT** drückst:
 
-- **Pile Up an**: CWKey öffnet **VFO B** (Slice B, in CW, mit TX) **1 kHz über** Slice A. Dann verschiebst du ihn mit einem Klick auf die Pile-Up-Zeile oder einem Rechtsklick aufs Panorama (Kapitel 11).
+- **Pile Up an**: CWKey öffnet **VFO B** (Slice B, in CW, mit TX) **1 kHz über** Slice A. Dann verschiebst du ihn mit einem Klick auf die Pile-Up-Zeile oder einem Rechtsklick aufs Panorama (Kapitel 12).
 - **Pile Up aus**: CWKey schließt Slice B und gesendet wird wieder auf Slice A, außer **XIT** ist an.
 - **XIT**: nutzt denselben Slice B, ein paar Hz von A entfernt. Schaltest du XIT bei eingeschaltetem Pile Up aus, bleibt Slice B und geht wieder 1 kHz nach oben.
 
@@ -491,7 +499,55 @@ Die IQ-Pakete von Icom sind **für Windows**. Unter Linux und macOS läuft CI-V 
 
 **IC-7760**: es benutzt dieselbe IQ-Buchse und dieselben Befehle wie das IC-7610 (Icom „IC-7760 I/Q Output Reference Guide“); anders sind die CI-V-Adresse (B2h) und die Buchsen. CWKey wurde an echten IC-7610 und IC-7760 getestet.
 
-## 8. Das CWKey-Fenster auf einen Blick
+## 8. Hermes Lite 2, ANAN oder Red Pitaya mit Thetis (TCI) verbinden
+
+Ab Version 1.0.1 arbeitet CWKey auch mit **OpenHPSDR**-Funkgeräten: **Hermes Lite 2** (HL2 und HL2+), **ANAN** (Apache Labs) und **Red Pitaya** (mit HPSDR-kompatibler Firmware). CWKey steuert das Gerät nicht direkt: das macht **Thetis**, und CWKey verbindet sich mit dem **TCI-Server von Thetis**, genau wie mit ExpertSDR3. Thetis bleibt mit allem, was es kann; CWKey ergänzt Dekodierung, Skimmer, Pile Up, Contest und Makros.
+
+> Ausprobiert an einem **Hermes Lite 2 mit Thetis**: Verbindung, Dekodierung, Skimmer und Senden. Mit ANAN, Red Pitaya oder anderen TCI-Programmen noch nicht ausprobiert: wenn etwas nicht geht, schicke die Protokolldatei (Kapitel 24).
+
+### Was du brauchst
+
+- **Thetis 2.10.3.13 oder neuer**. Erst ab dieser Version sendet Thetis über TCI das **Audio** (Decoder) und den **IQ-Strom** (Skimmer) und nimmt **CW-Makros** an (Senden). Ältere Versionen machen über TCI nur die Gerätesteuerung.
+- Für den Hermes Lite 2 nimmt man meist die HL2-Version von Thetis (zum Beispiel die von MI0BOT): prüfe in ihren Versionshinweisen, dass sie Audio und IQ über TCI kann.
+- **Nur ein Programm steuert das Funkgerät**: das OpenHPSDR-Protokoll erlaubt am HL2 nur einen „Master“, und das ist Thetis. CWKey spricht nur mit Thetis, die beiden kommen sich also nicht in die Quere.
+
+### Schritt 1 — Den TCI-Server in Thetis einschalten
+
+1. Öffne in Thetis **Setup** und suche den Bereich **TCI Server** (in neueren Versionen unter **Serial/Network/Midi CAT › Network**; der Name kann leicht abweichen).
+2. Schalte den Server ein. Der Thetis-Port ist meist **50001**. Belegt ein anderer TCI-Server auf demselben PC die 50001 (zum Beispiel ein neues ExpertSDR3), wähle einen anderen Port, etwa 50051.
+3. Hake **TCI emulate ExpertSDR3** an (bei Neuinstallationen ab Thetis 2.10.3.14 schon angehakt): dann verhält sich Thetis wie ExpertSDR3 und CWKey bekommt alles, was es erwartet.
+4. Läuft CWKey auf einem anderen PC, muss der Server auf der Netzwerkadresse des PCs lauschen, nicht nur auf `127.0.0.1`.
+
+### Schritt 2 — Das Funkgerät auf CW stellen
+
+Wähle in Thetis **CWU** oder **CWL** und ein normales CW-Filter. CWKey nimmt den Ton aus der Mitte des Empfangsfilters, das Thetis meldet: lass **Ton vom Funkgerät** angehakt.
+
+### Schritt 3 — Das Funkgerät in CWKey wählen
+
+Im Begrüßungsfenster (oder in **⚙ › Verbindung**) **Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)** wählen. Der Port springt von selbst auf **50001**; die Adresse ist `127.0.0.1`, wenn Thetis auf demselben PC läuft. **Empfänger** 1 ist RX1 von Thetis, 2 ist RX2. **Speichern** drücken. Der Punkt hat dieselben Farben wie beim SunSDR (Kapitel 4); ist keine Verbindung da, zeigt der Satz daneben beim Darüberfahren die Prüfliste für Thetis.
+
+Alle anderen Einstellungen sind wie beim SunSDR (Kapitel 17), außer **CWKey darf die Panorama-Mitte verschieben**, das nur mit ExpertSDR3 funktioniert.
+
+### Schritt 4 — Empfang, Skimmer und Senden ausprobieren
+
+1. Stimme in Thetis eine CW-Station ab: Spur und Text erscheinen in CWKey.
+2. Schalte den Skimmer ein: CWKey fordert bei Thetis den IQ-Strom mit der in ⚙ gewählten Breite an (48, 96 oder 192 kHz). Erscheinen Rufzeichen **gespiegelt**, hake **Invertiertes Spektrum (I und Q tauschen)** in ⚙ › Skimmer & Spots an.
+3. Mit wenig Leistung oder Dummy-Load `TEST` tippen und **Enter** drücken: CWKey sendet mit den TCI-CW-Makros, die Thetis ab 2.10.3.13 annimmt. Geht nichts raus, prüfe CW (Break-in, Keyer) in Thetis.
+
+### Meldungen im Protokoll
+
+| Meldung | Bedeutung |
+|---|---|
+| „TCI: Audio kommt an (…)“ / „TCI: IQ-Strom kommt an (…)“ | Thetis sendet Audio / IQ: alles in Ordnung |
+| „Thetis hat kein „ready“ gesendet: starte mit dem empfangenen Zustand“ | bei manchen Versionen normal; CWKey macht von selbst weiter |
+| „Thetis meldet die IQ-Mitte (DDS) nicht: ich nutze die VFO-Frequenz“ | der Skimmer nimmt VFO A als Mitte. Mit CTUN in Thetis können die Skimmer-Frequenzen verschoben sein: Panorama zurück auf den VFO stellen |
+| „TCI: kein Audio von Thetis…“ / „kein IQ-Strom…“ | Thetis ist zu alt oder „emulate ExpertSDR3“ nicht angehakt |
+
+### Andere Programme mit TCI-Server
+
+Für **deskHPSDR**, **piHPSDR**, **Quisk**, **AetherSDR** oder ein anderes Programm mit TCI-Server **Anderes Programm mit TCI-Server** wählen und dessen Port eintragen (oft 50001). CWKey nutzt nur Standard-TCI-Befehle; was funktioniert, hängt davon ab, was das Programm sendet. Die Protokollmeldungen oben zeigen, was ankommt.
+
+## 9. Das CWKey-Fenster auf einen Blick
 
 ![Das Fenster mit Nummern](manual/de/v07-ann-decode.png)
 
@@ -499,7 +555,7 @@ Die IQ-Pakete von Icom sind **für Windows**. Unter Linux und macOS läuft CI-V 
 |---|---|---|
 | 1 | **Trennen / Verbinden** | Schließt oder öffnet die Verbindung zum Funkgerät, ohne CWKey zu schließen. Darunter die **LED „Verbunden“** (grün leuchtend bei verbundenem Gerät, sonst grau) und das **Funkgerätemodell**, das CWKey gefunden hat. |
 | 2 | **Punkt, Frequenz und Betriebsart** | Verbindungszustand (Kapitel 4) und Frequenz von VFO A. **SPLIT** erscheint bei eingeschaltetem Split, **TX** beim Senden. |
-| 3 | **XIT** mit Pfeilen **⌃ ⌄** | Kleiner Sende-Split für Pile-ups, bis ±50 Hz. Klick aufs Feld: ein/aus. Pfeile oder Mausrad: ±10 Hz. Umschalt + Mausrad: ±1 Hz. Rechtsklick: Vorzeichen wechseln. Kapitel 11. |
+| 3 | **XIT** mit Pfeilen **⌃ ⌄** | Kleiner Sende-Split für Pile-ups, bis ±50 Hz. Klick aufs Feld: ein/aus. Pfeile oder Mausrad: ±10 Hz. Umschalt + Mausrad: ±1 Hz. Rechtsklick: Vorzeichen wechseln. Kapitel 12. |
 | 4 | **WPM, Verhältnis, S/N** | Geschwindigkeit der empfangenen Station, Strich-Punkt-Verhältnis und Signal-Rausch-Abstand in dB. Ohne Signal zeigt es den Pitch. |
 | 5 | **Dekodieren / Skimmer / Macro** | Die drei Reiter des Programms. |
 | 6 | **◐ 📌 © ⚙** | ◐ Transparenz des Hintergrunds; 📌 immer im Vordergrund (blau = an); © Credits und Updates; ⚙ Einstellungen. Ist eine neue Version erschienen, erscheint auch die grüne Taste **⬆**. |
@@ -507,7 +563,7 @@ Die IQ-Pakete von Icom sind **für Windows**. Unter Linux und macOS läuft CI-V 
 | 8 | **Blaue Linie (Pitch)** | Wo der Decoder hört. Klicke auf eine andere Spur: das Funkgerät holt sie hierher. |
 | 9 | **Buchstaben unter den Zeichen** | Jeder Buchstabe unter den Zeichen, aus denen er entstand: weiß, wenn sicher, grau, solange DeepCW daran arbeitet. |
 | 10 | **Rufzeichen rechts** | Grün die dekodierten, hellblau mit ◆ die vom DX-Cluster. |
-| 11 | **DX Alert · Pile Up · Contest** | Die Tasten der drei Arbeitsweisen (Kapitel 11, 12, 13). Im Skimmer sitzen sie neben 48/96/192 kHz. |
+| 11 | **DX Alert · Pile Up · Contest** | Die Tasten der drei Arbeitsweisen (Kapitel 12, 13, 14). Im Skimmer sitzen sie neben 48/96/192 kHz. |
 | 12 | **☀ (Schieber)** | Wie weiß starke Signale im Wasserfall werden. |
 | 13 | **Cluster · AFC · ● Rec · ✕ Löschen** | Cluster: Cluster-Spots ein/aus. AFC: automatische VFO-Nachführung. ● Rec: speichert die letzte Minute Audio. ✕ Löschen (Strg + Entf): leert die Anzeige. |
 | 14 | **Dekodierter Text** | Rufzeichen aus der Datenbank sind **orange**: ein Klick kopiert sie ins Feld Rufzeichen. Doppelklick auf ein Wort: Prüfung mit cty.dat. |
@@ -533,7 +589,7 @@ CWKey hat zwei Hauptansichten, **Dekodieren** und **Skimmer**, und drei Arbeitsw
 | **Contest** | **Contest** | Contests: Enter macht alles, Contest-Makros und Nummern | **blau** |
 | **DX Alert** | **DX Alert** | auf einen bestimmten DX warten und benachrichtigt werden | **gelb**, blinkt, wenn er auftaucht |
 
-## 9. Modus Dekodieren: eine Station hören und dekodieren
+## 10. Modus Dekodieren: eine Station hören und dekodieren
 
 Das ist die Alltagsansicht: du hörst eine Station, liest sie und antwortest.
 
@@ -546,7 +602,7 @@ Das ist die Alltagsansicht: du hörst eine Station, liest sie und antwortest.
 3. Nach etwa 2 Sekunden erscheint der Text unter dem Wasserfall und im Textbereich. Graue Buchstaben werden weiß, wenn DeepCW sicher ist.
 4. Oben liest du die **Geschwindigkeit** der Station (WPM), das Strich-Punkt-Verhältnis und den Signal-Rausch-Abstand.
 5. Das **Rufzeichen** der Station ist orange, wenn es in der Datenbank steht: **ein Klick**, und es kommt ins Feld Rufzeichen unten.
-6. Antworte mit den Makros (Kapitel 14) und logge mit **Log QSO** (Kapitel 15).
+6. Antworte mit den Makros (Kapitel 15) und logge mit **Log QSO** (Kapitel 16).
 
 ### Der Wasserfall
 
@@ -601,7 +657,7 @@ Mit einer SunSDR oder MB1 ist XIT ein **echter Split**: CWKey legt **VFO B** ein
 
 Wenn du am Knopf drehst oder das Band wechselst (mindestens 300 Hz, wenn der Knopf stillsteht), leert sich die Anzeige von selbst. Gehst du auf ein Signal, das der Skimmer schon verfolgte, beginnt die Anzeige mit dem Text, den der Skimmer dekodiert hatte. Klicks auf den Wasserfall löschen nicht. Abschaltbar in ⚙ › Dekodierung › Frequenzwechsel.
 
-## 10. Modus Skimmer: das ganze Band auf einen Blick
+## 11. Modus Skimmer: das ganze Band auf einen Blick
 
 Der Skimmer dekodiert **alle** CW-Signale des empfangenen Bandes, während du weiterarbeitest. Er nutzt den IQ-Stream des Geräts (48, 96 oder 192 kHz).
 
@@ -610,16 +666,16 @@ Der Skimmer dekodiert **alle** CW-Signale des empfangenen Bandes, während du we
 | Nr. | Taste oder Bereich | Wofür |
 |---|---|---|
 | 1 | **48 kHz · 96 kHz · 192 kHz** | Breite des Bandes, das der Skimmer überwacht. Ein Klick, und er startet mit der neuen Breite neu. Mehr Band = mehr CPU. |
-| 2 | **DX Alert** | Der DX, auf den du wartest (Kapitel 13). Gelb mit dem Rufzeichen; blinkt, wenn er dekodiert wird. |
-| 3 | **Pile Up** | Modus Pile Up, rot, wenn an (Kapitel 11). |
-| 4 | **Contest** | Modus Contest, blau, wenn an (Kapitel 12). |
+| 2 | **DX Alert** | Der DX, auf den du wartest (Kapitel 14). Gelb mit dem Rufzeichen; blinkt, wenn er dekodiert wird. |
+| 3 | **Pile Up** | Modus Pile Up, rot, wenn an (Kapitel 12). |
+| 4 | **Contest** | Modus Contest, blau, wenn an (Kapitel 13). |
 | 5 | **Statuszeile** | Wie viele Stationen gefunden wurden, die Breite und wie viele Signale mit DeepCW dekodiert werden. |
 | 6 | **CQ only · New only** | CQ only: nur Stationen, die CQ oder TEST rufen. New only: nur nie gearbeitete oder auf einem anderen Band gearbeitete Rufzeichen (keine Dupes). |
 | 7 | **Skimmer ON** | Schaltet den Skimmer ein und aus. Er bleibt auch in Dekodieren und Macro an. |
 | 8 | **Bandpanorama** | Spektrum mit Frequenzen und Signalen. Klick: auf VFO A hören. Rechtsklick: im Split auf VFO B senden. Mausrad: Zoom. |
 | 9 | **Rote (1) und orange (2) Pfeile** | Letztes und vorletztes dekodiertes „599/5NN“ (mit Pile Up an). |
 | 10 | **Leerer hellblauer Pfeil „nächster?“** | Wo der DX wahrscheinlich als Nächstes hört. |
-| 11 | **Pile-Up-Zeile** | Mit Pile Up an: DX, vorletzter, letzter, Richtung und nächster (Kapitel 11). |
+| 11 | **Pile-Up-Zeile** | Mit Pile Up an: DX, vorletzter, letzter, Richtung und nächster (Kapitel 12). |
 | 12 | **Frequenz** | Frequenz jedes Signals. |
 | 13 | **Rufzeichen** | Das erkannte Rufzeichen, nach deinem Log eingefärbt (grün neu, gelb anderes Band, grau Dupe). |
 | 14 | **Land** | Das Länderpräfix; mit der Maus darüber der Name. |
@@ -656,11 +712,11 @@ CWKey kann seine Ergebnisse **direkt ins Panorama des Funkgeräts** zeichnen:
 - die vom Skimmer **dekodierten Rufzeichen** als Spots (standardmäßig grün);
 - das **letzte 599** als „599-CALL“ (standardmäßig rot) und das **vorletzte** (orange).
 
-Ein Klick auf den Spot in ExpertSDR3 oder SmartSDR bringt das Gerät zu dieser Station. Wo sie erscheinen und die Farben wählst du in ⚙ › Skimmer und Spots (Kapitel 16–19).
+Ein Klick auf den Spot in ExpertSDR3 oder SmartSDR bringt das Gerät zu dieser Station. Wo sie erscheinen und die Farben wählst du in ⚙ › Skimmer und Spots (Kapitel 17–20).
 
-## 11. Modus Pile Up: einen DX im Split arbeiten
+## 12. Modus Pile Up: einen DX im Split arbeiten
 
-Bei DX-Pile-ups sendet der DX auf einer Frequenz und hört die Anrufer etwas höher („UP“), jedes Mal auf einer anderen Frequenz. CWKey hilft auf zwei Arten: mit **XIT** für einen engen Split (ein paar Hz, Kapitel 9) und mit dem Modus **Pile Up** für einen weiten Split.
+Bei DX-Pile-ups sendet der DX auf einer Frequenz und hört die Anrufer etwas höher („UP“), jedes Mal auf einer anderen Frequenz. CWKey hilft auf zwei Arten: mit **XIT** für einen engen Split (ein paar Hz, Kapitel 10) und mit dem Modus **Pile Up** für einen weiten Split.
 
 ![Modus Pile Up im Skimmer](manual/de/v07-skimmer-pileup.png)
 
@@ -693,7 +749,7 @@ CWKey erkennt auch die häufigsten Muster des DX: **fest**, **aufwärts**, **abw
 
 ![Der DX geht hin und her](manual/de/v07-599-pattern.png)
 
-## 12. Modus Contest: Enter, Contest-Makros und laufende Nummern
+## 13. Modus Contest: Enter, Contest-Makros und laufende Nummern
 
 Im Contest zählt Tempo. Mit eingeschalteter Taste **Contest** erledigt die Taste **Enter** im Rufzeichenfeld fast alles.
 
@@ -702,7 +758,7 @@ Im Contest zählt Tempo. Mit eingeschalteter Taste **Contest** erledigt die Tast
 ### Was sich mit Contest an ändert
 
 - Die Taste **Contest** ist blau.
-- **F1–F8** und **Umschalt + F1–F8** werden zu den **Contest-Makros**, die du in **⚙ › Contest** schreibst (Kapitel 16–19). Die normalen Makros bleiben gespeichert und kommen zurück, wenn du Contest ausschaltest.
+- **F1–F8** und **Umschalt + F1–F8** werden zu den **Contest-Makros**, die du in **⚙ › Contest** schreibst (Kapitel 17–20). Die normalen Makros bleiben gespeichert und kommen zurück, wenn du Contest ausschaltest.
 - **Enter** im Rufzeichenfeld sendet das passende Makro.
 - `{NR}`, die **laufende Nummer**, wird dreistellig gesendet (001, 002…) und steigt **erst nach dem Loggen**.
 - Wenn du willst, **kurze Ziffern**: 0 → T und 9 → N (007 → TT7).
@@ -718,7 +774,7 @@ Im Contest zählt Tempo. Mit eingeschalteter Taste **Contest** erledigt die Tast
 ### Schritt für Schritt im Contest
 
 1. Klicke in **⚙ › Contest** auf **Auf 001 zurücksetzen**, um wieder bei 001 zu beginnen, und wähle, ob du **kurze Ziffern** nutzt.
-2. Prüfe die **Contest-Makros** (änderbar, Kapitel 16–19). Klicke auf **Speichern**.
+2. Prüfe die **Contest-Makros** (änderbar, Kapitel 17–20). Klicke auf **Speichern**.
 3. Klicke unter dem Wasserfall auf **Contest**: es wird blau.
 4. Klicke ins Feld **Rufzeichen** und drücke **Enter**: das CQ geht hinaus.
 5. Antwortet jemand, tippe sein Rufzeichen. Während du tippst, erscheint neben dem Feld (grau) ein **Vorschlag** aus deinem Log und der Datenbank und ein roter Hinweis **DUPE**, wenn du ihn auf diesem Band schon gearbeitet hast.
@@ -750,7 +806,7 @@ Im Contest zählt Tempo. Mit eingeschalteter Taste **Contest** erledigt die Tast
 | Umschalt + F4 | R | `R` |
 | Umschalt + F5 … F8 | (frei) | belege sie, wie du willst |
 
-## 13. DX Alert: Hinweis, wenn ein DX auftaucht
+## 14. DX Alert: Hinweis, wenn ein DX auftaucht
 
 Wartest du auf eine DXpedition oder eine seltene Station? Tippe ihr Rufzeichen in **DX Alert**, und CWKey sagt dir Bescheid, sobald es sie dekodiert, **irgendwo im Skimmer-Panorama**.
 
@@ -773,7 +829,7 @@ Das Blinken dauert an, solange der DX zu hören ist; wird er zwei Minuten lang n
 
 ![Das Rufzeichen des DX blinkt in der Spalte](manual/de/v07-skimmer-pileup-b.png)
 
-## 14. Senden und Makros
+## 15. Senden und Makros
 
 Unten sind die Tasten **F1–F8**, die Textzeile, das Feld **Rufzeichen**, die Geschwindigkeit **WPM**, **Log QSO** und **Stop**.
 
@@ -816,7 +872,7 @@ Unten sind die Tasten **F1–F8**, die Textzeile, das Feld **Rufzeichen**, die G
 
 4. Klicke auf **Speichern**, um die Änderungen zu behalten, oder auf **Abbrechen**, um alles zu lassen, wie es war. In beiden Fällen kehrst du zur vorherigen Ansicht zurück.
 
-Die Contest-Makros bearbeitest du dagegen in **⚙ › Contest** (Kapitel 16–19).
+Die Contest-Makros bearbeitest du dagegen in **⚙ › Contest** (Kapitel 17–20).
 
 ### Was du in Makros schreiben kannst
 
@@ -844,7 +900,7 @@ Mit `>` und `<` beschleunigst oder bremst du einen Teil eines Makros; am Ende ke
 5. **Logge** mit **Strg + Enter** (Log QSO) und klicke auf **Log**.
 6. **Verabschiede dich** mit **F4** (TU 73 SK).
 
-## 15. Log QSO, Log4OM und DX-Cluster
+## 16. Log QSO, Log4OM und DX-Cluster
 
 ### Log QSO
 
@@ -880,7 +936,7 @@ Die Taste **⚙** oben rechts öffnet die Einstellungen. Sie sind in **sieben Re
 
 **Jedes Kapitel dieses Teils gilt für ein Funkgerät** und enthält alle Einstellungen, Reiter für Reiter, so wie sie für dieses Gerät gelten: lies nur das Kapitel für deins.
 
-## 16. Einstellungen für SunSDR mit ExpertSDR3 (TCI)
+## 17. Einstellungen für SunSDR mit ExpertSDR3 (TCI)
 
 Alle Einstellungen in ⚙ mit einer SunSDR (SunSDR2 DX, PRO, QRP), verbunden über TCI von ExpertSDR3 (Kapitel 4).
 
@@ -981,7 +1037,7 @@ Der Skimmer **blendet Rauschzeilen von selbst aus**: wird QRM als zufällige Buc
 | **Laufende Nummer** | Die nächste mit `{NR}` gesendete Nummer, dreistellig (001…; nach 999 wird sie 1000). Steigt um eins bei jedem QSO, das mit Contest an geloggt wird. | 1 |
 | **Neuer Contest** | Die Taste **Auf 001 zurücksetzen** setzt die Nummer auf 001 zurück. | — |
 | **Kurze Ziffern** | In der Nummer 0 → T und 9 → N (007 → TT7). Nur für `{NR}` mit Contest an. 599 wird nur 5NN, wenn du es im Makro so schreibst. | an |
-| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 12 |
+| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 13 |
 | **Zur Nachricht hinzufügen** | Die Tasten **+ Rufzeichen der Gegenstation** und **+ laufende Nummer** fügen „CALL“ oder „SERIAL“ dort ein, wo du schreibst. | — |
 
 Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1 CQ, dann F2 Austausch, dann F3 TU und das QSO loggen.** Drücke **Speichern**, um die Makros zu behalten.
@@ -998,12 +1054,12 @@ Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1
 | **UDP-Port** | Der Port der Log4OM-Verbindung. | 2237 |
 | **ADIF-Datei** | Die Datei, an die jedes QSO angehängt wird. Leer = Dokumente › CWKey › cwkey.adi. | leer |
 | **Updates** | Prüft beim Start und alle 2 Stunden auf GitHub, ob es eine neue Version gibt. | an |
-| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 23). | — |
+| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 24). | — |
 | **Wieder anzeigen** | **Ersteinrichtung…** öffnet das Willkommensfenster erneut; **Unterstützungsfenster…** öffnet das Unterstützungsfenster erneut. | — |
 
 <div class="pb"></div>
 
-## 17. Einstellungen für SunSDR MB1
+## 18. Einstellungen für SunSDR MB1
 
 Alle Einstellungen in ⚙ mit der SunSDR MB1: TCI von ExpertSDR3 wie bei den anderen SunSDR, dazu der CAT-Port für die Endstufe (Kapitel 5).
 
@@ -1109,7 +1165,7 @@ Der Skimmer **blendet Rauschzeilen von selbst aus**: wird QRM als zufällige Buc
 | **Laufende Nummer** | Die nächste mit `{NR}` gesendete Nummer, dreistellig (001…; nach 999 wird sie 1000). Steigt um eins bei jedem QSO, das mit Contest an geloggt wird. | 1 |
 | **Neuer Contest** | Die Taste **Auf 001 zurücksetzen** setzt die Nummer auf 001 zurück. | — |
 | **Kurze Ziffern** | In der Nummer 0 → T und 9 → N (007 → TT7). Nur für `{NR}` mit Contest an. 599 wird nur 5NN, wenn du es im Makro so schreibst. | an |
-| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 12 |
+| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 13 |
 | **Zur Nachricht hinzufügen** | Die Tasten **+ Rufzeichen der Gegenstation** und **+ laufende Nummer** fügen „CALL“ oder „SERIAL“ dort ein, wo du schreibst. | — |
 
 Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1 CQ, dann F2 Austausch, dann F3 TU und das QSO loggen.** Drücke **Speichern**, um die Makros zu behalten.
@@ -1126,12 +1182,12 @@ Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1
 | **UDP-Port** | Der Port der Log4OM-Verbindung. | 2237 |
 | **ADIF-Datei** | Die Datei, an die jedes QSO angehängt wird. Leer = Dokumente › CWKey › cwkey.adi. | leer |
 | **Updates** | Prüft beim Start und alle 2 Stunden auf GitHub, ob es eine neue Version gibt. | an |
-| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 23). | — |
+| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 24). | — |
 | **Wieder anzeigen** | **Ersteinrichtung…** öffnet das Willkommensfenster erneut; **Unterstützungsfenster…** öffnet das Unterstützungsfenster erneut. | — |
 
 <div class="pb"></div>
 
-## 18. Einstellungen für FlexRadio (SmartSDR)
+## 19. Einstellungen für FlexRadio (SmartSDR)
 
 Alle Einstellungen in ⚙ mit einem FlexRadio der Serie 6000 oder 8000 und SmartSDR (Kapitel 6).
 
@@ -1232,7 +1288,7 @@ Der Skimmer **blendet Rauschzeilen von selbst aus**: wird QRM als zufällige Buc
 | **Laufende Nummer** | Die nächste mit `{NR}` gesendete Nummer, dreistellig (001…; nach 999 wird sie 1000). Steigt um eins bei jedem QSO, das mit Contest an geloggt wird. | 1 |
 | **Neuer Contest** | Die Taste **Auf 001 zurücksetzen** setzt die Nummer auf 001 zurück. | — |
 | **Kurze Ziffern** | In der Nummer 0 → T und 9 → N (007 → TT7). Nur für `{NR}` mit Contest an. 599 wird nur 5NN, wenn du es im Makro so schreibst. | an |
-| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 12 |
+| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 13 |
 | **Zur Nachricht hinzufügen** | Die Tasten **+ Rufzeichen der Gegenstation** und **+ laufende Nummer** fügen „CALL“ oder „SERIAL“ dort ein, wo du schreibst. | — |
 
 Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1 CQ, dann F2 Austausch, dann F3 TU und das QSO loggen.** Drücke **Speichern**, um die Makros zu behalten.
@@ -1249,12 +1305,12 @@ Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1
 | **UDP-Port** | Der Port der Log4OM-Verbindung. | 2237 |
 | **ADIF-Datei** | Die Datei, an die jedes QSO angehängt wird. Leer = Dokumente › CWKey › cwkey.adi. | leer |
 | **Updates** | Prüft beim Start und alle 2 Stunden auf GitHub, ob es eine neue Version gibt. | an |
-| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 23). | — |
+| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 24). | — |
 | **Wieder anzeigen** | **Ersteinrichtung…** öffnet das Willkommensfenster erneut; **Unterstützungsfenster…** öffnet das Unterstützungsfenster erneut. | — |
 
 <div class="pb"></div>
 
-## 19. Einstellungen für Icom IC-7610 / IC-7760
+## 20. Einstellungen für Icom IC-7610 / IC-7760
 
 Alle Einstellungen in ⚙ mit einem Icom IC-7610 oder IC-7760 über USB (Kapitel 7).
 
@@ -1354,7 +1410,7 @@ Beim Icom bleiben die Spots nur in CWKey: das Funkgerät zeigt sie nicht, daher 
 | **Laufende Nummer** | Die nächste mit `{NR}` gesendete Nummer, dreistellig (001…; nach 999 wird sie 1000). Steigt um eins bei jedem QSO, das mit Contest an geloggt wird. | 1 |
 | **Neuer Contest** | Die Taste **Auf 001 zurücksetzen** setzt die Nummer auf 001 zurück. | — |
 | **Kurze Ziffern** | In der Nummer 0 → T und 9 → N (007 → TT7). Nur für `{NR}` mit Contest an. 599 wird nur 5NN, wenn du es im Makro so schreibst. | an |
-| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 12 |
+| **Contest-Makros** | Zwei Spalten: links **F1–F8**, rechts **Umschalt + F1–F8** (⇧). Für jede Taste Name und Text. Mit der Taste Contest an ersetzen sie die normalen Makros. | siehe Kapitel 13 |
 | **Zur Nachricht hinzufügen** | Die Tasten **+ Rufzeichen der Gegenstation** und **+ laufende Nummer** fügen „CALL“ oder „SERIAL“ dort ein, wo du schreibst. | — |
 
 Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1 CQ, dann F2 Austausch, dann F3 TU und das QSO loggen.** Drücke **Speichern**, um die Makros zu behalten.
@@ -1371,14 +1427,14 @@ Unter den Makros steht eine Erinnerung an den Ablauf: **Enter mit Contest an: F1
 | **UDP-Port** | Der Port der Log4OM-Verbindung. | 2237 |
 | **ADIF-Datei** | Die Datei, an die jedes QSO angehängt wird. Leer = Dokumente › CWKey › cwkey.adi. | leer |
 | **Updates** | Prüft beim Start und alle 2 Stunden auf GitHub, ob es eine neue Version gibt. | an |
-| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 23). | — |
+| **Protokoll für den Entwickler** | **Protokollordner öffnen** öffnet den Ordner mit den Protokolldateien; **Bericht kopieren** kopiert Version, System, Funkgerät und die letzten Protokollzeilen in die Zwischenablage (Kapitel 24). | — |
 | **Wieder anzeigen** | **Ersteinrichtung…** öffnet das Willkommensfenster erneut; **Unterstützungsfenster…** öffnet das Unterstützungsfenster erneut. | — |
 
 <div class="pb"></div>
 
 # Teil 4 — Weiteres
 
-## 20. Transparentes Fenster, Hintergrundfarbe und Zoom
+## 21. Transparentes Fenster, Hintergrundfarbe und Zoom
 
 ![CWKey transparent über dem Panorama (simuliert)](manual/de/ill-trasparenza.png)
 
@@ -1391,7 +1447,7 @@ CWKey ist dafür gemacht, **über** ExpertSDR3 oder SmartSDR zu liegen, ohne sie
 
 Position und Größe des Fensters werden gespeichert.
 
-## 21. Tastenkürzel und Maus
+## 22. Tastenkürzel und Maus
 
 | Taste oder Geste | Was sie tut |
 |---|---|
@@ -1419,7 +1475,7 @@ Position und Größe des Fensters werden gespeichert.
 | Rechtsklick auf die orange TX-Zeile | löscht den Sendeverlauf |
 | Mausrad oder Klick auf ◐ | Transparenz des Hintergrunds |
 
-## 22. Häufige Probleme
+## 23. Häufige Probleme
 
 - **SunSDR oder MB1: der Punkt bleibt grau**: TCI in ExpertSDR3 ist nicht eingeschaltet, oder Adresse und Port in ⚙ › Verbindung stimmen nicht (der Port muss mit ExpertSDR3 übereinstimmen, meist 40001). Bei zwei PCs auch die Firewall prüfen.
 - **Der Punkt ist orange**: das Funkgerät ist nicht in CW, oder ExpertSDR3 hat seinen Zustand noch nicht gesendet.
@@ -1427,7 +1483,7 @@ Position und Größe des Fensters werden gespeichert.
 - **Die Buchstaben kommen spät**: normal mit DeepCW (etwa 2 s). Für eine sofortige Antwort wähle die klassische Engine.
 - **Beim Senden wird der erste Punkt abgeschnitten**: erhöhe die **Verzögerung PTT → CW** (beim Flex das TX Delay in SmartSDR).
 - **Der Skimmer bremst den PC**: nimm 48 kHz, erhöhe die Erkennungsschwelle oder senke die Signale mit DeepCW.
-- **Eine Station, die ich höre, fehlt im Skimmer**: sie liegt vielleicht unter der Erkennungsschwelle, oder es ist eine Bake oder eine wiederholte Zeile ohne Rufzeichen (Kapitel 10). Schalte CQ only und New only aus.
+- **Eine Station, die ich höre, fehlt im Skimmer**: sie liegt vielleicht unter der Erkennungsschwelle, oder es ist eine Bake oder eine wiederholte Zeile ohne Rufzeichen (Kapitel 11). Schalte CQ only und New only aus.
 - **MB1: die Endstufe wechselt das Band nicht**: siehe Kapitel 5, „Wenn es nicht funktioniert“.
 - **Das QSO kommt nicht in Log4OM an**: prüfe die Verbindung UDP 2237 JT_MESSAGE in Log4OM und „UDP-Versand“ in CWKey. Das QSO steht in jedem Fall in der .adi-Datei.
 - **Keine Cluster-Rufzeichen**: Cluster-Server von Log4OM eingeschaltet, Port in ⚙ und Taste **Cluster** an.
@@ -1446,7 +1502,7 @@ Position und Größe des Fensters werden gespeichert.
 - **Icom: die Makros senden nicht**: stelle **BK-IN** auf SEMI oder FULL und prüfe, dass das Gerät in CW ist.
 - **macOS sagt, die App sei beschädigt**: benutze `xattr -cr /Applications/CWKey.app` (Kapitel 2).
 
-## 23. Ein Problem melden und die Protokolldatei senden
+## 24. Ein Problem melden und die Protokolldatei senden
 
 Am schnellsten wird ein Problem behoben, wenn du dem Entwickler die **Protokolldatei** von CWKey schickst, eine Textdatei, in die CWKey alles schreibt, was mit dem Funkgerät passiert.
 
@@ -1466,7 +1522,7 @@ Du musst es nicht suchen: in **⚙ › Log und Updates** drücke **Protokollordn
 4. **Schließe CWKey** und hänge das **neueste Protokoll** an ein Issue auf <https://github.com/IZ0JNY/CWKey/issues>, oder schicke es an IZ0JNY.
 5. Schreibe das **Funkgerät** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), das **System** (Windows 11, macOS…), die **CWKey-Version** (unter ©) und **was du getan hast**, bevor das Problem auftrat.
 
-## 24. Freiwillige Unterstützung
+## 25. Freiwillige Unterstützung
 
 CWKey ist **für alle kostenlos** und aus der Leidenschaft für CW entstanden. Wenn es dir gefällt und du es regelmäßig benutzt, denk bitte an einen kleinen Beitrag für den Entwickler: auch eine kleine Geste hilft, es weiterzuentwickeln.
 
