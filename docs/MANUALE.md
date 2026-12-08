@@ -2,7 +2,7 @@
 
 **Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) e Icom IC-7610 / IC-7760 (USB)**
 
-Versione 1.0 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versione 1.1 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · Licenza GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in modalità Decode](manual/it/v07-decode.png)
 
@@ -12,7 +12,7 @@ Versione 1.0 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · L
 
 **Parte 1 — Per cominciare**
 
-1. Cos'è CWKey e cosa c'è di nuovo nella 1.0
+1. Cos'è CWKey e cosa c'è di nuovo nella 1.1
 2. Installazione
 3. La prima apertura: benvenuto, lingua, contributo
 4. Collegare un SunSDR con ExpertSDR3 (TCI)
@@ -52,7 +52,7 @@ Versione 1.0 · Sviluppato da IZ0JNY con IC8TEM · Decodifica DeepCW di e04 · L
 
 # Parte 1 — Per cominciare
 
-## 1. Cos'è CWKey e cosa c'è di nuovo nella 1.0
+## 1. Cos'è CWKey e cosa c'è di nuovo nella 1.1
 
 CWKey è un programma leggero per il CW. Dalla versione 0.8 è **un solo programma per quattro tipi di radio**:
 
@@ -74,6 +74,13 @@ Non servono cavi audio, schede audio virtuali o programmi in mezzo. In un'unica 
 - il **Log QSO** verso Log4OM e su un file ADIF.
 
 CWKey **non cambia mai la tua ricezione** da solo: la radio si muove solo quando sei tu a chiederlo (clic sulla cascata o sullo skimmer, XIT, AFC).
+
+### Le novità della 1.1
+
+- **Mac**: CWKey non si chiude più all'avvio sui Mac Apple Silicon con macOS 27. Le finestre (⚙ Impostazioni, ©, DX Alert, QSO) si aprono davanti anche con il 📌 acceso, e nella barra dei menu c'è di nuovo il nome «CWKey».
+- **SunSDR**: il ricevitore in ⚙ si chiama 1 o 2, come in ExpertSDR3 (prima 0 o 1). Chi aveva già scelto un ricevitore lo ritrova uguale.
+- **SunSDR MB1**: con «Invio automatico» il CAT manda la frequenza di trasmissione di continuo, con split o XIT quella del VFO B (ogni mezzo secondo e subito a ogni cambio), come si aspetta l'amplificatore.
+- **Licenze**: il file THIRD-PARTY-NOTICES.txt riporta il testo completo delle licenze dei componenti inclusi, tra cui la licenza MIT di DeepCW (e04).
 
 ### Le novità della 1.0 in breve
 
@@ -277,7 +284,7 @@ Collega con un **cavo seriale** una porta **COM** del retro della MB1 alla presa
 | **Porta COM** | la porta del cavo: COM1…COM4 e le altre trovate nel PC | COM1 |
 | **Velocità (baud)** | da 1200 a 115200; sempre 8 bit, nessuna parità, 1 bit di stop (8N1), senza controllo di flusso | 4800 |
 | **Radio emulata** | TS-2000 (ID019), TS-480 (ID020), TS-590S (ID021) o TS-590SG (ID023): scegli quella che l'apparato si aspetta | TS-2000 |
-| **Invio automatico** | manda la frequenza (comando `IF;`) a ogni cambio di frequenza, modo o banda, per gli apparati che ascoltano senza fare domande | acceso |
+| **Invio automatico** | manda la frequenza di trasmissione (comando `IF;`; con split o XIT quella del VFO B) di continuo: ogni mezzo secondo e subito a ogni cambio di frequenza, modo o banda, per gli apparati che ascoltano senza fare domande | acceso |
 
 3. Premi **Salva**: la porta si apre subito.
 
@@ -898,7 +905,7 @@ Tutte le impostazioni di ⚙ con una SunSDR (SunSDR2 DX, PRO, QRP) collegata con
 | **Tipo di radio** | SunSDR con ExpertSDR3 (TCI), SunSDR MB1, FlexRadio (SmartSDR) oppure Icom IC-7610 / IC-7760 (USB). Le righe sotto cambiano secondo la radio. | SunSDR |
 | **Indirizzo** | Dove gira ExpertSDR3: `127.0.0.1` se è sullo stesso PC, altrimenti il suo IP. | 127.0.0.1 |
 | **Porta** | La porta del TCI, uguale a quella di ExpertSDR3 › Options › TCI. | 40001 |
-| **Ricevitore (TRX)** | Quale ricevitore di ExpertSDR3 usare (0 = il primo). | 0 |
+| **Ricevitore (TRX)** | Quale ricevitore di ExpertSDR3 usare, come in ExpertSDR3 (1 = il primo, 2 = il secondo). | 1 |
 | **Ritardo PTT → CW (ms)** | Attesa tra il passaggio in trasmissione e il primo segno, per i relè di amplificatore e antenna. | 30 |
 
 ### Visualizzazione
@@ -1021,12 +1028,12 @@ Tutte le impostazioni di ⚙ con la SunSDR MB1: il TCI di ExpertSDR3 come le alt
 | **Tipo di radio** | SunSDR con ExpertSDR3 (TCI), SunSDR MB1, FlexRadio (SmartSDR) oppure Icom IC-7610 / IC-7760 (USB). Le righe sotto cambiano secondo la radio. | SunSDR |
 | **Indirizzo** | Dove gira ExpertSDR3: `127.0.0.1` se è sullo stesso PC, altrimenti il suo IP. | 127.0.0.1 |
 | **Porta** | La porta del TCI, uguale a quella di ExpertSDR3 › Options › TCI. | 40001 |
-| **Ricevitore (TRX)** | Quale ricevitore di ExpertSDR3 usare (0 = il primo). | 0 |
+| **Ricevitore (TRX)** | Quale ricevitore di ExpertSDR3 usare, come in ExpertSDR3 (1 = il primo, 2 = il secondo). | 1 |
 | **Porta CAT** | Accende la porta CAT Kenwood per l'amplificatore. | accesa se scelta la MB1 al benvenuto |
 | **Porta COM** | La porta seriale del cavo verso l'amplificatore. | COM1 |
 | **Velocità (baud)** | 1200…115200, 8N1, senza controllo di flusso. Uguale all'amplificatore. | 4800 |
 | **Radio emulata** | TS-2000, TS-480, TS-590S o TS-590SG. | TS-2000 |
-| **Invio automatico** | Manda la frequenza a ogni cambio, senza aspettare la domanda. | acceso |
+| **Invio automatico** | Manda la frequenza di trasmissione di continuo (ogni mezzo secondo e subito a ogni cambio), senza aspettare la domanda. | acceso |
 | **Ritardo PTT → CW (ms)** | Attesa tra il passaggio in trasmissione e il primo segno, per i relè di amplificatore e antenna. | 30 |
 
 ### Visualizzazione
