@@ -207,6 +207,9 @@ namespace HfSunSdr.App
             // build di prova riservata a una persona: la scritta (per esempio «IZ0JNY per IT9EQO, uso esclusivo») nel titolo
             foreach (var md in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(MainWindow).Assembly))
                 if (md.Key == "TestMark" && !string.IsNullOrWhiteSpace(md.Value)) Title = Title.Insert(HfSunSdr.Brand.Name.Length, " · " + md.Value);
+            // nome della build di prova dopo «CWKey» (per esempio «CWKey Multi-Session»)
+            foreach (var md in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(MainWindow).Assembly))
+                if (md.Key == "TestName" && !string.IsNullOrWhiteSpace(md.Value)) Title = Title.Insert(HfSunSdr.Brand.Name.Length, " " + md.Value);
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;

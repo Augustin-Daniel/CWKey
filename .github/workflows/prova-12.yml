@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish "-p:TestMark=special version for IT9EQO"
+      - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish "-p:TestMark=special version for IT9EQO" "-p:TestName=Multi-Session"
       - run: dotnet publish src/HfSunSdr.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o cli
       - name: Prove sull'exe con foto dello schermo
         shell: pwsh
@@ -77,12 +77,12 @@ jobs:
           Get-ChildItem -Recurse ([Environment]::GetFolderPath("MyDocuments")) -Filter "cwkey-log*.txt" -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName prova12/ }
           (Get-Item publish\CWKey.exe).VersionInfo.FileVersion | Tee-Object -Append prova12/esito.txt
           New-Item -ItemType Directory -Force test | Out-Null
-          Compress-Archive -Path publish\CWKey.exe -DestinationPath test\CWKey-1.2-IT9EQO-prova.zip -Force
+          Compress-Archive -Path publish\CWKey.exe -DestinationPath test\CWKey-MultiSession-1.2-IT9EQO-prova.zip -Force
       - name: Salva nel ramo
         shell: bash
         run: |
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add -f prova12 test/CWKey-1.2-IT9EQO-prova.zip
+          git add -f prova12 test/CWKey-MultiSession-1.2-IT9EQO-prova.zip
           git commit -m "Prova 1.2: foto, registri e zip Windows dalla macchina Windows [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
   mac:
@@ -118,4 +118,4 @@ jobs:
           git add -f test/CWKey-1.2-macOS-*-prova.zip
           git commit -m "Prova 1.2: zip Mac [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
-# run 5 (finestra sessioni in primo piano)
+# run 6 (CWKey Multi-Session)

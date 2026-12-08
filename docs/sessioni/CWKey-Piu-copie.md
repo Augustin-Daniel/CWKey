@@ -1,8 +1,8 @@
-# CWKey — Più copie sullo stesso PC
+# CWKey Multi-Session — Più copie sullo stesso PC
 
 **Le sessioni: due o più CWKey aperti insieme, ognuno con la sua radio, le sue impostazioni e la sua porta spot**
 
-Versione 1.2 (prova) · IZ0JNY
+CWKey Multi-Session · special version for IT9EQO · versione 1.2 di prova · IZ0JNY
 
 ---
 
