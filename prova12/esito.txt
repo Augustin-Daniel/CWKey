@@ -5,4 +5,6 @@ titolo: CWKey Multi-Session · special version for IT9EQO · Skimmer2 · svilupp
 porte in ascolto: 0.0.0.0:7301, 0.0.0.0:7300
 file sessione: C:\Users\runneradmin\AppData\Roaming\HF-Sun-SDR\sessions\Skimmer2
 file sessione: C:\Users\runneradmin\AppData\Roaming\HF-Sun-SDR\sessions\Skimmer2\settings.json
+schede audio di Windows: 
+titolo 1.2: CWKey · sviluppato da IZ0JNY
 1.2.0.0
