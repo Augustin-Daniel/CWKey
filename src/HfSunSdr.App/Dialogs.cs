@@ -283,6 +283,8 @@ namespace HfSunSdr.App
             "1. Allumez la radio et branchez le câble USB (pilote Silicon Labs «CP210x» installé).\n2. Regardez dans la radio le menu «CAT RATE» et mettez la même vitesse dans ⚙ › Radio.\n3. Port CAT : laissez Automatique, ou choisissez celui qui s'appelle «Enhanced COM Port».\n4. Fermez les autres logiciels qui utilisent le même port (log, CW Skimmer).",
             "1. Включите трансивер и подключите USB-кабель (установлен драйвер Silicon Labs «CP210x»).\n2. Посмотрите в трансивере меню «CAT RATE» и поставьте ту же скорость в ⚙ › Трансивер.\n3. CAT-порт: оставьте «Автоматически» или выберите тот, что называется «Enhanced COM Port».\n4. Закройте другие программы, использующие этот порт (журнал, CW Skimmer).",
             "1. Schalte das Funkgerät ein und schließe das USB-Kabel an (Silicon-Labs-Treiber «CP210x» installiert).\n2. Sieh im Funkgerät im Menü «CAT RATE» nach und stelle dieselbe Geschwindigkeit in ⚙ › Funkgerät ein.\n3. CAT-Port: Automatisch lassen oder den wählen, der «Enhanced COM Port» heißt.\n4. Schließe andere Programme, die denselben Port benutzen (Logprogramm, CW Skimmer).");
+    }
+
     /// <summary>Testi per chi sceglie l'IC-7300: come collegarlo e il suo limite (solo audio, niente I/Q).</summary>
     public static class Ic7300Text
     {
