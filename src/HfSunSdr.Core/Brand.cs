@@ -40,8 +40,10 @@ namespace HfSunSdr
         /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3 o SmartSDR.</summary>
         /// <summary>La radio scelta è un Icom IC-7610 / IC-7760 (CI-V e IQ via USB).</summary>
         public static volatile bool Icom;
-        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "Icom" : "ExpertSDR3";
+        /// <summary>La radio scelta è una Yaesu FTDX10 (CAT e audio sul cavo USB).</summary>
+        public static volatile bool Yaesu;
+        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "Icom" : Yaesu ? "FTDX10" : "ExpertSDR3";
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
-        public static string Link => Flex ? "SmartSDR" : Icom ? "CI-V" : "TCI";
+        public static string Link => Flex ? "SmartSDR" : Icom ? "CI-V" : Yaesu ? "CAT" : "TCI";
     }
 }

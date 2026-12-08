@@ -501,4 +501,74 @@ public static class Manual
         Console.WriteLine("ok icomsim");
         Environment.Exit(0);
     }
+
+    /// <summary>Anteprime FTDX10: impostazioni (keyer della radio e DTR/RTS), elenco radio, prima apertura. UiShot ftdx10 cartella [lingua]</summary>
+    public static void PreviewFtdx10(string dir, string lang = "it")
+    {
+        Directory.CreateDirectory(dir);
+        Lang.Code = lang;
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        HfSunSdr.Brand.Yaesu = true;
+        foreach (var lines in new[] { false, true })
+        {
+            var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ftdx10", CheckUpdates = false, UiScale = 1, YaesuKeyPort = lines ? "COM6" : "" };
+            var set = new SettingsWindow(s);
+            set.Show(); Run(0.5); set.Height = 620; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 1; Run(0.4);
+            Save(set, dir, lines ? $"ftdx10-impostazioni-dtr-{lang}" : $"ftdx10-impostazioni-{lang}");
+            if (!lines)
+            {
+                var cbs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+                cbs[0].IsDropDownOpen = true; Run(0.4);
+                Save(set, dir, $"ftdx10-elenco-radio-{lang}");
+                cbs[0].IsDropDownOpen = false;
+            }
+            set.Close();
+        }
+        var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY", Radio = "ftdx10" });
+        fr.Show(); Run(0.5);
+        Save(fr, dir, $"ftdx10-prima-apertura-{lang}");
+        Console.WriteLine("ok anteprima ftdx10");
+        Environment.Exit(0);
+    }
+
+    /// <summary>Prova del FTDX10 con una radio finta su pty e l'audio da un .wav (CWKEY_TEST_AUDIO). UiShot ftdx10sim cartella porta</summary>
+    public static void SimFtdx10(string dir, string port)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.Code = "it";
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ftdx10", YaesuCatPort = port, YaesuBaud = 38400, YaesuKeyerMemory = 1, CheckUpdates = false, UiScale = 1, WinW = 900, WinH = 600, ClusterOn = false, ContestMode = false };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var eng = F<Engine>(w, "_engine");
+        void Info(string when)
+        {
+            var t = eng.Tci;
+            Console.WriteLine($"[{when}] radio={t?.GetType().Name} device={t?.Device} status=«{t?.Status}» ready={t?.Ready} freqA={t?.FreqA} freqB={t?.FreqB} mode={t?.Modulation} pitch={t?.CwPitchHz} wpm={t?.CwMacrosSpeed} split={t?.Split} trx={t?.Trx}");
+            while (eng.LogLines.TryDequeue(out var l)) Console.WriteLine("   log: " + l);
+        }
+        Info("3 s");
+        Run(25);
+        Info("28 s");
+        Save(w, dir, "ftdx10-decodifica");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+        Run(2);
+        Save(w, dir, "ftdx10-skimmer");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
+        typeof(MainWindow).GetMethod("SendText", Bf)!.Invoke(w, new object[] { "CQ TEST DE IZ0JNY K" });
+        Run(1.5);
+        Info("TX");
+        Save(w, dir, "ftdx10-trasmissione");
+        Run(9);
+        Info("dopo TX");
+        _ = eng.Tci!.SetFreqAAsync(14_030_000);
+        Run(1.5);
+        Info("freq 14030");
+        Console.WriteLine("ok ftdx10sim");
+        Environment.Exit(0);
+    }
 }

@@ -251,6 +251,40 @@ namespace HfSunSdr.App
     /// Prima apertura: il proprio nominativo, il nome e la radio, con le parole più semplici possibili. Si può cambiare
     /// tutto dopo in ⚙.
     /// </summary>
+    /// <summary>Testi per chi sceglie lo Yaesu FTDX10: come collegarlo e il suo limite (solo audio, niente I/Q).</summary>
+    public static class Ftdx10Text
+    {
+        public static string Head => Lang.T("Collegamento Yaesu FTDX10 (USB, CAT)", "Yaesu FTDX10 connection (USB, CAT)", "Conexión Yaesu FTDX10 (USB, CAT)", "Connexion Yaesu FTDX10 (USB, CAT)", "Подключение Yaesu FTDX10 (USB, CAT)", "Yaesu FTDX10 Verbindung (USB, CAT)");
+        public static string Help => Lang.T(
+            $"Un solo cavo USB tra la radio e il PC (driver «CP210x» di Silicon Labs installato): la radio dà due porte COM (Enhanced e Standard) e la scheda audio «USB Audio CODEC». {HfSunSdr.Brand.Name} trova da solo la porta CAT e prende l'audio dalla radio. La velocità del menu della radio «CAT RATE» deve essere la stessa di ⚙ › Radio (38400 se non la cambi). Le macro CW partono dal keyer della radio: tieni acceso il break-in.",
+            $"A single USB cable between the radio and the PC (Silicon Labs \"CP210x\" driver installed): the radio shows two COM ports (Enhanced and Standard) and the \"USB Audio CODEC\" sound card. {HfSunSdr.Brand.Name} finds the CAT port by itself and takes the audio from the radio. The speed of the radio menu \"CAT RATE\" must be the same as in ⚙ › Radio (38400 unless you change it). CW macros are sent by the radio keyer: keep break-in on.",
+            $"Un solo cable USB entre la radio y el PC (controlador «CP210x» de Silicon Labs instalado): la radio ofrece dos puertos COM (Enhanced y Standard) y la tarjeta de sonido «USB Audio CODEC». {HfSunSdr.Brand.Name} encuentra solo el puerto CAT y toma el audio de la radio. La velocidad del menú de la radio «CAT RATE» debe ser la misma que en ⚙ › Radio (38400 si no la cambias). Las macros CW las envía el keyer de la radio: deja el break-in activado.",
+            $"Un seul câble USB entre la radio et le PC (pilote Silicon Labs «CP210x» installé) : la radio présente deux ports COM (Enhanced et Standard) et la carte son «USB Audio CODEC». {HfSunSdr.Brand.Name} trouve tout seul le port CAT et prend l'audio de la radio. La vitesse du menu de la radio «CAT RATE» doit être la même que dans ⚙ › Radio (38400 si vous ne la changez pas). Les macros CW sont émises par le keyer de la radio : laissez le break-in activé.",
+            $"Один USB-кабель между трансивером и ПК (установлен драйвер Silicon Labs «CP210x»): трансивер даёт два COM-порта (Enhanced и Standard) и звуковую карту «USB Audio CODEC». {HfSunSdr.Brand.Name} сам находит CAT-порт и берёт звук от трансивера. Скорость в меню трансивера «CAT RATE» должна совпадать с ⚙ › Трансивер (38400, если не меняли). CW-макросы передаёт ключ трансивера: держите break-in включённым.",
+            $"Ein einziges USB-Kabel zwischen Funkgerät und PC (Silicon-Labs-Treiber «CP210x» installiert): das Funkgerät zeigt zwei COM-Ports (Enhanced und Standard) und die Soundkarte «USB Audio CODEC». {HfSunSdr.Brand.Name} findet den CAT-Port selbst und nimmt das Audio vom Funkgerät. Die Geschwindigkeit im Menü des Funkgeräts «CAT RATE» muss dieselbe sein wie in ⚙ › Funkgerät (38400, wenn du sie nicht änderst). CW-Makros sendet der Keyer des Funkgeräts: lass Break-in eingeschaltet.");
+        public static string Limit => Lang.T(
+            "Attenzione: il FTDX10 manda al PC solo l'audio, non l'I/Q. La decodifica funziona sulle stazioni dentro il filtro della radio; lo skimmer su tutta la banda non c'è.",
+            "Note: the FTDX10 sends only audio to the PC, not I/Q. Decoding works on the stations inside the radio filter; there is no full-band skimmer.",
+            "Atención: el FTDX10 envía al PC solo el audio, no el I/Q. La decodificación funciona con las estaciones dentro del filtro de la radio; no hay skimmer de toda la banda.",
+            "Attention : le FTDX10 n'envoie au PC que l'audio, pas l'I/Q. Le décodage fonctionne sur les stations dans le filtre de la radio ; il n'y a pas de skimmer sur toute la bande.",
+            "Внимание: FTDX10 передаёт на ПК только звук, без I/Q. Декодирование работает по станциям внутри фильтра трансивера; скиммера по всему диапазону нет.",
+            "Achtung: der FTDX10 sendet nur Audio an den PC, kein I/Q. Die Dekodierung arbeitet mit den Stationen im Filter des Funkgeräts; einen Skimmer über das ganze Band gibt es nicht.");
+        public static string Hint => Lang.T(
+            "FTDX10 non trovato: cavo USB collegato e «CAT RATE» uguale? (passa sopra per l'aiuto)",
+            "FTDX10 not found: USB cable connected and same \"CAT RATE\"? (hover for help)",
+            "FTDX10 no encontrada: ¿cable USB conectado y mismo «CAT RATE»? (pasa el ratón para ayuda)",
+            "FTDX10 introuvable : câble USB branché et même «CAT RATE» ? (survolez pour l'aide)",
+            "FTDX10 не найден: USB-кабель подключён и «CAT RATE» совпадает? (наведите для подсказки)",
+            "FTDX10 nicht gefunden: USB-Kabel angeschlossen und gleiche «CAT RATE»? (Maus darüber für Hilfe)");
+        public static string Steps => Lang.T(
+            "1. Accendi la radio e collega il cavo USB (driver «CP210x» di Silicon Labs installato).\n2. Guarda nella radio il menu «CAT RATE» e metti la stessa velocità in ⚙ › Radio.\n3. Porta CAT: lascia Automatica, oppure scegli quella che si chiama «Enhanced COM Port».\n4. Chiudi gli altri programmi che usano la stessa porta (log, CW Skimmer).",
+            "1. Switch on the radio and connect the USB cable (Silicon Labs \"CP210x\" driver installed).\n2. Check the radio menu \"CAT RATE\" and set the same speed in ⚙ › Radio.\n3. CAT port: leave Automatic, or choose the one called \"Enhanced COM Port\".\n4. Close other programs using the same port (logger, CW Skimmer).",
+            "1. Enciende la radio y conecta el cable USB (controlador «CP210x» de Silicon Labs instalado).\n2. Mira en la radio el menú «CAT RATE» y pon la misma velocidad en ⚙ › Radio.\n3. Puerto CAT: deja Automático, o elige el que se llama «Enhanced COM Port».\n4. Cierra los otros programas que usan el mismo puerto (log, CW Skimmer).",
+            "1. Allumez la radio et branchez le câble USB (pilote Silicon Labs «CP210x» installé).\n2. Regardez dans la radio le menu «CAT RATE» et mettez la même vitesse dans ⚙ › Radio.\n3. Port CAT : laissez Automatique, ou choisissez celui qui s'appelle «Enhanced COM Port».\n4. Fermez les autres logiciels qui utilisent le même port (log, CW Skimmer).",
+            "1. Включите трансивер и подключите USB-кабель (установлен драйвер Silicon Labs «CP210x»).\n2. Посмотрите в трансивере меню «CAT RATE» и поставьте ту же скорость в ⚙ › Трансивер.\n3. CAT-порт: оставьте «Автоматически» или выберите тот, что называется «Enhanced COM Port».\n4. Закройте другие программы, использующие этот порт (журнал, CW Skimmer).",
+            "1. Schalte das Funkgerät ein und schließe das USB-Kabel an (Silicon-Labs-Treiber «CP210x» installiert).\n2. Sieh im Funkgerät im Menü «CAT RATE» nach und stelle dieselbe Geschwindigkeit in ⚙ › Funkgerät ein.\n3. CAT-Port: Automatisch lassen oder den wählen, der «Enhanced COM Port» heißt.\n4. Schließe andere Programme, die denselben Port benutzen (Logprogramm, CW Skimmer).");
+    }
+
     public sealed class FirstRunWindow : Window
     {
         private static HfSunSdr.Morse.CtyDat? _cty;
@@ -292,6 +326,8 @@ namespace HfSunSdr.App
             p.Children.Add(radio);
             var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 14 };
             p.Children.Add(help);
+            var limit = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, FontSize = 14, Text = Ftdx10Text.Limit, IsVisible = false };
+            p.Children.Add(limit);
             var portRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             portRow.Children.Add(new TextBlock { Text = Lang.T("Porta TCI", "TCI port", "Puerto TCI", "Port TCI", "Порт TCI", "TCI-Port"), VerticalAlignment = VerticalAlignment.Center });
             var port = new NumericUpDown { Value = s.TciPort, Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 130 };
@@ -299,9 +335,12 @@ namespace HfSunSdr.App
             p.Children.Add(portRow);
             void Help()
             {
-                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3;
-                portRow.IsVisible = !flex && !icom;
-                help.Text = icom
+                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3, ftdx10 = radio.SelectedIndex == 4;
+                portRow.IsVisible = !flex && !icom && !ftdx10;
+                limit.IsVisible = ftdx10;
+                help.Text = ftdx10
+                    ? Ftdx10Text.Help
+                    : icom
                     ? Lang.T($"Collega il cavo USB alla presa [USB 1] dell'IC-7610 (sull'IC-7760: presa [USB B] del controller): {HfSunSdr.Brand.Name} trova da solo la porta e prende tutto dalla radio. Per lo skimmer collega anche il cavo USB 3.0 alla presa [USB 2] (IC-7760: presa [USB] del deck RF) e installa il driver Icom «USB I/Q Package» della tua radio.", $"Connect the USB cable to the IC-7610 [USB 1] socket (on the IC-7760: the controller [USB B] socket): {HfSunSdr.Brand.Name} finds the port by itself and takes everything from the radio. For the skimmer also connect the USB 3.0 cable to the [USB 2] socket (IC-7760: the RF deck [USB] socket) and install the Icom \"USB I/Q Package\" driver for your radio.", $"Conecta el cable USB a la toma [USB 1] del IC-7610 (en el IC-7760: la toma [USB B] del controlador): {HfSunSdr.Brand.Name} encuentra el puerto por sí solo y lo toma todo de la radio. Para el skimmer conecta también el cable USB 3.0 a la toma [USB 2] (IC-7760: la toma [USB] del módulo RF) e instala el controlador Icom «USB I/Q Package» de tu radio.", $"Branchez le câble USB sur la prise [USB 1] de l'IC-7610 (sur l'IC-7760 : la prise [USB B] du contrôleur) : {HfSunSdr.Brand.Name} trouve le port tout seul et prend tout de la radio. Pour le skimmer branchez aussi le câble USB 3.0 sur la prise [USB 2] (IC-7760 : la prise [USB] du module RF) et installez le pilote Icom «USB I/Q Package» de votre radio.", $"Подключите USB-кабель к разъёму [USB 1] IC-7610 (на IC-7760 — к разъёму [USB B] контроллера): {HfSunSdr.Brand.Name} сам найдёт порт и всё возьмёт у трансивера. Для скиммера подключите также кабель USB 3.0 к разъёму [USB 2] (IC-7760 — к разъёму [USB] RF-блока) и установите драйвер Icom «USB I/Q Package» для вашего трансивера.", $"Verbinde das USB-Kabel mit der Buchse [USB 1] des IC-7610 (beim IC-7760: Buchse [USB B] des Controllers): {HfSunSdr.Brand.Name} findet den Port selbst und holt alles vom Funkgerät. Für den Skimmer verbinde auch das USB-3.0-Kabel mit der Buchse [USB 2] (IC-7760: Buchse [USB] des HF-Teils) und installiere den Icom-Treiber «USB I/Q Package» für dein Funkgerät.")
                     : mb1
                     ? Lang.T($"Come per la SunSDR: in ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable» (porta di solito 40001). In più {HfSunSdr.Brand.Name} manda la frequenza all'amplificatore (per esempio SPE Expert) come una radio Kenwood, sulla COM1 a 4800 baud: porta e velocità si cambiano in ⚙ › Connessione.", $"As for the SunSDR: in ExpertSDR3 go to Options › TCI and tick \"Enable\" (port usually 40001). In addition {HfSunSdr.Brand.Name} sends the frequency to the amplifier (for example SPE Expert) like a Kenwood radio, on COM1 at 4800 baud: port and speed can be changed in ⚙ › Connection.", $"Como con la SunSDR: en ExpertSDR3 ve a Opciones › TCI y marca «Enable» (puerto normalmente 40001). Además {HfSunSdr.Brand.Name} envía la frecuencia al amplificador (por ejemplo SPE Expert) como una radio Kenwood, por COM1 a 4800 baudios: puerto y velocidad se cambian en ⚙ › Conexión.", $"Comme pour la SunSDR : dans ExpertSDR3 allez dans Options › TCI et cochez «Enable» (port habituel 40001). En plus {HfSunSdr.Brand.Name} envoie la fréquence à l'amplificateur (par exemple SPE Expert) comme une radio Kenwood, sur COM1 à 4800 bauds : port et vitesse se changent dans ⚙ › Connexion.", $"Как для SunSDR: в ExpertSDR3 откройте Options › TCI и отметьте «Enable» (порт обычно 40001). Кроме того, {HfSunSdr.Brand.Name} передаёт частоту усилителю (например SPE Expert) как трансивер Kenwood, по COM1 на 4800 бод: порт и скорость меняются в ⚙ › Подключение.", $"Wie bei der SunSDR: in ExpertSDR3 unter Options › TCI «Enable» anhaken (Port meist 40001). Zusätzlich sendet {HfSunSdr.Brand.Name} die Frequenz wie ein Kenwood-Funkgerät an die Endstufe (zum Beispiel SPE Expert), über COM1 mit 4800 Baud: Port und Geschwindigkeit lassen sich in ⚙ › Verbindung ändern.")
@@ -561,17 +600,53 @@ namespace HfSunSdr.App
             };
             Add("", icomNote);
 
+            // Yaesu FTDX10: porta CAT (Automatica = la trova da sola), CAT RATE e come trasmettere il CW
+            var yHead = Head(Ftdx10Text.Head);
+            var yPortList = HfSunSdr.Yaesu.ComPorts.List();
+            var yPorts = new System.Collections.Generic.List<string> { Lang.T("Automatica (la trovo io)", "Automatic (I find it)", "Automático (lo busco yo)", "Automatique (je le trouve)", "Автоматически (найду сам)", "Automatisch (ich suche ihn)") };
+            var yPortKeys = new System.Collections.Generic.List<string> { "" };
+            foreach (var pi in yPortList) { yPorts.Add(pi.Label); yPortKeys.Add(pi.Port); }
+            if (!string.IsNullOrWhiteSpace(s.YaesuCatPort) && !yPortKeys.Contains(s.YaesuCatPort)) { yPorts.Add(s.YaesuCatPort); yPortKeys.Add(s.YaesuCatPort); }
+            var yCat = Add(Lang.T("Porta CAT", "CAT port", "Puerto CAT", "Port CAT", "CAT-порт", "CAT-Port"), new ComboBox { ItemsSource = yPorts, SelectedIndex = Math.Max(0, yPortKeys.IndexOf(s.YaesuCatPort ?? "")) });
+            ToolTip.SetTip(yCat, Lang.T("La «Enhanced COM Port» del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde il FTDX10", "The \"Enhanced COM Port\" of the radio USB cable. Automatic: CWKey tries the ports and uses the one where the FTDX10 answers", "El «Enhanced COM Port» del cable USB de la radio. Automático: CWKey prueba los puertos y usa aquel en el que responde el FTDX10", "Le «Enhanced COM Port» du câble USB de la radio. Automatique : CWKey essaie les ports et utilise celui où le FTDX10 répond", "«Enhanced COM Port» USB-кабеля трансивера. Автоматически: CWKey перебирает порты и использует тот, где отвечает FTDX10", "Der «Enhanced COM Port» des USB-Kabels des Funkgeräts. Automatisch: CWKey probiert die Ports und nimmt den, an dem der FTDX10 antwortet"));
+            int[] yBauds = { 4800, 9600, 19200, 38400 };
+            var yBaud = Add(Lang.T("Velocità (CAT RATE)", "Speed (CAT RATE)", "Velocidad (CAT RATE)", "Vitesse (CAT RATE)", "Скорость (CAT RATE)", "Geschwindigkeit (CAT RATE)"), new ComboBox { ItemsSource = yBauds, SelectedIndex = Array.IndexOf(yBauds, s.YaesuBaud) is int bi && bi >= 0 ? bi : 3 });
+            ToolTip.SetTip(yBaud, Lang.T("La stessa del menu della radio «CAT RATE»", "The same as the radio menu \"CAT RATE\"", "La misma que el menú de la radio «CAT RATE»", "La même que le menu de la radio «CAT RATE»", "Та же, что в меню трансивера «CAT RATE»", "Dieselbe wie im Menü des Funkgeräts «CAT RATE»"));
+            var yTx = Add(Lang.T("Trasmissione CW", "CW transmission", "Transmisión CW", "Émission CW", "Передача CW", "CW-Senden"), new ComboBox
+            {
+                ItemsSource = new[] { Lang.T("Keyer della radio (via CAT)", "Radio keyer (via CAT)", "Keyer de la radio (vía CAT)", "Keyer de la radio (via CAT)", "Ключ трансивера (через CAT)", "Keyer des Funkgeräts (über CAT)"), Lang.T("DTR/RTS di una porta COM", "DTR/RTS of a COM port", "DTR/RTS de un puerto COM", "DTR/RTS d'un port COM", "DTR/RTS COM-порта", "DTR/RTS eines COM-Ports") },
+                SelectedIndex = string.IsNullOrWhiteSpace(s.YaesuKeyPort) ? 0 : 1,
+            });
+            var yMem = Add(Lang.T("Memoria del keyer", "Keyer memory", "Memoria del keyer", "Mémoire du keyer", "Память ключа", "Keyer-Speicher"), new ComboBox { ItemsSource = new[] { "1", "2", "3", "4", "5" }, SelectedIndex = Math.Clamp(s.YaesuKeyerMemory, 1, 5) - 1 });
+            ToolTip.SetTip(yMem, Lang.T($"La memoria di testo della radio (1–5) dove {HfSunSdr.Brand.Name} scrive le macro. Il messaggio che c'era viene letto prima e rimesso uguale dopo la trasmissione", $"The radio text memory (1–5) where {HfSunSdr.Brand.Name} writes the macros. The message that was there is read first and put back unchanged after transmitting", $"La memoria de texto de la radio (1–5) donde {HfSunSdr.Brand.Name} escribe las macros. El mensaje que había se lee antes y se repone igual tras transmitir", $"La mémoire de texte de la radio (1–5) où {HfSunSdr.Brand.Name} écrit les macros. Le message présent est lu avant et remis à l'identique après l'émission", $"Текстовая память трансивера (1–5), куда {HfSunSdr.Brand.Name} пишет макросы. Прежнее сообщение читается заранее и восстанавливается после передачи", $"Der Textspeicher des Funkgeräts (1–5), in den {HfSunSdr.Brand.Name} die Makros schreibt. Die vorhandene Nachricht wird vorher gelesen und nach dem Senden unverändert zurückgeschrieben"));
+            var yKeyPorts = new System.Collections.Generic.List<string>();
+            var yKeyKeys = new System.Collections.Generic.List<string>();
+            foreach (var pi in yPortList) { yKeyPorts.Add(pi.Label); yKeyKeys.Add(pi.Port); }
+            if (!string.IsNullOrWhiteSpace(s.YaesuKeyPort) && !yKeyKeys.Contains(s.YaesuKeyPort)) { yKeyPorts.Add(s.YaesuKeyPort); yKeyKeys.Add(s.YaesuKeyPort); }
+            int yKeyDefault = Math.Max(0, yPortList.FindIndex(pi => pi.IsStandard));
+            var yKey = Add(Lang.T("Porta KEY", "KEY port", "Puerto KEY", "Port KEY", "Порт KEY", "KEY-Port"), new ComboBox { ItemsSource = yKeyPorts, SelectedIndex = yKeyKeys.Count == 0 ? -1 : string.IsNullOrWhiteSpace(s.YaesuKeyPort) ? yKeyDefault : Math.Max(0, yKeyKeys.IndexOf(s.YaesuKeyPort)) });
+            ToolTip.SetTip(yKey, Lang.T("Di solito la «Standard COM Port» del cavo USB. Nella radio imposta le stesse linee nei menu della porta USB (PC KEYING)", "Usually the \"Standard COM Port\" of the USB cable. On the radio set the same lines in the USB port menus (PC KEYING)", "Normalmente el «Standard COM Port» del cable USB. En la radio pon las mismas líneas en los menús del puerto USB (PC KEYING)", "En général le «Standard COM Port» du câble USB. Dans la radio réglez les mêmes lignes dans les menus du port USB (PC KEYING)", "Обычно «Standard COM Port» USB-кабеля. В трансивере задайте те же линии в меню USB-порта (PC KEYING)", "Meist der «Standard COM Port» des USB-Kabels. Im Funkgerät dieselben Leitungen in den Menüs des USB-Ports einstellen (PC KEYING)"));
+            var yLine = Add(Lang.T("Linea KEY", "KEY line", "Línea KEY", "Ligne KEY", "Линия KEY", "KEY-Leitung"), new ComboBox { ItemsSource = new[] { "DTR", "RTS" }, SelectedIndex = s.YaesuKeyRts ? 1 : 0 });
+            var yPtt = Add("PTT", new ComboBox { ItemsSource = new[] { "CAT (TX1)", "DTR", "RTS", Lang.T("Nessuno (break-in della radio)", "None (radio break-in)", "Ninguno (break-in de la radio)", "Aucun (break-in de la radio)", "Нет (break-in трансивера)", "Keiner (Break-in des Funkgeräts)") }, SelectedIndex = Math.Clamp(s.YaesuPtt, 0, 3) });
+            var yNote = new TextBlock { Text = Ftdx10Text.Limit, Foreground = Brushes.Orange, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            Add("", yNote);
+
             var tciRows = new Control[] { tciHead, host, port, rx };
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
             var icomRows = new Control[] { icomHead, icomPort, icomNote };
             void ShowRadio()
             {
-                bool flex = radio.SelectedIndex == 2, icom = radio.SelectedIndex == 3;
-                foreach (var c in tciRows) SetRowVisible(c, !flex && !icom);
+                bool flex = radio.SelectedIndex == 2, icom = radio.SelectedIndex == 3, ftdx10 = radio.SelectedIndex == 4;
+                foreach (var c in tciRows) SetRowVisible(c, !flex && !icom && !ftdx10);
                 foreach (var c in flexRows) SetRowVisible(c, flex);
                 foreach (var c in icomRows) SetRowVisible(c, icom);
+                bool lines = yTx.SelectedIndex == 1;
+                foreach (var c in new Control[] { yHead, yCat, yBaud, yTx, yNote }) SetRowVisible(c, ftdx10);
+                SetRowVisible(yMem, ftdx10 && !lines);
+                foreach (var c in new Control[] { yKey, yLine, yPtt }) SetRowVisible(c, ftdx10 && lines);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
+            yTx.SelectionChanged += (_, _) => ShowRadio();
             ShowRadio();
 
             var catHead = Head(Lang.T("CAT Kenwood su porta COM (amplificatore, solo MB1)", "Kenwood CAT on COM port (amplifier, MB1 only)", "CAT Kenwood en puerto COM (amplificador, solo MB1)", "CAT Kenwood sur port COM (amplificateur, MB1 seulement)", "CAT Kenwood на COM-порту (усилитель, только MB1)", "Kenwood-CAT am COM-Port (Endstufe, nur MB1)"));
@@ -775,7 +850,7 @@ namespace HfSunSdr.App
             var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum", "Espectro invertido", "Spectre inversé", "Инвертированный спектр", "Invertiertes Spektrum"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q", "intercambiar I y Q", "inverser I et Q", "поменять местами I и Q", "I und Q tauschen") });
             var moveDds = new CheckBox { IsChecked = s.MoveDdsCenter, Content = new StackPanel { Children = { new TextBlock { Text = Lang.T("Permetti a CWKey di spostare il centro del panorama", "Allow CWKey to move the panorama centre", "Permitir que CWKey mueva el centro del panorama", "Autoriser CWKey à déplacer le centre du panorama", "Разрешить CWKey сдвигать центр панорамы", "CWKey darf die Panoramamitte verschieben") }, new TextBlock { Text = Lang.T("Trascina la striscia con il mouse. Il VFO non cambia.", "Drag the strip with the mouse. The VFO does not change.", "Arrastra la franja con el ratón. El VFO no cambia.", "Faites glisser la bande avec la souris. Le VFO ne change pas.", "Перетащите полосу мышью. VFO не меняется.", "Streifen mit der Maus ziehen. Der VFO ändert sich nicht."), Foreground = Brushes.Gray, FontSize = 11 } } } };
             ToolTip.SetTip(moveDds, Lang.T("Solo SunSDR / ExpertSDR3. Spuntata: sulla striscia dello skimmer compare la manina; trascinando, CWKey chiede a ExpertSDR3 di spostare il centro del panorama (e dello skimmer). Un clic senza trascinare sposta ancora l'ascolto. Spenta: CWKey non tocca il panorama", "SunSDR / ExpertSDR3 only. Ticked: a hand appears on the skimmer strip; dragging, CWKey asks ExpertSDR3 to move the panorama (and skimmer) centre. A click without dragging still moves the listening frequency. Off: CWKey does not touch the panorama", "Solo SunSDR / ExpertSDR3. Marcada: en la franja del skimmer aparece la mano; al arrastrar, CWKey pide a ExpertSDR3 que mueva el centro del panorama. Un clic sin arrastrar sigue moviendo la escucha. Desmarcada: CWKey no toca el panorama", "SunSDR / ExpertSDR3 uniquement. Cochée : une main apparaît sur la bande du skimmer ; en glissant, CWKey demande à ExpertSDR3 de déplacer le centre du panorama. Un clic sans glisser déplace toujours l'écoute. Décochée : CWKey ne touche pas au panorama", "Только SunSDR / ExpertSDR3. Включено: на полосе скиммера появляется рука; при перетаскивании CWKey просит ExpertSDR3 сдвинуть центр панорамы. Щелчок без перетаскивания по-прежнему меняет частоту приёма. Выключено: CWKey не трогает панораму", "Nur SunSDR / ExpertSDR3. Aktiv: auf dem Skimmer-Streifen erscheint eine Hand; beim Ziehen bittet CWKey ExpertSDR3, die Panoramamitte zu verschieben. Ein Klick ohne Ziehen stellt weiter die Empfangsfrequenz ein. Aus: CWKey ändert das Panorama nicht"));
-            if (!s.IsFlex && !s.IsIcom) Add(Lang.T("Centro di ExpertSDR3", "ExpertSDR3 centre", "Centro de ExpertSDR3", "Centre d'ExpertSDR3", "Центр ExpertSDR3", "ExpertSDR3-Mitte"), moveDds);
+            if (s.IsTciRadio) Add(Lang.T("Centro di ExpertSDR3", "ExpertSDR3 centre", "Centro de ExpertSDR3", "Centre d'ExpertSDR3", "Центр ExpertSDR3", "ExpertSDR3-Mitte"), moveDds);
             string[] where = { Lang.T($"solo su {HfSunSdr.Brand.Name}", $"on {HfSunSdr.Brand.Name} only", $"solo en {HfSunSdr.Brand.Name}", $"sur {HfSunSdr.Brand.Name} seulement", $"только в {HfSunSdr.Brand.Name}", $"nur in {HfSunSdr.Brand.Name}"), Lang.T($"solo su {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.RadioApp} only", $"solo en {HfSunSdr.Brand.RadioApp}", $"sur {HfSunSdr.Brand.RadioApp} seulement", $"только в {HfSunSdr.Brand.RadioApp}", $"nur in {HfSunSdr.Brand.RadioApp}"), Lang.T($"su {HfSunSdr.Brand.Name} ed {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.Name} and {HfSunSdr.Brand.RadioApp}", $"en {HfSunSdr.Brand.Name} y {HfSunSdr.Brand.RadioApp}", $"sur {HfSunSdr.Brand.Name} et {HfSunSdr.Brand.RadioApp}", $"в {HfSunSdr.Brand.Name} и в {HfSunSdr.Brand.RadioApp}", $"in {HfSunSdr.Brand.Name} und {HfSunSdr.Brand.RadioApp}") };
             var spotsWhere = Add(Lang.T("Nominativi decodificati", "Decoded callsigns", "Indicativos decodificados", "Indicatifs décodés", "Декодированные позывные", "Dekodierte Rufzeichen"), new ComboBox { ItemsSource = where, SelectedIndex = s.SpotsWhere });
             ToolTip.SetTip(spotsWhere, Lang.T($"{HfSunSdr.Brand.Name}: in verde sulla cascata. {HfSunSdr.Brand.RadioApp}: spot verdi sul panorama della radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: in green on the waterfall. {HfSunSdr.Brand.RadioApp}: green spots on the radio panorama (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: en verde sobre la cascada. {HfSunSdr.Brand.RadioApp}: spots verdes en el panorama de la radio (vía {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name} : en vert sur la cascade. {HfSunSdr.Brand.RadioApp} : spots verts sur le panorama de la radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: зелёным на водопаде. {HfSunSdr.Brand.RadioApp}: зелёные споты на панораме трансивера (через {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: grün auf dem Wasserfall. {HfSunSdr.Brand.RadioApp}: grüne Spots im Panorama des Funkgeräts (über {HfSunSdr.Brand.Link})"));
@@ -849,6 +924,12 @@ namespace HfSunSdr.App
                 s.FlexSlice = Math.Max(0, slice.SelectedIndex);
                 s.DaxChannel = (int)(dax.Value ?? 1);
                 s.IcomPort = icomPort.SelectedIndex <= 0 ? "" : icomPort.SelectedItem as string ?? "";
+                s.YaesuCatPort = yCat.SelectedIndex <= 0 || yCat.SelectedIndex >= yPortKeys.Count ? "" : yPortKeys[yCat.SelectedIndex];
+                s.YaesuBaud = yBaud.SelectedItem is int yb ? yb : 38400;
+                s.YaesuKeyPort = yTx.SelectedIndex == 1 && yKey.SelectedIndex >= 0 && yKey.SelectedIndex < yKeyKeys.Count ? yKeyKeys[yKey.SelectedIndex] : "";
+                s.YaesuKeyRts = yLine.SelectedIndex == 1;
+                s.YaesuPtt = Math.Max(0, yPtt.SelectedIndex);
+                s.YaesuKeyerMemory = Math.Max(0, yMem.SelectedIndex) + 1;
                 s.CatEnabled = catOn.IsChecked == true;
                 s.CatPort = catPort.SelectedItem as string ?? "COM1";
                 s.CatBaud = catBaud.SelectedItem is int b ? b : 4800;

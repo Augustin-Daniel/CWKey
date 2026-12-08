@@ -31,11 +31,27 @@ namespace HfSunSdr.Settings
         public bool IsIcom => string.Equals(Radio, "icom", StringComparison.OrdinalIgnoreCase);
         /// <summary>Icom: porta COM del CI-V; vuota = la cerca da sola fra le porte presenti.</summary>
         public string IcomPort { get; set; } = "";
+        /// <summary>Yaesu FTDX10: CAT sulla «Enhanced COM Port» del cavo USB e audio dal suo «USB Audio CODEC» (niente IQ).</summary>
+        public bool IsFtdx10 => string.Equals(Radio, "ftdx10", StringComparison.OrdinalIgnoreCase);
+        /// <summary>FTDX10: porta COM del CAT; vuota = la cerca da sola.</summary>
+        public string YaesuCatPort { get; set; } = "";
+        /// <summary>FTDX10: velocità del CAT, la stessa del menu della radio «CAT RATE».</summary>
+        public int YaesuBaud { get; set; } = 38400;
+        /// <summary>FTDX10: porta per manipolare con DTR/RTS («Standard COM Port»); vuota = keyer della radio via CAT.</summary>
+        public string YaesuKeyPort { get; set; } = "";
+        /// <summary>FTDX10: manipolazione su RTS invece che su DTR.</summary>
+        public bool YaesuKeyRts { get; set; }
+        /// <summary>FTDX10 con DTR/RTS: PTT 0 = CAT, 1 = DTR, 2 = RTS, 3 = nessuno (break-in della radio).</summary>
+        public int YaesuPtt { get; set; }
+        /// <summary>FTDX10: memoria del keyer della radio (1–5) usata per trasmettere; il suo messaggio viene rimesso dopo.</summary>
+        public int YaesuKeyerMemory { get; set; } = 1;
+        /// <summary>Radio con IQ o TCI: non il FTDX10.</summary>
+        public bool IsTciRadio => !IsFlex && !IsIcom && !IsFtdx10;
         /// <summary>La porta CAT per l'amplificatore lavora solo con la radio MB1 scelta e la porta accesa.</summary>
         public bool CatActive => IsMb1 && CatEnabled;
         /// <summary>Le radio nell'ordine dei menu (prima apertura e ⚙ › Connessione).</summary>
-        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom" };
-        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)" };
+        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom", "ftdx10" };
+        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)", "Yaesu FTDX10 (USB, CAT)" };
         public int RadioIndex => Math.Max(0, Array.IndexOf(RadioKeys, (Radio ?? "").ToLowerInvariant()));
 
         public string TciHost { get; set; } = "127.0.0.1";
