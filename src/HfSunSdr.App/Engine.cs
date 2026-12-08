@@ -268,6 +268,9 @@ namespace HfSunSdr.App
             LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Radio scollegata", $"{DateTime.Now:HH:mm:ss} Radio disconnected", $"{DateTime.Now:HH:mm:ss} Radio desconectada", $"{DateTime.Now:HH:mm:ss} Radio déconnectée", $"{DateTime.Now:HH:mm:ss} Трансивер отключён", $"{DateTime.Now:HH:mm:ss} Funkgerät getrennt"));
         }
 
+        /// <summary>IC-7610/IC-7760 su Windows senza il driver IQ di Icom (argomento: il modello).</summary>
+        public event Action<string>? IcomDriverMissing;
+
         public void Connect()
         {
             Tci?.Dispose();
@@ -285,7 +288,7 @@ namespace HfSunSdr.App
                 : new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };
             t.Log += l => { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}"); LogToFile(l); };
             if (t is HfSunSdr.Flex.FlexClient fc) fc.Trace += LogToFile;
-            if (t is IcomClient ic) ic.Trace += LogToFile;
+            if (t is IcomClient ic) { ic.Trace += LogToFile; ic.IqDriverMissing += m => IcomDriverMissing?.Invoke(m); }
             t.RxAudio += (x, n, r) => Receiver.Process(x, n, r);
             t.IqData += OnIq;
             t.CwMonitor += c => TxEcho.Enqueue(c);
