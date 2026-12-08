@@ -671,12 +671,13 @@ namespace HfSunSdr.App
 #else
                 if (!(_s.FirstRunDone && _s.MyCall.Length > 0)) await ShowFirstRunAsync();
                 // 1.2: una volta sola, l'avviso che lo sviluppo si ferma qui (con il grazie ai sostenitori)
-                if (!_s.EndNoticeShown)
+                string ver = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "";
+                if (_s.EndNoticeShownFor != ver)
                 {
                     var en = new EndNoticeWindow { Topmost = Topmost };
                     en.Opened += (_, _) => en.Activate();
                     await en.ShowDialog(this);
-                    _s.EndNoticeShown = true; _s.Save();
+                    _s.EndNoticeShownFor = ver; _s.Save();
                 }
 #endif
             };
