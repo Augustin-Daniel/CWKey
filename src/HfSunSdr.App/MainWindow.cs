@@ -203,6 +203,7 @@ namespace HfSunSdr.App
             _engine = new Engine(s);
             _engine.IcomDriverMissing += m => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowIcomDriver(m));
             Title = Lang.T($"{HfSunSdr.Brand.Name} · sviluppato da IZ0JNY", $"{HfSunSdr.Brand.Name} · developed by IZ0JNY", $"{HfSunSdr.Brand.Name} · desarrollado por IZ0JNY", $"{HfSunSdr.Brand.Name} · développé par IZ0JNY", $"{HfSunSdr.Brand.Name} · разработчик IZ0JNY", $"{HfSunSdr.Brand.Name} · entwickelt von IZ0JNY");
+            if (AppSettings.Session.Length > 0) Title = $"{HfSunSdr.Brand.Name} · {AppSettings.Session} · " + Title[(HfSunSdr.Brand.Name.Length + 3)..];   // la sessione nel titolo, per distinguere le copie
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;

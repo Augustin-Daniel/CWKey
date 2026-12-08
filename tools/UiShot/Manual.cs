@@ -424,6 +424,28 @@ public static class Manual
         Environment.Exit(0);
     }
 
+    /// <summary>Anteprima: finestra delle sessioni (CWKey già aperto) e titolo con la sessione. UiShot sessioni cartella</summary>
+    public static void PreviewSessions(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en" })
+        {
+            Lang.Code = lang;
+            var w = new SessionWindow();
+            w.Show(); Run(0.5);
+            Save(w, dir, "sessioni-" + lang);
+            w.Close();
+        }
+        Lang.Code = "it";
+        AppSettings.Session = "Skimmer2";
+        var mw = new MainWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, EndNoticeShownFor = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "", ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1, TciPort = 40999 });
+        mw.Show(); Run(1);
+        Console.WriteLine("titolo: " + mw.Title);
+        Save(mw, dir, "sessione-titolo");
+        Environment.Exit(0);
+    }
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);
