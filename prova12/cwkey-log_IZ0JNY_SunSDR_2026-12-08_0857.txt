@@ -1,0 +1,6 @@
+2026-12-08 08:57:29 Avvio · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34
+2026-12-08 08:57:30 Log per i colori: C:\Users\runneradmin\Documents\CWKey\cwkey.adi (0 QSO, 0 nominativi)
+2026-12-08 08:57:32 TCI 127.0.0.1:40001 non raggiungibile: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)
+2026-12-08 08:57:56 Avvio · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34
+2026-12-08 08:57:57 Log per i colori: C:\Users\runneradmin\Documents\CWKey\cwkey.adi (0 QSO, 0 nominativi)
+2026-12-08 08:57:59 TCI 127.0.0.1:40001 non raggiungibile: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)
