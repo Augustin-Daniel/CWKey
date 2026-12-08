@@ -30,6 +30,11 @@ T = {
    radios='Для вашего трансивера', stats=[('5', 'типа трансиверов'), ('6', 'языков'), ('192 кГц', 'полосы в скиммере'), ('32', 'макроса, обычные и Contest')],
    cards=[('ДЕКОДЕР', 'Одна станция, буква за буквой'), ('SKIMMER', 'Весь диапазон в одном списке'), ('CONTEST', 'Enter делает почти всё')],
    ver='Версия 1.1', foot='Разработчик IZ0JNY совместно с IC8TEM · DeepCW от e04 · Свободное ПО GPL 3.0'),
+ 'ro': dict(sub='Manual de utilizare', tag='Tot CW-ul din bandă, într-o singură fereastră.',
+   lead='Decodare cu rețeaua neurală DeepCW, skimmer de bandă și keyer cu macro-uri. Legătură directă cu stația, fără cabluri audio.',
+   radios='Pentru stația ta', stats=[('4', 'tipuri de stații'), ('7', 'limbi'), ('192 kHz', 'de bandă în skimmer'), ('32', 'macro-uri, normale și de concurs')],
+   cards=[('DECODARE', 'O stație, literă cu literă'), ('SKIMMER', 'Toată banda într-o listă'), ('CONTEST', 'Enter face aproape totul')],
+   ver='Versiunea 1.1', foot='Dezvoltat de IZ0JNY cu IC8TEM · Română: YO7SY cu Claude · DeepCW de e04 · GPL 3.0'),
 }
 RADIOS = ['SunSDR · ExpertSDR3', 'SunSDR MB1', 'FlexRadio · SmartSDR', 'Icom IC-7610 / IC-7760', 'Hermes Lite 2 · Thetis']
 NAV = ['Decode', 'Skimmer', 'Pile Up', 'Contest', 'DX Alert']
@@ -68,7 +73,9 @@ COVER_CSS = """
 
 def cover_html(lang, base):
     t = T.get(lang, T['en'])
-    img = lambda n: f'file://{base}/manual/{lang}/{n}.png'
+    import os
+    folder = lang if os.path.isdir(os.path.join(base, 'manual', lang)) else 'en'
+    img = lambda n: f'file://{base}/manual/{folder}/{n}.png'
     nav = ''.join(f'<span>{n}</span>' for n in NAV)
     tabs = ''.join(f'<span>{r}</span>' for r in RADIOS)
     stats = ''.join(f'<div class="stat"><b>{a}</b><span>{b}</span></div>' for a, b in t['stats'])

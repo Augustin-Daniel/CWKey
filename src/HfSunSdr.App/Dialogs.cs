@@ -649,7 +649,11 @@ namespace HfSunSdr.App
                 new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt };
 
             Head("Lingua / Language / Idioma");
-            var lang = Add("Lingua / Language / Idioma", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automático", "Italiano", "English", "Español", "Français", "Русский", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "es" => 3, "fr" => 4, "ru" => 5, "de" => 6, _ => 0 } });
+            // le sei lingue scritte nel codice, poi quelle da file (per esempio il romeno)
+            var langCodes = new List<string> { "", "it", "en", "es", "fr", "ru", "de" };
+            var langNames = new List<string> { "Automatica / Automatic / Automático", "Italiano", "English", "Español", "Français", "Русский", "Deutsch" };
+            foreach (var fl in Lang.FileLanguages) { langCodes.Add(fl.Code); langNames.Add(fl.Name); }
+            var lang = Add("Lingua / Language / Idioma", new ComboBox { ItemsSource = langNames, SelectedIndex = Math.Max(0, langCodes.IndexOf(s.Language ?? "")) });
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"El nuevo idioma se aplica desde el próximo inicio de {HfSunSdr.Brand.Name}", $"La nouvelle langue s'applique au prochain démarrage de {HfSunSdr.Brand.Name}", $"Новый язык будет применён при следующем запуске {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
             Tab("radio");
@@ -1072,7 +1076,7 @@ namespace HfSunSdr.App
                 s.ClusterOn = clOn.IsChecked == true;
                 s.CheckUpdates = upd.IsChecked == true;
                 s.ClearOnQsy = qsyClear.IsChecked == true;
-                s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", 3 => "es", 4 => "fr", 5 => "ru", 6 => "de", _ => "" };
+                s.Language = langCodes[Math.Clamp(lang.SelectedIndex, 0, langCodes.Count - 1)];
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);
                 s.TextFont = font.SelectedIndex <= 0 ? "" : font.SelectedItem as string ?? "";
