@@ -24,14 +24,14 @@ jobs:
           $d = Join-Path $env:APPDATA "HF-Sun-SDR"
           New-Item -ItemType Directory -Force $d | Out-Null
           $set = Join-Path $d "settings.json"
-          function Shot($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("prova12/$n.png"); "foto $n" }
+          function Shot($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("prova12/$n.png"); Write-Host "foto $n" }
           function Click($name) {
             $root = [System.Windows.Automation.AutomationElement]::RootElement
             $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
             $e = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
-            if ($e -eq $null) { "tasto «$name» NON trovato"; return }
-            try { $p = $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $p.Invoke(); "clic «$name» (invoke)" }
-            catch { try { $p = $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern); $p.Toggle(); "clic «$name» (toggle)" } catch { "tasto «$name» senza pattern: $_" } }
+            if ($e -eq $null) { Write-Host "tasto «$name» NON trovato"; return }
+            try { $p = $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $p.Invoke(); Write-Host "clic «$name» (invoke)" }
+            catch { try { $p = $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern); $p.Toggle(); Write-Host "clic «$name» (toggle)" } catch { Write-Host "tasto «$name» senza pattern: $_" } }
           }
           function Run($json, $secs, $name) {
             Remove-Item -Force -ErrorAction SilentlyContinue $set
@@ -39,34 +39,33 @@ jobs:
             $p = Start-Process publish\CWKey.exe -PassThru
             Start-Sleep $secs
             Shot $name
-            return $p
           }
           # 1. aggiornamento dalla 1.1: compare l'avviso di fine sviluppo (italiano), OK lo chiude, al secondo avvio non c'è più
-          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false}' 20 "1-avviso-fine-it"
+          Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false}' 20 "1-avviso-fine-it"
           Click "OK"; Start-Sleep 3; Shot "2-dopo-ok"
-          Stop-Process $p -Force; Start-Sleep 2
+          Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
           "settings dopo OK: " + (Get-Content $set -Raw | Select-String -Pattern '"EndNoticeShownFor":\s*"[^"]*"' | ForEach-Object { $_.Matches[0].Value }) | Tee-Object -Append prova12/esito.txt
-          $p = Start-Process publish\CWKey.exe -PassThru; Start-Sleep 15; Shot "3-secondo-avvio-niente-avviso"; Stop-Process $p -Force; Start-Sleep 2
+          $p = Start-Process publish\CWKey.exe -PassThru; Start-Sleep 15; Shot "3-secondo-avvio-niente-avviso"; Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
           # 2. romeno e inglese: l'avviso nelle altre lingue
-          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"ro","MyCall":"YO7SY","CheckUpdates":false}' 20 "4-avviso-fine-ro"; Stop-Process $p -Force; Start-Sleep 2
-          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"en","MyCall":"JI0VIF","CheckUpdates":false}' 20 "5-avviso-fine-en"; Stop-Process $p -Force; Start-Sleep 2
+          Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"ro","MyCall":"YO7SY","CheckUpdates":false}' 20 "4-avviso-fine-ro"; Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+          Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"en","MyCall":"JI0VIF","CheckUpdates":false}' 20 "5-avviso-fine-en"; Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
           # 3. SunSDR simulata in USB: forza CW, poi tasto SPLIT acceso e spento
-          $sim = Start-Process cli\HfSunSdr.Cli.exe -ArgumentList "simulate","--port","40001","--mode","usb" -PassThru -RedirectStandardOutput prova12/sim.txt
+          $sim = Start-Process cli\sunkey-cli.exe -ArgumentList "simulate","--port","40001","--mode","usb" -PassThru -RedirectStandardOutput prova12/sim.txt
           Start-Sleep 3
-          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}' 9 "6-sunsdr-forza-cw"
+          Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}' 9 "6-sunsdr-forza-cw"
           Start-Sleep 4
           Click "SPLIT"; Start-Sleep 3; Shot "7-split-acceso"
           Click "SPLIT"; Start-Sleep 3; Shot "8-split-spento"
-          Stop-Process $p -Force; Stop-Process $sim -Force; Start-Sleep 2
+          Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Stop-Process -Id $sim.Id -Force; Start-Sleep 2
           # 4. le altre radio senza radio collegata: avviso nella riga di stato / finestre
           foreach ($r in "ftdx10","ic7300","icom","thetis","tci","flex") {
-            $p = Run ('{"Radio":"' + $r + '","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}') 25 ("9-radio-" + $r)
-            Stop-Process $p -Force; Start-Sleep 2
+            Run ('{"Radio":"' + $r + '","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}') 25 ("9-radio-" + $r)
+            Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
           }
           # 5. impostazioni: elenco delle radio
-          $p = Run '{"Radio":"ftdx10","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}' 12 "10-prima"
+          Run '{"Radio":"ftdx10","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}' 12 "10-prima"
           Click "⚙"; Start-Sleep 4; Shot "11-impostazioni"
-          Stop-Process $p -Force
+          Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-ChildItem -Recurse ([Environment]::GetFolderPath("MyDocuments")) -Filter "cwkey-log*.txt" -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName prova12/ }
           (Get-Item publish\CWKey.exe).VersionInfo.FileVersion | Tee-Object -Append prova12/esito.txt
           New-Item -ItemType Directory -Force test | Out-Null
