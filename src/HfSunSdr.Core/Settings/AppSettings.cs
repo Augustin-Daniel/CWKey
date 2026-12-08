@@ -207,6 +207,8 @@ namespace HfSunSdr.Settings
         public DateTime? FirstUseUtc { get; set; }
         /// <summary>Spuntato «Non mostrare più» nella finestra del contributo.</summary>
         public bool SupportHidden { get; set; }
+        /// <summary>Avviso di fine sviluppo (1.2) già mostrato una volta.</summary>
+        public bool EndNoticeShown { get; set; }
         /// <summary>La finestra del contributo compare all'accensione del contest dopo 5 usi o un mese di utilizzo, finché non si spunta «Non mostrare più».</summary>
         public bool SupportDue(DateTime nowUtc) => !SupportHidden && (ContestUses > 5 || (FirstUseUtc is { } f && nowUtc - f >= TimeSpan.FromDays(30)));
         /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>

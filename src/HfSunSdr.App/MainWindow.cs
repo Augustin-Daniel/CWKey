@@ -79,6 +79,9 @@ namespace HfSunSdr.App
         private readonly Avalonia.Controls.Documents.Run _rxPending = new() { Foreground = new SolidColorBrush(Color.FromRgb(140, 150, 160)) };
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
+        /// <summary>Sotto la frequenza, con lo split acceso: frequenza di trasmissione e scarto UP/DOWN in kHz.</summary>
+        private readonly TextBlock _txInfo = new() { FontFamily = Mono, FontSize = 11, Foreground = Brushes.IndianRed, IsVisible = false };
+        private ToggleButton _split = null!;
         private readonly Border _dot;
         private double _statusFixedW;
         private readonly StackPanel _modeBox = new() { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
@@ -297,6 +300,15 @@ namespace HfSunSdr.App
                     if (_s.SupportDue(DateTime.UtcNow)) await ShowSupportAsync();
                 }
             };
+            // SPLIT: scritta fissa, il tasto si accende quando lo split della radio è acceso
+            _split = new ToggleButton { Content = "SPLIT", Padding = new Thickness(6, 1), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+            ToolTip.SetTip(_split, Lang.T("Split acceso / spento. Acceso: trasmetti sulla frequenza TX scritta sotto la frequenza (se non c'è, 1 kHz sopra). Si accende anche con il clic destro sullo skimmer",
+                "Split on / off. On: you transmit on the TX frequency shown under the frequency (if none, 1 kHz up). It also turns on with a right-click on the skimmer",
+                "Split activado / desactivado. Activado: transmites en la frecuencia TX que aparece bajo la frecuencia (si no hay, 1 kHz arriba). También se activa con el clic derecho en el skimmer",
+                "Split activé / désactivé. Activé : vous émettez sur la fréquence TX affichée sous la fréquence (sinon 1 kHz au-dessus). Il s'active aussi avec un clic droit sur le skimmer",
+                "Split вкл / выкл. Включён: передача на частоте TX, показанной под частотой (если её нет — на 1 кГц выше). Включается также правым щелчком на скиммере",
+                "Split an / aus. An: du sendest auf der TX-Frequenz unter der Frequenz (falls keine, 1 kHz höher). Geht auch mit Rechtsklick auf den Skimmer an"));
+            _split.Click += (_, _) => ToggleSplit();
             _b599 = new ToggleButton { Content = "599", IsChecked = s.Show599, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_b599, Lang.T("Funzione 599: acceso, CWKey segna con le frecce rossa (1, ultimo) e arancione (2, penultimo) dove ha sentito gli ultimi rapporti 599 o 5NN, e li usa per il Pile Up. Spento: niente frecce, niente spot 599 e niente analisi dei 599", "599 function: on, CWKey marks with the red (1, last) and orange (2, previous) arrows where it heard the last 599 or 5NN reports, and uses them for Pile Up. Off: no arrows, no 599 spots and no 599 analysis", "Función 599: activada, CWKey marca con las flechas roja (1, último) y naranja (2, penúltimo) dónde ha oído los últimos reportes 599 o 5NN, y los usa para Pile Up. Desactivada: sin flechas, sin spots 599 y sin análisis 599", "Fonction 599 : activée, CWKey marque avec les flèches rouge (1, dernier) et orange (2, avant-dernier) où il a entendu les derniers reports 599 ou 5NN, et les utilise pour Pile Up. Désactivée : pas de flèches, pas de spots 599 et pas d'analyse des 599", "Функция 599: включена — CWKey отмечает красной (1, последний) и оранжевой (2, предпоследний) стрелками, где он слышал последние рапорты 599 или 5NN, и использует их для Pile Up. Выключена: без стрелок, без спотов 599 и без анализа 599", "599-Funktion: an, markiert CWKey mit dem roten (1, letztes) und orangen (2, vorletztes) Pfeil, wo es die letzten 599- oder 5NN-Rapporte gehört hat, und nutzt sie für Pile Up. Aus: keine Pfeile, keine 599-Spots und keine 599-Auswertung"));
             _b599.Click += (_, _) =>
@@ -356,7 +368,12 @@ namespace HfSunSdr.App
             var linkBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), Children = { _link, ledRow, _radioName } };
             _link.Margin = new Thickness(0);
             SetLed(false, "");
-            left.Children.AddRange(new Control[] { linkBox, _dot, _status, xitBox, _rxInfo });
+            // frequenza e modo, sotto (solo con lo split) la frequenza di trasmissione e lo scarto
+            var freqBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _status, _txInfo } };
+            _status.VerticalAlignment = VerticalAlignment.Top;
+            DockPanel.SetDock(freqBox, Dock.Left);
+            DockPanel.SetDock(_split, Dock.Left);
+            left.Children.AddRange(new Control[] { linkBox, _dot, freqBox, xitBox, _split, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica
@@ -652,8 +669,15 @@ namespace HfSunSdr.App
                 await ShowFirstRunAsync();
                 await ShowSupportAsync();
 #else
-                if (_s.FirstRunDone && _s.MyCall.Length > 0) return;
-                await ShowFirstRunAsync();
+                if (!(_s.FirstRunDone && _s.MyCall.Length > 0)) await ShowFirstRunAsync();
+                // 1.2: una volta sola, l'avviso che lo sviluppo si ferma qui (con il grazie ai sostenitori)
+                if (!_s.EndNoticeShown)
+                {
+                    var en = new EndNoticeWindow { Topmost = Topmost };
+                    en.Opened += (_, _) => en.Activate();
+                    await en.ShowDialog(this);
+                    _s.EndNoticeShown = true; _s.Save();
+                }
 #endif
             };
 
@@ -1174,6 +1198,44 @@ namespace HfSunSdr.App
             _qsyBase = f; _qsyPending = 0;
         }
 
+        /// <summary>Riga TX sotto la frequenza e tasto SPLIT acceso/spento, come la radio.</summary>
+        private void UpdateTxInfo(HfSunSdr.Rig.IRadio t)
+        {
+            bool on = t.Ready && t.Split && t.FreqB > 0 && t.FreqA > 0;
+            _split.IsChecked = on;
+            _split.IsEnabled = t.Ready;
+            _txInfo.IsVisible = on;
+            if (!on) return;
+            long d = t.FreqB - t.FreqA;
+            string off = (Math.Abs(d) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
+            _txInfo.Text = $"TX {Qrg(t.FreqB)} · {(d >= 0 ? "UP" : "DOWN")} {off}";
+        }
+
+        /// <summary>
+        /// Tasto SPLIT. Spento → acceso: il VFO B resta dov'è se è già entro 20 kHz dal VFO A (per esempio messo
+        /// con il clic destro sullo skimmer), altrimenti va 1 kHz sopra. Acceso → spento: split spento (e XIT spento).
+        /// </summary>
+        private async void ToggleSplit()
+        {
+            var t = _engine.Tci;
+            if (t == null || !t.Ready || t.FreqA <= 0) { _split.IsChecked = false; return; }
+            if (t.Split)
+            {
+                if (_s.XitOn) { _s.XitOn = false; _xit.IsChecked = false; _dirty = true; }
+                _xitSplit = false;
+                await t.SetSplitAsync(false);
+                Log(Lang.T("Split spento", "Split off", "Split desactivado", "Split désactivé", "Split выключен", "Split aus"));
+            }
+            else
+            {
+                long d = t.FreqB - t.FreqA;
+                if (t.FreqB <= 0 || d == 0 || Math.Abs(d) > 20_000) await t.SetFreqBAsync(t.FreqA + 1000);
+                await t.SetSplitAsync(true);
+                Log(Lang.T("Split acceso", "Split on", "Split activado", "Split activé", "Split включён", "Split an"));
+            }
+            _split.IsChecked = t.Split;
+        }
+
         private void UpdateXitLabel() => _xit.Content = $"XIT {_s.XitHz:+0;-0;0}";
 
         /// <summary>
@@ -1507,6 +1569,7 @@ namespace HfSunSdr.App
                 _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
                 ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode", "Conectado, modo CW", "Connecté, mode CW", "Подключено, режим CW", "Verbunden, Betriebsart CW") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode", "Conectado: pon la radio en CW para decodificar", "Connecté : mettez la radio en CW pour décoder", "Подключено: переведите трансивер в CW для декодирования", "Verbunden: Funkgerät zum Dekodieren auf CW stellen"));
                 SetLed(true, RadioModel(t));
+                UpdateTxInfo(t);
             }
             else
             {
@@ -1518,6 +1581,7 @@ namespace HfSunSdr.App
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
                 SetLed(false, "");
+                UpdateTxInfo(t);
             }
             // con la radio pronta la scritta frequenza/modo ha larghezza fissa (posto per "28025.00 CW SPLIT"):
             // così la targhetta XIT resta sempre nello stesso punto, anche quando compare SPLIT o TX

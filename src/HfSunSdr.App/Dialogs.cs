@@ -512,6 +512,53 @@ namespace HfSunSdr.App
         }
     }
 
+    /// <summary>CWKey 1.2: avviso (una volta sola) che lo sviluppo si ferma qui, con il grazie ai sostenitori.</summary>
+    public sealed class EndNoticeWindow : Window
+    {
+        internal const string Source = "https://github.com/IZ0JNY/CWKey";
+
+        public static string Head => Lang.T("Lo sviluppo di CWKey si ferma qui", "CWKey development stops here", "El desarrollo de CWKey termina aquí", "Le développement de CWKey s'arrête ici", "Разработка CWKey на этом завершена", "Die Entwicklung von CWKey endet hier");
+        public static string Body => Lang.T(
+            "Con la versione 1.2 lo sviluppo di CWKey si ferma qui. Le richieste sono state tante, ma il tempo e i contributi sono pochi.\n\nCWKey è già completo e funzionante, e continuerà a funzionare così com'è. Il codice sorgente è libero (GNU GPL 3.0) su GitHub: chi vuole può prenderlo e portare avanti lo sviluppo.\n\nDa ora in poi non verrà più fornito supporto e non usciranno nuove versioni.",
+            "With version 1.2, CWKey development stops here. There have been many requests, but time and contributions are scarce.\n\nCWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development.\n\nFrom now on no further support will be given and no new versions will be released.",
+            "Con la versión 1.2, el desarrollo de CWKey termina aquí. Las peticiones han sido muchas, pero el tiempo y las contribuciones son pocos.\n\nCWKey ya está completo y funciona, y seguirá funcionando tal como está. El código fuente es libre (GNU GPL 3.0) en GitHub: quien quiera puede tomarlo y continuar el desarrollo.\n\nA partir de ahora no se dará más soporte ni saldrán nuevas versiones.",
+            "Avec la version 1.2, le développement de CWKey s'arrête ici. Les demandes ont été nombreuses, mais le temps et les contributions sont rares.\n\nCWKey est déjà complet et fonctionne, et il continuera à fonctionner tel quel. Le code source est libre (GNU GPL 3.0) sur GitHub : qui le souhaite peut le reprendre et poursuivre le développement.\n\nDésormais, aucun support ne sera plus fourni et aucune nouvelle version ne sortira.",
+            "Версией 1.2 разработка CWKey завершается. Пожеланий было много, но времени и пожертвований мало.\n\nCWKey уже готов и работает, и будет работать так же и дальше. Исходный код свободный (GNU GPL 3.0) и лежит на GitHub: любой желающий может взять его и продолжить разработку.\n\nС этого момента поддержка больше не оказывается, новых версий не будет.",
+            "Mit Version 1.2 endet die Entwicklung von CWKey. Es gab viele Wünsche, aber Zeit und Spenden sind knapp.\n\nCWKey ist bereits vollständig und funktioniert, und es wird so weiter funktionieren, wie es ist. Der Quellcode ist frei (GNU GPL 3.0) auf GitHub: wer möchte, kann ihn übernehmen und die Entwicklung fortsetzen.\n\nAb jetzt gibt es keinen weiteren Support und keine neuen Versionen mehr.");
+        public static string Thanks => Lang.T("Un grazie di cuore ai sostenitori che hanno contribuito:", "Heartfelt thanks to the donors who contributed:", "Un sincero agradecimiento a los donantes que han contribuido:", "Un grand merci aux donateurs qui ont contribué :", "Сердечное спасибо всем, кто поддержал проект:", "Herzlichen Dank an die Unterstützer, die beigetragen haben:");
+        public static string Testers => Lang.T("e a tutti quelli che hanno provato CWKey e mandato le loro segnalazioni.", "and to everyone who tried CWKey and sent their reports.", "y a todos los que han probado CWKey y enviado sus comentarios.", "et à tous ceux qui ont essayé CWKey et envoyé leurs retours.", "и всем, кто испытывал CWKey и присылал свои отчёты.", "und an alle, die CWKey ausprobiert und ihre Rückmeldungen geschickt haben.");
+        public static string Bye => Lang.T("73 e buoni DX, Ivan IZ0JNY", "73 and good DX, Ivan IZ0JNY", "73 y buenos DX, Ivan IZ0JNY", "73 et bons DX, Ivan IZ0JNY", "73 и хороших DX, Иван IZ0JNY", "73 und gute DX, Ivan IZ0JNY");
+
+        public EndNoticeWindow()
+        {
+            Title = Head;
+            Width = 480; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(SupportWindow.Header(this, "1.2"));
+            p.Children.Add(new TextBlock { Text = Head, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = Body, TextWrapping = TextWrapping.Wrap });
+            var thanks = new StackPanel { Spacing = 3 };
+            thanks.Children.Add(new TextBlock { Text = Thanks, TextWrapping = TextWrapping.Wrap });
+            thanks.Children.Add(new TextBlock { Text = string.Join(" · ", CreditsWindow.Supporters), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
+            thanks.Children.Add(new TextBlock { Text = Testers, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(thanks);
+            p.Children.Add(new TextBlock { Text = Bye, FontWeight = FontWeight.SemiBold });
+            var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, Padding = new Thickness(18, 4) };
+            ok.Click += (_, _) => Close();
+            var src = new Button { Content = Lang.T("Codice sorgente su GitHub", "Source code on GitHub", "Código fuente en GitHub", "Code source sur GitHub", "Исходный код на GitHub", "Quellcode auf GitHub"), HorizontalAlignment = HorizontalAlignment.Left };
+            src.Click += (_, _) => CreditsWindow.Open(this, Source);
+            var bottom = new DockPanel();
+            DockPanel.SetDock(ok, Dock.Right);
+            bottom.Children.Add(ok);
+            bottom.Children.Add(src);
+            p.Children.Add(bottom);
+            Content = p;
+        }
+    }
+
     /// <summary>IC-7610/IC-7760 su Windows: manca il driver IQ di Icom («USB I/Q Package for HDSDR»), cosa fare.</summary>
     public sealed class IcomDriverWindow : Window
     {

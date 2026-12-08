@@ -384,6 +384,46 @@ public static class Manual
         Environment.Exit(0);
     }
 
+    /// <summary>Anteprime 1.2: riga TX + UP/DOWN e tasto SPLIT (TCI finta), avviso di fine sviluppo in 7 lingue. UiShot v12 cartella</summary>
+    public static void Preview12(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40784;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE JA1ABC JA1ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 14_025_000, FrequencyB = 14_025_000, Modulation = "cw" };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en", "es", "fr", "de", "ru", "ro" })
+        {
+            Lang.Code = lang;
+            var en = new EndNoticeWindow();
+            en.Show(); Run(0.5);
+            Save(en, dir, "fine-sviluppo-" + lang);
+            en.Close();
+        }
+        Lang.Code = "it";
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, EndNoticeShown = true, IqRate = 48000, ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        Run(4);
+        Save(w, dir, "split-1-spento");
+        typeof(MainWindow).GetMethod("ToggleSplit", Bf)!.Invoke(w, null);
+        Run(2);
+        Console.WriteLine($"dopo SPLIT: sim split={sim.Split} B={sim.FrequencyB}");
+        Save(w, dir, "split-2-acceso-up1");
+        var eng = (Engine)typeof(MainWindow).GetField("_engine", Bf)!.GetValue(w)!;
+        _ = eng.Tci!.SetFreqBAsync(14_027_500);
+        Run(2);
+        Save(w, dir, "split-3-up2.5");
+        _ = eng.Tci!.SetFreqBAsync(14_023_000);
+        Run(2);
+        Save(w, dir, "split-4-down2");
+        typeof(MainWindow).GetMethod("ToggleSplit", Bf)!.Invoke(w, null);
+        Run(2);
+        Console.WriteLine($"dopo SPLIT spento: sim split={sim.Split}");
+        Save(w, dir, "split-5-rispento");
+        Environment.Exit(0);
+    }
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);
