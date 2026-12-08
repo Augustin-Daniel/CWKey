@@ -1,1 +1,0 @@
-FTDIBUS3.sys presente: False
