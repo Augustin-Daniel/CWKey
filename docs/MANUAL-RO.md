@@ -2,7 +2,7 @@
 
 **Decodor, skimmer și keyer CW pentru SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) și Icom IC-7610 / IC-7760 (USB)**
 
-Versiunea 1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Versiunea în limba română: YO7SY cu Claude (Anthropic) · Licență GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versiunea 1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Versiunea în limba română: YO7SY · Licență GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey în modul Decodare](manual/en/v07-decode.png)
 
@@ -78,8 +78,8 @@ CWKey **nu îți schimbă niciodată singur frecvența de recepție**: stația s
 
 ### Limba română
 
-- **Limba română** se adaugă ca fișier de limbă (`Lang/ro.txt`), alături de cele șase limbi ale programului, cu acest manual (CWKey-Manual-Romana.pdf) și româna în installerul Windows.
-- Realizat de YO7SY cu Claude (Anthropic).
+- **Limba română** se adaugă ca fișier de limbă (`Lang/ro.txt`), alături de cele șase limbi ale programului, cu acest manual (CWKey-Manual-RO.pdf) și româna în installerul Windows.
+- Realizat de YO7SY.
 
 ### Ce e nou în 1.1
 
@@ -158,7 +158,7 @@ Toate fișierele sunt pe pagina **Releases**: <https://github.com/IZ0JNY/CWKey/r
 | Linux (x86_64) | **CWKey-…-x86_64.AppImage** |
 | Mac cu cip Apple (M1, M2, M3, M4) | **CWKey-…-macOS-AppleSilicon.zip** |
 | Mac cu procesor Intel | **CWKey-…-macOS-Intel.zip** |
-| Manual | **CWKey-Manual-Romana.pdf** (română), **CWKey-Manual.pdf** (engleză), **CWKey-Manuale.pdf** (italiană), **CWKey-Manual-ES.pdf** (spaniolă), **CWKey-Manual-FR.pdf** (franceză), **CWKey-Manual-DE.pdf** (germană), **CWKey-Manual-RU.pdf** (rusă) |
+| Manual | **CWKey-Manual-RO.pdf** (română), **CWKey-Manual.pdf** (engleză), **CWKey-Manuale.pdf** (italiană), **CWKey-Manual-ES.pdf** (spaniolă), **CWKey-Manual-FR.pdf** (franceză), **CWKey-Manual-DE.pdf** (germană), **CWKey-Manual-RU.pdf** (rusă) |
 
 Baza de indicative (**MASTER.SCP**) și lista de prefixe (**cty.dat**) sunt deja în program: nu mai trebuie descărcat nimic.
 
@@ -1478,4 +1478,4 @@ Mulțumesc! 73 de IZ0JNY.
 
 ---
 
-CWKey este software liber (GNU GPL 3.0) și vine fără nicio garanție. Dezvoltat de IZ0JNY cu IC8TEM (părți din IP-TRX-CTRL). Versiunea în limba română: YO7SY cu Claude (Anthropic). DeepCW este de e04 (licență MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat este de AD1C (<https://www.country-files.com>). Imaginile marcate „simulat” sunt reconstituiri ale interfeței: indicativele și versiunile sunt exemple.
+CWKey este software liber (GNU GPL 3.0) și vine fără nicio garanție. Dezvoltat de IZ0JNY cu IC8TEM (părți din IP-TRX-CTRL). Versiunea în limba română: YO7SY. DeepCW este de e04 (licență MIT, <https://github.com/e04/web-deep-cw-decoder>). cty.dat este de AD1C (<https://www.country-files.com>). Imaginile marcate „simulat” sunt reconstituiri ale interfeței: indicativele și versiunile sunt exemple.

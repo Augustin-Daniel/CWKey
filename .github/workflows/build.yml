@@ -123,7 +123,7 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf docs/CWKey-Manual-ES.pdf docs/CWKey-Manual-FR.pdf docs/CWKey-Manual-DE.pdf docs/CWKey-Manual-RU.pdf docs/CWKey-Manual-Romana.pdf; do
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf docs/CWKey-Manual-ES.pdf docs/CWKey-Manual-FR.pdf docs/CWKey-Manual-DE.pdf docs/CWKey-Manual-RU.pdf docs/CWKey-Manual-RO.pdf; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
       - name: Versione nel nome dei file (CWKey-1.1-Setup.exe…); via i vecchi file senza versione
@@ -166,4 +166,4 @@ jobs:
             docs/CWKey-Manual-FR.pdf
             docs/CWKey-Manual-DE.pdf
             docs/CWKey-Manual-RU.pdf
-            docs/CWKey-Manual-Romana.pdf
+            docs/CWKey-Manual-RO.pdf

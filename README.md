@@ -2,8 +2,6 @@
 
 **[⬇ Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
 
-*Română: CWKey are și interfața și manualul în limba română ([manualul în română](docs/MANUAL-RO.md)). Româna vine dintr-un fișier de limbă separat (`src/HfSunSdr.Core/Lang/ro.txt`), întreținut de YO7SY cu Claude (Anthropic).*
-
 # HF-Sun-SDR · CWKey
 
 *English: CWKey (formerly SunKey) is a lightweight CW decoder, skimmer and keyer for SunSDR via TCI and for FlexRadio 6000/8000 series via the SmartSDR API, for Windows, Linux and macOS, with an Italian/English interface. See the [English manual](docs/MANUAL.md).*

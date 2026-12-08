@@ -67,7 +67,7 @@ Source: "..\..\docs\CWKey-Manual-ES.pdf"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\docs\CWKey-Manual-FR.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\CWKey-Manual-DE.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\CWKey-Manual-RU.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\..\docs\CWKey-Manual-Romana.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual-RO.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [INI]
 ; lingua scelta nell'installer: CWKey la usa finché non se ne sceglie un'altra in ⚙
@@ -77,7 +77,7 @@ Filename: "{app}\language.ini"; Section: "CWKey"; Key: "language"; String: "{lan
 Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manuale.pdf"; Languages: it
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual.pdf"; Languages: en
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual-Romana.pdf"; Languages: ro
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual-RO.pdf"; Languages: ro
 Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; Tasks: desktopicon
 
 [Run]
