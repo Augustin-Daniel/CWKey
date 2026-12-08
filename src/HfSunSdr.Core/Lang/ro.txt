@@ -1687,3 +1687,17 @@ TR: Sesiunea „{0}” este deja deschisă: alege alta.
 
 EN: Sessions
 TR: Sesiuni
+
+# --- CWKey 1.2: porta spot in rete ---
+
+EN: From the network
+TR: Din rețea
+
+EN: Off: the spot port answers only programs on this PC. On: also the other PCs on the network (for example a spot aggregator on another computer). On Windows, the first time, allow CWKey through the firewall.
+TR: Oprit: portul de spoturi răspunde doar programelor de pe acest PC. Pornit: și celorlalte PC-uri din rețea (de exemplu un agregator de spoturi pe alt calculator). Pe Windows, prima dată, permite CWKey în firewall.
+
+EN: other PCs can connect too
+TR: se pot conecta și alte PC-uri
+
+EN: {0} Spot port {1} also open to the other PCs on the network
+TR: {0} Portul de spoturi {1} deschis și pentru celelalte PC-uri din rețea

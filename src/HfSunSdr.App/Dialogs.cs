@@ -1095,6 +1095,13 @@ namespace HfSunSdr.App
             var prev599Color = Add(Lang.T("Colore penultimo 599", "Previous 599 colour", "Color penúltimo 599", "Couleur avant-dernier 599", "Цвет предпоследнего 599", "Farbe vorletztes 599"), ColorBox(s.Spot599PrevColor));
             var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs", "Spots a los programas de log", "Spots vers les logiciels de log", "Споты для программ-журналов", "Spots an Logprogramme"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost", "Servidor telnet en localhost", "Serveur telnet sur localhost", "Telnet-сервер на localhost", "Telnet-Server auf localhost") });
             var spotPort = Add(Lang.T("Porta Telnet", "Telnet port", "Puerto telnet", "Port telnet", "Порт telnet", "Telnet-Port"), Num(s.SpotServerPort, 1, 65535, 1));
+            var spotLan = Add(Lang.T("Dalla rete", "From the network", "Desde la red", "Depuis le réseau", "Из сети", "Aus dem Netzwerk"), new CheckBox { IsChecked = s.SpotServerLan, Content = Lang.T("anche gli altri PC possono collegarsi", "other PCs can connect too", "también otros PC pueden conectarse", "les autres PC peuvent aussi se connecter", "другие ПК тоже могут подключаться", "auch andere PCs können sich verbinden") });
+            ToolTip.SetTip(spotLan, Lang.T("Spento: la porta degli spot risponde solo ai programmi su questo PC. Acceso: anche agli altri PC della rete (per esempio un aggregatore di spot su un altro computer). Su Windows, la prima volta, consenti CWKey nel firewall.",
+                "Off: the spot port answers only programs on this PC. On: also the other PCs on the network (for example a spot aggregator on another computer). On Windows, the first time, allow CWKey through the firewall.",
+                "Desactivado: el puerto de spots responde solo a los programas de este PC. Activado: también a los otros PC de la red (por ejemplo un agregador de spots en otro ordenador). En Windows, la primera vez, permite CWKey en el cortafuegos.",
+                "Désactivé : le port de spots ne répond qu'aux logiciels de ce PC. Activé : aussi aux autres PC du réseau (par exemple un agrégateur de spots sur un autre ordinateur). Sous Windows, la première fois, autorisez CWKey dans le pare-feu.",
+                "Выключено: порт спотов отвечает только программам на этом ПК. Включено: также другим ПК в сети (например, агрегатору спотов на другом компьютере). В Windows в первый раз разрешите CWKey в брандмауэре.",
+                "Aus: der Spot-Port antwortet nur Programmen auf diesem PC. An: auch den anderen PCs im Netzwerk (zum Beispiel einem Spot-Aggregator auf einem anderen Computer). Unter Windows beim ersten Mal CWKey in der Firewall erlauben."));
             Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)", "DX cluster (indicativos en la cascada)", "DX cluster (indicatifs sur la cascade)", "DX-кластер (позывные на водопаде)", "DX-Cluster (Rufzeichen auf dem Wasserfall)"));
             var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = Lang.T("mostra gli spot del cluster", "show the cluster spots", "mostrar los spots del cluster", "afficher les spots du cluster", "показывать споты кластера", "Cluster-Spots anzeigen") });
             var clHost = Add(Lang.T("Indirizzo", "Address", "Dirección", "Adresse", "Адрес", "Adresse"), new TextBox { Text = s.ClusterHost, Watermark = Lang.T("127.0.0.1 = Log4OM su questo PC", "127.0.0.1 = Log4OM on this PC", "127.0.0.1 = Log4OM en este PC", "127.0.0.1 = Log4OM sur ce PC", "127.0.0.1 = Log4OM на этом ПК", "127.0.0.1 = Log4OM auf diesem PC") });
@@ -1201,6 +1208,7 @@ namespace HfSunSdr.App
                 s.Where599 = Math.Max(0, where599.SelectedIndex);
                 s.SpotServerOn = spotOn.IsChecked == true;
                 s.SpotServerPort = (int)(spotPort.Value ?? 7300);
+                s.SpotServerLan = spotLan.IsChecked == true;
                 s.ClusterOn = clOn.IsChecked == true;
                 s.CheckUpdates = upd.IsChecked == true;
                 s.ClearOnQsy = qsyClear.IsChecked == true;

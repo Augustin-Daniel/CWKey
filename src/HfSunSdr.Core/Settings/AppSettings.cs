@@ -132,6 +132,8 @@ namespace HfSunSdr.Settings
         /// <summary>Server Telnet degli spot per i programmi di log (localhost).</summary>
         public bool SpotServerOn { get; set; } = true;
         public int SpotServerPort { get; set; } = 7300;
+        /// <summary>La porta degli spot risponde anche agli altri PC della rete (per esempio un aggregatore di spot); di serie solo questo PC.</summary>
+        public bool SpotServerLan { get; set; }
         /// <summary>Opacità dello sfondo della finestra (0,15–1): il testo resta pieno, sotto si vede ExpertSDR3.</summary>
         public double BackgroundOpacity { get; set; } = 1.0;
         public bool Topmost { get; set; } = true;

@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish "-p:TestMark=IZ0JNY per IT9EQO%2C uso esclusivo"
+      - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish "-p:TestMark=special version for IT9EQO"
       - run: dotnet publish src/HfSunSdr.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o cli
       - name: Prove sull'exe con foto dello schermo
         shell: pwsh
@@ -61,7 +61,7 @@ jobs:
           $sim = Start-Process cli\sunkey-cli.exe -ArgumentList "simulate","--port","40001" -PassThru
           Start-Sleep 3
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $d "sessions")
-          '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0","SpotServerOn":true,"WinX":0,"WinY":0}' | Set-Content $set
+          '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0","SpotServerOn":true,"SpotServerLan":true,"WinX":0,"WinY":0}' | Set-Content $set
           Start-Process publish\CWKey.exe; Start-Sleep 12
           Start-Process publish\CWKey.exe; Start-Sleep 10
           Shot "12-seconda-copia-sessione"
@@ -69,7 +69,7 @@ jobs:
           Shot "13-due-copie"
           "processi CWKey: " + (Get-Process CWKey -ErrorAction SilentlyContinue).Count | Tee-Object -Append prova12/esito.txt
           Get-Process CWKey -ErrorAction SilentlyContinue | ForEach-Object { "titolo: " + $_.MainWindowTitle } | Tee-Object -Append prova12/esito.txt
-          "porte in ascolto: " + ((Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -ge 7300 -and $_.LocalPort -le 7310 } | ForEach-Object { $_.LocalPort }) -join ", ") | Tee-Object -Append prova12/esito.txt
+          "porte in ascolto: " + ((Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -ge 7300 -and $_.LocalPort -le 7310 } | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" }) -join ", ") | Tee-Object -Append prova12/esito.txt
           Get-ChildItem -Recurse (Join-Path $d "sessions") | ForEach-Object { "file sessione: " + $_.FullName } | Tee-Object -Append prova12/esito.txt
           Start-Process publish\CWKey.exe; Start-Sleep 10
           Shot "14-terza-copia-sessione-gia-aperta"
@@ -118,4 +118,4 @@ jobs:
           git add -f test/CWKey-1.2-macOS-*-prova.zip
           git commit -m "Prova 1.2: zip Mac [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
-# run 3 (sessioni, IT9EQO)
+# run 4 (special version IT9EQO, porta spot in rete)
