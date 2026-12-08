@@ -15,6 +15,8 @@ public static class Shot
         if (args.Length >= 3 && args[0] == "manual") { Manual.Make(args[1], args[2]); return; }
         if (args.Length >= 3 && args[0] == "icomsim") { Manual.SimIcom(args[1], args[2]); return; }
         if (args.Length >= 2 && args[0] == "icom") { Manual.PreviewIcom(args[1], args.Length >= 3 ? args[2] : "it"); return; }
+        if (args.Length >= 2 && args[0] == "ftdx10") { Manual.PreviewFtdx10(args[1], args.Length >= 3 ? args[2] : "it"); return; }
+        if (args.Length >= 3 && args[0] == "ftdx10sim") { Manual.SimFtdx10(args[1], args[2]); return; }
         if (args.Length >= 2 && args[0] == "led") { Manual.Led(args[1]); return; }
         if (args.Length >= 2 && args[0] == "dragdds") { Manual.DragDds(args[1]); return; }
         if (args.Length >= 1 && args[0] == "donors") { HfSunSdr.Update.Donors.RefreshAsync().GetAwaiter().GetResult(); Console.WriteLine(string.Join(" | ", HfSunSdr.Update.Donors.List)); return; }

@@ -244,7 +244,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Configuración", "Paramètres", "Настройки", "Einstellungen"));
             gear.Click += async (_, _) =>
             {
-                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort);
+                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort, (_s.YaesuCatPort, _s.YaesuBaud, _s.YaesuKeyPort, _s.YaesuKeyRts, _s.YaesuPtt, _s.YaesuKeyerMemory));
                 var oldCat = (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
                 string oldScp = _s.ScpPath, oldLang = _s.Language, oldLog = LogFilePath();
                 int oldIq = _s.IqRate;
@@ -257,7 +257,7 @@ namespace HfSunSdr.App
                     ApplySettings();
                     _macroPanel.Reload();
                     ApplySpotPlaces();
-                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort)) { if (_engine.Tci != null) _engine.Connect(); }
+                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort, (_s.YaesuCatPort, _s.YaesuBaud, _s.YaesuKeyPort, _s.YaesuKeyRts, _s.YaesuPtt, _s.YaesuKeyerMemory))) { if (_engine.Tci != null) _engine.Connect(); }
                     // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
                     else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
                     _engine.StartSpotServer();
@@ -525,7 +525,7 @@ namespace HfSunSdr.App
                 if (!_engine.Tci.Split) await _engine.Tci.SetSplitAsync(true);
             };
             ToolTip.SetTip(_strip, Lang.T("Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom", "Arrows: red = last 599, orange = the one before. Click: listen (VFO A). Right-click: transmit in split (VFO B). Wheel: zoom", "Flechas: roja = último 599, naranja = el anterior. Clic: escucha (VFO A). Clic derecho: transmisión en split (VFO B). Rueda: zoom", "Flèches : rouge = dernier 599, orange = le précédent. Clic : écoute (VFO A). Clic droit : émission en split (VFO B). Molette : zoom", "Стрелки: красная = последний 599, оранжевая = предыдущий. Щелчок: приём (VFO A). Правый щелчок: передача в split (VFO B). Колесо: масштаб", "Pfeile: rot = letztes 599, orange = das davor. Klick: Hören (VFO A). Rechtsklick: Senden im Split (VFO B). Mausrad: Zoom"));
-            _strip.DragMovesCenter = _s.MoveDdsCenter && !_s.IsFlex && !_s.IsIcom;
+            _strip.DragMovesCenter = _s.MoveDdsCenter && _s.IsTciRadio;
             _strip.CenterDragged += async delta =>
             {
                 if (_engine.Tci is HfSunSdr.Tci.TciClient tci && tci.DdsHz > 0)
@@ -777,7 +777,7 @@ namespace HfSunSdr.App
 
         private void ApplySettings()
         {
-            _strip.DragMovesCenter = _s.MoveDdsCenter && !_s.IsFlex && !_s.IsIcom;
+            _strip.DragMovesCenter = _s.MoveDdsCenter && _s.IsTciRadio;
             var rx = _engine.Receiver;
             rx.AutoTrack = _s.AutoTrack;
             rx.UseDeep = _s.UseDeep;
@@ -1558,6 +1558,7 @@ namespace HfSunSdr.App
         private void UpdateSkimmer()
         {
             var sk = _engine.Skimmer;
+            if (sk == null && _s.IsFtdx10) { _skimInfo.Text = Lang.T("FTDX10: niente I/Q dalla radio, skimmer non disponibile", "FTDX10: no I/Q from the radio, skimmer not available", "FTDX10: sin I/Q de la radio, skimmer no disponible", "FTDX10 : pas d'I/Q de la radio, skimmer indisponible", "FTDX10: нет I/Q от трансивера, скиммер недоступен", "FTDX10: kein I/Q vom Funkgerät, Skimmer nicht verfügbar"); return; }
             if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? Lang.T("attendo il flusso IQ…", "waiting for the IQ stream…", "esperando el flujo IQ…", "en attente du flux IQ…", "ожидание потока IQ…", "warte auf den IQ-Stream…") : Lang.T("radio non collegata", "radio not connected", "radio no conectada", "radio non connectée", "трансивер не подключён", "Funkgerät nicht verbunden"); return; }
             var chans = sk.Channels;
             var seen = new HashSet<int>();
@@ -1662,6 +1663,7 @@ namespace HfSunSdr.App
         /// <summary>Riga di stato quando la radio non risponde: la cosa da controllare.</summary>
         private string ConnectionHint(bool connected)
         {
+            if (_s.IsFtdx10) return Ftdx10Text.Hint;
             if (_s.IsIcom)
                 return Lang.T("Icom non trovato: cavo USB sulla presa [USB 1] (IC-7610) o [USB B] (IC-7760)? (passa sopra per l'aiuto)", "Icom not found: USB cable on the [USB 1] (IC-7610) or [USB B] (IC-7760) socket? (hover for help)", "Icom no encontrada: ¿cable USB en la toma [USB 1] (IC-7610) o [USB B] (IC-7760)? (pasa el ratón para ayuda)", "Icom introuvable : câble USB sur la prise [USB 1] (IC-7610) ou [USB B] (IC-7760) ? (survolez pour l'aide)", "Icom не найден: USB-кабель в разъёме [USB 1] (IC-7610) или [USB B] (IC-7760)? (наведите для подсказки)", "Icom nicht gefunden: USB-Kabel an Buchse [USB 1] (IC-7610) oder [USB B] (IC-7760)? (Maus darüber für Hilfe)");
             if (_s.IsFlex)
@@ -1676,6 +1678,7 @@ namespace HfSunSdr.App
         /// <summary>Spiegazione passo per passo nel suggerimento della riga di stato.</summary>
         private string ConnectionHelp(bool connected)
         {
+            if (_s.IsFtdx10) return Ftdx10Text.Steps;
             if (_s.IsIcom)
                 return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB 1] sul retro dell'IC-7610, o alla presa [USB B] sul retro del controller dell'IC-7760 (driver «USB Driver» di Icom installato).\n2. {HfSunSdr.Brand.Name} prova da solo le porte COM; se vuoi, sceglila in ⚙ › Connessione.\n3. Per skimmer e decodificatore collega anche il cavo USB 3.0 alla presa [USB 2] dell'IC-7610, o alla presa [USB] del deck RF dell'IC-7760, e installa il «USB I/Q Package» di Icom per la tua radio. Chiudi HDSDR se è aperto.\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.", $"1. Switch on the radio and connect the USB cable to the [USB 1] socket on the back of the IC-7610, or to the [USB B] socket on the back of the IC-7760 controller (Icom \"USB Driver\" installed).\n2. {HfSunSdr.Brand.Name} tries the COM ports by itself; if you like, choose it in ⚙ › Connection.\n3. For the skimmer and the decoder also connect the USB 3.0 cable to the [USB 2] socket of the IC-7610, or to the [USB] socket of the IC-7760 RF deck, and install the Icom \"USB I/Q Package\" for your radio. Close HDSDR if it is open.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.", $"1. Enciende la radio y conecta el cable USB a la toma [USB 1] de la parte trasera del IC-7610, o a la toma [USB B] de la parte trasera del controlador del IC-7760 (controlador «USB Driver» de Icom instalado).\n2. {HfSunSdr.Brand.Name} prueba los puertos COM por sí solo; si quieres, elígelo en ⚙ › Conexión.\n3. Para el skimmer y el decodificador conecta también el cable USB 3.0 a la toma [USB 2] del IC-7610, o a la toma [USB] del módulo RF del IC-7760, e instala el «USB I/Q Package» de Icom para tu radio. Cierra HDSDR si está abierto.\n4. Para las macros CW pon el break-in (BK-IN) en SEMI o FULL.", $"1. Allumez la radio et branchez le câble USB sur la prise [USB 1] à l'arrière de l'IC-7610, ou sur la prise [USB B] à l'arrière du contrôleur de l'IC-7760 (pilote Icom «USB Driver» installé).\n2. {HfSunSdr.Brand.Name} essaie les ports COM tout seul ; si vous voulez, choisissez-le dans ⚙ › Connexion.\n3. Pour le skimmer et le décodeur branchez aussi le câble USB 3.0 sur la prise [USB 2] de l'IC-7610, ou sur la prise [USB] du module RF de l'IC-7760, et installez le «USB I/Q Package» d'Icom pour votre radio. Fermez HDSDR s'il est ouvert.\n4. Pour les macros CW mettez le break-in (BK-IN) sur SEMI ou FULL.", $"1. Включите трансивер и подключите USB-кабель к разъёму [USB 1] на задней панели IC-7610 или к разъёму [USB B] на задней панели контроллера IC-7760 (драйвер Icom «USB Driver» установлен).\n2. {HfSunSdr.Brand.Name} сам перебирает COM-порты; при желании выберите порт в ⚙ › Подключение.\n3. Для скиммера и декодера подключите также кабель USB 3.0 к разъёму [USB 2] IC-7610 или к разъёму [USB] RF-блока IC-7760 и установите «USB I/Q Package» от Icom для вашего трансивера. Закройте HDSDR, если он открыт.\n4. Для CW-макросов установите break-in (BK-IN) в SEMI или FULL.", $"1. Funkgerät einschalten und das USB-Kabel an die Buchse [USB 1] auf der Rückseite des IC-7610 oder an die Buchse [USB B] auf der Rückseite des IC-7760-Controllers anschließen (Icom-Treiber «USB Driver» installiert).\n2. {HfSunSdr.Brand.Name} probiert die COM-Ports selbst; wenn du willst, wähle ihn in ⚙ › Verbindung.\n3. Für Skimmer und Decoder auch das USB-3.0-Kabel an die Buchse [USB 2] des IC-7610 oder an die Buchse [USB] des HF-Teils des IC-7760 anschließen und das Icom «USB I/Q Package» für dein Funkgerät installieren. HDSDR schließen, falls offen.\n4. Für CW-Makros Break-in (BK-IN) auf SEMI oder FULL stellen.");
             if (_s.IsFlex)
