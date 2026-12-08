@@ -22,7 +22,8 @@ namespace HfSunSdr.Settings
     {
         /// <summary>
         /// Radio: «sunsdr» (ExpertSDR3 via TCI), «mb1» (Expert Electronics MB1: TCI più la porta CAT Kenwood sulle COM del retro,
-        /// per l'amplificatore; prima era l'edizione SunKeyMB1) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).
+        /// per l'amplificatore; prima era l'edizione SunKeyMB1), «flex» (FlexRadio serie 6000/8000 via API SmartSDR), «icom»,
+        /// «thetis» (Thetis via TCI: Hermes Lite 2, ANAN, Red Pitaya e le altre radio OpenHPSDR) o «tci» (un altro server TCI: deskHPSDR, piHPSDR, Quisk…).
         /// </summary>
         public string Radio { get; set; } = "sunsdr";
         public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
@@ -31,6 +32,14 @@ namespace HfSunSdr.Settings
         public bool IsIcom => string.Equals(Radio, "icom", StringComparison.OrdinalIgnoreCase) || IsIc7300;
         /// <summary>Icom IC-7300: CI-V e audio dallo stesso cavo USB, nessuna uscita I/Q.</summary>
         public bool IsIc7300 => string.Equals(Radio, "ic7300", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Thetis (TCI): Hermes Lite 2, ANAN, Red Pitaya. Serve Thetis 2.10.3.13 o più recente per audio, IQ e macro CW via TCI.</summary>
+        public bool IsThetis => string.Equals(Radio, "thetis", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Un altro programma con server TCI (deskHPSDR, piHPSDR, Quisk, AetherSDR…).</summary>
+        public bool IsOtherTci => string.Equals(Radio, "tci", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Una radio Expert Electronics con ExpertSDR3 (SunSDR o MB1): solo lì si sposta il centro del panorama.</summary>
+        public bool IsExpertSdr => !IsFlex && !IsIcom && !IsFtdx10 && !IsThetis && !IsOtherTci;
+        /// <summary>Porta TCI di serie per il tipo di radio: ExpertSDR3 40001, Thetis e gli altri server 50001.</summary>
+        public static int DefaultTciPort(string radioKey) => radioKey is "thetis" or "tci" ? 50001 : 40001;
         /// <summary>Icom: porta COM del CI-V; vuota = la cerca da sola fra le porte presenti.</summary>
         public string IcomPort { get; set; } = "";
         /// <summary>Yaesu FTDX10: CAT sulla «Enhanced COM Port» del cavo USB e audio dal suo «USB Audio CODEC» (niente IQ).</summary>
@@ -52,8 +61,8 @@ namespace HfSunSdr.Settings
         /// <summary>La porta CAT per l'amplificatore lavora solo con la radio MB1 scelta e la porta accesa.</summary>
         public bool CatActive => IsMb1 && CatEnabled;
         /// <summary>Le radio nell'ordine dei menu (prima apertura e ⚙ › Connessione).</summary>
-        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom", "ic7300", "ftdx10" };
-        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)", "Icom IC-7300 (USB)", "Yaesu FTDX10 (USB, CAT)" };
+        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom", "ic7300", "ftdx10", "thetis", "tci" };
+        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)", "Icom IC-7300 (USB)", "Yaesu FTDX10 (USB, CAT)", "Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)", Lang.T("Altro programma con server TCI", "Other program with a TCI server", "Otro programa con servidor TCI", "Autre programme avec serveur TCI", "Другая программа с сервером TCI", "Anderes Programm mit TCI-Server") };
         public int RadioIndex => Math.Max(0, Array.IndexOf(RadioKeys, (Radio ?? "").ToLowerInvariant()));
 
         public string TciHost { get; set; } = "127.0.0.1";

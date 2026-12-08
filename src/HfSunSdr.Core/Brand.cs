@@ -42,7 +42,11 @@ namespace HfSunSdr
         public static volatile bool Icom;
         /// <summary>La radio scelta è una Yaesu FTDX10 (CAT e audio sul cavo USB).</summary>
         public static volatile bool Yaesu;
-        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "Icom" : Yaesu ? "FTDX10" : "ExpertSDR3";
+        /// <summary>La radio scelta è collegata via TCI a Thetis (Hermes Lite 2, ANAN, Red Pitaya).</summary>
+        public static volatile bool Thetis;
+        /// <summary>La radio scelta è collegata via TCI a un altro programma (deskHPSDR, piHPSDR, Quisk…).</summary>
+        public static volatile bool OtherTci;
+        public static string RadioApp => Flex ? "SmartSDR" : Icom ? "Icom" : Yaesu ? "FTDX10" : Thetis ? "Thetis" : OtherTci ? Lang.T("il programma TCI", "the TCI program", "el programa TCI", "le programme TCI", "программа TCI", "das TCI-Programm") : "ExpertSDR3";
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
         public static string Link => Flex ? "SmartSDR" : Icom ? "CI-V" : Yaesu ? "CAT" : "TCI";
     }

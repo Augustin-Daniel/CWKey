@@ -144,6 +144,8 @@ namespace HfSunSdr.App
             HfSunSdr.Brand.Flex = s.IsFlex;
             HfSunSdr.Brand.Icom = s.IsIcom;
             HfSunSdr.Brand.Yaesu = s.IsFtdx10;
+            HfSunSdr.Brand.Thetis = s.IsThetis;
+            HfSunSdr.Brand.OtherTci = s.IsOtherTci;
             try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found", "Modelo DeepCW no encontrado", "Modèle DeepCW introuvable", "Модель DeepCW не найдена", "DeepCW-Modell nicht gefunden"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
@@ -276,6 +278,8 @@ namespace HfSunSdr.App
             Tci?.Dispose();
             HfSunSdr.Brand.Flex = Settings.IsFlex;
             HfSunSdr.Brand.Icom = Settings.IsIcom;
+            HfSunSdr.Brand.Thetis = Settings.IsThetis;
+            HfSunSdr.Brand.OtherTci = Settings.IsOtherTci;
             HfSunSdr.Brand.Yaesu = Settings.IsFtdx10;
             IRadio t = Settings.IsFtdx10
                 ? new HfSunSdr.Yaesu.YaesuClient(Settings.YaesuCatPort, Settings.YaesuBaud, Settings.YaesuKeyPort, Settings.YaesuKeyRts,
