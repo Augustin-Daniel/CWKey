@@ -196,6 +196,7 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
+            _engine.IcomDriverMissing += m => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowIcomDriver(m));
             Title = Lang.T($"{HfSunSdr.Brand.Name} · sviluppato da IZ0JNY", $"{HfSunSdr.Brand.Name} · developed by IZ0JNY", $"{HfSunSdr.Brand.Name} · desarrollado por IZ0JNY", $"{HfSunSdr.Brand.Name} · développé par IZ0JNY", $"{HfSunSdr.Brand.Name} · разработчик IZ0JNY", $"{HfSunSdr.Brand.Name} · entwickelt von IZ0JNY");
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
@@ -1838,6 +1839,18 @@ namespace HfSunSdr.App
             _macroPanel.Reload();
             if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost, _s.IcomPort)) { _engine.Connect(); UpdateLink(); }
             _engine.StartCat();
+        }
+
+        private static bool _icomDriverShown;
+
+        /// <summary>IC-7610/IC-7760 senza driver IQ di Icom su Windows: la finestra con cosa fare, una volta per avvio del programma.</summary>
+        private void ShowIcomDriver(string model)
+        {
+            if (_icomDriverShown) return;
+            _icomDriverShown = true;
+            var w = new IcomDriverWindow(model) { Topmost = Topmost };
+            w.Opened += (_, _) => w.Activate();
+            w.Show(this);
         }
 
         private async System.Threading.Tasks.Task ShowSupportAsync()

@@ -48,6 +48,8 @@ namespace HfSunSdr.App
         public event Action? CwQueueEmpty;
         /// <summary>Righe solo per il file di registro.</summary>
         public event Action<string>? Trace;
+        /// <summary>Windows: manca il driver FTDI D3XX del «USB I/Q Package» di Icom (una volta per collegamento); il modello come argomento.</summary>
+        public event Action<string>? IqDriverMissing;
 
         public string LinkName => "CI-V";
         public string Endpoint => _port != null ? $"{_port.PortName} {_port.BaudRate}" : (_portChoice.Length > 0 ? _portChoice : "auto");
@@ -549,7 +551,8 @@ namespace HfSunSdr.App
         {
             var ct = _cts.Token;
             string lastErr = "";
-            bool libNoted = false;
+            bool libNoted = false, driverNoted = false;
+            var started = DateTime.UtcNow;
             while (!ct.IsCancellationRequested)
             {
                 try
@@ -565,6 +568,13 @@ namespace HfSunSdr.App
                     var dev = devs.FirstOrDefault(d => d.description.Contains("7610", StringComparison.OrdinalIgnoreCase) || d.description.Contains("7760", StringComparison.OrdinalIgnoreCase) || d.description.Contains("FIFO", StringComparison.OrdinalIgnoreCase));
                     if (dev.description == null)
                     {
+                        // nessuna presa IQ e su Windows manca proprio il driver Icom: si avvisa con la finestra (dopo qualche secondo, per sapere il modello)
+                        if (!driverNoted && Ftd3xx.WindowsDriverInstalled() == false && (Device != "IC-7610/IC-7760" || DateTime.UtcNow - started > TimeSpan.FromSeconds(10)))
+                        {
+                            driverNoted = true;
+                            Trace?.Invoke("D3XX: FTDIBUS3.sys assente (driver IQ Icom non installato)");
+                            try { IqDriverMissing?.Invoke(Device); } catch { }
+                        }
                         string msg = Lang.T($"{M}: presa {IqSocket} (IQ) non trovata: cavo USB 3.0 collegato e driver «{M} USB I/Q Package» installato?", $"{M}: {IqSocket} socket (IQ) not found: USB 3.0 cable connected and \"{M} USB I/Q Package\" driver installed?", $"{M}: toma {IqSocket} (IQ) no encontrada: ¿cable USB 3.0 conectado y controlador «{M} USB I/Q Package» instalado?", $"{M} : prise {IqSocket} (IQ) introuvable : câble USB 3.0 branché et pilote «{M} USB I/Q Package» installé ?", $"{M}: разъём {IqSocket} (IQ) не найден: кабель USB 3.0 подключён и драйвер «{M} USB I/Q Package» установлен?", $"{M}: Buchse {IqSocket} (IQ) nicht gefunden: USB-3.0-Kabel angeschlossen und Treiber «{M} USB I/Q Package» installiert?");
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         ct.WaitHandle.WaitOne(3000);

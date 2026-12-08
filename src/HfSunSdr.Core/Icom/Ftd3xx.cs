@@ -135,6 +135,22 @@ namespace HfSunSdr.Icom
             catch { return null; }
         }
 
+        /// <summary>
+        /// Windows: il driver FTDI D3XX (FTDIBUS3.sys, installato dal «USB I/Q Package» di Icom) è nel sistema?
+        /// Senza, la presa IQ dell'IC-7610/IC-7760 resta un «dispositivo sconosciuto». null su Linux e macOS (lì non serve).
+        /// </summary>
+        public static bool? WindowsDriverInstalled()
+        {
+            if (!OperatingSystem.IsWindows()) return null;
+            try
+            {
+                string sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                if (string.IsNullOrEmpty(sys)) sys = Path.Combine(Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows", "System32");
+                return File.Exists(Path.Combine(sys, "drivers", "FTDIBUS3.sys"));
+            }
+            catch { return null; }
+        }
+
         /// <summary>Dispositivi D3XX presenti: indice e descrizione (per esempio «IC-7610 SuperSpeed-FIFO Bridge»).</summary>
         public static (int index, string description, string serial)[] List()
         {

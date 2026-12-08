@@ -435,6 +435,59 @@ namespace HfSunSdr.App
         }
     }
 
+    /// <summary>IC-7610/IC-7760 su Windows: manca il driver IQ di Icom («USB I/Q Package for HDSDR»), cosa fare.</summary>
+    public sealed class IcomDriverWindow : Window
+    {
+        internal const string Ic7610Page = "https://icomamerica.com/support/firmware_driver/1956/";
+
+        public IcomDriverWindow(string model)
+        {
+            string b = HfSunSdr.Brand.Name;
+            string iq = model switch { "IC-7610" => "[USB 2]", "IC-7760" => "[USB] (RF deck)", _ => "[USB 2] (IC-7610) / [USB] (IC-7760 RF deck)" };
+            Title = Lang.T("Driver IQ Icom non installato", "Icom IQ driver not installed", "Controlador IQ de Icom no instalado", "Pilote IQ Icom non installé", "Драйвер IQ Icom не установлен", "Icom-IQ-Treiber nicht installiert");
+            Width = 480; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(new TextBlock { Text = Lang.T("Manca il driver IQ di Icom", "The Icom IQ driver is missing", "Falta el controlador IQ de Icom", "Le pilote IQ d'Icom manque", "Нет драйвера IQ от Icom", "Der Icom-IQ-Treiber fehlt"), FontSize = 18, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T($"Su questo PC non c'è il driver Icom per la presa IQ {iq} dell'{model}. {b} si collega lo stesso (frequenza, macro e trasmissione), ma lo skimmer e il decodificatore restano senza segnale.",
+                    $"This PC does not have the Icom driver for the {iq} IQ socket of the {model}. {b} still connects (frequency, macros and transmit), but the skimmer and the decoder get no signal.",
+                    $"Este PC no tiene el controlador de Icom para la toma IQ {iq} del {model}. {b} se conecta igualmente (frecuencia, macros y transmisión), pero el skimmer y el decodificador se quedan sin señal.",
+                    $"Ce PC n'a pas le pilote Icom pour la prise IQ {iq} de l'{model}. {b} se connecte quand même (fréquence, macros et émission), mais le skimmer et le décodeur ne reçoivent aucun signal.",
+                    $"На этом ПК нет драйвера Icom для разъёма IQ {iq} трансивера {model}. {b} всё равно подключается (частота, макросы и передача), но скиммер и декодер остаются без сигнала.",
+                    $"Auf diesem PC fehlt der Icom-Treiber für die IQ-Buchse {iq} des {model}. {b} verbindet sich trotzdem (Frequenz, Makros und Senden), aber Skimmer und Decoder bekommen kein Signal."),
+            });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T($"1. Scarica dal sito Icom il «USB I/Q Package for HDSDR» dell'{model}.\n2. Apri lo zip e installa il driver che c'è dentro.\n3. Collega il cavo USB 3.0 alla presa {iq} della radio e a una porta USB 3.0 del PC.\n{b} trova la presa da solo, senza riavviare.",
+                    $"1. Download the \"USB I/Q Package for HDSDR\" for the {model} from the Icom website.\n2. Open the zip and install the driver inside it.\n3. Connect the USB 3.0 cable to the radio's {iq} socket and to a USB 3.0 port on the PC.\n{b} finds the socket by itself, no restart needed.",
+                    $"1. Descarga de la web de Icom el «USB I/Q Package for HDSDR» del {model}.\n2. Abre el zip e instala el controlador que contiene.\n3. Conecta el cable USB 3.0 a la toma {iq} de la radio y a un puerto USB 3.0 del PC.\n{b} encuentra la toma solo, sin reiniciar.",
+                    $"1. Téléchargez sur le site Icom le «USB I/Q Package for HDSDR» de l'{model}.\n2. Ouvrez le zip et installez le pilote qu'il contient.\n3. Branchez le câble USB 3.0 sur la prise {iq} de la radio et sur un port USB 3.0 du PC.\n{b} trouve la prise tout seul, sans redémarrer.",
+                    $"1. Скачайте с сайта Icom «USB I/Q Package for HDSDR» для {model}.\n2. Откройте zip и установите драйвер из него.\n3. Подключите кабель USB 3.0 к разъёму {iq} трансивера и к порту USB 3.0 ПК.\n{b} сам найдёт разъём, перезапуск не нужен.",
+                    $"1. Das «USB I/Q Package for HDSDR» für den {model} von der Icom-Website herunterladen.\n2. Das Zip öffnen und den enthaltenen Treiber installieren.\n3. Das USB-3.0-Kabel an die Buchse {iq} des Funkgeräts und an einen USB-3.0-Port des PCs anschließen.\n{b} findet die Buchse von selbst, ohne Neustart."),
+            });
+            var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, Padding = new Thickness(18, 4) };
+            ok.Click += (_, _) => Close();
+            var bottom = new DockPanel();
+            DockPanel.SetDock(ok, Dock.Right);
+            bottom.Children.Add(ok);
+            if (model != "IC-7760")
+            {
+                var page = new Button { Content = Lang.T("Apri la pagina Icom", "Open the Icom page", "Abrir la página de Icom", "Ouvrir la page Icom", "Открыть страницу Icom", "Icom-Seite öffnen"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 4) };
+                page.Click += (_, _) => CreditsWindow.Open(this, Ic7610Page);
+                bottom.Children.Add(page);
+            }
+            else bottom.Children.Add(new Border());
+            p.Children.Add(bottom);
+            Content = p;
+        }
+    }
+
     public sealed class SettingsWindow : Window
     {
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
