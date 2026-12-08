@@ -34,9 +34,18 @@ namespace HfSunSdr.App
         private Ftd3xx? _usb;
         private volatile bool _iqOn;
 
-        public IcomClient(string port)
+        /// <summary>
+        /// IC-7300 (un solo cavo USB, nessuna uscita I/Q): CI-V sulla porta COM, audio di ricezione dalla scheda audio USB
+        /// della radio («USB Audio CODEC»), panorama dallo scope della radio (comando 27 00). Lo skimmer vede solo la banda
+        /// dell'audio (circa 3 kHz, il filtro della radio).
+        /// </summary>
+        public bool Ic7300 { get; }
+
+        public IcomClient(string port, bool ic7300 = false)
         {
             _portChoice = (port ?? "").Trim();
+            Ic7300 = ic7300;
+            if (ic7300) { Device = "IC-7300"; _addr = CiV.Ic7300; _scope.Row += OnScopeRow; }
             Status = Lang.T($"{M}: cerco la radio sulle porte USB", $"{M}: looking for the radio on the USB ports", $"{M}: buscando la radio en los puertos USB", $"{M} : recherche de la radio sur les ports USB", $"{M}: поиск трансивера на USB-портах", $"{M}: suche das Funkgerät an den USB-Ports");
         }
 
@@ -48,6 +57,8 @@ namespace HfSunSdr.App
         public event Action? CwQueueEmpty;
         /// <summary>Righe solo per il file di registro.</summary>
         public event Action<string>? Trace;
+        /// <summary>Windows: manca il driver FTDI D3XX del «USB I/Q Package» di Icom (una volta per collegamento); il modello come argomento.</summary>
+        public event Action<string>? IqDriverMissing;
 
         public string LinkName => "CI-V";
         public string Endpoint => _port != null ? $"{_port.PortName} {_port.BaudRate}" : (_portChoice.Length > 0 ? _portChoice : "auto");
@@ -58,7 +69,7 @@ namespace HfSunSdr.App
         public string Device { get; private set; } = "IC-7610/IC-7760";
         private string M => Device;
         /// <summary>Presa del cavo CI-V: [USB 1] sull'IC-7610, [USB B] sul controller dell'IC-7760.</summary>
-        private string CatSocket => Device switch { "IC-7610" => "[USB 1]", "IC-7760" => "[USB B]", _ => "[USB 1]/[USB B]" };
+        private string CatSocket => Ic7300 ? "[USB]" : Device switch { "IC-7610" => "[USB 1]", "IC-7760" => "[USB B]", _ => "[USB 1]/[USB B]" };
         /// <summary>Presa IQ (USB 3.0): [USB 2] sull'IC-7610, [USB] del deck RF sull'IC-7760.</summary>
         private string IqSocket => Device switch { "IC-7610" => "[USB 2]", "IC-7760" => "[USB] RF deck", _ => "[USB 2]/[USB] RF deck" };
         /// <summary>Indirizzo CI-V per i comandi sulla presa IQ (fisso: 98h IC-7610, B2h IC-7760).</summary>
@@ -85,7 +96,8 @@ namespace HfSunSdr.App
         public void Start()
         {
             _loop ??= Task.Run(CatLoopAsync);
-            _iqLoop ??= Task.Run(IqLoop);
+            if (Ic7300) StartSound();
+            else _iqLoop ??= Task.Run(IqLoop);
         }
 
         private void Write(string s) { try { Log?.Invoke(s); } catch { } }
@@ -165,9 +177,9 @@ namespace HfSunSdr.App
                         var others = new List<byte>();
                         var seen = new List<string>();
                         _idAddr = null;
-                        sp.Write(CiV.Frame(CiV.Ic7610, 0x03), 0, 6);
+                        sp.Write(CiV.Frame(Ic7300 ? CiV.Ic7300 : CiV.Ic7610, 0x03), 0, 6);
                         byte? found = Listen(sp, parser, 350, others, seen);
-                        if (found == null) { sp.Write(CiV.Frame(CiV.Ic7760, 0x03), 0, 6); found = Listen(sp, parser, 350, others, seen); }
+                        if (found == null && !Ic7300) { sp.Write(CiV.Frame(CiV.Ic7760, 0x03), 0, 6); found = Listen(sp, parser, 350, others, seen); }
                         if (found == null) { sp.Write(CiV.Frame(0x00, 0x19, 0x00), 0, 7); found = Listen(sp, parser, 350, others, seen); }
                                                 // un indirizzo che ha detto il suo ID (19) o ha risposto FA: gli si chiede la frequenza
                         if (found == null)
@@ -182,7 +194,7 @@ namespace HfSunSdr.App
                                 if (found != null) break;
                             }
                         // la radio ha detto il suo indirizzo con l'ID (19 00 xx): è una risposta vera, non un FA; la frequenza arriverà poi
-                        if (found == null && _idAddr is byte id && (id == CiV.Ic7610 || id == CiV.Ic7760))
+                        if (found == null && _idAddr is byte id && (Ic7300 ? id == CiV.Ic7300 : id == CiV.Ic7610 || id == CiV.Ic7760))
                         {
                             Trace?.Invoke($"{M}: su {name} la radio dice il suo indirizzo {id:X2}h (ID) ma non ha risposto alla frequenza: la uso lo stesso");
                             found = id;
@@ -192,7 +204,7 @@ namespace HfSunSdr.App
                         if (found is byte addr)
                         {
                             _addr = addr; _subSel = false; _mainKnown = false; _txKnown = false;
-                            Device = CiV.ModelName(_addr, Device);
+                            if (!Ic7300) Device = CiV.ModelName(_addr, Device);
                             Trace?.Invoke($"{M} trovato su {name} a {baud} baud, indirizzo {_addr:X2}h");
                             sp.ReadTimeout = 200;
                             return sp;
@@ -254,6 +266,17 @@ namespace HfSunSdr.App
             }, ct);
             Send(0x14, 0x09);   // pitch CW
             Send(0x14, 0x0C);   // velocità del keyer
+            bool scope = Ic7300 && sp.BaudRate >= 57600;
+            if (Ic7300)
+            {
+                if (scope) { Send(0x27, 0x10, 0x01); Send(0x27, 0x11, 0x01); Trace?.Invoke($"{M}: scope via CI-V acceso a {sp.BaudRate} baud"); }
+                else Write(Lang.T($"{M}: per il panorama metti nella radio MENU › SET › Connectors › CI-V › «CI-V USB Port» = «Unlink from [REMOTE]» e «CI-V USB Baud Rate» = 115200 (adesso {sp.BaudRate} baud)",
+                                  $"{M}: for the panorama set in the radio MENU › SET › Connectors › CI-V › \"CI-V USB Port\" = Unlink from [REMOTE] and \"CI-V USB Baud Rate\" = 115200 (now {sp.BaudRate} baud)",
+                                  $"{M}: para el panorama pon en la radio MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] y «CI-V USB Baud Rate» = 115200 (ahora {sp.BaudRate} baudios)",
+                                  $"{M} : pour le panorama réglez dans la radio MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] et «CI-V USB Baud Rate» = 115200 (actuellement {sp.BaudRate} bauds)",
+                                  $"{M}: для панорамы установите в трансивере MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] и «CI-V USB Baud Rate» = 115200 (сейчас {sp.BaudRate} бод)",
+                                  $"{M}: für das Panorama im Funkgerät MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] und «CI-V USB Baud Rate» = 115200 einstellen (jetzt {sp.BaudRate} Baud)"));
+            }
             int tick = 0;
             DateTime lastAnswer = DateTime.UtcNow;
             _lastRx = DateTime.UtcNow;
@@ -261,9 +284,9 @@ namespace HfSunSdr.App
             {
                 // IC-7760: la riga verde è sempre la banda Main (25 00), anche quando sulla radio è selezionato il Sub
                 Send(0x03); if (Is7760) Send(0x25, 0x00);
-                Send(0x07, 0xD2);
+                if (!Ic7300) Send(0x07, 0xD2);
                 if (tick % 4 == 0) { Send(0x04); Send(0x1C, 0x00); Send(0x0F); Send(0x25, 0x01); if (Split) Send(0x1C, 0x03); }
-                if (tick % 20 == 0) { Send(0x14, 0x0C); Send(0x14, 0x09); }
+                if (tick % 20 == 0) { Send(0x14, 0x0C); Send(0x14, 0x09); if (scope) Send(0x27, 0x11, 0x01); }
                 tick++;
                 await Task.Delay(250, ct);
                 if ((DateTime.UtcNow - _lastRx).TotalSeconds > 6) throw new Exception(Lang.T("la radio non risponde più sulla porta COM", "the radio stopped answering on the COM port", "la radio ha dejado de responder en el puerto COM", "la radio ne répond plus sur le port COM", "трансивер перестал отвечать на COM-порту", "das Funkgerät antwortet nicht mehr am COM-Port"));
@@ -386,6 +409,9 @@ namespace HfSunSdr.App
                             }
                         }
                     }
+                    break;
+                case 0x27:
+                    if (Ic7300 && f.Sub == 0x00 && f.Data.Length > 1) _scope.Feed(f.Data.AsSpan(1));
                     break;
                 case CiV.Ng:
                     _ngCount++;
@@ -540,16 +566,72 @@ namespace HfSunSdr.App
         public Task<bool> SpotAsync(string call, long hz, uint argb = 0xFF22A447, string text = "") => Task.FromResult(false);
         public Task<bool> SpotDeleteAsync(string call) => Task.FromResult(false);
 
+        // ================================================================ IC-7300: audio USB e scope CI-V
+
+        private SoundIn? _sound;
+        /// <summary>IC-7300: scheda audio scelta in ⚙ ("" = automatica).</summary>
+        public string AudioDevice { get; init; } = "";
+        private AudioToIq? _toIq;
+        private readonly ScopeAssembler _scope = new();
+
+        /// <summary>Ultimo spettro dello scope della radio: valori in dB (0…80), frequenza del primo e dell'ultimo punto, ora.</summary>
+        public (float[] row, long lo, long hi, DateTime at)? Scope { get; private set; }
+        /// <summary>Semi-larghezza dello scope in modo centro (0 = modo fisso o non ancora letto).</summary>
+        public long ScopeHalfSpan => _scope.CenterMode ? _scope.HalfSpan : 0;
+        /// <summary>Scheda audio della radio aperta.</summary>
+        public bool AudioActive { get; private set; }
+
+        private void OnScopeRow(byte[] amps, long lo, long hi)
+        {
+            var row = new float[amps.Length];
+            for (int i = 0; i < amps.Length; i++) row[i] = Math.Min(amps[i], (byte)ScopeAssembler.MaxAmp) * 0.5f;
+            Scope = (row, lo, hi, DateTime.UtcNow);
+        }
+
+        /// <summary>Scope della radio centrato sul VFO, larghezza ±<paramref name="halfSpanHz"/> (comandi 27 14 e 27 15).</summary>
+        public void SetScopeSpan(int halfSpanHz)
+        {
+            Send(0x27, 0x14, 0x00, 0x00);
+            var d = new byte[7]; d[0] = 0x15; d[1] = 0x00; Array.Copy(CiV.FreqBcd(halfSpanHz), 0, d, 2, 5);
+            Send(0x27, d);
+        }
+
+        private void StartSound()
+        {
+            if (_sound != null) return;
+            var s = new SoundIn { Device = AudioDevice };
+            s.Log += l => Write($"{M}: {l}");
+            s.Samples += OnAudio;
+            _sound = s;
+            s.Start();
+        }
+
+        private const int IqOffsetHz = 6000;
+
+        private void OnAudio(float[] x, int n)
+        {
+            if (!AudioActive) { AudioActive = true; Changed(); }
+            try { RxAudio?.Invoke(x, n, SoundIn.Rate); } catch { }
+            if (IqWanted <= 0 || FreqA <= 0) return;
+            var c = _toIq ??= new AudioToIq(SoundIn.Rate);
+            // tutto spostato di 6 kHz: il VFO non deve cadere sulla riga 0 dell'FFT, che lo skimmer salta
+            c.SetMode(Modulation, CwPitchHz);
+            c.ShiftHz -= IqOffsetHz;
+            var iq = c.Process(x.AsSpan(0, n)).ToArray();
+            try { IqData?.Invoke(iq, n, SoundIn.Rate, FreqA + IqOffsetHz); } catch { }
+        }
+
         // ================================================================ IQ dalla presa [USB 2]
 
-        public Task StartIqAsync(int rate) { IqWanted = rate; return Task.CompletedTask; }
+        public Task StartIqAsync(int rate) { IqWanted = Ic7300 ? SoundIn.Rate : rate; return Task.CompletedTask; }
         public Task<bool> StopIqAsync() { IqWanted = 0; return Task.FromResult(true); }
 
         private void IqLoop()
         {
             var ct = _cts.Token;
             string lastErr = "";
-            bool libNoted = false;
+            bool libNoted = false, driverNoted = false;
+            var started = DateTime.UtcNow;
             while (!ct.IsCancellationRequested)
             {
                 try
@@ -565,6 +647,13 @@ namespace HfSunSdr.App
                     var dev = devs.FirstOrDefault(d => d.description.Contains("7610", StringComparison.OrdinalIgnoreCase) || d.description.Contains("7760", StringComparison.OrdinalIgnoreCase) || d.description.Contains("FIFO", StringComparison.OrdinalIgnoreCase));
                     if (dev.description == null)
                     {
+                        // nessuna presa IQ e su Windows manca proprio il driver Icom: si avvisa con la finestra (dopo qualche secondo, per sapere il modello)
+                        if (!driverNoted && Ftd3xx.WindowsDriverInstalled() == false && (Device != "IC-7610/IC-7760" || DateTime.UtcNow - started > TimeSpan.FromSeconds(10)))
+                        {
+                            driverNoted = true;
+                            Trace?.Invoke("D3XX: FTDIBUS3.sys assente (driver IQ Icom non installato)");
+                            try { IqDriverMissing?.Invoke(Device); } catch { }
+                        }
                         string msg = Lang.T($"{M}: presa {IqSocket} (IQ) non trovata: cavo USB 3.0 collegato e driver «{M} USB I/Q Package» installato?", $"{M}: {IqSocket} socket (IQ) not found: USB 3.0 cable connected and \"{M} USB I/Q Package\" driver installed?", $"{M}: toma {IqSocket} (IQ) no encontrada: ¿cable USB 3.0 conectado y controlador «{M} USB I/Q Package» instalado?", $"{M} : prise {IqSocket} (IQ) introuvable : câble USB 3.0 branché et pilote «{M} USB I/Q Package» installé ?", $"{M}: разъём {IqSocket} (IQ) не найден: кабель USB 3.0 подключён и драйвер «{M} USB I/Q Package» установлен?", $"{M}: Buchse {IqSocket} (IQ) nicht gefunden: USB-3.0-Kabel angeschlossen und Treiber «{M} USB I/Q Package» installiert?");
                         if (msg != lastErr) { lastErr = msg; Write(msg); }
                         ct.WaitHandle.WaitOne(3000);
@@ -715,6 +804,8 @@ namespace HfSunSdr.App
 
         public void Dispose()
         {
+            if (Ic7300 && _port != null) Send(0x27, 0x11, 0x00);
+            _sound?.Dispose(); _sound = null;
             _cts.Cancel();
             try { _loop?.Wait(1500); } catch { }
             try { _iqLoop?.Wait(2500); } catch { }

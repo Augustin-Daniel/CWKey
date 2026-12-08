@@ -79,6 +79,9 @@ namespace HfSunSdr.App
         private readonly Avalonia.Controls.Documents.Run _rxPending = new() { Foreground = new SolidColorBrush(Color.FromRgb(140, 150, 160)) };
         private readonly NumericUpDown _txWpm;
         private readonly TextBlock _status, _rxInfo, _echo;
+        /// <summary>Sotto la frequenza, con lo split acceso: frequenza di trasmissione e scarto UP/DOWN in kHz.</summary>
+        private readonly TextBlock _txInfo = new() { FontFamily = Mono, FontSize = 11, Foreground = Brushes.IndianRed, IsVisible = false };
+        private ToggleButton _split = null!;
         private readonly Border _dot;
         private double _statusFixedW;
         private readonly StackPanel _modeBox = new() { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
@@ -168,6 +171,8 @@ namespace HfSunSdr.App
         private DateTime _dxSeen;
         private bool DxHeard => _dx.Length > 0 && DateTime.UtcNow - _dxSeen < TimeSpan.FromSeconds(120);
         private List<(ToggleButton b, int rate)> _bwButtons = new();
+        private readonly List<(ToggleButton b, int half)> _spanButtons = new();
+        private int _scopeWanted;
         private static readonly IBrush DxBlink = new SolidColorBrush(Color.FromRgb(255, 60, 60));
         private static readonly IBrush PileRed = new SolidColorBrush(Color.FromRgb(220, 40, 40));
         private static readonly IBrush PileRedDim = new SolidColorBrush(Color.FromRgb(90, 20, 20));
@@ -179,6 +184,7 @@ namespace HfSunSdr.App
         private readonly ObservableCollection<SkimmerRow> _rows = new();
         private readonly Dictionary<int, SkimmerRow> _rowById = new();
         private readonly Dictionary<int, string> _spotted = new();
+        private readonly Dictionary<int, string> _detailCalls = new();
         private readonly StringBuilder _rxText = new();
         private readonly StringBuilder _echoText = new();
         private readonly ToggleButton _xit;
@@ -196,7 +202,15 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
+            _engine.IcomDriverMissing += m => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowIcomDriver(m));
             Title = Lang.T($"{HfSunSdr.Brand.Name} · sviluppato da IZ0JNY", $"{HfSunSdr.Brand.Name} · developed by IZ0JNY", $"{HfSunSdr.Brand.Name} · desarrollado por IZ0JNY", $"{HfSunSdr.Brand.Name} · développé par IZ0JNY", $"{HfSunSdr.Brand.Name} · разработчик IZ0JNY", $"{HfSunSdr.Brand.Name} · entwickelt von IZ0JNY");
+            if (AppSettings.Session.Length > 0) Title = $"{HfSunSdr.Brand.Name} · {AppSettings.Session} · " + Title[(HfSunSdr.Brand.Name.Length + 3)..];   // la sessione nel titolo, per distinguere le copie
+            // build di prova riservata a una persona: la scritta (per esempio «IZ0JNY per IT9EQO, uso esclusivo») nel titolo
+            foreach (var md in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(MainWindow).Assembly))
+                if (md.Key == "TestMark" && !string.IsNullOrWhiteSpace(md.Value)) Title = Title.Insert(HfSunSdr.Brand.Name.Length, " · " + md.Value);
+            // nome della build di prova dopo «CWKey» (per esempio «CWKey Multi-Session»)
+            foreach (var md in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(MainWindow).Assembly))
+                if (md.Key == "TestName" && !string.IsNullOrWhiteSpace(md.Value)) Title = Title.Insert(HfSunSdr.Brand.Name.Length, " " + md.Value);
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;
@@ -244,7 +258,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Configuración", "Paramètres", "Настройки", "Einstellungen"));
             gear.Click += async (_, _) =>
             {
-                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort);
+                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort, (_s.YaesuCatPort, _s.YaesuBaud, _s.YaesuKeyPort, _s.YaesuKeyRts, _s.YaesuPtt, _s.YaesuKeyerMemory, _s.AudioDevice));
                 var oldCat = (_s.CatActive, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
                 string oldScp = _s.ScpPath, oldLang = _s.Language, oldLog = LogFilePath();
                 int oldIq = _s.IqRate;
@@ -257,7 +271,7 @@ namespace HfSunSdr.App
                     ApplySettings();
                     _macroPanel.Reload();
                     ApplySpotPlaces();
-                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort)) { if (_engine.Tci != null) _engine.Connect(); }
+                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.IcomPort, (_s.YaesuCatPort, _s.YaesuBaud, _s.YaesuKeyPort, _s.YaesuKeyRts, _s.YaesuPtt, _s.YaesuKeyerMemory, _s.AudioDevice))) { if (_engine.Tci != null) _engine.Connect(); }
                     // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
                     else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
                     _engine.StartSpotServer();
@@ -294,6 +308,15 @@ namespace HfSunSdr.App
                     if (_s.SupportDue(DateTime.UtcNow)) await ShowSupportAsync();
                 }
             };
+            // SPLIT: scritta fissa, il tasto si accende quando lo split della radio è acceso
+            _split = new ToggleButton { Content = "SPLIT", Padding = new Thickness(6, 1), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+            ToolTip.SetTip(_split, Lang.T("Split acceso / spento. Acceso: trasmetti sulla frequenza TX scritta sotto la frequenza (se non c'è, 1 kHz sopra). Si accende anche con il clic destro sullo skimmer",
+                "Split on / off. On: you transmit on the TX frequency shown under the frequency (if none, 1 kHz up). It also turns on with a right-click on the skimmer",
+                "Split activado / desactivado. Activado: transmites en la frecuencia TX que aparece bajo la frecuencia (si no hay, 1 kHz arriba). También se activa con el clic derecho en el skimmer",
+                "Split activé / désactivé. Activé : vous émettez sur la fréquence TX affichée sous la fréquence (sinon 1 kHz au-dessus). Il s'active aussi avec un clic droit sur le skimmer",
+                "Split вкл / выкл. Включён: передача на частоте TX, показанной под частотой (если её нет — на 1 кГц выше). Включается также правым щелчком на скиммере",
+                "Split an / aus. An: du sendest auf der TX-Frequenz unter der Frequenz (falls keine, 1 kHz höher). Geht auch mit Rechtsklick auf den Skimmer an"));
+            _split.Click += (_, _) => ToggleSplit();
             _b599 = new ToggleButton { Content = "599", IsChecked = s.Show599, Padding = new Thickness(6, 1), FontSize = 11 };
             ToolTip.SetTip(_b599, Lang.T("Funzione 599: acceso, CWKey segna con le frecce rossa (1, ultimo) e arancione (2, penultimo) dove ha sentito gli ultimi rapporti 599 o 5NN, e li usa per il Pile Up. Spento: niente frecce, niente spot 599 e niente analisi dei 599", "599 function: on, CWKey marks with the red (1, last) and orange (2, previous) arrows where it heard the last 599 or 5NN reports, and uses them for Pile Up. Off: no arrows, no 599 spots and no 599 analysis", "Función 599: activada, CWKey marca con las flechas roja (1, último) y naranja (2, penúltimo) dónde ha oído los últimos reportes 599 o 5NN, y los usa para Pile Up. Desactivada: sin flechas, sin spots 599 y sin análisis 599", "Fonction 599 : activée, CWKey marque avec les flèches rouge (1, dernier) et orange (2, avant-dernier) où il a entendu les derniers reports 599 ou 5NN, et les utilise pour Pile Up. Désactivée : pas de flèches, pas de spots 599 et pas d'analyse des 599", "Функция 599: включена — CWKey отмечает красной (1, последний) и оранжевой (2, предпоследний) стрелками, где он слышал последние рапорты 599 или 5NN, и использует их для Pile Up. Выключена: без стрелок, без спотов 599 и без анализа 599", "599-Funktion: an, markiert CWKey mit dem roten (1, letztes) und orangen (2, vorletztes) Pfeil, wo es die letzten 599- oder 5NN-Rapporte gehört hat, und nutzt sie für Pile Up. Aus: keine Pfeile, keine 599-Spots und keine 599-Auswertung"));
             _b599.Click += (_, _) =>
@@ -353,7 +376,12 @@ namespace HfSunSdr.App
             var linkBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), Children = { _link, ledRow, _radioName } };
             _link.Margin = new Thickness(0);
             SetLed(false, "");
-            left.Children.AddRange(new Control[] { linkBox, _dot, _status, xitBox, _rxInfo });
+            // frequenza e modo, sotto (solo con lo split) la frequenza di trasmissione e lo scarto
+            var freqBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _status, _txInfo } };
+            _status.VerticalAlignment = VerticalAlignment.Top;
+            DockPanel.SetDock(freqBox, Dock.Left);
+            DockPanel.SetDock(_split, Dock.Left);
+            left.Children.AddRange(new Control[] { linkBox, _dot, freqBox, xitBox, _split, _rxInfo });
             top.Children.Add(left);
 
             // ---- decodifica
@@ -503,6 +531,22 @@ namespace HfSunSdr.App
                 skBar.Children.Add(b);
             }
             _bwButtons = bwButtons;
+            // IC-7300: niente I/Q, al posto delle larghezze dello skimmer quelle dello scope della radio (panorama)
+            foreach (int half in new[] { 10000, 25000, 50000, 100000 })
+            {
+                var b = new ToggleButton { Content = $"±{half / 1000} kHz", FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 3, 0), IsVisible = false };
+                ToolTip.SetTip(b, Lang.T("Larghezza del panorama (scope della radio). La decodifica resta dentro il filtro della radio, circa 3 kHz", "Panorama width (radio scope). Decoding stays inside the radio filter, about 3 kHz", "Ancho del panorama (scope de la radio). La decodificación se queda dentro del filtro de la radio, unos 3 kHz", "Largeur du panorama (scope de la radio). Le décodage reste dans le filtre de la radio, environ 3 kHz", "Ширина панорамы (спектроскоп трансивера). Декодирование остаётся внутри фильтра трансивера, около 3 кГц", "Breite des Panoramas (Scope des Funkgeräts). Die Dekodierung bleibt im Filter des Funkgeräts, etwa 3 kHz"));
+                int h = half;
+                b.Click += (_, _) =>
+                {
+                    if (_engine.Tci is IcomClient { Ic7300: true } ic) ic.SetScopeSpan(h);
+                    _scopeWanted = h;
+                    foreach (var (bb, hh) in _spanButtons) bb.IsChecked = hh == h;
+                };
+                _spanButtons.Add((b, half));
+                DockPanel.SetDock(b, Dock.Left);
+                skBar.Children.Add(b);
+            }
             DockPanel.SetDock(_modeHostSkim, Dock.Left);
             _modeHostSkim.Margin = new Thickness(6, 0, 0, 0);
             skBar.Children.Add(_modeHostSkim);
@@ -525,7 +569,7 @@ namespace HfSunSdr.App
                 if (!_engine.Tci.Split) await _engine.Tci.SetSplitAsync(true);
             };
             ToolTip.SetTip(_strip, Lang.T("Frecce: rossa = ultimo 599, arancione = penultimo. Clic: ascolto (VFO A). Clic destro: trasmissione in split (VFO B). Rotella: zoom", "Arrows: red = last 599, orange = the one before. Click: listen (VFO A). Right-click: transmit in split (VFO B). Wheel: zoom", "Flechas: roja = último 599, naranja = el anterior. Clic: escucha (VFO A). Clic derecho: transmisión en split (VFO B). Rueda: zoom", "Flèches : rouge = dernier 599, orange = le précédent. Clic : écoute (VFO A). Clic droit : émission en split (VFO B). Molette : zoom", "Стрелки: красная = последний 599, оранжевая = предыдущий. Щелчок: приём (VFO A). Правый щелчок: передача в split (VFO B). Колесо: масштаб", "Pfeile: rot = letztes 599, orange = das davor. Klick: Hören (VFO A). Rechtsklick: Senden im Split (VFO B). Mausrad: Zoom"));
-            _strip.DragMovesCenter = _s.MoveDdsCenter && !_s.IsFlex && !_s.IsIcom;
+            _strip.DragMovesCenter = _s.MoveDdsCenter && _s.IsExpertSdr;
             _strip.CenterDragged += async delta =>
             {
                 if (_engine.Tci is HfSunSdr.Tci.TciClient tci && tci.DdsHz > 0)
@@ -633,8 +677,16 @@ namespace HfSunSdr.App
                 await ShowFirstRunAsync();
                 await ShowSupportAsync();
 #else
-                if (_s.FirstRunDone && _s.MyCall.Length > 0) return;
-                await ShowFirstRunAsync();
+                if (!(_s.FirstRunDone && _s.MyCall.Length > 0)) await ShowFirstRunAsync();
+                // 1.2: una volta sola, l'avviso che lo sviluppo si ferma qui (con il grazie ai sostenitori)
+                string ver = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "";
+                if (_s.EndNoticeShownFor != ver)
+                {
+                    var en = new EndNoticeWindow { Topmost = Topmost };
+                    en.Opened += (_, _) => en.Activate();
+                    await en.ShowDialog(this);
+                    _s.EndNoticeShownFor = ver; _s.Save();
+                }
 #endif
             };
 
@@ -777,7 +829,8 @@ namespace HfSunSdr.App
 
         private void ApplySettings()
         {
-            _strip.DragMovesCenter = _s.MoveDdsCenter && !_s.IsFlex && !_s.IsIcom;
+            Engine.Detailed = _s.DetailedLog;
+            _strip.DragMovesCenter = _s.MoveDdsCenter && _s.IsExpertSdr;
             var rx = _engine.Receiver;
             rx.AutoTrack = _s.AutoTrack;
             rx.UseDeep = _s.UseDeep;
@@ -1155,6 +1208,44 @@ namespace HfSunSdr.App
             _qsyBase = f; _qsyPending = 0;
         }
 
+        /// <summary>Riga TX sotto la frequenza e tasto SPLIT acceso/spento, come la radio.</summary>
+        private void UpdateTxInfo(HfSunSdr.Rig.IRadio t)
+        {
+            bool on = t.Ready && t.Split && t.FreqB > 0 && t.FreqA > 0;
+            _split.IsChecked = on;
+            _split.IsEnabled = t.Ready;
+            _txInfo.IsVisible = on;
+            if (!on) return;
+            long d = t.FreqB - t.FreqA;
+            string off = (Math.Abs(d) / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
+            _txInfo.Text = $"TX {Qrg(t.FreqB)} · {(d >= 0 ? "UP" : "DOWN")} {off}";
+        }
+
+        /// <summary>
+        /// Tasto SPLIT. Spento → acceso: il VFO B resta dov'è se è già entro 20 kHz dal VFO A (per esempio messo
+        /// con il clic destro sullo skimmer), altrimenti va 1 kHz sopra. Acceso → spento: split spento (e XIT spento).
+        /// </summary>
+        private async void ToggleSplit()
+        {
+            var t = _engine.Tci;
+            if (t == null || !t.Ready || t.FreqA <= 0) { _split.IsChecked = false; return; }
+            if (t.Split)
+            {
+                if (_s.XitOn) { _s.XitOn = false; _xit.IsChecked = false; _dirty = true; }
+                _xitSplit = false;
+                await t.SetSplitAsync(false);
+                Log(Lang.T("Split spento", "Split off", "Split desactivado", "Split désactivé", "Split выключен", "Split aus"));
+            }
+            else
+            {
+                long d = t.FreqB - t.FreqA;
+                if (t.FreqB <= 0 || d == 0 || Math.Abs(d) > 20_000) await t.SetFreqBAsync(t.FreqA + 1000);
+                await t.SetSplitAsync(true);
+                Log(Lang.T("Split acceso", "Split on", "Split activado", "Split activé", "Split включён", "Split an"));
+            }
+            _split.IsChecked = t.Split;
+        }
+
         private void UpdateXitLabel() => _xit.Content = $"XIT {_s.XitHz:+0;-0;0}";
 
         /// <summary>
@@ -1471,10 +1562,12 @@ namespace HfSunSdr.App
                 _dot.Background = Brushes.Gray;
                 ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected", "Desconectado", "Déconnecté", "Отключено", "Getrennt"));
                 SetLed(false, "");
+                _cwChecked = false;
                 return;
             }
             var d = _engine.Receiver.Decoder;
             WatchXit(t);
+            ForceCwOnConnect(t);
             if (_flashError && DateTime.UtcNow >= _flashUntil) { _flashError = false; _status.ClearValue(TextBlock.ForegroundProperty); }
             if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
             else if (t.Ready)
@@ -1486,6 +1579,7 @@ namespace HfSunSdr.App
                 _dot.Background = t.Trx ? Brushes.Red : t.IsCw ? Brushes.LimeGreen : Brushes.Orange;
                 ToolTip.SetTip(_dot, t.IsCw ? Lang.T("Collegato, modo CW", "Connected, CW mode", "Conectado, modo CW", "Connecté, mode CW", "Подключено, режим CW", "Verbunden, Betriebsart CW") : Lang.T("Collegato: per decodificare metti la radio in CW", "Connected: put the radio in CW to decode", "Conectado: pon la radio en CW para decodificar", "Connecté : mettez la radio en CW pour décoder", "Подключено: переведите трансивер в CW для декодирования", "Verbunden: Funkgerät zum Dekodieren auf CW stellen"));
                 SetLed(true, RadioModel(t));
+                UpdateTxInfo(t);
             }
             else
             {
@@ -1497,6 +1591,7 @@ namespace HfSunSdr.App
                 _dot.Background = t.Connected ? Brushes.Orange : Brushes.Gray;
                 ToolTip.SetTip(_dot, _lastLog ?? t.Status);
                 SetLed(false, "");
+                UpdateTxInfo(t);
             }
             // con la radio pronta la scritta frequenza/modo ha larghezza fissa (posto per "28025.00 CW SPLIT"):
             // così la targhetta XIT resta sempre nello stesso punto, anche quando compare SPLIT o TX
@@ -1557,7 +1652,14 @@ namespace HfSunSdr.App
 
         private void UpdateSkimmer()
         {
+            bool ic7300 = _s.IsIc7300;
+            foreach (var (b, _) in _bwButtons) b.IsVisible = !ic7300;
+            var ic73 = _engine.Tci as IcomClient;
+            if (ic73 is { Ic7300: false }) ic73 = null;
+            long scopeHalf = ic73?.ScopeHalfSpan ?? 0;
+            foreach (var (b, h) in _spanButtons) { b.IsVisible = ic7300; b.IsChecked = scopeHalf > 0 ? h == scopeHalf : h == _scopeWanted; }
             var sk = _engine.Skimmer;
+            if (sk == null && _s.IsFtdx10) { _skimInfo.Text = Lang.T("FTDX10: niente I/Q dalla radio, skimmer non disponibile", "FTDX10: no I/Q from the radio, skimmer not available", "FTDX10: sin I/Q de la radio, skimmer no disponible", "FTDX10 : pas d'I/Q de la radio, skimmer indisponible", "FTDX10: нет I/Q от трансивера, скиммер недоступен", "FTDX10: kein I/Q vom Funkgerät, Skimmer nicht verfügbar"); return; }
             if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? Lang.T("attendo il flusso IQ…", "waiting for the IQ stream…", "esperando el flujo IQ…", "en attente du flux IQ…", "ожидание потока IQ…", "warte auf den IQ-Stream…") : Lang.T("radio non collegata", "radio not connected", "radio no conectada", "radio non connectée", "трансивер не подключён", "Funkgerät nicht verbunden"); return; }
             var chans = sk.Channels;
             var seen = new HashSet<int>();
@@ -1606,6 +1708,13 @@ namespace HfSunSdr.App
                 r.Text = text.Length > 60 ? text[^60..] : text;
                 r.FullText = text;
                 if (call != null) _engine.SpotServer?.Spot(c.FrequencyHz, call, c.SnrDb, c.Wpm, text.Contains("CQ"));
+                // registro dettagliato: ogni nominativo nuovo letto da un canale dello skimmer, col testo decodificato
+                if (call != null && Engine.Detailed && (!_detailCalls.TryGetValue(c.Id, out var dc) || dc != call))
+                {
+                    _detailCalls[c.Id] = call;
+                    if (_detailCalls.Count > 3000) _detailCalls.Clear();
+                    Engine.LogDetail(string.Create(CultureInfo.InvariantCulture, $"SKIMMER {c.FrequencyHz / 1000.0:0.0} kHz {call} {c.SnrDb:0} dB {c.Wpm:0} WPM | {(text.Length > 80 ? text[^80..] : text).Trim()}"));
+                }
                 if (call != null && AppSettings.InExpert(_s.SpotsWhere) && _engine.Tci?.Ready == true && (!_spotted.TryGetValue(c.Id, out var sc) || sc != call))
                 {
                     // il nominativo si completa man mano (IK0A → IK0ABC): lo spot parziale si toglie
@@ -1632,14 +1741,20 @@ namespace HfSunSdr.App
             UpdatePileLook();
             if (pile != null || wasActive != PileActive) Update599Info();
             _strip.ClusterSpots.Clear();
+            // IC-7300: il panorama è lo scope della radio (se arriva), non lo spettro dello skimmer
+            var scope = ic73?.Scope is { } scv && (DateTime.UtcNow - scv.at).TotalSeconds < 3 ? scv : ((float[] row, long lo, long hi, DateTime at)?)null;
+            long panLo = scope?.lo ?? sk.CenterHz - sk.SampleRate / 2, panHi = scope?.hi ?? sk.CenterHz + sk.SampleRate / 2;
             if (_s.ClusterOn && _engine.Cluster is { } cl)
-                foreach (var sp in cl.Spots(sk.CenterHz - sk.SampleRate / 2, sk.CenterHz + sk.SampleRate / 2)) _strip.ClusterSpots.Add((sp.FrequencyHz, sp.Call));
-            if (_engine.LastSkimmerRow is { } row) _strip.SetSpectrum(row, sk.CenterHz, sk.SampleRate);
+                foreach (var sp in cl.Spots(panLo, panHi)) _strip.ClusterSpots.Add((sp.FrequencyHz, sp.Call));
+            if (scope is { } sv) _strip.SetSpectrum(sv.row, (sv.lo + sv.hi) / 2, (int)((sv.hi - sv.lo) / 0.96));
+            else if (_engine.LastSkimmerRow is { } row) _strip.SetSpectrum(row, sk.CenterHz, sk.SampleRate);
             if (_engine.Tci is { } tci) { _strip.VfoA = tci.FreqA; _strip.VfoB = tci.FreqB; _strip.Split = tci.Split; }
             _strip.InvalidateVisual();
             int logs = _engine.SpotServer?.ClientCount ?? 0;
             int deepN = sk.DeepChannelCount;
-            _skimInfo.Text = Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals", $"{_rows.Count} estaciones · {sk.SampleRate / 1000} kHz · {chans.Count} señales", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signaux", $"{_rows.Count} станций · {sk.SampleRate / 1000} кГц · {chans.Count} сигналов", $"{_rows.Count} Stationen · {sk.SampleRate / 1000} kHz · {chans.Count} Signale") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected", $" · {logs} programas de log conectados", $" · {logs} logiciels de log connectés", $" · подключено журналов: {logs}", $" · {logs} Logprogramme verbunden") : "");
+            _skimInfo.Text = ic73 != null
+                ? Lang.T($"{_rows.Count} stazioni · decodifica nel filtro (~3 kHz)", $"{_rows.Count} stations · decoding in the filter (~3 kHz)", $"{_rows.Count} estaciones · decodificación en el filtro (~3 kHz)", $"{_rows.Count} stations · décodage dans le filtre (~3 kHz)", $"{_rows.Count} станций · декодирование в фильтре (~3 кГц)", $"{_rows.Count} Stationen · Dekodierung im Filter (~3 kHz)") + (scope == null ? Lang.T(" · scope non ricevuto", " · no scope data", " · sin datos del scope", " · pas de données du scope", " · нет данных спектроскопа", " · keine Scope-Daten") : "")
+                : Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals", $"{_rows.Count} estaciones · {sk.SampleRate / 1000} kHz · {chans.Count} señales", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signaux", $"{_rows.Count} станций · {sk.SampleRate / 1000} кГц · {chans.Count} сигналов", $"{_rows.Count} Stationen · {sk.SampleRate / 1000} kHz · {chans.Count} Signale") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected", $" · {logs} programas de log conectados", $" · {logs} logiciels de log connectés", $" · подключено журналов: {logs}", $" · {logs} Logprogramme verbunden") : "");
         }
 
         /// <summary>Il file .adi dei QSO: quello scelto in ⚙ oppure Documenti › CWKey › cwkey.adi.</summary>
@@ -1658,16 +1773,40 @@ namespace HfSunSdr.App
         }
 
         private DateTime _notReadySince = DateTime.MaxValue;
+        private bool _cwChecked;
+
+        /// <summary>
+        /// Solo al collegamento: appena la radio dice in che modo è, se non è in CW (USB, LSB…) CWKey la mette in CW.
+        /// Dopo non la tocca più: se l'operatore passa a mano in USB, resta in USB. Si riarma a ogni nuovo collegamento.
+        /// </summary>
+        private void ForceCwOnConnect(HfSunSdr.Rig.IRadio t)
+        {
+            if (!t.Ready) { _cwChecked = false; return; }
+            if (_cwChecked || string.IsNullOrEmpty(t.Modulation)) return;
+            _cwChecked = true;
+            if (t.IsCw || t.Trx) return;
+            string old = t.Modulation.ToUpperInvariant();
+            _ = t.SetModulationAsync("cw");
+            Flash(Lang.T("Radio messa in CW", "Radio switched to CW", "Radio puesta en CW", "Radio passée en CW", "Трансивер переведён в CW", "Funkgerät auf CW umgeschaltet"), 3);
+            Log(Lang.T($"La radio era in {old}: messa in CW", $"The radio was in {old}: switched to CW", $"La radio estaba en {old}: puesta en CW", $"La radio était en {old} : passée en CW", $"Трансивер был в {old}: переведён в CW", $"Das Funkgerät war in {old}: auf CW umgeschaltet"));
+        }
 
         /// <summary>Riga di stato quando la radio non risponde: la cosa da controllare.</summary>
         private string ConnectionHint(bool connected)
         {
+            if (_s.IsFtdx10) return Ftdx10Text.Hint;
+            if (_s.IsIc7300)
+                return Lang.T("IC-7300 non trovato: cavo USB sulla presa [USB] della radio? (passa sopra per l'aiuto)", "IC-7300 not found: USB cable on the radio [USB] socket? (hover for help)", "IC-7300 no encontrada: ¿cable USB en la toma [USB] de la radio? (pasa el ratón para ayuda)", "IC-7300 introuvable : câble USB sur la prise [USB] de la radio ? (survolez pour l'aide)", "IC-7300 не найден: USB-кабель в разъёме [USB] трансивера? (наведите для подсказки)", "IC-7300 nicht gefunden: USB-Kabel an der Buchse [USB] des Funkgeräts? (Maus darüber für Hilfe)");
             if (_s.IsIcom)
                 return Lang.T("Icom non trovato: cavo USB sulla presa [USB 1] (IC-7610) o [USB B] (IC-7760)? (passa sopra per l'aiuto)", "Icom not found: USB cable on the [USB 1] (IC-7610) or [USB B] (IC-7760) socket? (hover for help)", "Icom no encontrada: ¿cable USB en la toma [USB 1] (IC-7610) o [USB B] (IC-7760)? (pasa el ratón para ayuda)", "Icom introuvable : câble USB sur la prise [USB 1] (IC-7610) ou [USB B] (IC-7760) ? (survolez pour l'aide)", "Icom не найден: USB-кабель в разъёме [USB 1] (IC-7610) или [USB B] (IC-7760)? (наведите для подсказки)", "Icom nicht gefunden: USB-Kabel an Buchse [USB 1] (IC-7610) oder [USB B] (IC-7760)? (Maus darüber für Hilfe)");
             if (_s.IsFlex)
                 return connected
                     ? Lang.T("Flex collegato: apri SmartSDR o Maestro (passa sopra per l'aiuto)", "Flex connected: open SmartSDR or Maestro (hover for help)", "Flex conectada: abre SmartSDR o Maestro (pasa el ratón para ayuda)", "Flex connectée : ouvrez SmartSDR ou Maestro (survolez pour l'aide)", "Flex подключён: откройте SmartSDR или Maestro (наведите для подсказки)", "Flex verbunden: SmartSDR oder Maestro öffnen (Maus darüber für Hilfe)")
                     : Lang.T("FlexRadio non trovato: è acceso e in rete? (passa sopra per l'aiuto)", "FlexRadio not found: is it on and on the network? (hover for help)", "FlexRadio no encontrada: ¿está encendida y en la red? (pasa el ratón para ayuda)", "FlexRadio introuvable : est-elle allumée et sur le réseau ? (survolez pour l'aide)", "FlexRadio не найден: он включён и в сети? (наведите для подсказки)", "FlexRadio nicht gefunden: ist es an und im Netzwerk? (Maus darüber für Hilfe)");
+            if (_s.IsThetis || _s.IsOtherTci)
+                return connected
+                    ? Lang.T($"TCI collegato: aspetto lo stato da {HfSunSdr.Brand.RadioApp} (passa sopra per l'aiuto)", $"TCI connected: waiting for the state from {HfSunSdr.Brand.RadioApp} (hover for help)", $"TCI conectado: esperando el estado de {HfSunSdr.Brand.RadioApp} (pasa el ratón para ayuda)", $"TCI connecté : en attente de l'état de {HfSunSdr.Brand.RadioApp} (survolez pour l'aide)", $"TCI подключён: жду состояние от {HfSunSdr.Brand.RadioApp} (наведите для справки)", $"TCI verbunden: warte auf den Zustand von {HfSunSdr.Brand.RadioApp} (Maus darüber für Hilfe)")
+                    : Lang.T($"{HfSunSdr.Brand.RadioApp} non risponde: è aperto, con il server TCI acceso? (passa sopra per l'aiuto)", $"{HfSunSdr.Brand.RadioApp} does not answer: is it open, with the TCI server on? (hover for help)", $"{HfSunSdr.Brand.RadioApp} no responde: ¿está abierto, con el servidor TCI activo? (pasa el ratón para ayuda)", $"{HfSunSdr.Brand.RadioApp} ne répond pas : est-il ouvert, avec le serveur TCI actif ? (survolez pour l'aide)", $"{HfSunSdr.Brand.RadioApp} не отвечает: он открыт и сервер TCI включён? (наведите для справки)", $"{HfSunSdr.Brand.RadioApp} antwortet nicht: ist es offen und der TCI-Server an? (Maus darüber für Hilfe)");
             return connected
                 ? Lang.T("TCI collegato: premi Start in ExpertSDR3 (passa sopra per l'aiuto)", "TCI connected: press Start in ExpertSDR3 (hover for help)", "TCI conectado: pulsa Start en ExpertSDR3 (pasa el ratón para ayuda)", "TCI connecté : appuyez sur Start dans ExpertSDR3 (survolez pour l'aide)", "TCI подключён: нажмите Start в ExpertSDR3 (наведите для подсказки)", "TCI verbunden: in ExpertSDR3 Start drücken (Maus darüber für Hilfe)")
                 : Lang.T($"ExpertSDR3 non risponde: è aperto, con il TCI acceso? (passa sopra per l'aiuto)", $"ExpertSDR3 does not answer: is it open, with TCI on? (hover for help)", $"ExpertSDR3 no responde: ¿está abierto, con TCI activado? (pasa el ratón para ayuda)", $"ExpertSDR3 ne répond pas : est-il ouvert, avec TCI activé ? (survolez pour l'aide)", $"ExpertSDR3 не отвечает: он открыт и TCI включён? (наведите для подсказки)", $"ExpertSDR3 antwortet nicht: ist es offen und TCI eingeschaltet? (Maus darüber für Hilfe)");
@@ -1676,12 +1815,29 @@ namespace HfSunSdr.App
         /// <summary>Spiegazione passo per passo nel suggerimento della riga di stato.</summary>
         private string ConnectionHelp(bool connected)
         {
+            if (_s.IsFtdx10) return Ftdx10Text.Steps;
+            if (_s.IsIc7300)
+                return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB] sul retro (driver «USB Driver» di Icom installato).\n2. Nella radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE], «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.\n3. {HfSunSdr.Brand.Name} trova da solo la porta COM e la scheda audio «USB Audio CODEC».\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.\n\n", $"1. Switch on the radio and connect the USB cable to the [USB] socket on the back (Icom \"USB Driver\" installed).\n2. In the radio: MENU › SET › Connectors › CI-V › \"CI-V USB Port\" = Unlink from [REMOTE], \"CI-V USB Baud Rate\" = 115200; \"ACC/USB Output Select\" = AF.\n3. {HfSunSdr.Brand.Name} finds the COM port and the \"USB Audio CODEC\" sound card by itself.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.\n\n", $"1. Enciende la radio y conecta el cable USB a la toma [USB] de detrás (controlador «USB Driver» de Icom instalado).\n2. En la radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE], «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.\n3. {HfSunSdr.Brand.Name} encuentra por sí solo el puerto COM y la tarjeta de sonido «USB Audio CODEC».\n4. Para las macros CW pon el break-in (BK-IN) en SEMI o FULL.\n\n", $"1. Allumez la radio et branchez le câble USB sur la prise [USB] à l'arrière (pilote Icom «USB Driver» installé).\n2. Dans la radio : MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE], «CI-V USB Baud Rate» = 115200 ; «ACC/USB Output Select» = AF.\n3. {HfSunSdr.Brand.Name} trouve tout seul le port COM et la carte son «USB Audio CODEC».\n4. Pour les macros CW mettez le break-in (BK-IN) sur SEMI ou FULL.\n\n", $"1. Включите трансивер и подключите USB-кабель к разъёму [USB] на задней панели (установлен драйвер Icom «USB Driver»).\n2. В трансивере: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE], «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.\n3. {HfSunSdr.Brand.Name} сам найдёт COM-порт и звуковую карту «USB Audio CODEC».\n4. Для CW-макросов установите break-in (BK-IN) в SEMI или FULL.\n\n", $"1. Schalte das Funkgerät ein und verbinde das USB-Kabel mit der Buchse [USB] auf der Rückseite (Icom-Treiber «USB Driver» installiert).\n2. Im Funkgerät: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE], «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.\n3. {HfSunSdr.Brand.Name} findet den COM-Port und die Soundkarte «USB Audio CODEC» selbst.\n4. Für CW-Makros stelle Break-in (BK-IN) auf SEMI oder FULL.\n\n") + Ic7300Text.Limit;
             if (_s.IsIcom)
                 return Lang.T($"1. Accendi la radio e collega il cavo USB alla presa [USB 1] sul retro dell'IC-7610, o alla presa [USB B] sul retro del controller dell'IC-7760 (driver «USB Driver» di Icom installato).\n2. {HfSunSdr.Brand.Name} prova da solo le porte COM; se vuoi, sceglila in ⚙ › Connessione.\n3. Per skimmer e decodificatore collega anche il cavo USB 3.0 alla presa [USB 2] dell'IC-7610, o alla presa [USB] del deck RF dell'IC-7760, e installa il «USB I/Q Package» di Icom per la tua radio. Chiudi HDSDR se è aperto.\n4. Per le macro CW metti il break-in (BK-IN) su SEMI o FULL.", $"1. Switch on the radio and connect the USB cable to the [USB 1] socket on the back of the IC-7610, or to the [USB B] socket on the back of the IC-7760 controller (Icom \"USB Driver\" installed).\n2. {HfSunSdr.Brand.Name} tries the COM ports by itself; if you like, choose it in ⚙ › Connection.\n3. For the skimmer and the decoder also connect the USB 3.0 cable to the [USB 2] socket of the IC-7610, or to the [USB] socket of the IC-7760 RF deck, and install the Icom \"USB I/Q Package\" for your radio. Close HDSDR if it is open.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.", $"1. Enciende la radio y conecta el cable USB a la toma [USB 1] de la parte trasera del IC-7610, o a la toma [USB B] de la parte trasera del controlador del IC-7760 (controlador «USB Driver» de Icom instalado).\n2. {HfSunSdr.Brand.Name} prueba los puertos COM por sí solo; si quieres, elígelo en ⚙ › Conexión.\n3. Para el skimmer y el decodificador conecta también el cable USB 3.0 a la toma [USB 2] del IC-7610, o a la toma [USB] del módulo RF del IC-7760, e instala el «USB I/Q Package» de Icom para tu radio. Cierra HDSDR si está abierto.\n4. Para las macros CW pon el break-in (BK-IN) en SEMI o FULL.", $"1. Allumez la radio et branchez le câble USB sur la prise [USB 1] à l'arrière de l'IC-7610, ou sur la prise [USB B] à l'arrière du contrôleur de l'IC-7760 (pilote Icom «USB Driver» installé).\n2. {HfSunSdr.Brand.Name} essaie les ports COM tout seul ; si vous voulez, choisissez-le dans ⚙ › Connexion.\n3. Pour le skimmer et le décodeur branchez aussi le câble USB 3.0 sur la prise [USB 2] de l'IC-7610, ou sur la prise [USB] du module RF de l'IC-7760, et installez le «USB I/Q Package» d'Icom pour votre radio. Fermez HDSDR s'il est ouvert.\n4. Pour les macros CW mettez le break-in (BK-IN) sur SEMI ou FULL.", $"1. Включите трансивер и подключите USB-кабель к разъёму [USB 1] на задней панели IC-7610 или к разъёму [USB B] на задней панели контроллера IC-7760 (драйвер Icom «USB Driver» установлен).\n2. {HfSunSdr.Brand.Name} сам перебирает COM-порты; при желании выберите порт в ⚙ › Подключение.\n3. Для скиммера и декодера подключите также кабель USB 3.0 к разъёму [USB 2] IC-7610 или к разъёму [USB] RF-блока IC-7760 и установите «USB I/Q Package» от Icom для вашего трансивера. Закройте HDSDR, если он открыт.\n4. Для CW-макросов установите break-in (BK-IN) в SEMI или FULL.", $"1. Funkgerät einschalten und das USB-Kabel an die Buchse [USB 1] auf der Rückseite des IC-7610 oder an die Buchse [USB B] auf der Rückseite des IC-7760-Controllers anschließen (Icom-Treiber «USB Driver» installiert).\n2. {HfSunSdr.Brand.Name} probiert die COM-Ports selbst; wenn du willst, wähle ihn in ⚙ › Verbindung.\n3. Für Skimmer und Decoder auch das USB-3.0-Kabel an die Buchse [USB 2] des IC-7610 oder an die Buchse [USB] des HF-Teils des IC-7760 anschließen und das Icom «USB I/Q Package» für dein Funkgerät installieren. HDSDR schließen, falls offen.\n4. Für CW-Makros Break-in (BK-IN) auf SEMI oder FULL stellen.");
             if (_s.IsFlex)
                 return connected
                     ? Lang.T($"{HfSunSdr.Brand.Name} è collegato alla radio ma aspetta una postazione SmartSDR o Maestro a cui agganciarsi.\n1. Apri SmartSDR (o accendi Maestro) e collegalo alla radio.\n2. Controlla che ci sia una slice in CW.\n3. Se audio o skimmer non arrivano: su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall, sia per le reti private sia per quelle pubbliche.", $"{HfSunSdr.Brand.Name} is connected to the radio but is waiting for a SmartSDR or Maestro station to bind to.\n1. Open SmartSDR (or switch on Maestro) and connect it to the radio.\n2. Check there is a slice in CW.\n3. If audio or the skimmer do not arrive: on Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall, for both private and public networks.", $"{HfSunSdr.Brand.Name} está conectado a la radio pero espera una estación SmartSDR o Maestro a la que enlazarse.\n1. Abre SmartSDR (o enciende Maestro) y conéctalo a la radio.\n2. Comprueba que hay una slice en CW.\n3. Si no llegan el audio o el skimmer: en Windows añade {HfSunSdr.Brand.Name} a las aplicaciones permitidas en el cortafuegos, para redes privadas y públicas.", $"{HfSunSdr.Brand.Name} est connecté à la radio mais attend une station SmartSDR ou Maestro à laquelle se lier.\n1. Ouvrez SmartSDR (ou allumez Maestro) et connectez-le à la radio.\n2. Vérifiez qu'il y a une slice en CW.\n3. Si l'audio ou le skimmer n'arrivent pas : sous Windows ajoutez {HfSunSdr.Brand.Name} aux applications autorisées par le pare-feu, pour les réseaux privés et publics.", $"{HfSunSdr.Brand.Name} подключён к трансиверу, но ждёт станцию SmartSDR или Maestro для привязки.\n1. Откройте SmartSDR (или включите Maestro) и подключите его к трансиверу.\n2. Проверьте, что есть slice в CW.\n3. Если нет звука или скиммера: в Windows добавьте {HfSunSdr.Brand.Name} в разрешённые приложения брандмауэра для частных и общественных сетей.", $"{HfSunSdr.Brand.Name} ist mit dem Funkgerät verbunden, wartet aber auf eine SmartSDR- oder Maestro-Station zum Binden.\n1. SmartSDR öffnen (oder Maestro einschalten) und mit dem Funkgerät verbinden.\n2. Prüfen, dass es einen Slice in CW gibt.\n3. Wenn Audio oder Skimmer nicht ankommen: unter Windows {HfSunSdr.Brand.Name} zu den in der Firewall zugelassenen Apps hinzufügen, für private und öffentliche Netzwerke.")
                     : Lang.T($"1. Controlla che il FlexRadio sia acceso e collegato alla stessa rete del PC.\n2. In ⚙ › Radio lascia vuoto l'indirizzo per cercarlo da solo, oppure scrivi l'IP che vedi in SmartSDR.\n3. Su Windows aggiungi {HfSunSdr.Brand.Name} alle app consentite dal firewall (reti private e pubbliche).\n4. Poi premi Collega.", $"1. Check the FlexRadio is on and on the same network as the PC.\n2. In ⚙ › Radio leave the address empty to find it automatically, or type the IP shown in SmartSDR.\n3. On Windows add {HfSunSdr.Brand.Name} to the apps allowed through the firewall (private and public networks).\n4. Then press Connect.", $"1. Comprueba que la FlexRadio está encendida y en la misma red que el PC.\n2. En ⚙ › Radio deja la dirección vacía para encontrarla automáticamente, o escribe la IP que muestra SmartSDR.\n3. En Windows añade {HfSunSdr.Brand.Name} a las aplicaciones permitidas en el cortafuegos (redes privadas y públicas).\n4. Después pulsa Conectar.", $"1. Vérifiez que la FlexRadio est allumée et sur le même réseau que le PC.\n2. Dans ⚙ › Radio laissez l'adresse vide pour la trouver automatiquement, ou tapez l'IP affichée dans SmartSDR.\n3. Sous Windows ajoutez {HfSunSdr.Brand.Name} aux applications autorisées par le pare-feu (réseaux privés et publics).\n4. Puis appuyez sur Connecter.", $"1. Проверьте, что FlexRadio включён и в той же сети, что и ПК.\n2. В ⚙ › Трансивер оставьте адрес пустым для автопоиска или введите IP, показанный в SmartSDR.\n3. В Windows добавьте {HfSunSdr.Brand.Name} в разрешённые приложения брандмауэра (частные и общественные сети).\n4. Затем нажмите Подключить.", $"1. Prüfen, dass das FlexRadio eingeschaltet und im selben Netzwerk wie der PC ist.\n2. In ⚙ › Funkgerät die Adresse leer lassen, damit es automatisch gefunden wird, oder die in SmartSDR angezeigte IP eintippen.\n3. Unter Windows {HfSunSdr.Brand.Name} zu den in der Firewall zugelassenen Apps hinzufügen (private und öffentliche Netzwerke).\n4. Dann Verbinden drücken.");
+            if (_s.IsThetis)
+                return Lang.T($"1. Apri Thetis (2.10.3.13 o più recente) e accendi la radio con Power.\n2. In Thetis › Setup cerca la sezione TCI Server (Serial/Network/Midi CAT › Network): accendi il server e spunta «emulate ExpertSDR3».\n3. La porta lì (di solito 50001) deve essere la stessa di ⚙ › Collegamento in {HfSunSdr.Brand.Name} (ora {_s.TciPort}); l'indirizzo è 127.0.0.1 se Thetis è su questo PC.\n4. Metti la radio in CWU o CWL, poi premi Collega.",
+                              $"1. Open Thetis (2.10.3.13 or newer) and switch the radio on with Power.\n2. In Thetis › Setup find the TCI Server section (Serial/Network/Midi CAT › Network): turn the server on and tick \"emulate ExpertSDR3\".\n3. The port there (usually 50001) must be the same as in ⚙ › Connection in {HfSunSdr.Brand.Name} (now {_s.TciPort}); the address is 127.0.0.1 if Thetis is on this PC.\n4. Put the radio in CWU or CWL, then press Connect.",
+                              $"1. Abre Thetis (2.10.3.13 o más reciente) y enciende la radio con Power.\n2. En Thetis › Setup busca la sección TCI Server (Serial/Network/Midi CAT › Network): activa el servidor y marca «emulate ExpertSDR3».\n3. El puerto allí (normalmente 50001) debe ser el mismo que en ⚙ › Conexión de {HfSunSdr.Brand.Name} (ahora {_s.TciPort}); la dirección es 127.0.0.1 si Thetis está en este PC.\n4. Pon la radio en CWU o CWL y pulsa Conectar.",
+                              $"1. Ouvrez Thetis (2.10.3.13 ou plus récent) et allumez la radio avec Power.\n2. Dans Thetis › Setup cherchez la section TCI Server (Serial/Network/Midi CAT › Network) : activez le serveur et cochez « emulate ExpertSDR3 ».\n3. Le port (en général 50001) doit être le même que dans ⚙ › Connexion de {HfSunSdr.Brand.Name} (actuellement {_s.TciPort}) ; l'adresse est 127.0.0.1 si Thetis est sur ce PC.\n4. Mettez la radio en CWU ou CWL, puis appuyez sur Connecter.",
+                              $"1. Откройте Thetis (2.10.3.13 или новее) и включите трансивер кнопкой Power.\n2. В Thetis › Setup найдите раздел TCI Server (Serial/Network/Midi CAT › Network): включите сервер и отметьте «emulate ExpertSDR3».\n3. Порт там (обычно 50001) должен совпадать с ⚙ › Подключение в {HfSunSdr.Brand.Name} (сейчас {_s.TciPort}); адрес 127.0.0.1, если Thetis на этом ПК.\n4. Включите CWU или CWL и нажмите «Подключить».",
+                              $"1. Öffne Thetis (2.10.3.13 oder neuer) und schalte das Funkgerät mit Power ein.\n2. Suche in Thetis › Setup den Bereich TCI Server (Serial/Network/Midi CAT › Network): Server einschalten und „emulate ExpertSDR3“ anhaken.\n3. Der Port dort (meist 50001) muss derselbe sein wie in ⚙ › Verbindung in {HfSunSdr.Brand.Name} (jetzt {_s.TciPort}); die Adresse ist 127.0.0.1, wenn Thetis auf diesem PC läuft.\n4. Stelle CWU oder CWL ein und drücke Verbinden.");
+            if (_s.IsOtherTci)
+                return Lang.T($"1. Apri il programma della radio e accendi il suo server TCI.\n2. La porta del server (spesso 50001) deve essere la stessa di ⚙ › Collegamento in {HfSunSdr.Brand.Name} (ora {_s.TciPort}).\n3. Poi premi Collega. Il registro dice se arrivano audio e IQ.",
+                              $"1. Open the radio program and turn on its TCI server.\n2. The server port (often 50001) must be the same as in ⚙ › Connection in {HfSunSdr.Brand.Name} (now {_s.TciPort}).\n3. Then press Connect. The log tells you whether audio and IQ arrive.",
+                              $"1. Abre el programa de la radio y activa su servidor TCI.\n2. El puerto del servidor (a menudo 50001) debe ser el mismo que en ⚙ › Conexión de {HfSunSdr.Brand.Name} (ahora {_s.TciPort}).\n3. Luego pulsa Conectar. El registro indica si llegan audio e IQ.",
+                              $"1. Ouvrez le programme de la radio et activez son serveur TCI.\n2. Le port du serveur (souvent 50001) doit être le même que dans ⚙ › Connexion de {HfSunSdr.Brand.Name} (actuellement {_s.TciPort}).\n3. Puis appuyez sur Connecter. Le journal indique si l'audio et l'IQ arrivent.",
+                              $"1. Откройте программу трансивера и включите её сервер TCI.\n2. Порт сервера (часто 50001) должен совпадать с ⚙ › Подключение в {HfSunSdr.Brand.Name} (сейчас {_s.TciPort}).\n3. Затем нажмите «Подключить». Журнал покажет, приходят ли звук и IQ.",
+                              $"1. Öffne das Programm des Funkgeräts und schalte seinen TCI-Server ein.\n2. Der Server-Port (oft 50001) muss derselbe sein wie in ⚙ › Verbindung in {HfSunSdr.Brand.Name} (jetzt {_s.TciPort}).\n3. Dann Verbinden drücken. Das Protokoll zeigt, ob Audio und IQ ankommen.");
             return connected
                 ? Lang.T("Il TCI risponde ma la radio non è partita.\n1. In ExpertSDR3 premi il tasto Start (in alto a sinistra) per accendere la radio.\n2. Aspetta che compaia la cascata: CWKey si aggancia da solo.", "TCI answers but the radio has not started.\n1. In ExpertSDR3 press the Start button (top left) to switch the radio on.\n2. Wait for the waterfall to appear: CWKey connects by itself.", "TCI responde pero la radio no ha arrancado.\n1. En ExpertSDR3 pulsa el botón Start (arriba a la izquierda) para encender la radio.\n2. Espera a que aparezca la cascada: CWKey se conecta por sí solo.", "TCI répond mais la radio n'a pas démarré.\n1. Dans ExpertSDR3 appuyez sur le bouton Start (en haut à gauche) pour allumer la radio.\n2. Attendez que la cascade apparaisse : CWKey se connecte tout seul.", "TCI отвечает, но трансивер не запущен.\n1. В ExpertSDR3 нажмите кнопку Start (вверху слева), чтобы включить трансивер.\n2. Дождитесь появления водопада: CWKey подключится сам.", "TCI antwortet, aber das Funkgerät ist nicht gestartet.\n1. In ExpertSDR3 die Taste Start (oben links) drücken, um das Funkgerät einzuschalten.\n2. Warten, bis der Wasserfall erscheint: CWKey verbindet sich selbst.")
                 : Lang.T($"1. Apri ExpertSDR3.\n2. In ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable».\n3. La porta lì deve essere la stessa di ⚙ › Radio in {HfSunSdr.Brand.Name} (adesso {_s.TciPort}); l'indirizzo è 127.0.0.1 se ExpertSDR3 è su questo PC.\n4. Poi premi Collega.", $"1. Open ExpertSDR3.\n2. In ExpertSDR3 go to Options › TCI and tick \"Enable\".\n3. The port there must be the same as in ⚙ › Radio in {HfSunSdr.Brand.Name} (now {_s.TciPort}); the address is 127.0.0.1 if ExpertSDR3 is on this PC.\n4. Then press Connect.", $"1. Abre ExpertSDR3.\n2. En ExpertSDR3 ve a Opciones › TCI y marca «Enable».\n3. El puerto allí debe ser el mismo que en ⚙ › Radio de {HfSunSdr.Brand.Name} (ahora {_s.TciPort}); la dirección es 127.0.0.1 si ExpertSDR3 está en este PC.\n4. Después pulsa Conectar.", $"1. Ouvrez ExpertSDR3.\n2. Dans ExpertSDR3 allez dans Options › TCI et cochez «Enable».\n3. Le port doit être le même que dans ⚙ › Radio de {HfSunSdr.Brand.Name} (actuellement {_s.TciPort}) ; l'adresse est 127.0.0.1 si ExpertSDR3 est sur ce PC.\n4. Puis appuyez sur Connecter.", $"1. Откройте ExpertSDR3.\n2. В ExpertSDR3 откройте Options › TCI и отметьте «Enable».\n3. Порт там должен совпадать с портом в ⚙ › Трансивер в {HfSunSdr.Brand.Name} (сейчас {_s.TciPort}); адрес 127.0.0.1, если ExpertSDR3 на этом ПК.\n4. Затем нажмите Подключить.", $"1. ExpertSDR3 öffnen.\n2. In ExpertSDR3 unter Options › TCI «Enable» anhaken.\n3. Der Port dort muss derselbe sein wie in ⚙ › Funkgerät in {HfSunSdr.Brand.Name} (jetzt {_s.TciPort}); die Adresse ist 127.0.0.1, wenn ExpertSDR3 auf diesem PC läuft.\n4. Dann Verbinden drücken.");
@@ -1838,6 +1994,18 @@ namespace HfSunSdr.App
             _macroPanel.Reload();
             if (oldRadio != (_s.Radio, _s.TciHost, _s.TciPort, _s.FlexHost, _s.IcomPort)) { _engine.Connect(); UpdateLink(); }
             _engine.StartCat();
+        }
+
+        private static bool _icomDriverShown;
+
+        /// <summary>IC-7610/IC-7760 senza driver IQ di Icom su Windows: la finestra con cosa fare, una volta per avvio del programma.</summary>
+        private void ShowIcomDriver(string model)
+        {
+            if (_icomDriverShown) return;
+            _icomDriverShown = true;
+            var w = new IcomDriverWindow(model) { Topmost = Topmost };
+            w.Opened += (_, _) => w.Activate();
+            w.Show(this);
         }
 
         private async System.Threading.Tasks.Task ShowSupportAsync()

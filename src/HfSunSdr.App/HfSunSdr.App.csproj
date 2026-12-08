@@ -3,6 +3,19 @@
   <PropertyGroup Condition="'$(Prova)' == '1'">
     <DefineConstants>$(DefineConstants);PROVA</DefineConstants>
   </PropertyGroup>
+  <!-- build di prova riservata (dotnet publish -p:TestMark="…"): la scritta va nel titolo della finestra -->
+  <ItemGroup Condition="'$(TestMark)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TestMark</_Parameter1>
+      <_Parameter2>$(TestMark)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestName)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TestName</_Parameter1>
+      <_Parameter2>$(TestName)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName Condition="'$(Edition)' == 'MB1'">CWKeyMB1</AssemblyName>

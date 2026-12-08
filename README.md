@@ -1,6 +1,12 @@
-<a href="https://github.com/IZ0JNY/CWKey/releases/latest"><img src="docs/images/cwkey-banner.png" alt="Download CWKey 1.0" width="100%"></a>
+<a href="https://github.com/IZ0JNY/CWKey/releases/latest"><img src="docs/images/cwkey-banner.png" alt="Download CWKey 1.2" width="100%"></a>
 
-**[⬇ Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
+**[⬇ Download CWKey 1.2](https://github.com/IZ0JNY/CWKey/releases/latest)**
+
+> **Lo sviluppo di CWKey si ferma qui.** Con la versione 1.2 lo sviluppo pubblico di CWKey si ferma qui. Le richieste sono state tante, ma il tempo e i contributi sono pochi. CWKey è già completo e funzionante, e continuerà a funzionare così com'è. Il codice sorgente è libero (GNU GPL 3.0) su GitHub: chi vuole può prenderlo e portare avanti lo sviluppo. Chi è interessato a nuovi sviluppi e al supporto può scrivere all'autore: ivan@iz0jny.it
+> Un grazie di cuore ai sostenitori che hanno contribuito: **Antonio I0NUM · Claudio IK0ZIO · Jabi EA2ARU · Franco I1FQH · Yasu JI0VIF**. 73 e buoni DX, Ivan IZ0JNY
+>
+> *English:* **CWKey development stops here.** With version 1.2, public development of CWKey stops here. There have been many requests, but time and contributions are scarce. CWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development. If you are interested in new developments and support, please write to the author: ivan@iz0jny.it
+> Heartfelt thanks to the donors who contributed. 73 and good DX, Ivan IZ0JNY
 
 # HF-Sun-SDR · CWKey
 

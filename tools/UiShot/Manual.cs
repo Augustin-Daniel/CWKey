@@ -359,6 +359,168 @@ public static class Manual
         Environment.Exit(0);
     }
 
+    /// <summary>Verifica: radio simulata in USB → al collegamento CWKey la mette in CW; poi l'utente torna in USB e CWKey non la tocca.</summary>
+    public static void ForceCw(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40783;
+        var cmds = new System.Collections.Generic.List<string>();
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 14_025_000, Modulation = "usb" };
+        sim.CommandReceived += c => { lock (cmds) cmds.Add(c); };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        for (int i = 0; i < 30 && sim.Modulation != "cw"; i++) Run(0.1);
+        Run(0.5);
+        Save(w, dir, "forza-cw-1-messaggio");
+        Run(3);
+        Console.WriteLine("dopo il collegamento: sim=" + sim.Modulation + " comandi modulation: " + string.Join(" | ", cmds.FindAll(c => c.StartsWith("modulation"))));
+        Run(4);
+        Save(w, dir, "forza-cw-2-normale");
+        Run(4);
+        Console.WriteLine("dopo altri 8 s (deve restare un solo comando): sim=" + sim.Modulation + " comandi modulation: " + string.Join(" | ", cmds.FindAll(c => c.StartsWith("modulation"))));
+        Environment.Exit(0);
+    }
+
+    /// <summary>Anteprime 1.2: riga TX + UP/DOWN e tasto SPLIT (TCI finta), avviso di fine sviluppo in 7 lingue. UiShot v12 cartella</summary>
+    public static void Preview12(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        int port = 40784;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE JA1ABC JA1ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 14_025_000, FrequencyB = 14_025_000, Modulation = "cw" };
+        sim.Start();
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en", "es", "fr", "de", "ru", "ro" })
+        {
+            Lang.Code = lang;
+            var en = new EndNoticeWindow();
+            en.Show(); Run(0.5);
+            Save(en, dir, "fine-sviluppo-" + lang);
+            en.Close();
+        }
+        Lang.Code = "it";
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, EndNoticeShownFor = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "", IqRate = 48000, ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        Run(4);
+        Save(w, dir, "split-1-spento");
+        typeof(MainWindow).GetMethod("ToggleSplit", Bf)!.Invoke(w, null);
+        Run(2);
+        Console.WriteLine($"dopo SPLIT: sim split={sim.Split} B={sim.FrequencyB}");
+        Save(w, dir, "split-2-acceso-up1");
+        var eng = (Engine)typeof(MainWindow).GetField("_engine", Bf)!.GetValue(w)!;
+        _ = eng.Tci!.SetFreqBAsync(14_027_500);
+        Run(2);
+        Save(w, dir, "split-3-up2.5");
+        _ = eng.Tci!.SetFreqBAsync(14_023_000);
+        Run(2);
+        Save(w, dir, "split-4-down2");
+        typeof(MainWindow).GetMethod("ToggleSplit", Bf)!.Invoke(w, null);
+        Run(2);
+        Console.WriteLine($"dopo SPLIT spento: sim split={sim.Split}");
+        Save(w, dir, "split-5-rispento");
+        Environment.Exit(0);
+    }
+
+    /// <summary>Anteprima: finestra delle sessioni (CWKey già aperto) e titolo con la sessione. UiShot sessioni cartella</summary>
+    public static void PreviewAudio(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en" })
+        {
+            Lang.Code = lang;
+            var set = new SettingsWindow(new AppSettings { MyCall = "YO9VA", FirstRunDone = true, Radio = "ftdx10", CheckUpdates = false, UiScale = 1 });
+            set.Show(); Run(0.5); set.Height = 760; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 1; Run(0.5);
+            Save(set, dir, "scheda-audio-ftdx10-" + lang);
+            set.Close();
+        }
+        Environment.Exit(0);
+    }
+
+    public static void PreviewDetailed(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en", "ro" })
+        {
+            Lang.Code = lang;
+            var set = new SettingsWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, DetailedLog = true, CheckUpdates = false, UiScale = 1 });
+            set.Show(); Run(0.5); set.Height = 760; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 6; Run(0.5);
+            Save(set, dir, "registro-dettagliato-" + lang);
+            set.Close();
+        }
+        Lang.Code = "it";
+        int port = 40783;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 7_025_000 };
+        sim.Start();
+        AppSettings.Session = "Skimmer2";
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, SkimmerOn = true, SpotServerOn = true, SpotServerPort = 7389, DetailedLog = true,
+            ScpPath = WriteScp(), EndNoticeShownFor = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "", WinW = 900, WinH = 500, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var got = new System.Text.StringBuilder();
+        var task = System.Threading.Tasks.Task.Run(async () =>
+        {
+            using var c = new System.Net.Sockets.TcpClient();
+            await c.ConnectAsync("127.0.0.1", 7389);
+            var st = c.GetStream();
+            var buf = new byte[4096];
+            await st.ReadAsync(buf);
+            await st.WriteAsync(System.Text.Encoding.ASCII.GetBytes("IT9EQO\r\n"));
+            var end = DateTime.UtcNow.AddSeconds(25);
+            st.ReadTimeout = 1000;
+            while (DateTime.UtcNow < end)
+            {
+                var cts = new System.Threading.CancellationTokenSource(1000);
+                try { int n = await st.ReadAsync(buf, cts.Token); if (n <= 0) break; lock (got) got.Append(System.Text.Encoding.ASCII.GetString(buf, 0, n)); } catch { }
+            }
+        });
+        Run(30);
+        task.Wait(5000);
+        Run(2);
+        Console.WriteLine("=== ricevuto dal client telnet ===\n" + got);
+        Console.WriteLine("=== registro: " + Engine.LogPath);
+        foreach (var l in File.ReadAllLines(Engine.LogPath)) Console.WriteLine(l);
+        Environment.Exit(0);
+    }
+
+    public static void PreviewSessions(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en" })
+        {
+            Lang.Code = lang;
+            var w = new SessionWindow();
+            w.Show(); Run(0.5);
+            Save(w, dir, "sessioni-" + lang);
+            w.Close();
+        }
+        Lang.Code = "it";
+        {
+            var set = new SettingsWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, SpotServerPort = 7301, SpotServerLan = true, CheckUpdates = false, UiScale = 1 });
+            set.Show(); Run(0.5); set.Height = 980; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 4; Run(0.5);
+            Save(set, dir, "sessione-porta-spot");
+            set.Close();
+        }
+        AppSettings.Session = "Skimmer2";
+        var mw = new MainWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, EndNoticeShownFor = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "", ClusterOn = false, WinW = 900, WinH = 300, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1, TciPort = 40999 });
+        mw.Show(); Run(1);
+        Console.WriteLine("titolo: " + mw.Title);
+        Save(mw, dir, "sessione-titolo");
+        Environment.Exit(0);
+    }
+
     public static void PreviewCredits(string dir)
     {
         Directory.CreateDirectory(dir);
@@ -474,6 +636,141 @@ public static class Manual
         Run(1.5);
         Info("freq 14030");
         Console.WriteLine("ok icomsim");
+        Environment.Exit(0);
+    }
+
+    /// <summary>Prova dell'IC-7300 con una radio finta (porta COM pty) e audio da un file (CWKEY_TEST_AUDIO): UiShot ic7300sim cartella porta</summary>
+    public static void SimIc7300(string dir, string port)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.English = false;
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        // impostazioni e prima apertura con l'IC-7300 scelto (la nota sul limite)
+        {
+            var s0 = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ic7300", CheckUpdates = false, UiScale = 1 };
+            var set = new SettingsWindow(s0);
+            set.Show();
+            Run(0.5);
+            set.Height = 600; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 1; Run(0.4);
+            Save(set, dir, "ic7300-impostazioni");
+            var cbs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            cbs[0].IsDropDownOpen = true; Run(0.4);
+            Save(set, dir, "ic7300-elenco-radio");
+            cbs[0].IsDropDownOpen = false;
+            set.Close();
+            var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY", Radio = "ic7300" });
+            fr.Show();
+            Run(0.5);
+            Save(fr, dir, "ic7300-prima-apertura");
+            fr.Close();
+        }
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ic7300", IcomPort = port, IqRate = 96000, CheckUpdates = false, UiScale = 1, WinW = 900, WinH = 600, ClusterOn = false, ContestMode = false };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var eng = F<Engine>(w, "_engine");
+        void Info(string when)
+        {
+            var t = eng.Tci as IcomClient;
+            Console.WriteLine($"[{when}] status=«{t?.Status}» device={t?.Device} ready={t?.Ready} freqA={t?.FreqA} mode={t?.Modulation} pitch={t?.CwPitchHz} wpm={t?.CwMacrosSpeed} audio={t?.AudioActive} scope={(t?.Scope is { } sc ? $"{sc.row.Length} punti {sc.lo}-{sc.hi}" : "no")} skimmerCh={eng.Skimmer?.ChannelCount}");
+            while (eng.LogLines.TryDequeue(out var l)) Console.WriteLine("   log: " + l);
+        }
+        Info("3 s");
+        Run(25);
+        Info("28 s");
+        Save(w, dir, "ic7300-decodifica");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+        Run(30);
+        Info("58 s");
+        if (eng.Skimmer != null) foreach (var ch in eng.Skimmer.Channels) Console.WriteLine($"   skimmer {ch.FrequencyHz} «{ch.Text}»");
+        Save(w, dir, "ic7300-skimmer");
+        // tasto ±50 kHz: lo scope della radio si allarga
+        foreach (var (b, h) in F<System.Collections.Generic.List<(Avalonia.Controls.Primitives.ToggleButton b, int half)>>(w, "_spanButtons"))
+            if (h == 50000) b.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Run(3);
+        Info("span 50");
+        Save(w, dir, "ic7300-skimmer-50k");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
+        typeof(MainWindow).GetMethod("SendText", Bf)!.Invoke(w, new object[] { "CQ TEST DE IZ0JNY |SK|" });
+        Run(1);
+        Save(w, dir, "ic7300-trasmissione");
+        _ = eng.Tci!.SetFreqAAsync(14_030_000);
+        Run(1.5);
+        Info("freq 14030");
+        Console.WriteLine("ok ic7300sim");
+        Environment.Exit(0);
+    }
+
+    /// <summary>Anteprime FTDX10: impostazioni (keyer della radio e DTR/RTS), elenco radio, prima apertura. UiShot ftdx10 cartella [lingua]</summary>
+    public static void PreviewFtdx10(string dir, string lang = "it")
+    {
+        Directory.CreateDirectory(dir);
+        Lang.Code = lang;
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        HfSunSdr.Brand.Yaesu = true;
+        foreach (var lines in new[] { false, true })
+        {
+            var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ftdx10", CheckUpdates = false, UiScale = 1, YaesuKeyPort = lines ? "COM6" : "" };
+            var set = new SettingsWindow(s);
+            set.Show(); Run(0.5); set.Height = 620; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 1; Run(0.4);
+            Save(set, dir, lines ? $"ftdx10-impostazioni-dtr-{lang}" : $"ftdx10-impostazioni-{lang}");
+            if (!lines)
+            {
+                var cbs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+                cbs[0].IsDropDownOpen = true; Run(0.4);
+                Save(set, dir, $"ftdx10-elenco-radio-{lang}");
+                cbs[0].IsDropDownOpen = false;
+            }
+            set.Close();
+        }
+        var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY", Radio = "ftdx10" });
+        fr.Show(); Run(0.5);
+        Save(fr, dir, $"ftdx10-prima-apertura-{lang}");
+        Console.WriteLine("ok anteprima ftdx10");
+        Environment.Exit(0);
+    }
+
+    /// <summary>Prova del FTDX10 con una radio finta su pty e l'audio da un .wav (CWKEY_TEST_AUDIO). UiShot ftdx10sim cartella porta</summary>
+    public static void SimFtdx10(string dir, string port)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.Code = "it";
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ftdx10", YaesuCatPort = port, YaesuBaud = 38400, YaesuKeyerMemory = 1, CheckUpdates = false, UiScale = 1, WinW = 900, WinH = 600, ClusterOn = false, ContestMode = false };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var eng = F<Engine>(w, "_engine");
+        void Info(string when)
+        {
+            var t = eng.Tci;
+            Console.WriteLine($"[{when}] radio={t?.GetType().Name} device={t?.Device} status=«{t?.Status}» ready={t?.Ready} freqA={t?.FreqA} freqB={t?.FreqB} mode={t?.Modulation} pitch={t?.CwPitchHz} wpm={t?.CwMacrosSpeed} split={t?.Split} trx={t?.Trx}");
+            while (eng.LogLines.TryDequeue(out var l)) Console.WriteLine("   log: " + l);
+        }
+        Info("3 s");
+        Run(25);
+        Info("28 s");
+        Save(w, dir, "ftdx10-decodifica");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+        Run(2);
+        Save(w, dir, "ftdx10-skimmer");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
+        typeof(MainWindow).GetMethod("SendText", Bf)!.Invoke(w, new object[] { "CQ TEST DE IZ0JNY K" });
+        Run(1.5);
+        Info("TX");
+        Save(w, dir, "ftdx10-trasmissione");
+        Run(9);
+        Info("dopo TX");
+        _ = eng.Tci!.SetFreqAAsync(14_030_000);
+        Run(1.5);
+        Info("freq 14030");
+        Console.WriteLine("ok ftdx10sim");
         Environment.Exit(0);
     }
 }

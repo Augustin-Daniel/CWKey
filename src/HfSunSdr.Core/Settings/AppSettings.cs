@@ -22,20 +22,49 @@ namespace HfSunSdr.Settings
     {
         /// <summary>
         /// Radio: «sunsdr» (ExpertSDR3 via TCI), «mb1» (Expert Electronics MB1: TCI più la porta CAT Kenwood sulle COM del retro,
-        /// per l'amplificatore; prima era l'edizione SunKeyMB1) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).
+        /// per l'amplificatore; prima era l'edizione SunKeyMB1), «flex» (FlexRadio serie 6000/8000 via API SmartSDR), «icom»,
+        /// «thetis» (Thetis via TCI: Hermes Lite 2, ANAN, Red Pitaya e le altre radio OpenHPSDR) o «tci» (un altro server TCI: deskHPSDR, piHPSDR, Quisk…).
         /// </summary>
         public string Radio { get; set; } = "sunsdr";
         public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
         public bool IsMb1 => string.Equals(Radio, "mb1", StringComparison.OrdinalIgnoreCase);
         /// <summary>Icom IC-7610 / IC-7760: CI-V sulla porta COM del cavo USB (IC-7610 presa USB 1, IC-7760 presa USB B del controller) e IQ dalla presa USB 3.0 (IC-7610 USB 2, IC-7760 USB del deck RF (USB 3.0, driver FTDI D3XX).</summary>
-        public bool IsIcom => string.Equals(Radio, "icom", StringComparison.OrdinalIgnoreCase);
+        public bool IsIcom => string.Equals(Radio, "icom", StringComparison.OrdinalIgnoreCase) || IsIc7300;
+        /// <summary>Icom IC-7300: CI-V e audio dallo stesso cavo USB, nessuna uscita I/Q.</summary>
+        public bool IsIc7300 => string.Equals(Radio, "ic7300", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Thetis (TCI): Hermes Lite 2, ANAN, Red Pitaya. Serve Thetis 2.10.3.13 o più recente per audio, IQ e macro CW via TCI.</summary>
+        public bool IsThetis => string.Equals(Radio, "thetis", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Un altro programma con server TCI (deskHPSDR, piHPSDR, Quisk, AetherSDR…).</summary>
+        public bool IsOtherTci => string.Equals(Radio, "tci", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Una radio Expert Electronics con ExpertSDR3 (SunSDR o MB1): solo lì si sposta il centro del panorama.</summary>
+        public bool IsExpertSdr => !IsFlex && !IsIcom && !IsFtdx10 && !IsThetis && !IsOtherTci;
+        /// <summary>Porta TCI di serie per il tipo di radio: ExpertSDR3 40001, Thetis e gli altri server 50001.</summary>
+        public static int DefaultTciPort(string radioKey) => radioKey is "thetis" or "tci" ? 50001 : 40001;
         /// <summary>Icom: porta COM del CI-V; vuota = la cerca da sola fra le porte presenti.</summary>
         public string IcomPort { get; set; } = "";
+        /// <summary>Yaesu FTDX10: CAT sulla «Enhanced COM Port» del cavo USB e audio dal suo «USB Audio CODEC» (niente IQ).</summary>
+        public bool IsFtdx10 => string.Equals(Radio, "ftdx10", StringComparison.OrdinalIgnoreCase);
+        /// <summary>FTDX10: porta COM del CAT; vuota = la cerca da sola.</summary>
+        public string YaesuCatPort { get; set; } = "";
+        /// <summary>FTDX10: velocità del CAT, la stessa del menu della radio «CAT RATE».</summary>
+        public int YaesuBaud { get; set; } = 38400;
+        /// <summary>FTDX10: porta per manipolare con DTR/RTS («Standard COM Port»); vuota = keyer della radio via CAT.</summary>
+        public string YaesuKeyPort { get; set; } = "";
+        /// <summary>FTDX10: manipolazione su RTS invece che su DTR.</summary>
+        public bool YaesuKeyRts { get; set; }
+        /// <summary>FTDX10 con DTR/RTS: PTT 0 = CAT, 1 = DTR, 2 = RTS, 3 = nessuno (break-in della radio).</summary>
+        public int YaesuPtt { get; set; }
+        /// <summary>FTDX10: memoria del keyer della radio (1–5) usata per trasmettere; il suo messaggio viene rimesso dopo.</summary>
+        public int YaesuKeyerMemory { get; set; } = 1;
+        /// <summary>FTDX10 / IC-7300: scheda audio della radio ("" = automatica: preferisce «USB Audio CODEC»).</summary>
+        public string AudioDevice { get; set; } = "";
+        /// <summary>Radio con IQ o TCI: non il FTDX10.</summary>
+        public bool IsTciRadio => !IsFlex && !IsIcom && !IsFtdx10;
         /// <summary>La porta CAT per l'amplificatore lavora solo con la radio MB1 scelta e la porta accesa.</summary>
         public bool CatActive => IsMb1 && CatEnabled;
         /// <summary>Le radio nell'ordine dei menu (prima apertura e ⚙ › Connessione).</summary>
-        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom" };
-        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)" };
+        public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom", "ic7300", "ftdx10", "thetis", "tci" };
+        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)", "Icom IC-7300 (USB)", "Yaesu FTDX10 (USB, CAT)", "Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)", Lang.T("Altro programma con server TCI", "Other program with a TCI server", "Otro programa con servidor TCI", "Autre programme avec serveur TCI", "Другая программа с сервером TCI", "Anderes Programm mit TCI-Server") };
         public int RadioIndex => Math.Max(0, Array.IndexOf(RadioKeys, (Radio ?? "").ToLowerInvariant()));
 
         public string TciHost { get; set; } = "127.0.0.1";
@@ -105,6 +134,12 @@ namespace HfSunSdr.Settings
         /// <summary>Server Telnet degli spot per i programmi di log (localhost).</summary>
         public bool SpotServerOn { get; set; } = true;
         public int SpotServerPort { get; set; } = 7300;
+        /// <summary>La porta degli spot risponde anche agli altri PC della rete (per esempio un aggregatore di spot); di serie solo questo PC.</summary>
+        public bool SpotServerLan { get; set; }
+        /// <summary>Registro dettagliato (per le prove): spot, programmi collegati alla porta spot, eventi della radio.</summary>
+        public bool DetailedLog { get; set; } = DetailedByDefault;
+        /// <summary>Nelle versioni di prova speciali (-p:TestMark=…) il registro dettagliato parte acceso.</summary>
+        public static bool DetailedByDefault { get; set; }
         /// <summary>Opacità dello sfondo della finestra (0,15–1): il testo resta pieno, sotto si vede ExpertSDR3.</summary>
         public double BackgroundOpacity { get; set; } = 1.0;
         public bool Topmost { get; set; } = true;
@@ -180,6 +215,8 @@ namespace HfSunSdr.Settings
         public DateTime? FirstUseUtc { get; set; }
         /// <summary>Spuntato «Non mostrare più» nella finestra del contributo.</summary>
         public bool SupportHidden { get; set; }
+        /// <summary>Versione per cui l'avviso di fine sviluppo è già comparso (ricompare una volta a ogni versione nuova, anche agli aggiornamenti).</summary>
+        public string EndNoticeShownFor { get; set; } = "";
         /// <summary>La finestra del contributo compare all'accensione del contest dopo 5 usi o un mese di utilizzo, finché non si spunta «Non mostrare più».</summary>
         public bool SupportDue(DateTime nowUtc) => !SupportHidden && (ContestUses > 5 || (FirstUseUtc is { } f && nowUtc - f >= TimeSpan.FromDays(30)));
         /// <summary>Numeri tagliati nel progressivo in modo contest: 0 → T, 9 → N.</summary>
@@ -257,7 +294,7 @@ namespace HfSunSdr.Settings
             };
             foreach (var m in Macros.Concat(ContestMacros))
                 foreach (var n in names)
-                    if (Array.IndexOf(n, m.Name) >= 0) m.Name = Lang.T(n[0], n[1], n[2], n[3], n[4], n[5]);
+                    if (Array.IndexOf(n, m.Name) >= 0 || Lang.FileTranslations(n[1]).Contains(m.Name)) m.Name = Lang.T(n[0], n[1], n[2], n[3], n[4], n[5]);
         }
 
         /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>
@@ -318,7 +355,7 @@ namespace HfSunSdr.Settings
         {
             text = (text ?? "").ToUpperInvariant();
             // prima i nomi lunghi («MIO NOMINATIVO» prima di «NOMINATIVO»)
-            foreach (var (token, name) in MacroFields.SelectMany(f => f.names.Select(n => (f.token, n))).OrderByDescending(x => x.n.Length))
+            foreach (var (token, name) in MacroFields.SelectMany(f => f.names.Concat(Lang.FileTranslations(f.names[1])).Select(n => (f.token, n))).OrderByDescending(x => x.n.Length))
                 text = text.Replace(name.ToUpperInvariant(), token, StringComparison.OrdinalIgnoreCase);
             if (MyCall.Length >= 3)
                 text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<![A-Z0-9/]){System.Text.RegularExpressions.Regex.Escape(MyCall)}(?![A-Z0-9/])", "{MYCALL}");
@@ -350,10 +387,54 @@ namespace HfSunSdr.Settings
             NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
         };
 
+        /// <summary>
+        /// Sessione di questa copia di CWKey ("" = quella normale). Ogni sessione ha le sue impostazioni in
+        /// «sessions/nome/settings.json», così sullo stesso PC possono girare più CWKey (per esempio più skimmer).
+        /// </summary>
+        public static string Session { get; set; } = "";
+
+        /// <summary>Nome di sessione ripulito per cartelle e file (lettere, cifre, - e _; al massimo 24 caratteri).</summary>
+        public static string SafeSession(string? name)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in (name ?? "").Trim()) sb.Append(char.IsLetterOrDigit(c) || c is '-' or '_' ? c : c == ' ' ? '-' : '\0');
+            string r = sb.ToString().Replace("\0", "").Trim('-');
+            return r.Length > 24 ? r[..24] : r;
+        }
+
+        public static string SessionsFolder => Path.Combine(Folder, "sessions");
+
+        /// <summary>Le sessioni già create (nomi delle cartelle).</summary>
+        public static string[] Sessions()
+        {
+            try { return Directory.Exists(SessionsFolder) ? Directory.GetDirectories(SessionsFolder).Select(Path.GetFileName).Where(n => !string.IsNullOrEmpty(n)).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray()! : Array.Empty<string>(); }
+            catch { return Array.Empty<string>(); }
+        }
+
+        /// <summary>Il file delle impostazioni di questa copia: quello normale o quello della sessione.</summary>
+        public static string SettingsFile
+        {
+            get
+            {
+                if (Session.Length == 0) return Path.Combine(Folder, "settings.json");
+                string d = Path.Combine(SessionsFolder, Session);
+                Directory.CreateDirectory(d);
+                return Path.Combine(d, "settings.json");
+            }
+        }
+
         public static AppSettings Load(string? path = null)
         {
             bool defaultPath = path == null;
-            path ??= Path.Combine(Folder, "settings.json");
+            // sessione nuova: parte dalle impostazioni normali (nominativo, macro, colori), con una porta spot sua
+            bool newSession = false;
+            if (defaultPath && Session.Length > 0 && !File.Exists(SettingsFile))
+            {
+                newSession = true;
+                string main = Path.Combine(Folder, "settings.json");
+                if (File.Exists(main)) { try { File.Copy(main, SettingsFile); } catch { } }
+            }
+            path ??= SettingsFile;
             // chi usava SunKeyMB1 (edizione a parte fino alla 0.6.5): al primo avvio di CWKey si riprendono le sue impostazioni, con la radio MB1
             bool fromMb1 = false;
             if (defaultPath && !Brand.IsMB1 && !File.Exists(path))
@@ -365,6 +446,7 @@ namespace HfSunSdr.Settings
             try { s = File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Json) ?? new() : new(); }
             catch { s = new(); }
             if (fromMb1) { s.Radio = "mb1"; s.CatEnabled = true; }
+            if (newSession) { s.SpotServerPort = FreeSpotPort(); s.WinX = double.NaN; s.WinY = double.NaN; }
             var def = DefaultMacros();
             while (s.Macros.Count < MacroCount) s.Macros.Add(def[s.Macros.Count]);
             if (s.Macros.Count > MacroCount) s.Macros.RemoveRange(MacroCount, s.Macros.Count - MacroCount);
@@ -409,9 +491,23 @@ namespace HfSunSdr.Settings
             return s;
         }
 
+        /// <summary>La prima porta spot (da 7301) che nessuna altra sessione usa già.</summary>
+        private static int FreeSpotPort()
+        {
+            var used = new System.Collections.Generic.HashSet<int>();
+            foreach (var f in new[] { Path.Combine(Folder, "settings.json") }.Concat(Sessions().Select(n => Path.Combine(SessionsFolder, n, "settings.json"))))
+            {
+                try { if (File.Exists(f) && JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(f), Json) is { } o) used.Add(o.SpotServerPort); } catch { }
+            }
+            used.Add(7300);
+            int p = 7301;
+            while (used.Contains(p)) p++;
+            return p;
+        }
+
         public void Save(string? path = null)
         {
-            path ??= Path.Combine(Folder, "settings.json");
+            path ??= SettingsFile;
             try { File.WriteAllText(path, JsonSerializer.Serialize(this, Json)); } catch { }
         }
     }

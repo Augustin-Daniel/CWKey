@@ -50,12 +50,13 @@ are at the end of this file.
    Servono per leggere il database dei nominativi SCP.DB (il database non è incluso).
    Used to read the SCP.DB callsign database (the database is not included).
 
-7. FTDI D3XX (FTD3XX.dll 1.3.0.4, 64 bit, solo Windows / Windows only)
+7. FTDI D3XX (FTD3XX.dll 1.3.0.4, 64 bit, Windows; libftd3xx.dylib universale x86_64 + arm64, macOS)
    Future Technology Devices International Ltd., https://ftdichip.com
    Libreria per la presa I/Q USB 3.0 dell'Icom IC-7610 ([USB 2]) e IC-7760 ([USB] del deck RF).
    Si usa solo se il sistema non ne ha già una; il driver FTDI D3XX va installato con il
    «USB I/Q Package» di Icom per la radio.
    Library for the USB 3.0 I/Q port of the Icom IC-7610 / IC-7760; used only if the system has none.
+   Su macOS è dentro CWKey.app e non va installata / on macOS it is inside CWKey.app, nothing to install.
    Distribuita secondo i termini di licenza dei driver FTDI, per l'uso con dispositivi basati su
    chip FTDI / redistributed under the FTDI Driver Licence Terms, for use with FTDI-based devices:
    https://ftdichip.com/driver-licence-terms/

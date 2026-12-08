@@ -1,6 +1,35 @@
-**CWKey** è un decodificatore, skimmer e keyer CW leggero. Dalla 0.8 è **un solo programma per quattro tipi di radio**, dalla 1.0 in sei lingue: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR e **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ). Niente cavi audio e niente schede virtuali.
+## Lo sviluppo di CWKey si ferma qui
 
-Scarica **CWKey-1.1-Setup.exe** per Windows, **CWKey-1.1-x86_64.AppImage** per Linux, **CWKey-1.1-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-1.1-macOS-Intel.zip**. Il manuale dettagliato è allegato in sei lingue: italiano (**CWKey-Manuale.pdf**), inglese (**CWKey-Manual.pdf**), spagnolo (**CWKey-Manual-ES.pdf**), francese (**CWKey-Manual-FR.pdf**), tedesco (**CWKey-Manual-DE.pdf**) e russo (**CWKey-Manual-RU.pdf**).
+Con la versione 1.2 lo sviluppo pubblico di CWKey si ferma qui. Le richieste sono state tante, ma il tempo e i contributi sono pochi.
+
+CWKey è già completo e funzionante, e continuerà a funzionare così com'è. Il codice sorgente è libero (GNU GPL 3.0) su GitHub: chi vuole può prenderlo e portare avanti lo sviluppo.
+
+Chi è interessato a nuovi sviluppi e al supporto può scrivere all'autore: ivan@iz0jny.it
+
+Un grazie di cuore ai sostenitori che hanno contribuito: **Antonio I0NUM · Claudio IK0ZIO · Jabi EA2ARU · Franco I1FQH · Yasu JI0VIF**
+
+73 e buoni DX, Ivan IZ0JNY
+
+---
+
+**CWKey** è un decodificatore, skimmer e keyer CW leggero, **un solo programma per otto tipi di radio**, in sette lingue: **SunSDR** con ExpertSDR3 (collegamento **TCI**), **SunSDR MB1** (TCI più CAT seriale per l'amplificatore), **FlexRadio** serie 6000 e 8000 con l'API di SmartSDR, **Icom IC-7610 / IC-7760** con due cavi USB (CI-V e IQ), **Icom IC-7300** e **Yaesu FTDX10** con un cavo USB, **Hermes Lite 2 / ANAN / Red Pitaya** con Thetis e altri programmi con server TCI. Niente cavi audio e niente schede virtuali.
+
+Scarica **CWKey-1.2-Setup.exe** per Windows, **CWKey-1.2-x86_64.AppImage** per Linux, **CWKey-1.2-macOS-AppleSilicon.zip** (Mac M1–M4) o **CWKey-1.2-macOS-Intel.zip**. Il manuale dettagliato è allegato in sette lingue: italiano (**CWKey-Manuale.pdf**), inglese (**CWKey-Manual.pdf**), spagnolo (**CWKey-Manual-ES.pdf**), francese (**CWKey-Manual-FR.pdf**), tedesco (**CWKey-Manual-DE.pdf**), russo (**CWKey-Manual-RU.pdf**) e romeno (**CWKey-Manual-RO.pdf**).
+
+### Novità della 1.2
+- **Yaesu FTDX10** con un solo cavo USB: CAT (porta trovata da sola), decodifica dall'audio della radio e macro con il keyer della radio (la memoria usata viene rimessa uguale dopo la trasmissione) oppure con DTR/RTS. Il FTDX10 non ha l'IQ: decodifica e skimmer lavorano dentro il filtro della radio. CAT e macro provati su un FTDX10 vero.
+- **Icom IC-7300** con un solo cavo USB: CI-V, decodifica dall'audio della radio, panorama dallo scope della radio (ampiezza ±10/25/50/100 kHz) e macro. Anche qui niente IQ: lo skimmer lavora dentro il filtro della radio.
+- **Scheda audio** per FTDX10 e IC-7300: in automatico CWKey prende la «USB Audio CODEC» della radio anche se nel PC ci sono altre schede «CODEC» (per esempio microHAM); in ⚙ › Connessione si può scegliere a mano. L'audio della radio funziona su Windows e Linux.
+- **Hermes Lite 2 / ANAN / Red Pitaya con Thetis** (TCI) e **altri programmi con server TCI**, grazie a YO7SY. Provato su un Hermes Lite 2.
+- **Tasto SPLIT** accanto a XIT: si accende quando lo split è attivo nella radio; premuto accende lo split (trasmissione dove l'hai messa col clic destro o 1 kHz sopra) e lo spegne. Con lo split acceso una **riga rossa** sotto la frequenza mostra la frequenza di trasmissione e lo scarto, per esempio `TX 14027.50 · UP 2.50`. Provato su un IC-7760 vero, anche da remoto.
+- Al collegamento CWKey **mette la radio in CW** da sola, una volta, con tutte le radio.
+- **Più copie di CWKey sullo stesso PC**: aprendolo una seconda volta si sceglie o si crea una sessione, con impostazioni e porta spot sue (7301, 7302…). La porta spot può aprirsi **anche agli altri PC della rete** (⚙ › Skimmer e spot › Dalla rete).
+- **Icom IC-7610 / IC-7760 su Windows**: se manca il driver IQ di Icom, una finestra spiega cosa installare e apre la pagina Icom giusta.
+- **Mac, IQ degli Icom**: la libreria FTDI (libftd3xx) è già dentro CWKey.app, non serve più installarla a mano.
+- **Registro dettagliato** per le prove (⚙ › Log e aggiornamenti): spot, programmi collegati alla porta spot, stato della radio.
+- **Romeno**: interfaccia e manuale (CWKey-Manual-RO.pdf), di YO7SY.
+- Una finestra al primo avvio della 1.2 annuncia la fine dello sviluppo pubblico.
+- Manuali in sette lingue aggiornati, con i capitoli nuovi su FTDX10, IC-7300, SPLIT e più copie.
 
 ### Novità della 1.1
 - **Mac, chiusura all'avvio**: sui Mac Apple Silicon con macOS 27 CWKey poteva chiudersi da solo appena aperto. Era un difetto di .NET con i programmi compressi in un unico file: ora l'app per Mac non è più compressa (lo zip da scaricare pesa come prima).

@@ -1,0 +1,14 @@
+2026-12-08 11:42:07 Avvio · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34
+2026-12-08 11:42:08 [D] PORTA SPOT 7300 aperta su 127.0.0.1 (solo questo PC)
+2026-12-08 11:42:08 Log per i colori: C:\Users\runneradmin\Documents\CWKey\cwkey.adi (0 QSO, 0 nominativi)
+2026-12-08 11:42:08 [D] REGISTRO DETTAGLIATO acceso · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34 · SunSDR TCI 127.0.0.1:40001 · sessione «principale» · porta spot 7300 · skimmer spento 96 kHz
+2026-12-08 11:42:08 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: conectare în curs» skimmer=off
+2026-12-08 11:42:08 [D] FREQ A=0 B=0 Hz
+2026-12-08 11:42:10 TCI 127.0.0.1:40001 inaccesibil: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)
+2026-12-08 11:42:10 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 inaccesibil: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off
+2026-12-08 11:42:13 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: conectare în curs» skimmer=off
+2026-12-08 11:42:15 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 inaccesibil: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off
+2026-12-08 11:42:18 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: conectare în curs» skimmer=off
+2026-12-08 11:42:20 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 inaccesibil: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off
+2026-12-08 11:42:23 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: conectare în curs» skimmer=off
+2026-12-08 11:42:25 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 inaccesibil: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off

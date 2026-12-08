@@ -1,8 +1,8 @@
 # CWKey — User manual
 
-**CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR) and Icom IC-7610 / IC-7760 (USB)**
+**CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 / IC-7300 (USB), Yaesu FTDX10 (USB) and Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Version 1.1 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 1.2 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · Hermes Lite 2 / Thetis support: YO7SY · GNU GPL 3.0 licence · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey in Decode mode](manual/en/v07-decode.png)
 
@@ -12,47 +12,69 @@ Version 1.1 · Developed by IZ0JNY with IC8TEM · DeepCW decoding by e04 · GNU 
 
 **Part 1 — Getting started**
 
-1. What CWKey is and what is new in 1.1
+1. What CWKey is and what is new in 1.2
 2. Installation
 3. First start: welcome, language, contribution
 4. Connecting a SunSDR with ExpertSDR3 (TCI)
 5. Connecting a SunSDR MB1 (TCI + CAT for the SPE amplifier)
 6. Connecting a FlexRadio (SmartSDR)
 7. Connecting an Icom IC-7610 or IC-7760 (USB)
-8. The CWKey window at a glance
+8. Connecting a Hermes Lite 2, ANAN or Red Pitaya with Thetis (TCI)
+9. The CWKey window at a glance
 
 **Part 2 — Operating modes**
 
-9. Decode mode: listening to and decoding one station
-10. Skimmer mode: the whole band at a glance
-11. Pile Up mode: working a DX in split
-12. Contest mode: Enter, contest macros and serial numbers
-13. DX Alert: get notified when a DX shows up
-14. Transmitting and macros
-15. Log QSO, Log4OM and DX cluster
+10. Decode mode: listening to and decoding one station
+11. Skimmer mode: the whole band at a glance
+12. Pile Up mode: working a DX in split
+13. Contest mode: Enter, contest macros and serial numbers
+14. DX Alert: get notified when a DX shows up
+15. Transmitting and macros
+16. Log QSO, Log4OM and DX cluster
 
 **Part 3 — Settings, radio by radio**
 
-16. Settings for SunSDR with ExpertSDR3 (TCI)
-17. Settings for SunSDR MB1
-18. Settings for FlexRadio (SmartSDR)
-19. Settings for Icom IC-7610 / IC-7760
+17. Settings for SunSDR with ExpertSDR3 (TCI)
+18. Settings for SunSDR MB1
+19. Settings for FlexRadio (SmartSDR)
+20. Settings for Icom IC-7610 / IC-7760
 
 **Part 4 — More**
 
-20. Transparent window, background colour and zoom
-21. Shortcuts and mouse
-22. Common problems
-23. Reporting a problem and sending the log file
-24. Voluntary contribution
+21. Transparent window, background colour and zoom
+22. Shortcuts and mouse
+23. Common problems
+24. Reporting a problem and sending the log file
+25. Voluntary contribution
+26. Connecting a Yaesu FTDX10 (USB, CAT)
+27. Connecting an Icom IC-7300 (USB)
+28. Several copies of CWKey on the same PC
 
 </div>
 
 <div class="pb"></div>
 
+## CWKey development stops here
+
+![CWKey development stops here](manual/en/v12-fine.png)
+
+With version 1.2, public development of CWKey stops here. There have been many requests, but time and contributions are scarce.
+
+CWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development.
+
+If you are interested in new developments and support, please write to the author: ivan@iz0jny.it
+
+Heartfelt thanks to the donors who contributed: **Antonio I0NUM · Claudio IK0ZIO · Jabi EA2ARU · Franco I1FQH · Yasu JI0VIF**
+
+73 and good DX, Ivan IZ0JNY
+
+*This window appears once, the first time 1.2 starts, also for those who update from 1.1.*
+
+<div class="pb"></div>
+
 # Part 1 — Getting started
 
-## 1. What CWKey is and what is new in 1.1
+## 1. What CWKey is and what is new in 1.2
 
 CWKey is a lightweight CW program. From version 0.8 it is **one program for four kinds of radio**:
 
@@ -74,6 +96,20 @@ No audio cables, virtual sound cards or programs in between. In one window, whic
 - **Log QSO** to Log4OM and to an ADIF file.
 
 CWKey **never changes your receive frequency** by itself: the radio moves only when you ask (click on the waterfall or the skimmer, XIT, AFC).
+
+### What is new in 1.2
+
+- **Yaesu FTDX10** with a single USB cable: CAT, decoding from the radio audio and macros with the radio keyer (chapter 26).
+- **Icom IC-7300** with a single USB cable: CI-V, decoding from the radio audio, panorama from the radio scope and macros (chapter 27).
+- **Hermes Lite 2 / ANAN / Red Pitaya with Thetis** and **other programs with a TCI server** (chapter 8).
+- **SPLIT button** next to XIT and, with split on, a **red line** under the frequency with the transmit frequency and the UP/DOWN offset (chapter 12).
+- When connecting, CWKey **puts the radio in CW** by itself, once, with all radios.
+- **Sound card** choice for FTDX10 and IC-7300: on automatic CWKey takes the radio "USB Audio CODEC" even if the PC has other "CODEC" cards.
+- **Several copies of CWKey on the same PC**, each with its own settings and spot port; the spot port can also be opened **to the other PCs on the network** (chapter 28).
+- **Icom IC-7610 / IC-7760 on Windows**: if the Icom IQ driver is missing, a window explains what to install and opens the right page. **On Mac** the FTDI library for IQ is already inside CWKey.
+- **Detailed log** for testing, in ⚙ › Log & updates (chapter 24).
+- User interface and manual also in **Romanian** (YO7SY).
+- **Yasu JI0VIF** joins the donors.
 
 ### What is new in 1.1
 
@@ -149,17 +185,17 @@ All files are on the **Releases** page: <https://github.com/IZ0JNY/CWKey/release
 
 | System | File to download |
 |---|---|
-| Windows 10 and 11 (64-bit) | **CWKey-Setup.exe** |
-| Linux (x86_64) | **CWKey-x86_64.AppImage** |
-| Mac with Apple chip (M1, M2, M3, M4) | **CWKey-macOS-AppleSilicon.zip** |
-| Mac with Intel processor | **CWKey-macOS-Intel.zip** |
+| Windows 10 and 11 (64-bit) | **CWKey-1.2-Setup.exe** |
+| Linux (x86_64) | **CWKey-1.2-x86_64.AppImage** |
+| Mac with Apple chip (M1, M2, M3, M4) | **CWKey-1.2-macOS-AppleSilicon.zip** |
+| Mac with Intel processor | **CWKey-1.2-macOS-Intel.zip** |
 | Manual | **CWKey-Manual.pdf** (English), **CWKey-Manuale.pdf** (Italian), **CWKey-Manual-ES.pdf** (Spanish), **CWKey-Manual-FR.pdf** (French), **CWKey-Manual-DE.pdf** (German), **CWKey-Manual-RU.pdf** (Russian) |
 
 The callsign database (**MASTER.SCP**) and the prefix list (**cty.dat**) are already inside the program: nothing else to download.
 
 ### Windows 10 and 11
 
-1. Download **CWKey-Setup.exe** and double-click it.
+1. Download **CWKey-1.2-Setup.exe** and double-click it.
 2. The installer asks for the language (Italian or English). With the "Automatic" language CWKey will use the one chosen here.
 3. Follow the steps: the installer creates the Start menu icon and, if you want, a desktop icon, and installs this manual too.
 4. The program is not digitally signed, so Windows SmartScreen may say "Windows protected your PC". Press **More info** and then **Run anyway**.
@@ -170,8 +206,8 @@ The callsign database (**MASTER.SCP**) and the prefix list (**cty.dat**) are alr
 
 ### Linux
 
-1. Download **CWKey-x86_64.AppImage**.
-2. Make it executable: right-click › Properties › Permissions › "Allow executing", or in a terminal `chmod +x CWKey-x86_64.AppImage`.
+1. Download **CWKey-1.2-x86_64.AppImage**.
+2. Make it executable: right-click › Properties › Permissions › "Allow executing", or in a terminal `chmod +x CWKey-1.2-x86_64.AppImage`.
 3. Double-click it.
 
 ### macOS
@@ -219,7 +255,7 @@ The new language applies **from the next start** of CWKey.
 
 ![Contribution window](manual/en/v07-support.png)
 
-CWKey is free. After you have used it for a while (more than 5 uses of the Contest button, or one month) the **voluntary contribution** window appears once: if you like CWKey you can send a small contribution with the **Contribute with PayPal (as you wish)** button, or just close it. With **Don't show again** it will not come back. It blocks nothing and the whole program works in any case. It can be opened again from **⚙ › Log & updates › Contribution window…** (chapter 24).
+CWKey is free. After you have used it for a while (more than 5 uses of the Contest button, or one month) the **voluntary contribution** window appears once: if you like CWKey you can send a small contribution with the **Contribute with PayPal (as you wish)** button, or just close it. With **Don't show again** it will not come back. It blocks nothing and the whole program works in any case. It can be opened again from **⚙ › Log & updates › Contribution window…** (chapter 25).
 
 ## 4. Connecting a SunSDR with ExpertSDR3 (TCI)
 
@@ -382,7 +418,7 @@ If a CWKey takes the wrong channel, check that the two DAX numbers in ⚙ are di
 
 With the Flex, split is a **real transmit slice B** on the same panadapter, as when you press **SPLIT** in SmartSDR:
 
-- **Pile Up on**: CWKey opens **VFO B** (slice B, in CW, with TX) **1 kHz above** slice A. Then you move it by clicking the Pile Up line or right-clicking the panorama (chapter 11).
+- **Pile Up on**: CWKey opens **VFO B** (slice B, in CW, with TX) **1 kHz above** slice A. Then you move it by clicking the Pile Up line or right-clicking the panorama (chapter 12).
 - **Pile Up off**: CWKey closes slice B and transmit goes back to slice A, unless **XIT** is on.
 - **XIT**: uses the same slice B, a few Hz away from A. Switching XIT off while Pile Up is on, slice B stays and goes back 1 kHz up.
 
@@ -492,7 +528,55 @@ The Icom IQ packages are **for Windows**. On Linux and macOS CI-V works through 
 
 **IC-7760**: it uses the same IQ socket and the same commands as the IC-7610 (Icom "IC-7760 I/Q Output Reference Guide"); the CI-V address (B2h) and the sockets are different. CWKey has been tested on real IC-7610 and IC-7760 radios.
 
-## 8. The CWKey window at a glance
+## 8. Connecting a Hermes Lite 2, ANAN or Red Pitaya with Thetis (TCI)
+
+CWKey also works with **OpenHPSDR** radios: **Hermes Lite 2** (HL2 and HL2+), **ANAN** (Apache Labs) and **Red Pitaya** (with HPSDR-compatible firmware). CWKey does not drive the radio directly: **Thetis** does, and CWKey connects to the **Thetis TCI server**, just as with ExpertSDR3. You keep Thetis with everything it has; CWKey adds decoding, the skimmer, Pile Up, Contest and the macros.
+
+> Tried on a **Hermes Lite 2 with Thetis**: connection, decoding, skimmer and transmit. Not yet tried with ANAN, Red Pitaya or other TCI programs: if something does not work, send the log file (chapter 24).
+
+### What you need
+
+- **Thetis 2.10.3.13 or newer**. Only from that version does Thetis send **audio** (decoder) and the **IQ stream** (skimmer) over TCI and accept **CW macros** (transmit). Older versions only do radio control over TCI.
+- For the Hermes Lite 2 the HL2 build of Thetis is normally used (for example the one maintained by MI0BOT): check in its release notes that it has audio and IQ over TCI.
+- **Only one program drives the radio**: the OpenHPSDR protocol allows one "master" on the HL2, and that is Thetis. CWKey only talks to Thetis, so the two do not fight.
+
+### Step 1 — Turn on the TCI server in Thetis
+
+1. In Thetis open **Setup** and find the **TCI Server** section (in recent versions under **Serial/Network/Midi CAT › Network**; the name may differ slightly between versions).
+2. Turn the server on. The Thetis port is usually **50001**. If another TCI server uses 50001 on the same PC (for example a recent ExpertSDR3), choose another port, for example 50051.
+3. Tick **TCI emulate ExpertSDR3** (already ticked in new installs from Thetis 2.10.3.14): Thetis then behaves like ExpertSDR3 and CWKey gets everything it expects.
+4. If CWKey runs on another PC, the server must listen on the PC's network address, not only on `127.0.0.1`.
+
+### Step 2 — Put the radio in CW
+
+In Thetis choose **CWU** or **CWL** and a normal CW filter. CWKey takes the pitch from the centre of the receive filter that Thetis reports: leave **Pitch from the radio** ticked.
+
+### Step 3 — Choose the radio in CWKey
+
+In the welcome window (or in **⚙ › Connection**) choose **Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**. The port switches to **50001** by itself; the address is `127.0.0.1` if Thetis is on the same PC. **Receiver** 1 is Thetis RX1, 2 is RX2. Press **Save**. The dot has the same colours as with a SunSDR (chapter 4); when it is not connected, hover over the sentence next to it for the Thetis checklist.
+
+All other settings are the same as for the SunSDR (chapter 17), except **Allow CWKey to move the panorama centre**, which works with ExpertSDR3 only.
+
+### Step 4 — Try receiving, the skimmer and transmitting
+
+1. Tune a CW station in Thetis: the trace and the text appear in CWKey.
+2. Turn on the skimmer: CWKey asks Thetis for the IQ stream at the bandwidth chosen in ⚙ (48, 96 or 192 kHz). If callsigns appear **mirrored** (a station above shows up below), tick **Inverted spectrum (swap I and Q)** in ⚙ › Skimmer & spots.
+3. With low power or a dummy load, type `TEST` and press **Enter**: CWKey transmits with the TCI CW macros, which Thetis accepts from 2.10.3.13. If nothing goes out, check CW (break-in, keyer) in Thetis.
+
+### Messages in the log
+
+| Message | What it means |
+|---|---|
+| "TCI: audio arriving (…)" / "TCI: IQ stream arriving (…)" | Thetis is sending audio / IQ: all is fine |
+| "Thetis did not send "ready": starting with the state received" | normal with some versions; CWKey carries on by itself |
+| "Thetis does not report the IQ centre (DDS): using the VFO frequency" | the skimmer assumes VFO A as centre. With CTUN on in Thetis (panorama away from the VFO) skimmer frequencies may be offset: bring the panorama back to the VFO |
+| "TCI: no audio from Thetis…" / "no IQ stream…" | Thetis is too old or "emulate ExpertSDR3" is not ticked |
+
+### Other programs with a TCI server
+
+For **deskHPSDR**, **piHPSDR**, **Quisk**, **AetherSDR** or another program with a TCI server choose **Other program with a TCI server** and enter its port (often 50001). CWKey uses only standard TCI commands; how much works depends on what each program sends. The log messages above show what arrives.
+
+## 9. The CWKey window at a glance
 
 ![The window with numbers](manual/en/v07-ann-decode.png)
 
@@ -500,7 +584,7 @@ The Icom IQ packages are **for Windows**. On Linux and macOS CI-V works through 
 |---|---|---|
 | 1 | **Disconnect / Connect** | Closes or reopens the link with the radio without closing CWKey. Below it, the **"Connected" LED** (lit green with the radio connected, grey otherwise) and the **radio model** CWKey found. |
 | 2 | **Dot, frequency and mode** | Connection state (chapter 4) and VFO A frequency. **SPLIT** shows when split is on, **TX** while transmitting. |
-| 3 | **XIT** with **⌃ ⌄** arrows | Small transmit split for pile-ups, up to ±50 Hz. Click the badge: on/off. Arrows or wheel: ±10 Hz. Shift + wheel: ±1 Hz. Right-click: change the sign. Chapter 11. |
+| 3 | **XIT** with **⌃ ⌄** arrows | Small transmit split for pile-ups, up to ±50 Hz. Click the badge: on/off. Arrows or wheel: ±10 Hz. Shift + wheel: ±1 Hz. Right-click: change the sign. Chapter 12. |
 | 4 | **WPM, ratio, S/N** | Speed of the received station, dash/dot ratio and signal-to-noise in dB. Without a signal it shows the pitch. |
 | 5 | **Decode / Skimmer / Macro** | The three tabs of the program. |
 | 6 | **◐ 📌 © ⚙** | ◐ background transparency; 📌 always on top (blue = on); © credits and updates; ⚙ settings. When a new version is out the green **⬆** button appears too. |
@@ -508,7 +592,7 @@ The Icom IQ packages are **for Windows**. On Linux and macOS CI-V works through 
 | 8 | **Blue line (pitch)** | Where the decoder listens. Click another trace: the radio brings it here. |
 | 9 | **Letters under the marks** | Each letter under the marks that produced it: white when certain, grey while DeepCW works on it. |
 | 10 | **Callsigns on the right** | Green the decoded ones, light blue with ◆ the DX cluster ones. |
-| 11 | **DX Alert · Pile Up · Contest** | The buttons of the three modes (chapters 11, 12, 13). In the skimmer they sit next to 48/96/192 kHz. |
+| 11 | **DX Alert · Pile Up · Contest** | The buttons of the three modes (chapters 12, 13, 14). In the skimmer they sit next to 48/96/192 kHz. |
 | 12 | **☀ (slider)** | How white the strong signals get in the waterfall. |
 | 13 | **Cluster · AFC · ● Rec · ✕ Clear** | Cluster: cluster spots on/off. AFC: VFO auto-centering. ● Rec: saves the last minute of audio. ✕ Clear (Ctrl + Del): clears the screen. |
 | 14 | **Decoded text** | Callsigns in the database are **orange**: one click copies them into the Callsign box. Double-click a word: check with cty.dat. |
@@ -534,7 +618,7 @@ CWKey has two main screens, **Decode** and **Skimmer**, and three modes that swi
 | **Contest** | **Contest** | contests: Enter does everything, contest macros and serials | **blue** |
 | **DX Alert** | **DX Alert** | waiting for one particular DX and being told | **yellow**, blinks when it shows up |
 
-## 9. Decode mode: listening to and decoding one station
+## 10. Decode mode: listening to and decoding one station
 
 This is the everyday screen: you listen to a station, read it and answer.
 
@@ -547,7 +631,7 @@ This is the everyday screen: you listen to a station, read it and answer.
 3. After about 2 seconds the text appears under the waterfall and in the text area. Grey letters turn white when DeepCW is sure.
 4. At the top you read the station's **speed** (WPM), the dash/dot ratio and the signal-to-noise.
 5. The station's **callsign** is orange when it is in the database: **one click** and it goes into the Callsign box at the bottom.
-6. Answer with the macros (chapter 14) and log with **Log QSO** (chapter 15).
+6. Answer with the macros (chapter 15) and log with **Log QSO** (chapter 16).
 
 ### The waterfall
 
@@ -602,7 +686,7 @@ With a SunSDR or an MB1 the XIT is a **real split**: CWKey puts **VFO B** a few 
 
 When you turn the knob or change band (at least 300 Hz, once the knob stops) the screen clears by itself. If you go to a signal the skimmer was already following, the screen starts with the text the skimmer had decoded. Clicks on the waterfall do not clear. It can be turned off in ⚙ › Decoding › Frequency change.
 
-## 10. Skimmer mode: the whole band at a glance
+## 11. Skimmer mode: the whole band at a glance
 
 The skimmer decodes **all** the CW signals in the received band while you keep working. It uses the radio's IQ stream (48, 96 or 192 kHz).
 
@@ -611,16 +695,16 @@ The skimmer decodes **all** the CW signals in the received band while you keep w
 | No. | Button or area | What it is for |
 |---|---|---|
 | 1 | **48 kHz · 96 kHz · 192 kHz** | Width of the band the skimmer watches. One click and it restarts with the new width. More band = more CPU. |
-| 2 | **DX Alert** | The DX you are waiting for (chapter 13). Yellow with the callsign; blinks when it is decoded. |
-| 3 | **Pile Up** | Pile Up mode, red when on (chapter 11). |
-| 4 | **Contest** | Contest mode, blue when on (chapter 12). |
+| 2 | **DX Alert** | The DX you are waiting for (chapter 14). Yellow with the callsign; blinks when it is decoded. |
+| 3 | **Pile Up** | Pile Up mode, red when on (chapter 12). |
+| 4 | **Contest** | Contest mode, blue when on (chapter 13). |
 | 5 | **Status line** | How many stations were found, the width and how many signals are decoded with DeepCW. |
 | 6 | **CQ only · New only** | CQ only: only stations calling CQ or TEST. New only: only callsigns never worked or worked on another band (no dupes). |
 | 7 | **Skimmer ON** | Turns the skimmer on and off. It stays on in Decode and Macro too. |
 | 8 | **Band panorama** | Spectrum with frequencies and signals. Click: listen on VFO A. Right-click: transmit in split on VFO B. Wheel: zoom. |
 | 9 | **Red (1) and orange (2) arrows** | Last and previous "599/5NN" decoded (with Pile Up on). |
 | 10 | **Empty light-blue arrow "next?"** | Where the DX will probably listen next. |
-| 11 | **Pile Up line** | With Pile Up on: DX, previous, last, direction and next (chapter 11). |
+| 11 | **Pile Up line** | With Pile Up on: DX, previous, last, direction and next (chapter 12). |
 | 12 | **Frequency** | Frequency of each signal. |
 | 13 | **Callsign** | The recognised callsign, coloured from your log (green new, yellow other band, grey dupe). |
 | 14 | **Country** | The country prefix; hover for the name. |
@@ -657,11 +741,11 @@ CWKey can draw its results **right on the radio's panorama**:
 - the **callsigns decoded** by the skimmer as spots (green by default);
 - the **last 599** as "599-CALL" (red by default) and the **previous** one (orange).
 
-A click on the spot in ExpertSDR3 or SmartSDR takes the radio to that station. Where to show them and the colours are chosen in ⚙ › Skimmer & spots (chapters 16–19).
+A click on the spot in ExpertSDR3 or SmartSDR takes the radio to that station. Where to show them and the colours are chosen in ⚙ › Skimmer & spots (chapters 17–20).
 
-## 11. Pile Up mode: working a DX in split
+## 12. Pile Up mode: working a DX in split
 
-In DX pile-ups the DX transmits on one frequency and listens to the callers a little higher ("UP"), each time on a different frequency. CWKey helps in two ways: with the **XIT** for a tight split (a few Hz, chapter 9) and with **Pile Up** mode for a wide split.
+In DX pile-ups the DX transmits on one frequency and listens to the callers a little higher ("UP"), each time on a different frequency. CWKey helps in two ways: with the **XIT** for a tight split (a few Hz, chapter 10) and with **Pile Up** mode for a wide split.
 
 ![Pile Up mode in the skimmer](manual/en/v07-skimmer-pileup.png)
 
@@ -688,13 +772,24 @@ From 0.7 Pile Up is switched on **by hand only**: CWKey works for you when you a
 
 **With a Flex** switching Pile Up on opens **VFO B** in SmartSDR at once (a transmit slice 1 kHz up), and switching it off closes slice B by itself (chapter 6). **With an Icom** split uses the unselected VFO and the radio's SPLIT, as with the SunSDR.
 
+### SPLIT button and TX line (from 1.2)
+
+Next to **XIT** there is the **SPLIT** button. It lights up when split is on in the radio, even if you turned it on from the radio.
+
+- **Press it to turn split on**: the transmit frequency (VFO B) stays where you put it with a right-click on the skimmer, if it is within 20 kHz; otherwise it goes **1 kHz up** from the receive frequency.
+- **Press it again to turn split off**: XIT goes off too.
+- With split on, a **red line** under the frequency shows the transmit frequency and the offset, for example `TX 14027.50 · UP 2.50` (`DOWN` when you transmit below).
+- Left-click on the skimmer or the waterfall: receive. Right-click: transmit.
+
+![SPLIT button on and TX line](manual/it/v12-split.png)
+
 ![How to read the 599 arrows](manual/en/ill-pileup.png)
 
 CWKey also recognises the DX's most common patterns: **fixed**, **going up**, **going down**, **back and forth** (as in this example).
 
 ![The DX goes back and forth](manual/en/v07-599-pattern.png)
 
-## 12. Contest mode: Enter, contest macros and serial numbers
+## 13. Contest mode: Enter, contest macros and serial numbers
 
 In a contest speed counts. With the **Contest** button on, the **Enter** key in the callsign box does almost everything.
 
@@ -703,7 +798,7 @@ In a contest speed counts. With the **Contest** button on, the **Enter** key in 
 ### What changes with Contest on
 
 - The **Contest** button is blue.
-- **F1–F8** and **Shift + F1–F8** become the **contest macros**, which you write in **⚙ › Contest** (chapters 16–19). The normal macros stay saved and come back when you turn Contest off.
+- **F1–F8** and **Shift + F1–F8** become the **contest macros**, which you write in **⚙ › Contest** (chapters 17–20). The normal macros stay saved and come back when you turn Contest off.
 - **Enter** in the callsign box sends the right macro.
 - `{NR}`, the **serial number**, is sent with three digits (001, 002…) and goes up **only after logging**.
 - If you want, **cut numbers**: 0 → T and 9 → N (007 → TT7).
@@ -719,7 +814,7 @@ In a contest speed counts. With the **Contest** button on, the **Enter** key in 
 ### Step by step for a contest
 
 1. In **⚙ › Contest** press **Reset to 001** to start again from 001, and choose whether to use **cut numbers**.
-2. Check the **contest macros** (they can be changed, chapters 16–19). Press **Save**.
+2. Check the **contest macros** (they can be changed, chapters 17–20). Press **Save**.
 3. Press **Contest** under the waterfall: it turns blue.
 4. Click in the **Callsign** box and press **Enter**: the CQ goes out.
 5. When someone answers, type their callsign. While you type, a **suggestion** from your log and the database appears next to the box (in grey), and a red **DUPE** notice if you already worked them on this band.
@@ -751,7 +846,7 @@ In a contest speed counts. With the **Contest** button on, the **Enter** key in 
 | Shift + F4 | R | `R` |
 | Shift + F5 … F8 | (free) | fill them as you like |
 
-## 13. DX Alert: get notified when a DX shows up
+## 14. DX Alert: get notified when a DX shows up
 
 Waiting for a DXpedition or a rare station? Type its callsign in **DX Alert** and CWKey tells you as soon as it decodes it, **anywhere in the skimmer panorama**.
 
@@ -774,7 +869,7 @@ Blinking continues while the DX is heard; if it is not decoded for two minutes i
 
 ![The DX callsign blinks in the column](manual/en/v07-skimmer-pileup-b.png)
 
-## 14. Transmitting and macros
+## 15. Transmitting and macros
 
 At the bottom are the **F1–F8** keys, the text line, the **Callsign** box, the **WPM** speed, **Log QSO** and **Stop**.
 
@@ -817,7 +912,7 @@ At the bottom are the **F1–F8** keys, the text line, the **Callsign** box, the
 
 4. Press **Save** to keep the changes, or **Cancel** to leave everything as it was. Either way you go back to the previous screen.
 
-The contest macros are edited in **⚙ › Contest** instead (chapters 16–19).
+The contest macros are edited in **⚙ › Contest** instead (chapters 17–20).
 
 ### What you can write in macros
 
@@ -845,7 +940,7 @@ With `>` and `<` you speed up or slow down part of a macro; at the end the speed
 5. **Log** with **Ctrl + Enter** (Log QSO) and press **Log**.
 6. **Sign off** with **F4** (TU 73 SK).
 
-## 15. Log QSO, Log4OM and DX cluster
+## 16. Log QSO, Log4OM and DX cluster
 
 ### Log QSO
 
@@ -880,7 +975,7 @@ The **⚙** button at the top right opens the settings. They are split into **se
 
 **Each chapter of this part is for one radio** and lists all the settings, tab by tab, as they apply to that radio: read only the chapter for yours.
 
-## 16. Settings for SunSDR with ExpertSDR3 (TCI)
+## 17. Settings for SunSDR with ExpertSDR3 (TCI)
 
 All the ⚙ settings with a SunSDR (SunSDR2 DX, PRO, QRP) connected through ExpertSDR3's TCI (chapter 4).
 
@@ -981,7 +1076,7 @@ The skimmer **hides noise rows by itself**: when QRM is read as random letters (
 | **Serial number** | The next number sent with `{NR}`, with three digits (001…; after 999 it becomes 1000). Goes up by one for every QSO logged with Contest on. | 1 |
 | **New contest** | The **Reset to 001** button puts the number back to 001. | — |
 | **Cut numbers** | In the serial 0 → T and 9 → N (007 → TT7). Only for `{NR}` with Contest on. 599 becomes 5NN only if you write it that way in the macro. | on |
-| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 12 |
+| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 13 |
 | **Add to the message** | The **+ the other station's call** and **+ serial number** buttons insert "CALL" or "SERIAL" where you are typing. | — |
 
 Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then F2 exchange, then F3 TU and log the QSO.** Press **Save** to keep the macros.
@@ -998,12 +1093,12 @@ Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then
 | **UDP port** | The port of the Log4OM connection. | 2237 |
 | **ADIF file** | The file every QSO is appended to. Empty = Documents › CWKey › cwkey.adi. | empty |
 | **Updates** | Checks GitHub at startup and every 2 hours for a new version. | on |
-| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 23). | — |
+| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 24). | — |
 | **Show again** | **First-run setup…** reopens the welcome window; **Contribution window…** reopens the contribution window. | — |
 
 <div class="pb"></div>
 
-## 17. Settings for SunSDR MB1
+## 18. Settings for SunSDR MB1
 
 All the ⚙ settings with the SunSDR MB1: ExpertSDR3's TCI like the other SunSDRs, plus the CAT port for the amplifier (chapter 5).
 
@@ -1109,7 +1204,7 @@ The skimmer **hides noise rows by itself**: when QRM is read as random letters (
 | **Serial number** | The next number sent with `{NR}`, with three digits (001…; after 999 it becomes 1000). Goes up by one for every QSO logged with Contest on. | 1 |
 | **New contest** | The **Reset to 001** button puts the number back to 001. | — |
 | **Cut numbers** | In the serial 0 → T and 9 → N (007 → TT7). Only for `{NR}` with Contest on. 599 becomes 5NN only if you write it that way in the macro. | on |
-| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 12 |
+| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 13 |
 | **Add to the message** | The **+ the other station's call** and **+ serial number** buttons insert "CALL" or "SERIAL" where you are typing. | — |
 
 Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then F2 exchange, then F3 TU and log the QSO.** Press **Save** to keep the macros.
@@ -1126,12 +1221,12 @@ Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then
 | **UDP port** | The port of the Log4OM connection. | 2237 |
 | **ADIF file** | The file every QSO is appended to. Empty = Documents › CWKey › cwkey.adi. | empty |
 | **Updates** | Checks GitHub at startup and every 2 hours for a new version. | on |
-| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 23). | — |
+| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 24). | — |
 | **Show again** | **First-run setup…** reopens the welcome window; **Contribution window…** reopens the contribution window. | — |
 
 <div class="pb"></div>
 
-## 18. Settings for FlexRadio (SmartSDR)
+## 19. Settings for FlexRadio (SmartSDR)
 
 All the ⚙ settings with a FlexRadio 6000 or 8000 series and SmartSDR (chapter 6).
 
@@ -1232,7 +1327,7 @@ The skimmer **hides noise rows by itself**: when QRM is read as random letters (
 | **Serial number** | The next number sent with `{NR}`, with three digits (001…; after 999 it becomes 1000). Goes up by one for every QSO logged with Contest on. | 1 |
 | **New contest** | The **Reset to 001** button puts the number back to 001. | — |
 | **Cut numbers** | In the serial 0 → T and 9 → N (007 → TT7). Only for `{NR}` with Contest on. 599 becomes 5NN only if you write it that way in the macro. | on |
-| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 12 |
+| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 13 |
 | **Add to the message** | The **+ the other station's call** and **+ serial number** buttons insert "CALL" or "SERIAL" where you are typing. | — |
 
 Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then F2 exchange, then F3 TU and log the QSO.** Press **Save** to keep the macros.
@@ -1249,12 +1344,12 @@ Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then
 | **UDP port** | The port of the Log4OM connection. | 2237 |
 | **ADIF file** | The file every QSO is appended to. Empty = Documents › CWKey › cwkey.adi. | empty |
 | **Updates** | Checks GitHub at startup and every 2 hours for a new version. | on |
-| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 23). | — |
+| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 24). | — |
 | **Show again** | **First-run setup…** reopens the welcome window; **Contribution window…** reopens the contribution window. | — |
 
 <div class="pb"></div>
 
-## 19. Settings for Icom IC-7610 / IC-7760
+## 20. Settings for Icom IC-7610 / IC-7760
 
 All the ⚙ settings with an Icom IC-7610 or IC-7760 connected over USB (chapter 7).
 
@@ -1354,7 +1449,7 @@ With an Icom the spots stay in CWKey only: the radio does not show them, so the 
 | **Serial number** | The next number sent with `{NR}`, with three digits (001…; after 999 it becomes 1000). Goes up by one for every QSO logged with Contest on. | 1 |
 | **New contest** | The **Reset to 001** button puts the number back to 001. | — |
 | **Cut numbers** | In the serial 0 → T and 9 → N (007 → TT7). Only for `{NR}` with Contest on. 599 becomes 5NN only if you write it that way in the macro. | on |
-| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 12 |
+| **Contest macros** | Two columns: on the left **F1–F8**, on the right **Shift + F1–F8** (⇧). For each key the name and the text. With the Contest button on they replace the normal macros. | see chapter 13 |
 | **Add to the message** | The **+ the other station's call** and **+ serial number** buttons insert "CALL" or "SERIAL" where you are typing. | — |
 
 Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then F2 exchange, then F3 TU and log the QSO.** Press **Save** to keep the macros.
@@ -1371,14 +1466,14 @@ Under the macros is a reminder of the flow: **Enter with Contest on: F1 CQ, then
 | **UDP port** | The port of the Log4OM connection. | 2237 |
 | **ADIF file** | The file every QSO is appended to. Empty = Documents › CWKey › cwkey.adi. | empty |
 | **Updates** | Checks GitHub at startup and every 2 hours for a new version. | on |
-| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 23). | — |
+| **Log for the developer** | **Open the log folder** opens the folder with the log files; **Copy report** copies version, system, radio and the last log lines to the clipboard (chapter 24). | — |
 | **Show again** | **First-run setup…** reopens the welcome window; **Contribution window…** reopens the contribution window. | — |
 
 <div class="pb"></div>
 
 # Part 4 — More
 
-## 20. Transparent window, background colour and zoom
+## 21. Transparent window, background colour and zoom
 
 ![CWKey transparent over the panorama (simulated)](manual/en/ill-trasparenza.png)
 
@@ -1391,7 +1486,7 @@ CWKey is designed to sit **over** ExpertSDR3 or SmartSDR without hiding them.
 
 Window position and size are remembered.
 
-## 21. Shortcuts and mouse
+## 22. Shortcuts and mouse
 
 | Key or gesture | What it does |
 |---|---|
@@ -1419,7 +1514,7 @@ Window position and size are remembered.
 | Right-click the orange TX line | clears the transmit history |
 | Wheel or click on ◐ | background transparency |
 
-## 22. Common problems
+## 23. Common problems
 
 - **SunSDR or MB1: the dot stays grey**: ExpertSDR3's TCI is not enabled, or address and port in ⚙ › Connection are wrong (the port must match ExpertSDR3, usually 40001). With two PCs also check the firewall.
 - **The dot is orange**: the radio is not in CW, or ExpertSDR3 has not sent its state yet.
@@ -1427,7 +1522,7 @@ Window position and size are remembered.
 - **Letters arrive late**: normal with DeepCW (about 2 s). For an immediate answer choose the classic engine.
 - **The first dot is cut when transmitting**: increase **PTT → CW delay** (with a Flex the TX Delay in SmartSDR).
 - **The skimmer slows the PC down**: use 48 kHz, raise the detection threshold or lower the signals with DeepCW.
-- **A station I hear is missing in the skimmer**: it may be below the detection threshold, or it is a beacon or a repeated line without a callsign (chapter 10). Turn off CQ only and New only.
+- **A station I hear is missing in the skimmer**: it may be below the detection threshold, or it is a beacon or a repeated line without a callsign (chapter 11). Turn off CQ only and New only.
 - **MB1: the amplifier does not change band**: see chapter 5, "If it does not work".
 - **The QSO does not reach Log4OM**: check the UDP 2237 JT_MESSAGE connection in Log4OM and "UDP send" in CWKey. The QSO is in the .adi file anyway.
 - **No cluster callsigns**: Log4OM Cluster server enabled, port in ⚙ and **Cluster** button on.
@@ -1446,7 +1541,7 @@ Window position and size are remembered.
 - **Icom: macros do not transmit**: set **BK-IN** to SEMI or FULL and check the radio is in CW.
 - **macOS says the app is damaged**: use `xattr -cr /Applications/CWKey.app` (chapter 2).
 
-## 23. Reporting a problem and sending the log file
+## 24. Reporting a problem and sending the log file
 
 The fastest way to get a problem fixed is to send the developer CWKey's **log file**, a text file where CWKey writes everything that happens with the radio.
 
@@ -1466,7 +1561,11 @@ You do not have to look for it: in **⚙ › Log & updates** press **Open the lo
 4. **Close CWKey** and attach the **newest log** to an issue at <https://github.com/IZ0JNY/CWKey/issues>, or send it to IZ0JNY.
 5. Write the **radio** (SunSDR2 DX, MB1, FLEX-8600, IC-7610, IC-7760…), the **system** (Windows 11, macOS…), the **CWKey version** (in ©) and **what you did** before the problem.
 
-## 24. Voluntary contribution
+### Detailed log (from 1.2)
+
+In **⚙ › Log & updates** there is the **Detailed log** box. When it is on, the log also gets every callsign read by the skimmer (frequency, dB, WPM and text), every spot sent on the Telnet port, the programs that connect to the spot port, radio state changes and the IQ received each minute. It is only for testing: turn it on when the developer asks you to and turn it off afterwards. Each copy of CWKey (chapter 28) writes its own file, with the session name in the file name.
+
+## 25. Voluntary contribution
 
 CWKey is **free for everyone** and was born from a passion for CW. If you like it and use it regularly, please consider sending a small contribution to its developer: even a small gesture helps it grow.
 
@@ -1479,6 +1578,63 @@ At the bottom of the contribution window and in the credits there is the list of
 ![Credits](manual/en/v09-credits.png)
 
 Thank you! 73 de IZ0JNY.
+
+
+## 26. Connecting a Yaesu FTDX10 (USB, CAT)
+
+With the **FTDX10** a **single USB cable** between the radio and the PC is enough. The Silicon Labs **CP210x** driver creates two COM ports, **Enhanced COM Port** (CAT) and **Standard COM Port**, and the radio **USB Audio CODEC** sound card.
+
+> The FTDX10 sends **only audio** to the PC, not IQ: decoding and the skimmer work on the stations **inside the radio filter**. There is no whole-band skimmer. Radio audio works on **Windows and Linux**; not yet on Mac.
+
+### Step by step
+
+1. Install the **CP210x** driver (Yaesu or Silicon Labs website), connect the USB cable and switch the radio on.
+2. In the radio menu look at **CAT RATE** (38400 by default).
+3. In CWKey open **⚙ › Connection** and in **Radio type** choose **Yaesu FTDX10 (USB, CAT)**.
+4. **CAT port**: leave **Automatic** (CWKey tries the ports and uses the one where the FTDX10 answers) or choose the **Enhanced COM Port**.
+5. **Speed (CAT RATE)**: the same as in the radio menu.
+6. **CW transmission**:
+    - **Radio keyer (via CAT)**: macros are sent by the FTDX10 keyer. CWKey writes the text into a **Keyer memory** (1–5): the message that was there is read first and put back unchanged after transmitting. Keep **break-in** on.
+    - **DTR/RTS of a COM port**: CWKey keys with the DTR or RTS line, usually on the **Standard COM Port**. In the radio menu set the same lines (PC KEYING). **PTT**: CAT, DTR, RTS or none (radio break-in).
+7. **Sound card**: leave **Automatic**. CWKey takes the radio "USB Audio CODEC", even if the PC has other "CODEC" cards (for example a microHAM). Pick one from the list only if automatic gets it wrong.
+8. Press **Save**. When connecting, CWKey puts the radio in CW.
+
+![FTDX10 settings](manual/en/v12-ftdx10.png)
+
+### If it does not work
+
+- "CAT … not reachable": is the radio on? USB cable and CP210x driver? Same **CAT RATE** in the radio and in CWKey? Is another program (logger, OmniRig) using the same port?
+- No decoding: in the log (chapter 24) look for the line "radio audio from …" and check it is the radio card; otherwise choose the right card in ⚙ › Connection › Sound card.
+
+## 27. Connecting an Icom IC-7300 (USB)
+
+With the **IC-7300** a **single USB cable** on the **[USB]** socket on the back of the radio is enough. The Icom **USB Driver** creates the CI-V COM port and the **USB Audio CODEC** sound card.
+
+> The IC-7300 has no IQ output: decoding and the skimmer work on the stations **inside the radio filter** (about 3 kHz). The panorama in CWKey is the **radio scope**, with span buttons ±10, 25, 50 and 100 kHz. Radio audio works on **Windows and Linux**; not yet on Mac.
+
+### Step by step
+
+1. Install the **USB Driver** from the Icom website (Support › Downloads), connect the cable and switch the radio on.
+2. In the radio: **MENU › SET › Connectors › CI-V**: **CI-V USB Port** = *Unlink from [REMOTE]* and **CI-V USB Baud Rate** = *115200*. In **Connectors**: **ACC/USB Output Select** = *AF*.
+3. In CWKey open **⚙ › Connection** and in **Radio type** choose **Icom IC-7300 (USB)**.
+4. **USB port**: leave **Automatic** (CWKey finds the port where the radio answers by itself).
+5. **Sound card**: leave **Automatic** (the radio "USB Audio CODEC"); pick one only if automatic gets it wrong.
+6. Press **Save**. When connecting, CWKey puts the radio in CW. Macros are sent by the radio keyer.
+
+## 28. Several copies of CWKey on the same PC
+
+From 1.2 you can open **several copies of CWKey at the same time**, for example two skimmers on two receivers or on two radios. Each copy is a **session** with its own settings and its own **spot port**.
+
+1. Open CWKey as usual.
+2. Open it **a second time**: the window **"Open another copy of CWKey?"** appears.
+3. Choose an existing session or type the name of a **new session** (for example *Skimmer2*) and press **Open**.
+4. The new session starts with a **copy of the settings** of the main one and with the **first free spot port** (7301, 7302…). Change radio, receiver or port in ⚙ as you like: the other copies do not change.
+
+The session name shows in the window title and in the log file name. The QSO file (cwkey.adi) is shared by all copies. To open a session directly you can make a shortcut with `CWKey.exe --session Skimmer2` (on Mac: `open -n -a CWKey --args --session Skimmer2`).
+
+### Spot port open to the network
+
+In **⚙ › Skimmer & spots**, next to the Telnet port, the **From the network** box (off by default) lets **the other PCs on the network** connect to the spot port too, for example a program that collects the spots of several skimmers. The first time Windows asks for permission in the firewall: allow access.
 
 ---
 

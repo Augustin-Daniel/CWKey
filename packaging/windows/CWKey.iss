@@ -1,4 +1,4 @@
-; Installer di CWKey per Windows (Inno Setup 6): sceglie la lingua (italiano o inglese) e la scrive per il programma.
+﻿; Installer di CWKey per Windows (Inno Setup 6): sceglie la lingua (italiano o inglese) e la scrive per il programma.
 ; iscc /DMyVersion=0.5.0 /DSrcDir=..\..\publish packaging\windows\CWKey.iss
 
 #ifndef MyVersion
@@ -40,14 +40,19 @@ UsePreviousLanguage=no
 [Languages]
 Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+; romeno: Inno Setup non ha un Romanian.isl ufficiale, quindi l'inglese con sopra la traduzione dei messaggi principali
+Name: "ro"; MessagesFile: "compiler:Default.isl,Romanian-CWKey.isl"
 
 [CustomMessages]
 it.LaunchApp=Avvia CWKey
 en.LaunchApp=Start CWKey
+ro.LaunchApp=Pornește CWKey
 it.DesktopIcon=Icona sul desktop
 en.DesktopIcon=Desktop icon
+ro.DesktopIcon=Iconiță pe desktop
 it.Manual=Manuale di CWKey
 en.Manual=CWKey manual
+ro.Manual=Manualul CWKey
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
@@ -62,6 +67,7 @@ Source: "..\..\docs\CWKey-Manual-ES.pdf"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\docs\CWKey-Manual-FR.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\CWKey-Manual-DE.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\..\docs\CWKey-Manual-RU.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-Manual-RO.pdf"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [INI]
 ; lingua scelta nell'installer: CWKey la usa finché non se ne sceglie un'altra in ⚙
@@ -71,6 +77,7 @@ Filename: "{app}\language.ini"; Section: "CWKey"; Key: "language"; String: "{lan
 Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manuale.pdf"; Languages: it
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual.pdf"; Languages: en
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual-RO.pdf"; Languages: ro
 Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; Tasks: desktopicon
 
 [Run]

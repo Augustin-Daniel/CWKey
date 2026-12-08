@@ -13,6 +13,7 @@ namespace HfSunSdr.Icom
     /// <summary>
     /// Accesso alla presa [USB 2] dell'IC-7610 («IC-7610 SuperSpeed-FIFO Bridge», chip FTDI FT600) con la libreria D3XX di FTDI:
     /// FTD3XX.dll su Windows (driver FTDI D3XX, compreso nel «IC-7610 USB I/Q Package» di Icom), libftd3xx su Linux e macOS.
+    /// Su macOS la libreria è dentro CWKey.app (Contents/MacOS/libftd3xx.dylib, universale) e non va installata.
     /// Tubi: comandi in uscita 0x02, risposte 0x82, IQ 0x84 (guida Icom «I/Q Port Reference»).
     /// Se la libreria non c'è nel sistema, su Windows si usa la copia a 64 bit inclusa nel programma.
     /// </summary>
@@ -101,6 +102,8 @@ namespace HfSunSdr.Icom
             }
             else if (OperatingSystem.IsMacOS())
             {
+                // copia FTDI (universale Intel + Apple Silicon) messa dentro CWKey.app accanto all'eseguibile
+                yield return Path.Combine(AppContext.BaseDirectory, "libftd3xx.dylib");
                 yield return "libftd3xx.dylib";
                 yield return "/usr/local/lib/libftd3xx.dylib";
                 yield return "/opt/homebrew/lib/libftd3xx.dylib";
@@ -131,6 +134,22 @@ namespace HfSunSdr.Icom
                     File.Move(f + ".tmp", f, true);
                 }
                 return f;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>
+        /// Windows: il driver FTDI D3XX (FTDIBUS3.sys, installato dal «USB I/Q Package» di Icom) è nel sistema?
+        /// Senza, la presa IQ dell'IC-7610/IC-7760 resta un «dispositivo sconosciuto». null su Linux e macOS (lì non serve).
+        /// </summary>
+        public static bool? WindowsDriverInstalled()
+        {
+            if (!OperatingSystem.IsWindows()) return null;
+            try
+            {
+                string sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                if (string.IsNullOrEmpty(sys)) sys = Path.Combine(Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows", "System32");
+                return File.Exists(Path.Combine(sys, "drivers", "FTDIBUS3.sys"));
             }
             catch { return null; }
         }

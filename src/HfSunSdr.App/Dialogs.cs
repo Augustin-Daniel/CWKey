@@ -149,7 +149,7 @@ namespace HfSunSdr.App
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
             p.Children.Add(SupportWindow.Header(this, ver));
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI), SunSDR MB1, FlexRadio serie 6000 e 8000 (API SmartSDR) e Icom IC-7610 / IC-7760 (USB)", "CW decoder, skimmer and keyer for SunSDR (TCI), SunSDR MB1, FlexRadio 6000 and 8000 series (SmartSDR API) and Icom IC-7610 / IC-7760 (USB)", "Decodificador CW, skimmer y manipulador para SunSDR (TCI), SunSDR MB1, FlexRadio series 6000 y 8000 (API SmartSDR) e Icom IC-7610 / IC-7760 (USB)", "Décodeur CW, skimmer et manipulateur pour SunSDR (TCI), SunSDR MB1, FlexRadio séries 6000 et 8000 (API SmartSDR) et Icom IC-7610 / IC-7760 (USB)", "CW-декодер, скиммер и электронный ключ для SunSDR (TCI), SunSDR MB1, FlexRadio серий 6000 и 8000 (API SmartSDR) и Icom IC-7610 / IC-7760 (USB)", "CW-Decoder, Skimmer und Keyer für SunSDR (TCI), SunSDR MB1, FlexRadio Serie 6000 und 8000 (SmartSDR-API) und Icom IC-7610 / IC-7760 (USB)")));
-            p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL.", "Desarrollado por IZ0JNY, con IC8TEM (Costantino Cerrotta) como codesarrollador: el enlace TCI, el decodificador, la cascada y las macros proceden de su IP-TRX-CTRL.", "Développé par IZ0JNY, avec IC8TEM (Costantino Cerrotta) comme co-développeur : la liaison TCI, le décodeur, la cascade et les macros viennent de son IP-TRX-CTRL.", "Разработчик IZ0JNY, соразработчик IC8TEM (Costantino Cerrotta): связь TCI, декодер, водопад и макросы взяты из его IP-TRX-CTRL.", "Entwickelt von IZ0JNY, mit IC8TEM (Costantino Cerrotta) als Mitentwickler: TCI-Verbindung, Decoder, Wasserfall und Makros stammen aus seinem IP-TRX-CTRL."), 12, FontWeight.SemiBold));
+            p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL. Supporto Hermes Lite 2 / Thetis: YO7SY.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL. Hermes Lite 2 / Thetis support: YO7SY.", "Desarrollado por IZ0JNY, con IC8TEM (Costantino Cerrotta) como codesarrollador: el enlace TCI, el decodificador, la cascada y las macros proceden de su IP-TRX-CTRL. Soporte de Hermes Lite 2 / Thetis: YO7SY.", "Développé par IZ0JNY, avec IC8TEM (Costantino Cerrotta) comme co-développeur : la liaison TCI, le décodeur, la cascade et les macros viennent de son IP-TRX-CTRL. Prise en charge de l'Hermes Lite 2 / Thetis : YO7SY.", "Разработчик IZ0JNY, соразработчик IC8TEM (Costantino Cerrotta): связь TCI, декодер, водопад и макросы взяты из его IP-TRX-CTRL. Поддержка Hermes Lite 2 / Thetis: YO7SY.", "Entwickelt von IZ0JNY, mit IC8TEM (Costantino Cerrotta) als Mitentwickler: TCI-Verbindung, Decoder, Wasserfall und Makros stammen aus seinem IP-TRX-CTRL. Unterstützung für Hermes Lite 2 / Thetis: YO7SY."), 12, FontWeight.SemiBold));
             p.Children.Add(T(Lang.T("Sostenitori", "Donors", "Donantes", "Donateurs", "Спонсоры", "Unterstützer"), 13, FontWeight.Bold));
             p.Children.Add(T(string.Join("\n", Supporters), 12, FontWeight.SemiBold));
             p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/CWKey", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/CWKey", "Software libre bajo la GNU General Public License 3.0 o posterior (GPL 3.0). Sin garantía.\nCódigo fuente: https://github.com/IZ0JNY/CWKey", "Logiciel libre sous GNU General Public License 3.0 ou ultérieure (GPL 3.0). Aucune garantie.\nCode source : https://github.com/IZ0JNY/CWKey", "Свободное ПО под лицензией GNU General Public License 3.0 или новее (GPL 3.0). Без гарантий.\nИсходный код: https://github.com/IZ0JNY/CWKey", "Freie Software unter der GNU General Public License 3.0 oder neuer (GPL 3.0). Keine Gewährleistung.\nQuellcode: https://github.com/IZ0JNY/CWKey")));
@@ -251,6 +251,60 @@ namespace HfSunSdr.App
     /// Prima apertura: il proprio nominativo, il nome e la radio, con le parole più semplici possibili. Si può cambiare
     /// tutto dopo in ⚙.
     /// </summary>
+    /// <summary>Testi per chi sceglie lo Yaesu FTDX10: come collegarlo e il suo limite (solo audio, niente I/Q).</summary>
+    public static class Ftdx10Text
+    {
+        public static string Head => Lang.T("Collegamento Yaesu FTDX10 (USB, CAT)", "Yaesu FTDX10 connection (USB, CAT)", "Conexión Yaesu FTDX10 (USB, CAT)", "Connexion Yaesu FTDX10 (USB, CAT)", "Подключение Yaesu FTDX10 (USB, CAT)", "Yaesu FTDX10 Verbindung (USB, CAT)");
+        public static string Help => Lang.T(
+            $"Un solo cavo USB tra la radio e il PC (driver «CP210x» di Silicon Labs installato): la radio dà due porte COM (Enhanced e Standard) e la scheda audio «USB Audio CODEC». {HfSunSdr.Brand.Name} trova da solo la porta CAT e prende l'audio dalla radio. La velocità del menu della radio «CAT RATE» deve essere la stessa di ⚙ › Radio (38400 se non la cambi). Le macro CW partono dal keyer della radio: tieni acceso il break-in.",
+            $"A single USB cable between the radio and the PC (Silicon Labs \"CP210x\" driver installed): the radio shows two COM ports (Enhanced and Standard) and the \"USB Audio CODEC\" sound card. {HfSunSdr.Brand.Name} finds the CAT port by itself and takes the audio from the radio. The speed of the radio menu \"CAT RATE\" must be the same as in ⚙ › Radio (38400 unless you change it). CW macros are sent by the radio keyer: keep break-in on.",
+            $"Un solo cable USB entre la radio y el PC (controlador «CP210x» de Silicon Labs instalado): la radio ofrece dos puertos COM (Enhanced y Standard) y la tarjeta de sonido «USB Audio CODEC». {HfSunSdr.Brand.Name} encuentra solo el puerto CAT y toma el audio de la radio. La velocidad del menú de la radio «CAT RATE» debe ser la misma que en ⚙ › Radio (38400 si no la cambias). Las macros CW las envía el keyer de la radio: deja el break-in activado.",
+            $"Un seul câble USB entre la radio et le PC (pilote Silicon Labs «CP210x» installé) : la radio présente deux ports COM (Enhanced et Standard) et la carte son «USB Audio CODEC». {HfSunSdr.Brand.Name} trouve tout seul le port CAT et prend l'audio de la radio. La vitesse du menu de la radio «CAT RATE» doit être la même que dans ⚙ › Radio (38400 si vous ne la changez pas). Les macros CW sont émises par le keyer de la radio : laissez le break-in activé.",
+            $"Один USB-кабель между трансивером и ПК (установлен драйвер Silicon Labs «CP210x»): трансивер даёт два COM-порта (Enhanced и Standard) и звуковую карту «USB Audio CODEC». {HfSunSdr.Brand.Name} сам находит CAT-порт и берёт звук от трансивера. Скорость в меню трансивера «CAT RATE» должна совпадать с ⚙ › Трансивер (38400, если не меняли). CW-макросы передаёт ключ трансивера: держите break-in включённым.",
+            $"Ein einziges USB-Kabel zwischen Funkgerät und PC (Silicon-Labs-Treiber «CP210x» installiert): das Funkgerät zeigt zwei COM-Ports (Enhanced und Standard) und die Soundkarte «USB Audio CODEC». {HfSunSdr.Brand.Name} findet den CAT-Port selbst und nimmt das Audio vom Funkgerät. Die Geschwindigkeit im Menü des Funkgeräts «CAT RATE» muss dieselbe sein wie in ⚙ › Funkgerät (38400, wenn du sie nicht änderst). CW-Makros sendet der Keyer des Funkgeräts: lass Break-in eingeschaltet.");
+        public static string Limit => Lang.T(
+            "Attenzione: il FTDX10 manda al PC solo l'audio, non l'I/Q. La decodifica funziona sulle stazioni dentro il filtro della radio; lo skimmer su tutta la banda non c'è.",
+            "Note: the FTDX10 sends only audio to the PC, not I/Q. Decoding works on the stations inside the radio filter; there is no full-band skimmer.",
+            "Atención: el FTDX10 envía al PC solo el audio, no el I/Q. La decodificación funciona con las estaciones dentro del filtro de la radio; no hay skimmer de toda la banda.",
+            "Attention : le FTDX10 n'envoie au PC que l'audio, pas l'I/Q. Le décodage fonctionne sur les stations dans le filtre de la radio ; il n'y a pas de skimmer sur toute la bande.",
+            "Внимание: FTDX10 передаёт на ПК только звук, без I/Q. Декодирование работает по станциям внутри фильтра трансивера; скиммера по всему диапазону нет.",
+            "Achtung: der FTDX10 sendet nur Audio an den PC, kein I/Q. Die Dekodierung arbeitet mit den Stationen im Filter des Funkgeräts; einen Skimmer über das ganze Band gibt es nicht.");
+        public static string Hint => Lang.T(
+            "FTDX10 non trovato: cavo USB collegato e «CAT RATE» uguale? (passa sopra per l'aiuto)",
+            "FTDX10 not found: USB cable connected and same \"CAT RATE\"? (hover for help)",
+            "FTDX10 no encontrada: ¿cable USB conectado y mismo «CAT RATE»? (pasa el ratón para ayuda)",
+            "FTDX10 introuvable : câble USB branché et même «CAT RATE» ? (survolez pour l'aide)",
+            "FTDX10 не найден: USB-кабель подключён и «CAT RATE» совпадает? (наведите для подсказки)",
+            "FTDX10 nicht gefunden: USB-Kabel angeschlossen und gleiche «CAT RATE»? (Maus darüber für Hilfe)");
+        public static string Steps => Lang.T(
+            "1. Accendi la radio e collega il cavo USB (driver «CP210x» di Silicon Labs installato).\n2. Guarda nella radio il menu «CAT RATE» e metti la stessa velocità in ⚙ › Radio.\n3. Porta CAT: lascia Automatica, oppure scegli quella che si chiama «Enhanced COM Port».\n4. Chiudi gli altri programmi che usano la stessa porta (log, CW Skimmer).",
+            "1. Switch on the radio and connect the USB cable (Silicon Labs \"CP210x\" driver installed).\n2. Check the radio menu \"CAT RATE\" and set the same speed in ⚙ › Radio.\n3. CAT port: leave Automatic, or choose the one called \"Enhanced COM Port\".\n4. Close other programs using the same port (logger, CW Skimmer).",
+            "1. Enciende la radio y conecta el cable USB (controlador «CP210x» de Silicon Labs instalado).\n2. Mira en la radio el menú «CAT RATE» y pon la misma velocidad en ⚙ › Radio.\n3. Puerto CAT: deja Automático, o elige el que se llama «Enhanced COM Port».\n4. Cierra los otros programas que usan el mismo puerto (log, CW Skimmer).",
+            "1. Allumez la radio et branchez le câble USB (pilote Silicon Labs «CP210x» installé).\n2. Regardez dans la radio le menu «CAT RATE» et mettez la même vitesse dans ⚙ › Radio.\n3. Port CAT : laissez Automatique, ou choisissez celui qui s'appelle «Enhanced COM Port».\n4. Fermez les autres logiciels qui utilisent le même port (log, CW Skimmer).",
+            "1. Включите трансивер и подключите USB-кабель (установлен драйвер Silicon Labs «CP210x»).\n2. Посмотрите в трансивере меню «CAT RATE» и поставьте ту же скорость в ⚙ › Трансивер.\n3. CAT-порт: оставьте «Автоматически» или выберите тот, что называется «Enhanced COM Port».\n4. Закройте другие программы, использующие этот порт (журнал, CW Skimmer).",
+            "1. Schalte das Funkgerät ein und schließe das USB-Kabel an (Silicon-Labs-Treiber «CP210x» installiert).\n2. Sieh im Funkgerät im Menü «CAT RATE» nach und stelle dieselbe Geschwindigkeit in ⚙ › Funkgerät ein.\n3. CAT-Port: Automatisch lassen oder den wählen, der «Enhanced COM Port» heißt.\n4. Schließe andere Programme, die denselben Port benutzen (Logprogramm, CW Skimmer).");
+    }
+
+    /// <summary>Testi per chi sceglie l'IC-7300: come collegarlo e il suo limite (solo audio, niente I/Q).</summary>
+    public static class Ic7300Text
+    {
+        public static string Help => Lang.T(
+            $"Un solo cavo USB sulla presa [USB] dietro la radio (driver «USB Driver» di Icom installato): {HfSunSdr.Brand.Name} trova da solo la porta COM e la scheda audio «USB Audio CODEC». Nella radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] e «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.",
+            $"A single USB cable on the [USB] socket on the back of the radio (Icom \"USB Driver\" installed): {HfSunSdr.Brand.Name} finds the COM port and the \"USB Audio CODEC\" sound card by itself. In the radio: MENU › SET › Connectors › CI-V › \"CI-V USB Port\" = Unlink from [REMOTE] and \"CI-V USB Baud Rate\" = 115200; \"ACC/USB Output Select\" = AF.",
+            $"Un solo cable USB en la toma [USB] de detrás de la radio (controlador «USB Driver» de Icom instalado): {HfSunSdr.Brand.Name} encuentra por sí solo el puerto COM y la tarjeta de sonido «USB Audio CODEC». En la radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] y «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.",
+            $"Un seul câble USB sur la prise [USB] à l'arrière de la radio (pilote Icom «USB Driver» installé) : {HfSunSdr.Brand.Name} trouve tout seul le port COM et la carte son «USB Audio CODEC». Dans la radio : MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] et «CI-V USB Baud Rate» = 115200 ; «ACC/USB Output Select» = AF.",
+            $"Один USB-кабель в разъём [USB] на задней панели трансивера (установлен драйвер Icom «USB Driver»): {HfSunSdr.Brand.Name} сам найдёт COM-порт и звуковую карту «USB Audio CODEC». В трансивере: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] и «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.",
+            $"Ein einziges USB-Kabel an der Buchse [USB] auf der Rückseite des Funkgeräts (Icom-Treiber «USB Driver» installiert): {HfSunSdr.Brand.Name} findet den COM-Port und die Soundkarte «USB Audio CODEC» selbst. Im Funkgerät: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] und «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.");
+        public static string Limit => Lang.T(
+            "Attenzione: l'IC-7300 manda al PC solo l'audio, non l'I/Q. Decodifica e skimmer vedono solo le stazioni dentro il filtro della radio (circa 3 kHz). Il panorama in alto è l'immagine dello scope della radio: le stazioni fuori dal filtro si vedono ma non si decodificano finché non ci vai sopra. Senza un SDR esterno non si può vedere e decodificare tutta la banda.",
+            "Note: the IC-7300 sends only audio to the PC, not I/Q. The decoder and the skimmer see only the stations inside the radio filter (about 3 kHz). The panorama at the top is the image of the radio scope: stations outside the filter are visible but are not decoded until you tune onto them. Without an external SDR you cannot see and decode the whole band.",
+            "Atención: el IC-7300 envía al PC solo el audio, no el I/Q. El decodificador y el skimmer ven solo las estaciones dentro del filtro de la radio (unos 3 kHz). El panorama de arriba es la imagen del scope de la radio: las estaciones fuera del filtro se ven, pero no se decodifican hasta que sintonizas encima. Sin un SDR externo no se puede ver y decodificar toda la banda.",
+            "Attention : l'IC-7300 n'envoie au PC que l'audio, pas l'I/Q. Le décodeur et le skimmer ne voient que les stations dans le filtre de la radio (environ 3 kHz). Le panorama en haut est l'image du scope de la radio : les stations hors du filtre sont visibles mais ne sont décodées que si vous vous accordez dessus. Sans SDR externe, on ne peut pas voir et décoder toute la bande.",
+            "Внимание: IC-7300 передаёт на ПК только звук, без I/Q. Декодер и скиммер видят только станции внутри фильтра трансивера (около 3 кГц). Панорама вверху — это изображение спектроскопа трансивера: станции вне фильтра видны, но не декодируются, пока вы на них не настроитесь. Без внешнего SDR нельзя увидеть и декодировать весь диапазон.",
+            "Achtung: der IC-7300 sendet nur Audio an den PC, kein I/Q. Decoder und Skimmer sehen nur die Stationen innerhalb des Filters des Funkgeräts (etwa 3 kHz). Das Panorama oben ist das Bild des Scopes des Funkgeräts: Stationen außerhalb des Filters sind sichtbar, werden aber erst dekodiert, wenn du darauf abstimmst. Ohne externes SDR kann man nicht das ganze Band sehen und dekodieren.");
+        public static string Head => Lang.T("Collegamento Icom IC-7300 (USB)", "Icom IC-7300 connection (USB)", "Conexión Icom IC-7300 (USB)", "Connexion Icom IC-7300 (USB)", "Подключение Icom IC-7300 (USB)", "Icom IC-7300 Verbindung (USB)");
+    }
+
     public sealed class FirstRunWindow : Window
     {
         private static HfSunSdr.Morse.CtyDat? _cty;
@@ -292,16 +346,39 @@ namespace HfSunSdr.App
             p.Children.Add(radio);
             var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 14 };
             p.Children.Add(help);
+            var limit = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, FontSize = 14, IsVisible = false };
+            p.Children.Add(limit);
             var portRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             portRow.Children.Add(new TextBlock { Text = Lang.T("Porta TCI", "TCI port", "Puerto TCI", "Port TCI", "Порт TCI", "TCI-Port"), VerticalAlignment = VerticalAlignment.Center });
             var port = new NumericUpDown { Value = s.TciPort, Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 130 };
             portRow.Children.Add(port);
             p.Children.Add(portRow);
+            string shownKey = AppSettings.RadioKeys[Math.Clamp(s.RadioIndex, 0, AppSettings.RadioKeys.Length - 1)];
             void Help()
             {
-                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3;
-                portRow.IsVisible = !flex && !icom;
-                help.Text = icom
+                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3, ic7300 = radio.SelectedIndex == 4, ftdx10 = radio.SelectedIndex == 5,
+                     thetis = radio.SelectedIndex == 6, otherTci = radio.SelectedIndex == 7;
+                portRow.IsVisible = !flex && !icom && !ic7300 && !ftdx10;
+                limit.IsVisible = ic7300 || ftdx10;
+                limit.Text = ftdx10 ? Ftdx10Text.Limit : Ic7300Text.Limit;
+                // porta di serie del nuovo programma, se quella scritta era la porta di serie del precedente
+                string key = AppSettings.RadioKeys[Math.Clamp(radio.SelectedIndex, 0, AppSettings.RadioKeys.Length - 1)];
+                if (key != shownKey && (int)(port.Value ?? 0) == AppSettings.DefaultTciPort(shownKey)) port.Value = AppSettings.DefaultTciPort(key);
+                shownKey = key;
+                help.Text = ftdx10
+                    ? Ftdx10Text.Help
+                    : ic7300
+                    ? Ic7300Text.Help
+                    : thetis
+                    ? Lang.T($"Apri Thetis (2.10.3.13 o più recente) e in Setup accendi il server TCI (Serial/Network/Midi CAT › Network), con la spunta su «emulate ExpertSDR3». La porta di Thetis di solito è 50001: deve essere la stessa qui sotto. Metti la radio in CWU o CWL.",
+                              $"Open Thetis (2.10.3.13 or newer) and in Setup turn on the TCI server (Serial/Network/Midi CAT › Network), with \"emulate ExpertSDR3\" ticked. The Thetis port is usually 50001: it must be the same as below. Put the radio in CWU or CWL.",
+                              $"Abre Thetis (2.10.3.13 o más reciente) y en Setup activa el servidor TCI (Serial/Network/Midi CAT › Network), marcando «emulate ExpertSDR3». El puerto de Thetis suele ser 50001: debe ser el mismo de abajo. Pon la radio en CWU o CWL.",
+                              $"Ouvrez Thetis (2.10.3.13 ou plus récent) et dans Setup activez le serveur TCI (Serial/Network/Midi CAT › Network), en cochant « emulate ExpertSDR3 ». Le port de Thetis est en général 50001 : il doit être le même ci-dessous. Mettez la radio en CWU ou CWL.",
+                              $"Откройте Thetis (2.10.3.13 или новее) и в Setup включите сервер TCI (Serial/Network/Midi CAT › Network), отметив «emulate ExpertSDR3». Порт Thetis обычно 50001: он должен совпадать с указанным ниже. Включите CWU или CWL.",
+                              $"Öffne Thetis (2.10.3.13 oder neuer) und schalte in Setup den TCI-Server ein (Serial/Network/Midi CAT › Network), mit Haken bei „emulate ExpertSDR3“. Der Thetis-Port ist meist 50001: er muss derselbe wie unten sein. Stelle CWU oder CWL ein.")
+                    : otherTci
+                    ? Lang.T("Accendi il server TCI del programma della radio (deskHPSDR, piHPSDR, Quisk…) e scrivi qui sotto la sua porta (spesso 50001).", "Turn on the TCI server of the radio program (deskHPSDR, piHPSDR, Quisk…) and enter its port below (often 50001).", "Activa el servidor TCI del programa de la radio (deskHPSDR, piHPSDR, Quisk…) y escribe abajo su puerto (a menudo 50001).", "Activez le serveur TCI du programme de la radio (deskHPSDR, piHPSDR, Quisk…) et saisissez son port ci-dessous (souvent 50001).", "Включите сервер TCI программы трансивера (deskHPSDR, piHPSDR, Quisk…) и укажите ниже его порт (часто 50001).", "Schalte den TCI-Server des Funkgeräte-Programms ein (deskHPSDR, piHPSDR, Quisk…) und trage unten seinen Port ein (oft 50001).")
+                    : icom
                     ? Lang.T($"Collega il cavo USB alla presa [USB 1] dell'IC-7610 (sull'IC-7760: presa [USB B] del controller): {HfSunSdr.Brand.Name} trova da solo la porta e prende tutto dalla radio. Per lo skimmer collega anche il cavo USB 3.0 alla presa [USB 2] (IC-7760: presa [USB] del deck RF) e installa il driver Icom «USB I/Q Package» della tua radio.", $"Connect the USB cable to the IC-7610 [USB 1] socket (on the IC-7760: the controller [USB B] socket): {HfSunSdr.Brand.Name} finds the port by itself and takes everything from the radio. For the skimmer also connect the USB 3.0 cable to the [USB 2] socket (IC-7760: the RF deck [USB] socket) and install the Icom \"USB I/Q Package\" driver for your radio.", $"Conecta el cable USB a la toma [USB 1] del IC-7610 (en el IC-7760: la toma [USB B] del controlador): {HfSunSdr.Brand.Name} encuentra el puerto por sí solo y lo toma todo de la radio. Para el skimmer conecta también el cable USB 3.0 a la toma [USB 2] (IC-7760: la toma [USB] del módulo RF) e instala el controlador Icom «USB I/Q Package» de tu radio.", $"Branchez le câble USB sur la prise [USB 1] de l'IC-7610 (sur l'IC-7760 : la prise [USB B] du contrôleur) : {HfSunSdr.Brand.Name} trouve le port tout seul et prend tout de la radio. Pour le skimmer branchez aussi le câble USB 3.0 sur la prise [USB 2] (IC-7760 : la prise [USB] du module RF) et installez le pilote Icom «USB I/Q Package» de votre radio.", $"Подключите USB-кабель к разъёму [USB 1] IC-7610 (на IC-7760 — к разъёму [USB B] контроллера): {HfSunSdr.Brand.Name} сам найдёт порт и всё возьмёт у трансивера. Для скиммера подключите также кабель USB 3.0 к разъёму [USB 2] (IC-7760 — к разъёму [USB] RF-блока) и установите драйвер Icom «USB I/Q Package» для вашего трансивера.", $"Verbinde das USB-Kabel mit der Buchse [USB 1] des IC-7610 (beim IC-7760: Buchse [USB B] des Controllers): {HfSunSdr.Brand.Name} findet den Port selbst und holt alles vom Funkgerät. Für den Skimmer verbinde auch das USB-3.0-Kabel mit der Buchse [USB 2] (IC-7760: Buchse [USB] des HF-Teils) und installiere den Icom-Treiber «USB I/Q Package» für dein Funkgerät.")
                     : mb1
                     ? Lang.T($"Come per la SunSDR: in ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable» (porta di solito 40001). In più {HfSunSdr.Brand.Name} manda la frequenza all'amplificatore (per esempio SPE Expert) come una radio Kenwood, sulla COM1 a 4800 baud: porta e velocità si cambiano in ⚙ › Connessione.", $"As for the SunSDR: in ExpertSDR3 go to Options › TCI and tick \"Enable\" (port usually 40001). In addition {HfSunSdr.Brand.Name} sends the frequency to the amplifier (for example SPE Expert) like a Kenwood radio, on COM1 at 4800 baud: port and speed can be changed in ⚙ › Connection.", $"Como con la SunSDR: en ExpertSDR3 ve a Opciones › TCI y marca «Enable» (puerto normalmente 40001). Además {HfSunSdr.Brand.Name} envía la frecuencia al amplificador (por ejemplo SPE Expert) como una radio Kenwood, por COM1 a 4800 baudios: puerto y velocidad se cambian en ⚙ › Conexión.", $"Comme pour la SunSDR : dans ExpertSDR3 allez dans Options › TCI et cochez «Enable» (port habituel 40001). En plus {HfSunSdr.Brand.Name} envoie la fréquence à l'amplificateur (par exemple SPE Expert) comme une radio Kenwood, sur COM1 à 4800 bauds : port et vitesse se changent dans ⚙ › Connexion.", $"Как для SunSDR: в ExpertSDR3 откройте Options › TCI и отметьте «Enable» (порт обычно 40001). Кроме того, {HfSunSdr.Brand.Name} передаёт частоту усилителю (например SPE Expert) как трансивер Kenwood, по COM1 на 4800 бод: порт и скорость меняются в ⚙ › Подключение.", $"Wie bei der SunSDR: in ExpertSDR3 unter Options › TCI «Enable» anhaken (Port meist 40001). Zusätzlich sendet {HfSunSdr.Brand.Name} die Frequenz wie ein Kenwood-Funkgerät an die Endstufe (zum Beispiel SPE Expert), über COM1 mit 4800 Baud: Port und Geschwindigkeit lassen sich in ⚙ › Verbindung ändern.")
@@ -435,6 +512,184 @@ namespace HfSunSdr.App
         }
     }
 
+    /// <summary>
+    /// CWKey è già aperto su questo PC: si sceglie (o si crea) una sessione per aprirne un'altra copia,
+    /// con le sue impostazioni, la sua porta spot e il suo registro.
+    /// </summary>
+    public sealed class SessionWindow : Window
+    {
+        public event Action<string>? Chosen;
+
+        public SessionWindow()
+        {
+            Title = Lang.T("CWKey è già aperto", "CWKey is already open", "CWKey ya está abierto", "CWKey est déjà ouvert", "CWKey уже открыт", "CWKey ist schon geöffnet");
+            Width = 460; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Topmost = true;   // la copia già aperta di solito è «sempre in primo piano»: questa finestra deve stare sopra
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(new TextBlock { Text = Lang.T("Aprire un'altra copia di CWKey?", "Open another copy of CWKey?", "¿Abrir otra copia de CWKey?", "Ouvrir une autre copie de CWKey ?", "Открыть ещё одну копию CWKey?", "Eine weitere Kopie von CWKey öffnen?"), FontSize = 16, FontWeight = FontWeight.Bold });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T("CWKey è già aperto su questo PC. Per aprirne un'altra copia (per esempio un secondo skimmer su un'altra radio o un altro ricevitore) scegli una sessione: ogni sessione ha le sue impostazioni, la sua porta spot e il suo registro.",
+                    "CWKey is already open on this PC. To open another copy (for example a second skimmer on another radio or receiver) choose a session: each session has its own settings, spot port and log.",
+                    "CWKey ya está abierto en este PC. Para abrir otra copia (por ejemplo un segundo skimmer en otra radio u otro receptor) elige una sesión: cada sesión tiene sus propios ajustes, su puerto de spots y su registro.",
+                    "CWKey est déjà ouvert sur ce PC. Pour en ouvrir une autre copie (par exemple un second skimmer sur une autre radio ou un autre récepteur), choisissez une session : chaque session a ses propres réglages, son port de spots et son journal.",
+                    "CWKey уже открыт на этом ПК. Чтобы открыть ещё одну копию (например, второй скиммер на другом трансивере или приёмнике), выберите сеанс: у каждого сеанса свои настройки, свой порт спотов и свой журнал.",
+                    "CWKey ist auf diesem PC schon geöffnet. Um eine weitere Kopie zu öffnen (zum Beispiel einen zweiten Skimmer an einem anderen Funkgerät oder Empfänger), wähle eine Sitzung: jede Sitzung hat ihre eigenen Einstellungen, ihren Spot-Port und ihr Protokoll."),
+            });
+            var names = Settings.AppSettings.Sessions();
+            var list = new ListBox { MaxHeight = 160 };
+            foreach (var n in names)
+            {
+                bool busy = Instances.InUse(n);
+                list.Items.Add(new ListBoxItem { Content = busy ? n + Lang.T("  (già aperta)", "  (already open)", "  (ya abierta)", "  (déjà ouverte)", "  (уже открыт)", "  (schon geöffnet)") : n, Tag = n, IsEnabled = !busy });
+            }
+            if (names.Length > 0)
+            {
+                p.Children.Add(new TextBlock { Text = Lang.T("Sessioni", "Sessions", "Sesiones", "Sessions", "Сеансы", "Sitzungen"), FontWeight = FontWeight.SemiBold });
+                p.Children.Add(list);
+            }
+            var newRow = new DockPanel();
+            var lbl = new TextBlock { Text = Lang.T("Nuova sessione:", "New session:", "Nueva sesión:", "Nouvelle session :", "Новый сеанс:", "Neue Sitzung:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            DockPanel.SetDock(lbl, Dock.Left);
+            int k = 2; while (System.Linq.Enumerable.Contains(names, $"Skimmer{k}", StringComparer.OrdinalIgnoreCase)) k++;
+            var name = new TextBox { Text = names.Length == 0 ? "Skimmer2" : "", Watermark = $"Skimmer{k}", MaxLength = 24 };
+            newRow.Children.Add(lbl);
+            newRow.Children.Add(name);
+            p.Children.Add(newRow);
+            p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 12,
+                Text = Lang.T("Una sessione nuova parte dalle impostazioni di adesso (nominativo, macro, colori) con la porta spot successiva libera (7301, 7302…). Poi in ⚙ scegli la radio, il ricevitore o la slice.",
+                    "A new session starts from the current settings (callsign, macros, colours) with the next free spot port (7301, 7302…). Then choose the radio, receiver or slice in ⚙.",
+                    "Una sesión nueva parte de los ajustes actuales (indicativo, macros, colores) con el siguiente puerto de spots libre (7301, 7302…). Luego elige en ⚙ la radio, el receptor o la slice.",
+                    "Une nouvelle session part des réglages actuels (indicatif, macros, couleurs) avec le port de spots libre suivant (7301, 7302…). Choisissez ensuite dans ⚙ la radio, le récepteur ou la slice.",
+                    "Новый сеанс начинается с текущих настроек (позывной, макросы, цвета) и следующего свободного порта спотов (7301, 7302…). Затем выберите в ⚙ трансивер, приёмник или slice.",
+                    "Eine neue Sitzung beginnt mit den jetzigen Einstellungen (Rufzeichen, Makros, Farben) und dem nächsten freien Spot-Port (7301, 7302…). Dann in ⚙ Funkgerät, Empfänger oder Slice wählen.") });
+            var err = new TextBlock { Foreground = Brushes.OrangeRed, IsVisible = false, TextWrapping = TextWrapping.Wrap };
+            p.Children.Add(err);
+            var open = new Button { Content = Lang.T("Apri", "Open", "Abrir", "Ouvrir", "Открыть", "Öffnen"), IsDefault = true, Padding = new Thickness(18, 4) };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel", "Cancelar", "Annuler", "Отмена", "Abbrechen"), IsCancel = true, Padding = new Thickness(14, 4), Margin = new Thickness(0, 0, 8, 0) };
+            list.SelectionChanged += (_, _) => { if (list.SelectedItem != null) name.Text = ""; };
+            name.TextChanged += (_, _) => { if (!string.IsNullOrWhiteSpace(name.Text)) list.SelectedItem = null; };
+            open.Click += (_, _) =>
+            {
+                string pick = list.SelectedItem is ListBoxItem li && li.Tag is string t ? t : Settings.AppSettings.SafeSession(string.IsNullOrWhiteSpace(name.Text) ? name.Watermark : name.Text);
+                if (pick.Length == 0) return;
+                if (!Instances.TryTake(pick))
+                {
+                    err.Text = Lang.T($"La sessione «{pick}» è già aperta: scegline un'altra.", $"Session \"{pick}\" is already open: choose another one.", $"La sesión «{pick}» ya está abierta: elige otra.", $"La session «{pick}» est déjà ouverte : choisissez-en une autre.", $"Сеанс «{pick}» уже открыт: выберите другой.", $"Die Sitzung «{pick}» ist schon geöffnet: wähle eine andere.");
+                    err.IsVisible = true;
+                    return;
+                }
+                Chosen?.Invoke(pick);
+            };
+            cancel.Click += (_, _) => Close();
+            var bottom = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            bottom.Children.Add(cancel);
+            bottom.Children.Add(open);
+            p.Children.Add(bottom);
+            Content = p;
+        }
+    }
+
+    /// <summary>Avviso alla prima apertura di ogni versione nuova: lo sviluppo pubblico si ferma qui, per nuovi sviluppi e supporto scrivere all'autore; grazie ai sostenitori.</summary>
+    public sealed class EndNoticeWindow : Window
+    {
+        internal const string Source = "https://github.com/IZ0JNY/CWKey";
+
+        public static string Head => Lang.T("Lo sviluppo di CWKey si ferma qui", "CWKey development stops here", "El desarrollo de CWKey termina aquí", "Le développement de CWKey s'arrête ici", "Разработка CWKey на этом завершена", "Die Entwicklung von CWKey endet hier");
+        public static string Body => Lang.T(
+            "Con la versione 1.2 lo sviluppo pubblico di CWKey si ferma qui. Le richieste sono state tante, ma il tempo e i contributi sono pochi.\n\nCWKey è già completo e funzionante, e continuerà a funzionare così com'è. Il codice sorgente è libero (GNU GPL 3.0) su GitHub: chi vuole può prenderlo e portare avanti lo sviluppo.\n\nChi è interessato a nuovi sviluppi e al supporto può scrivere all'autore: ivan@iz0jny.it",
+            "With version 1.2, public development of CWKey stops here. There have been many requests, but time and contributions are scarce.\n\nCWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development.\n\nIf you are interested in new developments and support, please write to the author: ivan@iz0jny.it",
+            "Con la versión 1.2, el desarrollo público de CWKey termina aquí. Las peticiones han sido muchas, pero el tiempo y las contribuciones son pocos.\n\nCWKey ya está completo y funciona, y seguirá funcionando tal como está. El código fuente es libre (GNU GPL 3.0) en GitHub: quien quiera puede tomarlo y continuar el desarrollo.\n\nQuien esté interesado en nuevos desarrollos y soporte puede escribir al autor: ivan@iz0jny.it",
+            "Avec la version 1.2, le développement public de CWKey s'arrête ici. Les demandes ont été nombreuses, mais le temps et les contributions sont rares.\n\nCWKey est déjà complet et fonctionne, et il continuera à fonctionner tel quel. Le code source est libre (GNU GPL 3.0) sur GitHub : qui le souhaite peut le reprendre et poursuivre le développement.\n\nSi vous êtes intéressé par de nouveaux développements et du support, écrivez à l'auteur : ivan@iz0jny.it",
+            "Версией 1.2 публичная разработка CWKey завершается. Пожеланий было много, но времени и пожертвований мало.\n\nCWKey уже готов и работает, и будет работать так же и дальше. Исходный код свободный (GNU GPL 3.0) и лежит на GitHub: любой желающий может взять его и продолжить разработку.\n\nЕсли вас интересуют новые разработки и поддержка, пишите автору: ivan@iz0jny.it",
+            "Mit Version 1.2 endet die öffentliche Entwicklung von CWKey. Es gab viele Wünsche, aber Zeit und Spenden sind knapp.\n\nCWKey ist bereits vollständig und funktioniert, und es wird so weiter funktionieren, wie es ist. Der Quellcode ist frei (GNU GPL 3.0) auf GitHub: wer möchte, kann ihn übernehmen und die Entwicklung fortsetzen.\n\nWer an neuen Entwicklungen und Support interessiert ist, schreibt bitte dem Autor: ivan@iz0jny.it");
+        public static string Thanks => Lang.T("Un grazie di cuore ai sostenitori che hanno contribuito:", "Heartfelt thanks to the donors who contributed:", "Un sincero agradecimiento a los donantes que han contribuido:", "Un grand merci aux donateurs qui ont contribué :", "Сердечное спасибо всем, кто поддержал проект:", "Herzlichen Dank an die Unterstützer, die beigetragen haben:");
+        public static string Bye => Lang.T("73 e buoni DX, Ivan IZ0JNY", "73 and good DX, Ivan IZ0JNY", "73 y buenos DX, Ivan IZ0JNY", "73 et bons DX, Ivan IZ0JNY", "73 и хороших DX, Иван IZ0JNY", "73 und gute DX, Ivan IZ0JNY");
+
+        public EndNoticeWindow()
+        {
+            Title = Head;
+            Width = 480; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(SupportWindow.Header(this, "1.2"));
+            p.Children.Add(new TextBlock { Text = Head, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = Body, TextWrapping = TextWrapping.Wrap });
+            var thanks = new StackPanel { Spacing = 3 };
+            thanks.Children.Add(new TextBlock { Text = Thanks, TextWrapping = TextWrapping.Wrap });
+            thanks.Children.Add(new TextBlock { Text = string.Join(" · ", CreditsWindow.Supporters), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
+            p.Children.Add(thanks);
+            p.Children.Add(new TextBlock { Text = Bye, FontWeight = FontWeight.SemiBold });
+            var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, Padding = new Thickness(18, 4) };
+            ok.Click += (_, _) => Close();
+            var src = new Button { Content = Lang.T("Codice sorgente su GitHub", "Source code on GitHub", "Código fuente en GitHub", "Code source sur GitHub", "Исходный код на GitHub", "Quellcode auf GitHub"), HorizontalAlignment = HorizontalAlignment.Left };
+            src.Click += (_, _) => CreditsWindow.Open(this, Source);
+            var bottom = new DockPanel();
+            DockPanel.SetDock(ok, Dock.Right);
+            bottom.Children.Add(ok);
+            bottom.Children.Add(src);
+            p.Children.Add(bottom);
+            Content = p;
+        }
+    }
+
+    /// <summary>IC-7610/IC-7760 su Windows: manca il driver IQ di Icom («USB I/Q Package for HDSDR»), cosa fare.</summary>
+    public sealed class IcomDriverWindow : Window
+    {
+        // pagine Icom del «USB I/Q Package for HDSDR» (driver della presa IQ e ExtIO per HDSDR)
+        internal const string Ic7610Page = "https://www.icomjapan.com/support/firmware_driver/1956/";
+        internal const string Ic7760Page = "https://www.icomjapan.com/support/firmware_driver/4190/";
+
+        public IcomDriverWindow(string model)
+        {
+            string b = HfSunSdr.Brand.Name;
+            string iq = model switch { "IC-7610" => "[USB 2]", "IC-7760" => "[USB] (RF deck)", _ => "[USB 2] (IC-7610) / [USB] (IC-7760 RF deck)" };
+            Title = Lang.T("Driver IQ Icom non installato", "Icom IQ driver not installed", "Controlador IQ de Icom no instalado", "Pilote IQ Icom non installé", "Драйвер IQ Icom не установлен", "Icom-IQ-Treiber nicht installiert");
+            Width = 480; SizeToContent = SizeToContent.Height;
+            CanResize = false;
+            FontSize = 13;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            var p = new StackPanel { Margin = new Thickness(18), Spacing = 10 };
+            p.Children.Add(new TextBlock { Text = Lang.T("Manca il driver IQ di Icom", "The Icom IQ driver is missing", "Falta el controlador IQ de Icom", "Le pilote IQ d'Icom manque", "Нет драйвера IQ от Icom", "Der Icom-IQ-Treiber fehlt"), FontSize = 18, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T($"Su questo PC non c'è il driver Icom per la presa IQ {iq} dell'{model}. {b} si collega lo stesso (frequenza, macro e trasmissione), ma lo skimmer e il decodificatore restano senza segnale.",
+                    $"This PC does not have the Icom driver for the {iq} IQ socket of the {model}. {b} still connects (frequency, macros and transmit), but the skimmer and the decoder get no signal.",
+                    $"Este PC no tiene el controlador de Icom para la toma IQ {iq} del {model}. {b} se conecta igualmente (frecuencia, macros y transmisión), pero el skimmer y el decodificador se quedan sin señal.",
+                    $"Ce PC n'a pas le pilote Icom pour la prise IQ {iq} de l'{model}. {b} se connecte quand même (fréquence, macros et émission), mais le skimmer et le décodeur ne reçoivent aucun signal.",
+                    $"На этом ПК нет драйвера Icom для разъёма IQ {iq} трансивера {model}. {b} всё равно подключается (частота, макросы и передача), но скиммер и декодер остаются без сигнала.",
+                    $"Auf diesem PC fehlt der Icom-Treiber für die IQ-Buchse {iq} des {model}. {b} verbindet sich trotzdem (Frequenz, Makros und Senden), aber Skimmer und Decoder bekommen kein Signal."),
+            });
+            p.Children.Add(new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = Lang.T($"1. Scarica dal sito Icom il «USB I/Q Package for HDSDR» dell'{model}.\n2. Apri lo zip e installa il driver che c'è dentro.\n3. Collega il cavo USB 3.0 alla presa {iq} della radio e a una porta USB 3.0 del PC.\n{b} trova la presa da solo, senza riavviare.",
+                    $"1. Download the \"USB I/Q Package for HDSDR\" for the {model} from the Icom website.\n2. Open the zip and install the driver inside it.\n3. Connect the USB 3.0 cable to the radio's {iq} socket and to a USB 3.0 port on the PC.\n{b} finds the socket by itself, no restart needed.",
+                    $"1. Descarga de la web de Icom el «USB I/Q Package for HDSDR» del {model}.\n2. Abre el zip e instala el controlador que contiene.\n3. Conecta el cable USB 3.0 a la toma {iq} de la radio y a un puerto USB 3.0 del PC.\n{b} encuentra la toma solo, sin reiniciar.",
+                    $"1. Téléchargez sur le site Icom le «USB I/Q Package for HDSDR» de l'{model}.\n2. Ouvrez le zip et installez le pilote qu'il contient.\n3. Branchez le câble USB 3.0 sur la prise {iq} de la radio et sur un port USB 3.0 du PC.\n{b} trouve la prise tout seul, sans redémarrer.",
+                    $"1. Скачайте с сайта Icom «USB I/Q Package for HDSDR» для {model}.\n2. Откройте zip и установите драйвер из него.\n3. Подключите кабель USB 3.0 к разъёму {iq} трансивера и к порту USB 3.0 ПК.\n{b} сам найдёт разъём, перезапуск не нужен.",
+                    $"1. Das «USB I/Q Package for HDSDR» für den {model} von der Icom-Website herunterladen.\n2. Das Zip öffnen und den enthaltenen Treiber installieren.\n3. Das USB-3.0-Kabel an die Buchse {iq} des Funkgeräts und an einen USB-3.0-Port des PCs anschließen.\n{b} findet die Buchse von selbst, ohne Neustart."),
+            });
+            var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, Padding = new Thickness(18, 4) };
+            ok.Click += (_, _) => Close();
+            var bottom = new DockPanel();
+            DockPanel.SetDock(ok, Dock.Right);
+            bottom.Children.Add(ok);
+            var page = new Button { Content = Lang.T("Apri la pagina Icom", "Open the Icom page", "Abrir la página de Icom", "Ouvrir la page Icom", "Открыть страницу Icom", "Icom-Seite öffnen"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 4) };
+            page.Click += (_, _) => CreditsWindow.Open(this, model == "IC-7760" ? Ic7760Page : Ic7610Page);
+            bottom.Children.Add(page);
+            p.Children.Add(bottom);
+            Content = p;
+        }
+    }
+
     public sealed class SettingsWindow : Window
     {
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
@@ -523,13 +778,17 @@ namespace HfSunSdr.App
                 new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt };
 
             Head("Lingua / Language / Idioma");
-            var lang = Add("Lingua / Language / Idioma", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automático", "Italiano", "English", "Español", "Français", "Русский", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "es" => 3, "fr" => 4, "ru" => 5, "de" => 6, _ => 0 } });
+            // le sei lingue scritte nel codice, poi quelle da file (per esempio il romeno)
+            var langCodes = new List<string> { "", "it", "en", "es", "fr", "ru", "de" };
+            var langNames = new List<string> { "Automatica / Automatic / Automático", "Italiano", "English", "Español", "Français", "Русский", "Deutsch" };
+            foreach (var fl in Lang.FileLanguages) { langCodes.Add(fl.Code); langNames.Add(fl.Name); }
+            var lang = Add("Lingua / Language / Idioma", new ComboBox { ItemsSource = langNames, SelectedIndex = Math.Max(0, langCodes.IndexOf(s.Language ?? "")) });
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"El nuevo idioma se aplica desde el próximo inicio de {HfSunSdr.Brand.Name}", $"La nouvelle langue s'applique au prochain démarrage de {HfSunSdr.Brand.Name}", $"Новый язык будет применён при следующем запуске {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
             Tab("radio");
             Head(Lang.T("Radio", "Radio", "Radio", "Radio", "Трансивер", "Funkgerät"));
             var radio = Add(Lang.T("Tipo di radio", "Radio type", "Tipo de radio", "Type de radio", "Тип трансивера", "Funkgerätetyp"), new ComboBox { ItemsSource = AppSettings.RadioNames, SelectedIndex = s.RadioIndex });
-            ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP con ExpertSDR3 (collegamento TCI); MB1: come la SunSDR più la porta CAT Kenwood per l'amplificatore; oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP with ExpertSDR3 (TCI link); MB1: like the SunSDR plus the Kenwood CAT port for the amplifier; or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)", "SunSDR2 DX/PRO/QRP con ExpertSDR3 (enlace TCI); MB1: como la SunSDR más el puerto CAT Kenwood para el amplificador; o FLEX-6400/6500/6600/6700, FLEX-8400/8600 y Aurora con SmartSDR v3 o v4 (API de red)", "SunSDR2 DX/PRO/QRP avec ExpertSDR3 (liaison TCI) ; MB1 : comme la SunSDR plus le port CAT Kenwood pour l'amplificateur ; ou FLEX-6400/6500/6600/6700, FLEX-8400/8600 et Aurora avec SmartSDR v3 ou v4 (API réseau)", "SunSDR2 DX/PRO/QRP с ExpertSDR3 (связь TCI); MB1: как SunSDR плюс CAT-порт Kenwood для усилителя; или FLEX-6400/6500/6600/6700, FLEX-8400/8600 и Aurora со SmartSDR v3 или v4 (сетевой API)", "SunSDR2 DX/PRO/QRP mit ExpertSDR3 (TCI-Verbindung); MB1: wie die SunSDR plus Kenwood-CAT-Port für die Endstufe; oder FLEX-6400/6500/6600/6700, FLEX-8400/8600 und Aurora mit SmartSDR v3 oder v4 (Netzwerk-API)"));
+            ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP con ExpertSDR3 (collegamento TCI); MB1: come la SunSDR più la porta CAT Kenwood per l'amplificatore; oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete); Hermes Lite 2, ANAN o Red Pitaya con Thetis 2.10.3.13 o più recente (TCI)", "SunSDR2 DX/PRO/QRP with ExpertSDR3 (TCI link); MB1: like the SunSDR plus the Kenwood CAT port for the amplifier; or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API); Hermes Lite 2, ANAN or Red Pitaya with Thetis 2.10.3.13 or newer (TCI)", "SunSDR2 DX/PRO/QRP con ExpertSDR3 (enlace TCI); MB1: como la SunSDR más el puerto CAT Kenwood para el amplificador; o FLEX-6400/6500/6600/6700, FLEX-8400/8600 y Aurora con SmartSDR v3 o v4 (API de red); Hermes Lite 2, ANAN o Red Pitaya con Thetis 2.10.3.13 o más reciente (TCI)", "SunSDR2 DX/PRO/QRP avec ExpertSDR3 (liaison TCI) ; MB1 : comme la SunSDR plus le port CAT Kenwood pour l'amplificateur ; ou FLEX-6400/6500/6600/6700, FLEX-8400/8600 et Aurora avec SmartSDR v3 ou v4 (API réseau); Hermes Lite 2, ANAN ou Red Pitaya avec Thetis 2.10.3.13 ou plus récent (TCI)", "SunSDR2 DX/PRO/QRP с ExpertSDR3 (связь TCI); MB1: как SunSDR плюс CAT-порт Kenwood для усилителя; или FLEX-6400/6500/6600/6700, FLEX-8400/8600 и Aurora со SmartSDR v3 или v4 (сетевой API); Hermes Lite 2, ANAN или Red Pitaya с Thetis 2.10.3.13 или новее (TCI)", "SunSDR2 DX/PRO/QRP mit ExpertSDR3 (TCI-Verbindung); MB1: wie die SunSDR plus Kenwood-CAT-Port für die Endstufe; oder FLEX-6400/6500/6600/6700, FLEX-8400/8600 und Aurora mit SmartSDR v3 oder v4 (Netzwerk-API); Hermes Lite 2, ANAN oder Red Pitaya mit Thetis 2.10.3.13 oder neuer (TCI)"));
 
             var tciHead = Head(Lang.T("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)", "TCI connection (ExpertSDR3 › Options › TCI)", "Conexión TCI (ExpertSDR3 › Opciones › TCI)", "Connexion TCI (ExpertSDR3 › Options › TCI)", "Подключение TCI (ExpertSDR3 › Options › TCI)", "TCI-Verbindung (ExpertSDR3 › Options › TCI)"));
             var host = Add(Lang.T("Indirizzo", "Address", "Dirección", "Adresse", "Адрес", "Adresse"), new TextBox { Text = s.TciHost });
@@ -553,25 +812,83 @@ namespace HfSunSdr.App
             if (!string.IsNullOrWhiteSpace(s.IcomPort) && !System.Linq.Enumerable.Contains(icomPorts, s.IcomPort, StringComparer.OrdinalIgnoreCase)) icomPorts.Add(s.IcomPort);
             var icomPort = Add(Lang.T("Porta USB", "USB port", "Puerto USB", "Port USB", "USB-порт", "USB-Port"), new ComboBox { ItemsSource = icomPorts, SelectedIndex = string.IsNullOrWhiteSpace(s.IcomPort) ? 0 : Math.Max(0, icomPorts.FindIndex(x => string.Equals(x, s.IcomPort, StringComparison.OrdinalIgnoreCase))) });
             ToolTip.SetTip(icomPort, Lang.T("La porta COM del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde la radio (indirizzo e velocità li prende dalla radio)", "The COM port of the radio's USB cable. Automatic: CWKey tries the ports and uses the one where the radio answers (address and speed are taken from the radio)", "El puerto COM del cable USB de la radio. Automático: CWKey prueba los puertos y usa aquel en el que responde la radio (dirección y velocidad se toman de la radio)", "Le port COM du câble USB de la radio. Automatique : CWKey essaie les ports et utilise celui où la radio répond (adresse et vitesse sont prises de la radio)", "COM-порт USB-кабеля трансивера. Автоматически: CWKey перебирает порты и использует тот, где отвечает трансивер (адрес и скорость берутся у трансивера)", "Der COM-Port des USB-Kabels des Funkgeräts. Automatisch: CWKey probiert die Ports und nimmt den, an dem das Funkgerät antwortet (Adresse und Geschwindigkeit kommen vom Funkgerät)"));
-            var icomNote = new TextBlock
-            {
-                Text = Lang.T("Cavo USB normale sulla presa [USB 1] (IC-7760: [USB B] del controller): frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] (IC-7760: [USB] del deck RF) e driver Icom «USB I/Q Package».",
-                              "Normal USB cable on the [USB 1] socket (IC-7760: controller [USB B]): frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket (IC-7760: RF deck [USB]) and the Icom \"USB I/Q Package\" driver.", "Cable USB normal en la toma [USB 1] (IC-7760: [USB B] del controlador): frecuencia, modo y macros CW.\nPara el skimmer: cable USB 3.0 en la toma [USB 2] (IC-7760: [USB] del módulo RF) y controlador Icom «USB I/Q Package».", "Câble USB normal sur la prise [USB 1] (IC-7760 : [USB B] du contrôleur) : fréquence, mode et macros CW.\nPour le skimmer : câble USB 3.0 sur la prise [USB 2] (IC-7760 : [USB] du module RF) et pilote Icom «USB I/Q Package».", "Обычный USB-кабель в разъём [USB 1] (IC-7760: [USB B] контроллера): частота, вид излучения и CW-макросы.\nДля скиммера: кабель USB 3.0 в разъём [USB 2] (IC-7760: [USB] RF-блока) и драйвер Icom «USB I/Q Package».", "Normales USB-Kabel an Buchse [USB 1] (IC-7760: [USB B] des Controllers): Frequenz, Betriebsart und CW-Makros.\nFür den Skimmer: USB-3.0-Kabel an Buchse [USB 2] (IC-7760: [USB] des HF-Teils) und Icom-Treiber «USB I/Q Package»."),
-                Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap,
-            };
+            string icom7610Note = Lang.T("Cavo USB normale sulla presa [USB 1] (IC-7760: [USB B] del controller): frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] (IC-7760: [USB] del deck RF) e driver Icom «USB I/Q Package».",
+                              "Normal USB cable on the [USB 1] socket (IC-7760: controller [USB B]): frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket (IC-7760: RF deck [USB]) and the Icom \"USB I/Q Package\" driver.", "Cable USB normal en la toma [USB 1] (IC-7760: [USB B] del controlador): frecuencia, modo y macros CW.\nPara el skimmer: cable USB 3.0 en la toma [USB 2] (IC-7760: [USB] del módulo RF) y controlador Icom «USB I/Q Package».", "Câble USB normal sur la prise [USB 1] (IC-7760 : [USB B] du contrôleur) : fréquence, mode et macros CW.\nPour le skimmer : câble USB 3.0 sur la prise [USB 2] (IC-7760 : [USB] du module RF) et pilote Icom «USB I/Q Package».", "Обычный USB-кабель в разъём [USB 1] (IC-7760: [USB B] контроллера): частота, вид излучения и CW-макросы.\nДля скиммера: кабель USB 3.0 в разъём [USB 2] (IC-7760: [USB] RF-блока) и драйвер Icom «USB I/Q Package».", "Normales USB-Kabel an Buchse [USB 1] (IC-7760: [USB B] des Controllers): Frequenz, Betriebsart und CW-Makros.\nFür den Skimmer: USB-3.0-Kabel an Buchse [USB 2] (IC-7760: [USB] des HF-Teils) und Icom-Treiber «USB I/Q Package».");
+            var icomNote = new TextBlock { Text = icom7610Note, Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap };
             Add("", icomNote);
+            var icomLimit = new TextBlock { Text = Ic7300Text.Limit, Foreground = Brushes.Orange, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            Add("", icomLimit);
+            string icom7610Head = (string)(icomHead.Text ?? "");
+
+            // Yaesu FTDX10: porta CAT (Automatica = la trova da sola), CAT RATE e come trasmettere il CW
+            var yHead = Head(Ftdx10Text.Head);
+            var yPortList = HfSunSdr.Yaesu.ComPorts.List();
+            var yPorts = new System.Collections.Generic.List<string> { Lang.T("Automatica (la trovo io)", "Automatic (I find it)", "Automático (lo busco yo)", "Automatique (je le trouve)", "Автоматически (найду сам)", "Automatisch (ich suche ihn)") };
+            var yPortKeys = new System.Collections.Generic.List<string> { "" };
+            foreach (var pi in yPortList) { yPorts.Add(pi.Label); yPortKeys.Add(pi.Port); }
+            if (!string.IsNullOrWhiteSpace(s.YaesuCatPort) && !yPortKeys.Contains(s.YaesuCatPort)) { yPorts.Add(s.YaesuCatPort); yPortKeys.Add(s.YaesuCatPort); }
+            var yCat = Add(Lang.T("Porta CAT", "CAT port", "Puerto CAT", "Port CAT", "CAT-порт", "CAT-Port"), new ComboBox { ItemsSource = yPorts, SelectedIndex = Math.Max(0, yPortKeys.IndexOf(s.YaesuCatPort ?? "")) });
+            ToolTip.SetTip(yCat, Lang.T("La «Enhanced COM Port» del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde il FTDX10", "The \"Enhanced COM Port\" of the radio USB cable. Automatic: CWKey tries the ports and uses the one where the FTDX10 answers", "El «Enhanced COM Port» del cable USB de la radio. Automático: CWKey prueba los puertos y usa aquel en el que responde el FTDX10", "Le «Enhanced COM Port» du câble USB de la radio. Automatique : CWKey essaie les ports et utilise celui où le FTDX10 répond", "«Enhanced COM Port» USB-кабеля трансивера. Автоматически: CWKey перебирает порты и использует тот, где отвечает FTDX10", "Der «Enhanced COM Port» des USB-Kabels des Funkgeräts. Automatisch: CWKey probiert die Ports und nimmt den, an dem der FTDX10 antwortet"));
+            int[] yBauds = { 4800, 9600, 19200, 38400 };
+            var yBaud = Add(Lang.T("Velocità (CAT RATE)", "Speed (CAT RATE)", "Velocidad (CAT RATE)", "Vitesse (CAT RATE)", "Скорость (CAT RATE)", "Geschwindigkeit (CAT RATE)"), new ComboBox { ItemsSource = yBauds, SelectedIndex = Array.IndexOf(yBauds, s.YaesuBaud) is int bi && bi >= 0 ? bi : 3 });
+            ToolTip.SetTip(yBaud, Lang.T("La stessa del menu della radio «CAT RATE»", "The same as the radio menu \"CAT RATE\"", "La misma que el menú de la radio «CAT RATE»", "La même que le menu de la radio «CAT RATE»", "Та же, что в меню трансивера «CAT RATE»", "Dieselbe wie im Menü des Funkgeräts «CAT RATE»"));
+            var yTx = Add(Lang.T("Trasmissione CW", "CW transmission", "Transmisión CW", "Émission CW", "Передача CW", "CW-Senden"), new ComboBox
+            {
+                ItemsSource = new[] { Lang.T("Keyer della radio (via CAT)", "Radio keyer (via CAT)", "Keyer de la radio (vía CAT)", "Keyer de la radio (via CAT)", "Ключ трансивера (через CAT)", "Keyer des Funkgeräts (über CAT)"), Lang.T("DTR/RTS di una porta COM", "DTR/RTS of a COM port", "DTR/RTS de un puerto COM", "DTR/RTS d'un port COM", "DTR/RTS COM-порта", "DTR/RTS eines COM-Ports") },
+                SelectedIndex = string.IsNullOrWhiteSpace(s.YaesuKeyPort) ? 0 : 1,
+            });
+            var yMem = Add(Lang.T("Memoria del keyer", "Keyer memory", "Memoria del keyer", "Mémoire du keyer", "Память ключа", "Keyer-Speicher"), new ComboBox { ItemsSource = new[] { "1", "2", "3", "4", "5" }, SelectedIndex = Math.Clamp(s.YaesuKeyerMemory, 1, 5) - 1 });
+            ToolTip.SetTip(yMem, Lang.T($"La memoria di testo della radio (1–5) dove {HfSunSdr.Brand.Name} scrive le macro. Il messaggio che c'era viene letto prima e rimesso uguale dopo la trasmissione", $"The radio text memory (1–5) where {HfSunSdr.Brand.Name} writes the macros. The message that was there is read first and put back unchanged after transmitting", $"La memoria de texto de la radio (1–5) donde {HfSunSdr.Brand.Name} escribe las macros. El mensaje que había se lee antes y se repone igual tras transmitir", $"La mémoire de texte de la radio (1–5) où {HfSunSdr.Brand.Name} écrit les macros. Le message présent est lu avant et remis à l'identique après l'émission", $"Текстовая память трансивера (1–5), куда {HfSunSdr.Brand.Name} пишет макросы. Прежнее сообщение читается заранее и восстанавливается после передачи", $"Der Textspeicher des Funkgeräts (1–5), in den {HfSunSdr.Brand.Name} die Makros schreibt. Die vorhandene Nachricht wird vorher gelesen und nach dem Senden unverändert zurückgeschrieben"));
+            var yKeyPorts = new System.Collections.Generic.List<string>();
+            var yKeyKeys = new System.Collections.Generic.List<string>();
+            foreach (var pi in yPortList) { yKeyPorts.Add(pi.Label); yKeyKeys.Add(pi.Port); }
+            if (!string.IsNullOrWhiteSpace(s.YaesuKeyPort) && !yKeyKeys.Contains(s.YaesuKeyPort)) { yKeyPorts.Add(s.YaesuKeyPort); yKeyKeys.Add(s.YaesuKeyPort); }
+            int yKeyDefault = Math.Max(0, yPortList.FindIndex(pi => pi.IsStandard));
+            var yKey = Add(Lang.T("Porta KEY", "KEY port", "Puerto KEY", "Port KEY", "Порт KEY", "KEY-Port"), new ComboBox { ItemsSource = yKeyPorts, SelectedIndex = yKeyKeys.Count == 0 ? -1 : string.IsNullOrWhiteSpace(s.YaesuKeyPort) ? yKeyDefault : Math.Max(0, yKeyKeys.IndexOf(s.YaesuKeyPort)) });
+            ToolTip.SetTip(yKey, Lang.T("Di solito la «Standard COM Port» del cavo USB. Nella radio imposta le stesse linee nei menu della porta USB (PC KEYING)", "Usually the \"Standard COM Port\" of the USB cable. On the radio set the same lines in the USB port menus (PC KEYING)", "Normalmente el «Standard COM Port» del cable USB. En la radio pon las mismas líneas en los menús del puerto USB (PC KEYING)", "En général le «Standard COM Port» du câble USB. Dans la radio réglez les mêmes lignes dans les menus du port USB (PC KEYING)", "Обычно «Standard COM Port» USB-кабеля. В трансивере задайте те же линии в меню USB-порта (PC KEYING)", "Meist der «Standard COM Port» des USB-Kabels. Im Funkgerät dieselben Leitungen in den Menüs des USB-Ports einstellen (PC KEYING)"));
+            var yLine = Add(Lang.T("Linea KEY", "KEY line", "Línea KEY", "Ligne KEY", "Линия KEY", "KEY-Leitung"), new ComboBox { ItemsSource = new[] { "DTR", "RTS" }, SelectedIndex = s.YaesuKeyRts ? 1 : 0 });
+            var yPtt = Add("PTT", new ComboBox { ItemsSource = new[] { "CAT (TX1)", "DTR", "RTS", Lang.T("Nessuno (break-in della radio)", "None (radio break-in)", "Ninguno (break-in de la radio)", "Aucun (break-in de la radio)", "Нет (break-in трансивера)", "Keiner (Break-in des Funkgeräts)") }, SelectedIndex = Math.Clamp(s.YaesuPtt, 0, 3) });
+            // FTDX10 / IC-7300: scheda audio della radio (Automatica = «USB Audio CODEC»)
+            var audioNames = new System.Collections.Generic.List<string> { Lang.T("Automatica (USB Audio CODEC della radio)", "Automatic (radio USB Audio CODEC)", "Automática (USB Audio CODEC de la radio)", "Automatique (USB Audio CODEC de la radio)", "Автоматически (USB Audio CODEC трансивера)", "Automatisch (USB Audio CODEC des Funkgeräts)") };
+            var audioKeys = new System.Collections.Generic.List<string> { "" };
+            foreach (var (_, an) in SoundIn.WindowsDevices()) if (!audioKeys.Contains(an)) { audioNames.Add(an); audioKeys.Add(an); }
+            if (!string.IsNullOrWhiteSpace(s.AudioDevice) && !audioKeys.Contains(s.AudioDevice)) { audioNames.Add(s.AudioDevice); audioKeys.Add(s.AudioDevice); }
+            var audioDev = Add(Lang.T("Scheda audio", "Sound card", "Tarjeta de sonido", "Carte son", "Звуковая карта", "Soundkarte"), new ComboBox { ItemsSource = audioNames, SelectedIndex = Math.Max(0, audioKeys.IndexOf(s.AudioDevice ?? "")) });
+            ToolTip.SetTip(audioDev, Lang.T("Da dove arriva l'audio della radio per il decodificatore e lo skimmer. Automatica: la scheda «USB Audio CODEC» della radio, anche se nel PC ci sono altre schede «CODEC» (per esempio microHAM). Scegline una solo se l'automatica sbaglia", "Where the radio audio for the decoder and the skimmer comes from. Automatic: the radio \"USB Audio CODEC\" card, even if the PC has other \"CODEC\" cards (for example microHAM). Pick one only if automatic gets it wrong", "De dónde llega el audio de la radio para el decodificador y el skimmer. Automática: la tarjeta «USB Audio CODEC» de la radio, aunque el PC tenga otras tarjetas «CODEC» (por ejemplo microHAM). Elige una solo si la automática se equivoca", "D'où vient l'audio de la radio pour le décodeur et le skimmer. Automatique : la carte «USB Audio CODEC» de la radio, même si le PC a d'autres cartes «CODEC» (par exemple microHAM). N'en choisissez une que si l'automatique se trompe", "Откуда берётся звук трансивера для декодера и скиммера. Автоматически: карта «USB Audio CODEC» трансивера, даже если в ПК есть другие карты «CODEC» (например microHAM). Выбирайте вручную, только если автоматика ошибается", "Woher das Audio des Funkgeräts für Decoder und Skimmer kommt. Automatisch: die Karte «USB Audio CODEC» des Funkgeräts, auch wenn der PC andere «CODEC»-Karten hat (zum Beispiel microHAM). Nur wählen, wenn die Automatik falsch liegt"));
+            var yNote = new TextBlock { Text = Ftdx10Text.Limit, Foreground = Brushes.Orange, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            Add("", yNote);
 
             var tciRows = new Control[] { tciHead, host, port, rx };
+            string tciHeadText = tciHead.Text ?? "";
+            string shownRadioKey = AppSettings.RadioKeys[Math.Clamp(s.RadioIndex, 0, AppSettings.RadioKeys.Length - 1)];
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
             var icomRows = new Control[] { icomHead, icomPort, icomNote };
             void ShowRadio()
             {
-                bool flex = radio.SelectedIndex == 2, icom = radio.SelectedIndex == 3;
-                foreach (var c in tciRows) SetRowVisible(c, !flex && !icom);
+                bool flex = radio.SelectedIndex == 2, ic7300 = radio.SelectedIndex == 4, icom = radio.SelectedIndex == 3 || ic7300, ftdx10 = radio.SelectedIndex == 5;
+                foreach (var c in tciRows) SetRowVisible(c, !flex && !icom && !ftdx10);
+                string key = AppSettings.RadioKeys[Math.Clamp(radio.SelectedIndex, 0, AppSettings.RadioKeys.Length - 1)];
+                tciHead.Text = key switch
+                {
+                    "thetis" => Lang.T("Collegamento TCI (Thetis › Setup › Network › TCI Server)", "TCI connection (Thetis › Setup › Network › TCI Server)", "Conexión TCI (Thetis › Setup › Network › TCI Server)", "Connexion TCI (Thetis › Setup › Network › TCI Server)", "Подключение TCI (Thetis › Setup › Network › TCI Server)", "TCI-Verbindung (Thetis › Setup › Network › TCI Server)"),
+                    "tci" => Lang.T("Collegamento TCI (server TCI del programma)", "TCI connection (the program's TCI server)", "Conexión TCI (servidor TCI del programa)", "Connexion TCI (serveur TCI du programme)", "Подключение TCI (сервер TCI программы)", "TCI-Verbindung (TCI-Server des Programms)"),
+                    _ => tciHeadText,
+                };
+                if (key != shownRadioKey && (int)(port.Value ?? 0) == AppSettings.DefaultTciPort(shownRadioKey)) port.Value = AppSettings.DefaultTciPort(key);
+                shownRadioKey = key;
                 foreach (var c in flexRows) SetRowVisible(c, flex);
                 foreach (var c in icomRows) SetRowVisible(c, icom);
+                SetRowVisible(icomLimit, ic7300);
+                icomHead.Text = ic7300 ? Ic7300Text.Head : icom7610Head;
+                icomNote.Text = ic7300 ? Ic7300Text.Help : icom7610Note;
+                bool lines = yTx.SelectedIndex == 1;
+                foreach (var c in new Control[] { yHead, yCat, yBaud, yTx, yNote }) SetRowVisible(c, ftdx10);
+                SetRowVisible(yMem, ftdx10 && !lines);
+                foreach (var c in new Control[] { yKey, yLine, yPtt }) SetRowVisible(c, ftdx10 && lines);
+                SetRowVisible(audioDev, ftdx10 || ic7300);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
+            yTx.SelectionChanged += (_, _) => ShowRadio();
             ShowRadio();
 
             var catHead = Head(Lang.T("CAT Kenwood su porta COM (amplificatore, solo MB1)", "Kenwood CAT on COM port (amplifier, MB1 only)", "CAT Kenwood en puerto COM (amplificador, solo MB1)", "CAT Kenwood sur port COM (amplificateur, MB1 seulement)", "CAT Kenwood на COM-порту (усилитель, только MB1)", "Kenwood-CAT am COM-Port (Endstufe, nur MB1)"));
@@ -775,7 +1092,7 @@ namespace HfSunSdr.App
             var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum", "Espectro invertido", "Spectre inversé", "Инвертированный спектр", "Invertiertes Spektrum"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q", "intercambiar I y Q", "inverser I et Q", "поменять местами I и Q", "I und Q tauschen") });
             var moveDds = new CheckBox { IsChecked = s.MoveDdsCenter, Content = new StackPanel { Children = { new TextBlock { Text = Lang.T("Permetti a CWKey di spostare il centro del panorama", "Allow CWKey to move the panorama centre", "Permitir que CWKey mueva el centro del panorama", "Autoriser CWKey à déplacer le centre du panorama", "Разрешить CWKey сдвигать центр панорамы", "CWKey darf die Panoramamitte verschieben") }, new TextBlock { Text = Lang.T("Trascina la striscia con il mouse. Il VFO non cambia.", "Drag the strip with the mouse. The VFO does not change.", "Arrastra la franja con el ratón. El VFO no cambia.", "Faites glisser la bande avec la souris. Le VFO ne change pas.", "Перетащите полосу мышью. VFO не меняется.", "Streifen mit der Maus ziehen. Der VFO ändert sich nicht."), Foreground = Brushes.Gray, FontSize = 11 } } } };
             ToolTip.SetTip(moveDds, Lang.T("Solo SunSDR / ExpertSDR3. Spuntata: sulla striscia dello skimmer compare la manina; trascinando, CWKey chiede a ExpertSDR3 di spostare il centro del panorama (e dello skimmer). Un clic senza trascinare sposta ancora l'ascolto. Spenta: CWKey non tocca il panorama", "SunSDR / ExpertSDR3 only. Ticked: a hand appears on the skimmer strip; dragging, CWKey asks ExpertSDR3 to move the panorama (and skimmer) centre. A click without dragging still moves the listening frequency. Off: CWKey does not touch the panorama", "Solo SunSDR / ExpertSDR3. Marcada: en la franja del skimmer aparece la mano; al arrastrar, CWKey pide a ExpertSDR3 que mueva el centro del panorama. Un clic sin arrastrar sigue moviendo la escucha. Desmarcada: CWKey no toca el panorama", "SunSDR / ExpertSDR3 uniquement. Cochée : une main apparaît sur la bande du skimmer ; en glissant, CWKey demande à ExpertSDR3 de déplacer le centre du panorama. Un clic sans glisser déplace toujours l'écoute. Décochée : CWKey ne touche pas au panorama", "Только SunSDR / ExpertSDR3. Включено: на полосе скиммера появляется рука; при перетаскивании CWKey просит ExpertSDR3 сдвинуть центр панорамы. Щелчок без перетаскивания по-прежнему меняет частоту приёма. Выключено: CWKey не трогает панораму", "Nur SunSDR / ExpertSDR3. Aktiv: auf dem Skimmer-Streifen erscheint eine Hand; beim Ziehen bittet CWKey ExpertSDR3, die Panoramamitte zu verschieben. Ein Klick ohne Ziehen stellt weiter die Empfangsfrequenz ein. Aus: CWKey ändert das Panorama nicht"));
-            if (!s.IsFlex && !s.IsIcom) Add(Lang.T("Centro di ExpertSDR3", "ExpertSDR3 centre", "Centro de ExpertSDR3", "Centre d'ExpertSDR3", "Центр ExpertSDR3", "ExpertSDR3-Mitte"), moveDds);
+            if (s.IsExpertSdr) Add(Lang.T("Centro di ExpertSDR3", "ExpertSDR3 centre", "Centro de ExpertSDR3", "Centre d'ExpertSDR3", "Центр ExpertSDR3", "ExpertSDR3-Mitte"), moveDds);
             string[] where = { Lang.T($"solo su {HfSunSdr.Brand.Name}", $"on {HfSunSdr.Brand.Name} only", $"solo en {HfSunSdr.Brand.Name}", $"sur {HfSunSdr.Brand.Name} seulement", $"только в {HfSunSdr.Brand.Name}", $"nur in {HfSunSdr.Brand.Name}"), Lang.T($"solo su {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.RadioApp} only", $"solo en {HfSunSdr.Brand.RadioApp}", $"sur {HfSunSdr.Brand.RadioApp} seulement", $"только в {HfSunSdr.Brand.RadioApp}", $"nur in {HfSunSdr.Brand.RadioApp}"), Lang.T($"su {HfSunSdr.Brand.Name} ed {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.Name} and {HfSunSdr.Brand.RadioApp}", $"en {HfSunSdr.Brand.Name} y {HfSunSdr.Brand.RadioApp}", $"sur {HfSunSdr.Brand.Name} et {HfSunSdr.Brand.RadioApp}", $"в {HfSunSdr.Brand.Name} и в {HfSunSdr.Brand.RadioApp}", $"in {HfSunSdr.Brand.Name} und {HfSunSdr.Brand.RadioApp}") };
             var spotsWhere = Add(Lang.T("Nominativi decodificati", "Decoded callsigns", "Indicativos decodificados", "Indicatifs décodés", "Декодированные позывные", "Dekodierte Rufzeichen"), new ComboBox { ItemsSource = where, SelectedIndex = s.SpotsWhere });
             ToolTip.SetTip(spotsWhere, Lang.T($"{HfSunSdr.Brand.Name}: in verde sulla cascata. {HfSunSdr.Brand.RadioApp}: spot verdi sul panorama della radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: in green on the waterfall. {HfSunSdr.Brand.RadioApp}: green spots on the radio panorama (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: en verde sobre la cascada. {HfSunSdr.Brand.RadioApp}: spots verdes en el panorama de la radio (vía {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name} : en vert sur la cascade. {HfSunSdr.Brand.RadioApp} : spots verts sur le panorama de la radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: зелёным на водопаде. {HfSunSdr.Brand.RadioApp}: зелёные споты на панораме трансивера (через {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: grün auf dem Wasserfall. {HfSunSdr.Brand.RadioApp}: grüne Spots im Panorama des Funkgeräts (über {HfSunSdr.Brand.Link})"));
@@ -787,6 +1104,13 @@ namespace HfSunSdr.App
             var prev599Color = Add(Lang.T("Colore penultimo 599", "Previous 599 colour", "Color penúltimo 599", "Couleur avant-dernier 599", "Цвет предпоследнего 599", "Farbe vorletztes 599"), ColorBox(s.Spot599PrevColor));
             var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs", "Spots a los programas de log", "Spots vers les logiciels de log", "Споты для программ-журналов", "Spots an Logprogramme"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost", "Servidor telnet en localhost", "Serveur telnet sur localhost", "Telnet-сервер на localhost", "Telnet-Server auf localhost") });
             var spotPort = Add(Lang.T("Porta Telnet", "Telnet port", "Puerto telnet", "Port telnet", "Порт telnet", "Telnet-Port"), Num(s.SpotServerPort, 1, 65535, 1));
+            var spotLan = Add(Lang.T("Dalla rete", "From the network", "Desde la red", "Depuis le réseau", "Из сети", "Aus dem Netzwerk"), new CheckBox { IsChecked = s.SpotServerLan, Content = Lang.T("anche gli altri PC possono collegarsi", "other PCs can connect too", "también otros PC pueden conectarse", "les autres PC peuvent aussi se connecter", "другие ПК тоже могут подключаться", "auch andere PCs können sich verbinden") });
+            ToolTip.SetTip(spotLan, Lang.T("Spento: la porta degli spot risponde solo ai programmi su questo PC. Acceso: anche agli altri PC della rete (per esempio un aggregatore di spot su un altro computer). Su Windows, la prima volta, consenti CWKey nel firewall.",
+                "Off: the spot port answers only programs on this PC. On: also the other PCs on the network (for example a spot aggregator on another computer). On Windows, the first time, allow CWKey through the firewall.",
+                "Desactivado: el puerto de spots responde solo a los programas de este PC. Activado: también a los otros PC de la red (por ejemplo un agregador de spots en otro ordenador). En Windows, la primera vez, permite CWKey en el cortafuegos.",
+                "Désactivé : le port de spots ne répond qu'aux logiciels de ce PC. Activé : aussi aux autres PC du réseau (par exemple un agrégateur de spots sur un autre ordinateur). Sous Windows, la première fois, autorisez CWKey dans le pare-feu.",
+                "Выключено: порт спотов отвечает только программам на этом ПК. Включено: также другим ПК в сети (например, агрегатору спотов на другом компьютере). В Windows в первый раз разрешите CWKey в брандмауэре.",
+                "Aus: der Spot-Port antwortet nur Programmen auf diesem PC. An: auch den anderen PCs im Netzwerk (zum Beispiel einem Spot-Aggregator auf einem anderen Computer). Unter Windows beim ersten Mal CWKey in der Firewall erlauben."));
             Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)", "DX cluster (indicativos en la cascada)", "DX cluster (indicatifs sur la cascade)", "DX-кластер (позывные на водопаде)", "DX-Cluster (Rufzeichen auf dem Wasserfall)"));
             var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = Lang.T("mostra gli spot del cluster", "show the cluster spots", "mostrar los spots del cluster", "afficher les spots du cluster", "показывать споты кластера", "Cluster-Spots anzeigen") });
             var clHost = Add(Lang.T("Indirizzo", "Address", "Dirección", "Adresse", "Адрес", "Adresse"), new TextBox { Text = s.ClusterHost, Watermark = Lang.T("127.0.0.1 = Log4OM su questo PC", "127.0.0.1 = Log4OM on this PC", "127.0.0.1 = Log4OM en este PC", "127.0.0.1 = Log4OM sur ce PC", "127.0.0.1 = Log4OM на этом ПК", "127.0.0.1 = Log4OM auf diesem PC") });
@@ -824,6 +1148,8 @@ namespace HfSunSdr.App
             var logRow = new StackPanel { Orientation = Orientation.Horizontal };
             logRow.Children.Add(logBtn); logRow.Children.Add(copyBtn);
             Add(Lang.T("Registro per lo sviluppatore", "Log for the developer", "Log para el desarrollador", "Journal pour le développeur", "Журнал для разработчика", "Protokoll für den Entwickler"), logRow);
+            var detailed = Add(Lang.T("Registro dettagliato", "Detailed log", "Log detallado", "Journal détaillé", "Подробный журнал", "Ausführliches Protokoll"), new CheckBox { IsChecked = s.DetailedLog, Content = Lang.T("scrivi anche spot, programmi collegati e eventi della radio", "also write spots, connected programs and radio events", "escribir también spots, programas conectados y eventos de la radio", "écrire aussi les spots, les programmes connectés et les événements de la radio", "записывать также споты, подключённые программы и события трансивера", "auch Spots, verbundene Programme und Funkgerät-Ereignisse schreiben") });
+            ToolTip.SetTip(detailed, Lang.T("Per le prove: nel registro finiscono ogni nominativo letto dallo skimmer (frequenza, dB, WPM e testo decodificato), ogni spot mandato sulla porta Telnet, i programmi che si collegano o si scollegano, i cambi di stato della radio e l'IQ ricevuto ogni minuto. Ogni copia (sessione) scrive il suo file. Dopo la prova manda il file allo sviluppatore con «Apri la cartella del registro», poi spegnilo", "For testing: the log gets every callsign read by the skimmer (frequency, dB, WPM and decoded text), every spot sent on the Telnet port, the programs that connect or disconnect, radio state changes and the IQ received each minute. Each copy (session) writes its own file. After the test send the file to the developer with \"Open the log folder\", then turn it off", "Para las pruebas: en el log quedan cada indicativo leído por el skimmer (frecuencia, dB, WPM y texto decodificado), cada spot enviado por el puerto Telnet, los programas que se conectan o desconectan, los cambios de estado de la radio y el IQ recibido cada minuto. Cada copia (sesión) escribe su propio archivo. Después de la prueba envía el archivo al desarrollador con «Abrir la carpeta del log» y luego desactívalo", "Pour les essais : le journal reçoit chaque indicatif lu par le skimmer (fréquence, dB, WPM et texte décodé), chaque spot envoyé sur le port Telnet, les programmes qui se connectent ou se déconnectent, les changements d'état de la radio et l'IQ reçu chaque minute. Chaque copie (session) écrit son propre fichier. Après l'essai envoyez le fichier au développeur avec « Ouvrir le dossier du journal », puis désactivez-le", "Для испытаний: в журнал попадают каждый позывной, прочитанный скиммером (частота, дБ, WPM и декодированный текст), каждый спот, отправленный на порт Telnet, подключение и отключение программ, изменения состояния трансивера и IQ, полученный за каждую минуту. Каждая копия (сессия) пишет свой файл. После испытания отправьте файл разработчику кнопкой «Открыть папку журнала», затем выключите", "Für Tests: ins Protokoll kommen jedes vom Skimmer gelesene Rufzeichen (Frequenz, dB, WPM und dekodierter Text), jeder auf dem Telnet-Port gesendete Spot, Programme, die sich verbinden oder trennen, Zustandsänderungen des Funkgeräts und das jede Minute empfangene IQ. Jede Kopie (Sitzung) schreibt ihre eigene Datei. Nach dem Test die Datei mit «Protokollordner öffnen» an den Entwickler schicken, dann ausschalten"));
             // per rivedere le finestre che compaiono da sole una volta sola (prima apertura, contributo)
             var firstBtn = new Button { Content = Lang.T("Configurazione iniziale…", "First-run setup…", "Configuración inicial…", "Configuration initiale…", "Первоначальная настройка…", "Ersteinrichtung…"), Padding = new Thickness(8, 2) };
             firstBtn.Click += (_, _) => { ShowAfter = "firstrun"; Close(false); };
@@ -849,6 +1175,13 @@ namespace HfSunSdr.App
                 s.FlexSlice = Math.Max(0, slice.SelectedIndex);
                 s.DaxChannel = (int)(dax.Value ?? 1);
                 s.IcomPort = icomPort.SelectedIndex <= 0 ? "" : icomPort.SelectedItem as string ?? "";
+                s.YaesuCatPort = yCat.SelectedIndex <= 0 || yCat.SelectedIndex >= yPortKeys.Count ? "" : yPortKeys[yCat.SelectedIndex];
+                s.YaesuBaud = yBaud.SelectedItem is int yb ? yb : 38400;
+                s.YaesuKeyPort = yTx.SelectedIndex == 1 && yKey.SelectedIndex >= 0 && yKey.SelectedIndex < yKeyKeys.Count ? yKeyKeys[yKey.SelectedIndex] : "";
+                s.YaesuKeyRts = yLine.SelectedIndex == 1;
+                s.YaesuPtt = Math.Max(0, yPtt.SelectedIndex);
+                s.YaesuKeyerMemory = Math.Max(0, yMem.SelectedIndex) + 1;
+                s.AudioDevice = audioDev.SelectedIndex <= 0 || audioDev.SelectedIndex >= audioKeys.Count ? "" : audioKeys[audioDev.SelectedIndex];
                 s.CatEnabled = catOn.IsChecked == true;
                 s.CatPort = catPort.SelectedItem as string ?? "COM1";
                 s.CatBaud = catBaud.SelectedItem is int b ? b : 4800;
@@ -887,10 +1220,12 @@ namespace HfSunSdr.App
                 s.Where599 = Math.Max(0, where599.SelectedIndex);
                 s.SpotServerOn = spotOn.IsChecked == true;
                 s.SpotServerPort = (int)(spotPort.Value ?? 7300);
+                s.SpotServerLan = spotLan.IsChecked == true;
                 s.ClusterOn = clOn.IsChecked == true;
                 s.CheckUpdates = upd.IsChecked == true;
+                s.DetailedLog = detailed.IsChecked == true;
                 s.ClearOnQsy = qsyClear.IsChecked == true;
-                s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", 3 => "es", 4 => "fr", 5 => "ru", 6 => "de", _ => "" };
+                s.Language = langCodes[Math.Clamp(lang.SelectedIndex, 0, langCodes.Count - 1)];
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);
                 s.TextFont = font.SelectedIndex <= 0 ? "" : font.SelectedItem as string ?? "";

@@ -89,6 +89,8 @@ jobs:
             dotnet publish src/HfSunSdr.App -c Release -r osx-$a -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -o pub-$a
             rm -f pub-$a/*.pdb
             cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
+            # libreria FTDI D3XX per l'IQ dell'Icom IC-7610/IC-7760 (universale): l'utente non deve installarla
+            cp packaging/ftdi/libftd3xx.dylib pub-$a/
           done
           sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$VER" "$SIGN" "$PWD/CWKey-macOS-AppleSilicon.zip"
           sh packaging/macos/build-app-linux.sh "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS-Intel.zip"
@@ -121,7 +123,7 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf docs/CWKey-Manual-ES.pdf docs/CWKey-Manual-FR.pdf docs/CWKey-Manual-DE.pdf docs/CWKey-Manual-RU.pdf; do
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-Manuale.pdf docs/CWKey-Manual.pdf docs/CWKey-Manual-ES.pdf docs/CWKey-Manual-FR.pdf docs/CWKey-Manual-DE.pdf docs/CWKey-Manual-RU.pdf docs/CWKey-Manual-RO.pdf; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
       - name: Versione nel nome dei file (CWKey-1.1-Setup.exe…); via i vecchi file senza versione
@@ -147,9 +149,9 @@ jobs:
           done
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
+          tag_name: v1.2
           target_commitish: ${{ github.sha }}
-          name: CWKey 1.1
+          name: CWKey 1.2
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
@@ -164,3 +166,4 @@ jobs:
             docs/CWKey-Manual-FR.pdf
             docs/CWKey-Manual-DE.pdf
             docs/CWKey-Manual-RU.pdf
+            docs/CWKey-Manual-RO.pdf
