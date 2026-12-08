@@ -19,6 +19,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue prova12
           New-Item -ItemType Directory -Force prova12 | Out-Null
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
           $d = Join-Path $env:APPDATA "HF-Sun-SDR"
@@ -61,7 +62,7 @@ jobs:
           $sim = Start-Process cli\sunkey-cli.exe -ArgumentList "simulate","--port","40001" -PassThru
           Start-Sleep 3
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $d "sessions")
-          '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0","SpotServerOn":true,"SpotServerLan":true,"WinX":0,"WinY":0}' | Set-Content $set
+          '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0","SpotServerOn":true,"SpotServerLan":true,"SkimmerOn":true,"IqRate":48000,"WinX":0,"WinY":0}' | Set-Content $set
           Start-Process publish\CWKey.exe; Start-Sleep 12
           Start-Process publish\CWKey.exe; Start-Sleep 10
           Shot "12-seconda-copia-sessione"
@@ -71,6 +72,16 @@ jobs:
           Get-Process CWKey -ErrorAction SilentlyContinue | ForEach-Object { "titolo: " + $_.MainWindowTitle } | Tee-Object -Append prova12/esito.txt
           "porte in ascolto: " + ((Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -ge 7300 -and $_.LocalPort -le 7310 } | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" }) -join ", ") | Tee-Object -Append prova12/esito.txt
           Get-ChildItem -Recurse (Join-Path $d "sessions") | ForEach-Object { "file sessione: " + $_.FullName } | Tee-Object -Append prova12/esito.txt
+          # registro dettagliato (acceso da solo in questa versione): un programma telnet su ogni porta spot per 40 s
+          $jobs = foreach ($port in 7300, 7301) { Start-Job -ArgumentList $port -ScriptBlock { param($port)
+            $c = New-Object System.Net.Sockets.TcpClient; $c.Connect("127.0.0.1", $port); $st = $c.GetStream(); $st.ReadTimeout = 1000
+            $buf = New-Object byte[] 4096; Start-Sleep 1; try { $null = $st.Read($buf, 0, 4096) } catch {}
+            $l = [Text.Encoding]::ASCII.GetBytes("IT9EQO`r`n"); $st.Write($l, 0, $l.Length)
+            $out = ""; $end = (Get-Date).AddSeconds(40)
+            while ((Get-Date) -lt $end) { try { $n = $st.Read($buf, 0, 4096); if ($n -gt 0) { $out += [Text.Encoding]::ASCII.GetString($buf, 0, $n) } } catch {} }
+            $c.Close(); "porta $port`n$out" } }
+          $jobs | Wait-Job -Timeout 70 | Receive-Job | Tee-Object -Append prova12/telnet.txt
+          Start-Sleep 3
           Start-Process publish\CWKey.exe; Start-Sleep 10
           Shot "14-terza-copia-sessione-gia-aperta"
           Get-Process CWKey -ErrorAction SilentlyContinue | Stop-Process -Force; Stop-Process -Id $sim.Id -Force; Start-Sleep 2
@@ -118,4 +129,4 @@ jobs:
           git add -f test/CWKey-1.2-macOS-*-prova.zip
           git commit -m "Prova 1.2: zip Mac [skip ci]"
           for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
-# run 6 (CWKey Multi-Session)
+# run 7 (CWKey Multi-Session + registro dettagliato)

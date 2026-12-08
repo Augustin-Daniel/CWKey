@@ -134,6 +134,10 @@ namespace HfSunSdr.Settings
         public int SpotServerPort { get; set; } = 7300;
         /// <summary>La porta degli spot risponde anche agli altri PC della rete (per esempio un aggregatore di spot); di serie solo questo PC.</summary>
         public bool SpotServerLan { get; set; }
+        /// <summary>Registro dettagliato (per le prove): spot, programmi collegati alla porta spot, eventi della radio.</summary>
+        public bool DetailedLog { get; set; } = DetailedByDefault;
+        /// <summary>Nelle versioni di prova speciali (-p:TestMark=…) il registro dettagliato parte acceso.</summary>
+        public static bool DetailedByDefault { get; set; }
         /// <summary>Opacità dello sfondo della finestra (0,15–1): il testo resta pieno, sotto si vede ExpertSDR3.</summary>
         public double BackgroundOpacity { get; set; } = 1.0;
         public bool Topmost { get; set; } = true;

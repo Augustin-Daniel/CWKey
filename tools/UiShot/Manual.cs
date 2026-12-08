@@ -425,6 +425,56 @@ public static class Manual
     }
 
     /// <summary>Anteprima: finestra delle sessioni (CWKey già aperto) e titolo con la sessione. UiShot sessioni cartella</summary>
+    public static void PreviewDetailed(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        foreach (var lang in new[] { "it", "en", "ro" })
+        {
+            Lang.Code = lang;
+            var set = new SettingsWindow(new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, DetailedLog = true, CheckUpdates = false, UiScale = 1 });
+            set.Show(); Run(0.5); set.Height = 760; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 6; Run(0.5);
+            Save(set, dir, "registro-dettagliato-" + lang);
+            set.Close();
+        }
+        Lang.Code = "it";
+        int port = 40783;
+        using var sim = new TciSimulator(port) { Text = "CQ CQ DE IK0ABC IK0ABC K", Wpm = 24, PitchHz = 640, SnrDb = 16, Frequency = 7_025_000 };
+        sim.Start();
+        AppSettings.Session = "Skimmer2";
+        var s = new AppSettings { TciPort = port, MyCall = "IZ0JNY", FirstRunDone = true, IqRate = 48000, ClusterOn = false, SkimmerOn = true, SpotServerOn = true, SpotServerPort = 7389, DetailedLog = true,
+            ScpPath = WriteScp(), EndNoticeShownFor = typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "", WinW = 900, WinH = 500, WaterfallHeight = 120, CheckUpdates = false, UiScale = 1 };
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var got = new System.Text.StringBuilder();
+        var task = System.Threading.Tasks.Task.Run(async () =>
+        {
+            using var c = new System.Net.Sockets.TcpClient();
+            await c.ConnectAsync("127.0.0.1", 7389);
+            var st = c.GetStream();
+            var buf = new byte[4096];
+            await st.ReadAsync(buf);
+            await st.WriteAsync(System.Text.Encoding.ASCII.GetBytes("IT9EQO\r\n"));
+            var end = DateTime.UtcNow.AddSeconds(25);
+            st.ReadTimeout = 1000;
+            while (DateTime.UtcNow < end)
+            {
+                var cts = new System.Threading.CancellationTokenSource(1000);
+                try { int n = await st.ReadAsync(buf, cts.Token); if (n <= 0) break; lock (got) got.Append(System.Text.Encoding.ASCII.GetString(buf, 0, n)); } catch { }
+            }
+        });
+        Run(30);
+        task.Wait(5000);
+        Run(2);
+        Console.WriteLine("=== ricevuto dal client telnet ===\n" + got);
+        Console.WriteLine("=== registro: " + Engine.LogPath);
+        foreach (var l in File.ReadAllLines(Engine.LogPath)) Console.WriteLine(l);
+        Environment.Exit(0);
+    }
+
     public static void PreviewSessions(string dir)
     {
         Directory.CreateDirectory(dir);

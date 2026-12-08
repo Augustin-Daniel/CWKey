@@ -20,6 +20,9 @@ namespace HfSunSdr.App
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Engine.LogToFile("ERRORE: " + e.ExceptionObject);
             // anche gli errori dei lavori in sottofondo (collegamento, skimmer, aggiornamenti) finiscono nel registro
             System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) => { Engine.LogToFile("ERRORE in sottofondo: " + e.Exception); e.SetObserved(); };
+            // versione di prova speciale (-p:TestMark=…): registro dettagliato acceso finché il tester non lo spegne
+            foreach (var md in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(Program).Assembly))
+                if (md.Key == "TestMark" && !string.IsNullOrWhiteSpace(md.Value)) Settings.AppSettings.DetailedByDefault = true;
             // più copie sullo stesso PC: «--session nome» (o «--sessione nome») apre quella sessione con le sue impostazioni
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] is "--session" or "--sessione" or "-s") Settings.AppSettings.Session = Settings.AppSettings.SafeSession(args[i + 1]);

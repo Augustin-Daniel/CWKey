@@ -19,6 +19,7 @@ public static class Shot
         if (args.Length >= 2 && args[0] == "forzacw") { Manual.ForceCw(args[1]); return; }
         if (args.Length >= 2 && args[0] == "ftdx10") { Manual.PreviewFtdx10(args[1], args.Length >= 3 ? args[2] : "it"); return; }
         if (args.Length >= 3 && args[0] == "ftdx10sim") { Manual.SimFtdx10(args[1], args[2]); return; }
+        if (args.Length >= 2 && args[0] == "dettagliato") { Manual.PreviewDetailed(args[1]); return; }
         if (args.Length >= 2 && args[0] == "sessioni") { Manual.PreviewSessions(args[1]); return; }
         if (args.Length >= 2 && args[0] == "v12") { Manual.Preview12(args[1]); return; }
         if (args.Length >= 2 && args[0] == "led") { Manual.Led(args[1]); return; }

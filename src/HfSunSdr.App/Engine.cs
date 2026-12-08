@@ -130,18 +130,21 @@ namespace HfSunSdr.App
             try
             {
                 var srv = new Spots.SpotServer(Settings.SpotServerPort, Settings.MyCall, Settings.SpotServerLan);
+                srv.Trace += LogDetail;
                 srv.Start();
+                LogDetail($"PORTA SPOT {Settings.SpotServerPort} aperta su {(Settings.SpotServerLan ? "0.0.0.0 (anche dalla rete)" : "127.0.0.1 (solo questo PC)")}");
                 SpotServer = srv;
                 if (Settings.SpotServerLan) LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Porta spot {Settings.SpotServerPort} aperta anche agli altri PC della rete", $"{DateTime.Now:HH:mm:ss} Spot port {Settings.SpotServerPort} also open to the other PCs on the network", $"{DateTime.Now:HH:mm:ss} Puerto de spots {Settings.SpotServerPort} abierto también a los otros PC de la red", $"{DateTime.Now:HH:mm:ss} Port de spots {Settings.SpotServerPort} ouvert aussi aux autres PC du réseau", $"{DateTime.Now:HH:mm:ss} Порт спотов {Settings.SpotServerPort} открыт и для других ПК в сети", $"{DateTime.Now:HH:mm:ss} Spot-Port {Settings.SpotServerPort} auch für die anderen PCs im Netzwerk offen"));
                 LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Spot per i programmi di log su telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots for logging programs on telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots para los programas de log en telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots pour les logiciels de log sur telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Споты для программ-журналов на telnet://localhost:{Settings.SpotServerPort}", $"{DateTime.Now:HH:mm:ss} Spots für Logprogramme auf telnet://localhost:{Settings.SpotServerPort}"));
             }
-            catch (Exception ex) { LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Server degli spot non avviato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot server not started: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Servidor de spots no iniciado: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Serveur de spots non démarré : {ex.Message}", $"{DateTime.Now:HH:mm:ss} Сервер спотов не запущен: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot-Server nicht gestartet: {ex.Message}")); }
+            catch (Exception ex) { LogToFile($"PORTA SPOT {Settings.SpotServerPort} non aperta: {ex.Message}"); LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} Server degli spot non avviato: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot server not started: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Servidor de spots no iniciado: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Serveur de spots non démarré : {ex.Message}", $"{DateTime.Now:HH:mm:ss} Сервер спотов не запущен: {ex.Message}", $"{DateTime.Now:HH:mm:ss} Spot-Server nicht gestartet: {ex.Message}")); }
         }
         public volatile bool TxQueueEmpty = true;
 
         public Engine(AppSettings s)
         {
             Settings = s;
+            Detailed = s.DetailedLog;
             HfSunSdr.Brand.Flex = s.IsFlex;
             HfSunSdr.Brand.Icom = s.IsIcom;
             HfSunSdr.Brand.Yaesu = s.IsFtdx10;
@@ -160,6 +163,7 @@ namespace HfSunSdr.App
                 deep.PendingChanged += (t, l) => { if (DeepActive) Pending = (t, l); };
             }
             Receiver.SpectrumRow += (r, t) => { if (Rows.Count < 128) Rows.Enqueue(((float[])r.Clone(), t)); };
+            _detailTimer = new System.Threading.Timer(_ => DetailTick(), null, 1000, 1000);
             if (ModelError != null) LogLines.Enqueue(Lang.T($"{DateTime.Now:HH:mm:ss} DeepCW non disponibile ({ModelError}): uso il decodificatore classico", $"{DateTime.Now:HH:mm:ss} DeepCW not available ({ModelError}): using the classic decoder", $"{DateTime.Now:HH:mm:ss} DeepCW no disponible ({ModelError}): uso el decodificador clásico", $"{DateTime.Now:HH:mm:ss} DeepCW non disponible ({ModelError}) : j'utilise le décodeur classique", $"{DateTime.Now:HH:mm:ss} DeepCW недоступен ({ModelError}): использую классический декодер", $"{DateTime.Now:HH:mm:ss} DeepCW nicht verfügbar ({ModelError}): nutze den klassischen Decoder"));
         }
 
@@ -226,13 +230,65 @@ namespace HfSunSdr.App
                 lock (LogLock)
                 {
                     if (!_pruned) { _pruned = true; PruneLogs(dir, f); }
-                    if (System.IO.File.Exists(f) && new System.IO.FileInfo(f).Length > 1_000_000) System.IO.File.Delete(f);
+                    // col registro dettagliato il file cresce in fretta: si tiene fino a 20 MB
+                    if (System.IO.File.Exists(f) && new System.IO.FileInfo(f).Length > (Detailed ? 20_000_000 : 1_000_000)) System.IO.File.Delete(f);
                     System.IO.File.AppendAllText(f, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}");
                 }
             }
             catch { }
         }
         private static readonly object LogLock = new();
+
+        /// <summary>Registro dettagliato acceso (⚙ › Log e aggiornamenti): spot, telnet, eventi della radio.</summary>
+        public static volatile bool Detailed;
+        /// <summary>Riga del registro dettagliato: scritta solo se è acceso.</summary>
+        public static void LogDetail(string line) { if (Detailed) LogToFile("[D] " + line); }
+
+        private readonly System.Threading.Timer _detailTimer;
+        private string _lastState = "", _lastFreq = "";
+        private DateTime _lastFreqLog, _lastIqLog = DateTime.UtcNow, _lastClientsLog;
+        private long _iqPairs, _iqBlocks; private int _iqRate; private long _iqCenter;
+        private bool _wasDetailed;
+
+        /// <summary>Ogni secondo, se il registro dettagliato è acceso: cambi di stato della radio, frequenze, IQ ricevuto.</summary>
+        private void DetailTick()
+        {
+            try
+            {
+                if (!Detailed) { _wasDetailed = false; return; }
+                if (!_wasDetailed)
+                {
+                    _wasDetailed = true; _lastState = ""; _lastFreq = "";
+                    LogToFile("[D] REGISTRO DETTAGLIATO acceso · " + SystemLine(Settings)
+                        + $" · sessione «{(HfSunSdr.Settings.AppSettings.Session.Length > 0 ? HfSunSdr.Settings.AppSettings.Session : "principale")}»"
+                        + $" · porta spot {(Settings.SpotServerOn ? Settings.SpotServerPort.ToString() : "spenta")}{(Settings.SpotServerLan ? " dalla rete" : "")}"
+                        + $" · skimmer {(SkimmerOn ? "acceso" : "spento")} {Settings.IqRate / 1000} kHz");
+                }
+                var t = Tci;
+                if (t != null)
+                {
+                    string state = $"collegata={t.Connected} pronta={t.Ready} radio=«{t.Device}» modo={t.Modulation} split={t.Split} xit={t.Xit} tx={t.Trx} stato=«{t.Status}» skimmer={(SkimmerOn ? "on" : "off")}";
+                    if (state != _lastState) { _lastState = state; LogToFile("[D] RADIO " + state); }
+                    string freq = $"A={t.FreqA} B={t.FreqB}";
+                    var now = DateTime.UtcNow;
+                    // la manopola cambia la frequenza di continuo: al massimo una riga ogni 5 secondi
+                    if (freq != _lastFreq && now - _lastFreqLog >= TimeSpan.FromSeconds(5)) { _lastFreq = freq; _lastFreqLog = now; LogToFile($"[D] FREQ {freq} Hz"); }
+                }
+                var nowIq = DateTime.UtcNow;
+                if (nowIq - _lastIqLog >= TimeSpan.FromSeconds(60))
+                {
+                    double sec = (nowIq - _lastIqLog).TotalSeconds;
+                    _lastIqLog = nowIq;
+                    long pairs = System.Threading.Interlocked.Exchange(ref _iqPairs, 0), blocks = System.Threading.Interlocked.Exchange(ref _iqBlocks, 0);
+                    LogToFile(SkimmerOn
+                        ? $"[D] IQ ultimo minuto: {blocks} blocchi, {pairs / sec:0} coppie/s (atteso {_iqRate}), centro {_iqCenter} Hz, canali skimmer {Skimmer?.Channels.Count ?? 0}"
+                        : "[D] IQ: skimmer spento");
+                    var srv = SpotServer;
+                    if (srv != null && nowIq - _lastClientsLog >= TimeSpan.FromMinutes(5)) { _lastClientsLog = nowIq; LogToFile($"[D] PORTA SPOT {srv.Port}: programmi collegati {srv.ClientCount}"); }
+                }
+            }
+            catch { }
+        }
 
         /// <summary>Versione, sistema e radio scelta: la prima riga del registro e del rapporto.</summary>
         public static string SystemLine(Settings.AppSettings? s = null)
@@ -306,6 +362,7 @@ namespace HfSunSdr.App
         private void OnIq(float[] iq, int pairs, int rate, long center)
         {
             if (!SkimmerOn) return;
+            if (Detailed) { System.Threading.Interlocked.Add(ref _iqPairs, pairs); System.Threading.Interlocked.Increment(ref _iqBlocks); _iqRate = rate; _iqCenter = center; }
             var sk = Skimmer;
             if (sk == null || sk.SampleRate != rate)
             {
@@ -383,6 +440,8 @@ namespace HfSunSdr.App
 
         public void Dispose()
         {
+            _detailTimer.Dispose();
+            LogDetail("CHIUSURA del programma");
             Tci?.Dispose(); SpotServer?.Dispose(); Cluster?.Dispose();
             Cat?.Dispose();
         }

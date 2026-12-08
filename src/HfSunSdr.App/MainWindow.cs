@@ -184,6 +184,7 @@ namespace HfSunSdr.App
         private readonly ObservableCollection<SkimmerRow> _rows = new();
         private readonly Dictionary<int, SkimmerRow> _rowById = new();
         private readonly Dictionary<int, string> _spotted = new();
+        private readonly Dictionary<int, string> _detailCalls = new();
         private readonly StringBuilder _rxText = new();
         private readonly StringBuilder _echoText = new();
         private readonly ToggleButton _xit;
@@ -828,6 +829,7 @@ namespace HfSunSdr.App
 
         private void ApplySettings()
         {
+            Engine.Detailed = _s.DetailedLog;
             _strip.DragMovesCenter = _s.MoveDdsCenter && _s.IsExpertSdr;
             var rx = _engine.Receiver;
             rx.AutoTrack = _s.AutoTrack;
@@ -1706,6 +1708,13 @@ namespace HfSunSdr.App
                 r.Text = text.Length > 60 ? text[^60..] : text;
                 r.FullText = text;
                 if (call != null) _engine.SpotServer?.Spot(c.FrequencyHz, call, c.SnrDb, c.Wpm, text.Contains("CQ"));
+                // registro dettagliato: ogni nominativo nuovo letto da un canale dello skimmer, col testo decodificato
+                if (call != null && Engine.Detailed && (!_detailCalls.TryGetValue(c.Id, out var dc) || dc != call))
+                {
+                    _detailCalls[c.Id] = call;
+                    if (_detailCalls.Count > 3000) _detailCalls.Clear();
+                    Engine.LogDetail(string.Create(CultureInfo.InvariantCulture, $"SKIMMER {c.FrequencyHz / 1000.0:0.0} kHz {call} {c.SnrDb:0} dB {c.Wpm:0} WPM | {(text.Length > 80 ? text[^80..] : text).Trim()}"));
+                }
                 if (call != null && AppSettings.InExpert(_s.SpotsWhere) && _engine.Tci?.Ready == true && (!_spotted.TryGetValue(c.Id, out var sc) || sc != call))
                 {
                     // il nominativo si completa man mano (IK0A → IK0ABC): lo spot parziale si toglie

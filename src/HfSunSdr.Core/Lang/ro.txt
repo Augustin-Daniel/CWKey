@@ -1701,3 +1701,12 @@ TR: se pot conecta și alte PC-uri
 
 EN: {0} Spot port {1} also open to the other PCs on the network
 TR: {0} Portul de spoturi {1} deschis și pentru celelalte PC-uri din rețea
+
+EN: Detailed log
+TR: Jurnal detaliat
+
+EN: also write spots, connected programs and radio events
+TR: scrie și spoturile, programele conectate și evenimentele stației
+
+EN: For testing: the log gets every callsign read by the skimmer (frequency, dB, WPM and decoded text), every spot sent on the Telnet port, the programs that connect or disconnect, radio state changes and the IQ received each minute. Each copy (session) writes its own file. After the test send the file to the developer with \"Open the log folder\", then turn it off
+TR: Pentru teste: în jurnal ajung fiecare indicativ citit de skimmer (frecvență, dB, WPM și textul decodat), fiecare spot trimis pe portul Telnet, programele care se conectează sau se deconectează, schimbările de stare ale stației și IQ-ul primit în fiecare minut. Fiecare copie (sesiune) scrie propriul fișier. După test trimite fișierul dezvoltatorului cu „Deschide folderul jurnalului”, apoi dezactivează-l
