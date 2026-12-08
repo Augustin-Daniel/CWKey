@@ -4,6 +4,7 @@ using HfSunSdr.Settings;
 using HfSunSdr.Spots;
 using Xunit;
 
+[Collection("Lang")]
 public class WorkedTests
 {
     [Fact]

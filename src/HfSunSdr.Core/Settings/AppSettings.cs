@@ -257,7 +257,7 @@ namespace HfSunSdr.Settings
             };
             foreach (var m in Macros.Concat(ContestMacros))
                 foreach (var n in names)
-                    if (Array.IndexOf(n, m.Name) >= 0) m.Name = Lang.T(n[0], n[1], n[2], n[3], n[4], n[5]);
+                    if (Array.IndexOf(n, m.Name) >= 0 || Lang.FileTranslations(n[1]).Contains(m.Name)) m.Name = Lang.T(n[0], n[1], n[2], n[3], n[4], n[5]);
         }
 
         /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>
@@ -318,7 +318,7 @@ namespace HfSunSdr.Settings
         {
             text = (text ?? "").ToUpperInvariant();
             // prima i nomi lunghi («MIO NOMINATIVO» prima di «NOMINATIVO»)
-            foreach (var (token, name) in MacroFields.SelectMany(f => f.names.Select(n => (f.token, n))).OrderByDescending(x => x.n.Length))
+            foreach (var (token, name) in MacroFields.SelectMany(f => f.names.Concat(Lang.FileTranslations(f.names[1])).Select(n => (f.token, n))).OrderByDescending(x => x.n.Length))
                 text = text.Replace(name.ToUpperInvariant(), token, StringComparison.OrdinalIgnoreCase);
             if (MyCall.Length >= 3)
                 text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<![A-Z0-9/]){System.Text.RegularExpressions.Regex.Escape(MyCall)}(?![A-Z0-9/])", "{MYCALL}");

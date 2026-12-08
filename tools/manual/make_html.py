@@ -33,6 +33,8 @@ h2 { page-break-before: auto; }
 import re as _re
 _m = _re.search(r'manual/(\w\w)/', md)
 lang = _m.group(1) if _m else 'en'
+# il manuale romeno usa le immagini inglesi: la lingua si riconosce dal nome del file (MANUAL-RO.md)
+if os.path.basename(src).upper().endswith('-RO.MD'): lang = 'ro'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cover import cover_html, COVER_CSS
 title = md.splitlines()[0].lstrip('# ').strip()
