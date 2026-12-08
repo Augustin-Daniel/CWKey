@@ -526,7 +526,6 @@ namespace HfSunSdr.App
             "Версией 1.2 разработка CWKey завершается. Пожеланий было много, но времени и пожертвований мало.\n\nCWKey уже готов и работает, и будет работать так же и дальше. Исходный код свободный (GNU GPL 3.0) и лежит на GitHub: любой желающий может взять его и продолжить разработку.\n\nС этого момента поддержка больше не оказывается, новых версий не будет.",
             "Mit Version 1.2 endet die Entwicklung von CWKey. Es gab viele Wünsche, aber Zeit und Spenden sind knapp.\n\nCWKey ist bereits vollständig und funktioniert, und es wird so weiter funktionieren, wie es ist. Der Quellcode ist frei (GNU GPL 3.0) auf GitHub: wer möchte, kann ihn übernehmen und die Entwicklung fortsetzen.\n\nAb jetzt gibt es keinen weiteren Support und keine neuen Versionen mehr.");
         public static string Thanks => Lang.T("Un grazie di cuore ai sostenitori che hanno contribuito:", "Heartfelt thanks to the donors who contributed:", "Un sincero agradecimiento a los donantes que han contribuido:", "Un grand merci aux donateurs qui ont contribué :", "Сердечное спасибо всем, кто поддержал проект:", "Herzlichen Dank an die Unterstützer, die beigetragen haben:");
-        public static string Testers => Lang.T("e a tutti quelli che hanno provato CWKey e mandato le loro segnalazioni.", "and to everyone who tried CWKey and sent their reports.", "y a todos los que han probado CWKey y enviado sus comentarios.", "et à tous ceux qui ont essayé CWKey et envoyé leurs retours.", "и всем, кто испытывал CWKey и присылал свои отчёты.", "und an alle, die CWKey ausprobiert und ihre Rückmeldungen geschickt haben.");
         public static string Bye => Lang.T("73 e buoni DX, Ivan IZ0JNY", "73 and good DX, Ivan IZ0JNY", "73 y buenos DX, Ivan IZ0JNY", "73 et bons DX, Ivan IZ0JNY", "73 и хороших DX, Иван IZ0JNY", "73 und gute DX, Ivan IZ0JNY");
 
         public EndNoticeWindow()
@@ -543,7 +542,6 @@ namespace HfSunSdr.App
             var thanks = new StackPanel { Spacing = 3 };
             thanks.Children.Add(new TextBlock { Text = Thanks, TextWrapping = TextWrapping.Wrap });
             thanks.Children.Add(new TextBlock { Text = string.Join(" · ", CreditsWindow.Supporters), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(255, 196, 57)) });
-            thanks.Children.Add(new TextBlock { Text = Testers, TextWrapping = TextWrapping.Wrap });
             p.Children.Add(thanks);
             p.Children.Add(new TextBlock { Text = Bye, FontWeight = FontWeight.SemiBold });
             var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, Padding = new Thickness(18, 4) };

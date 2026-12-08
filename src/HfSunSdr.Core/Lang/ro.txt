@@ -1421,3 +1421,240 @@ TR: Nume/QTH
 
 EN: His call
 TR: Indicativul lui
+
+# --- CWKey 1.2: FTDX10, IC-7300, driver IQ Icom, split, fine dello sviluppo ---
+
+EN:  · no scope data
+TR:  · fără date de la scope
+
+EN: 1. Download the "USB I/Q Package for HDSDR" for the {0} from the Icom website.\n2. Open the zip and install the driver inside it.\n3. Connect the USB 3.0 cable to the radio's {1} socket and to a USB 3.0 port on the PC.\n{2} finds the socket by itself, no restart needed.
+TR: 1. Descarcă de pe site-ul Icom „USB I/Q Package for HDSDR” pentru {0}.\n2. Deschide arhiva zip și instalează driverul din ea.\n3. Conectează cablul USB 3.0 la mufa {1} a stației și la un port USB 3.0 al PC-ului.\n{2} găsește singur mufa, fără repornire.
+
+EN: 1. Switch on the radio and connect the USB cable (Silicon Labs "CP210x" driver installed).\n2. Check the radio menu "CAT RATE" and set the same speed in ⚙ › Radio.\n3. CAT port: leave Automatic, or choose the one called "Enhanced COM Port".\n4. Close other programs using the same port (logger, CW Skimmer).
+TR: 1. Pornește stația și conectează cablul USB (driverul Silicon Labs „CP210x” instalat).\n2. Vezi în stație meniul „CAT RATE” și pune aceeași viteză în ⚙ › Stație.\n3. Portul CAT: lasă Automat sau alege-l pe cel numit „Enhanced COM Port”.\n4. Închide celelalte programe care folosesc același port (log, CW Skimmer).
+
+EN: 1. Switch on the radio and connect the USB cable to the [USB] socket on the back (Icom "USB Driver" installed).\n2. In the radio: MENU › SET › Connectors › CI-V › "CI-V USB Port" = Unlink from [REMOTE], "CI-V USB Baud Rate" = 115200; "ACC/USB Output Select" = AF.\n3. {0} finds the COM port and the "USB Audio CODEC" sound card by itself.\n4. For CW macros set break-in (BK-IN) to SEMI or FULL.\n\n
+TR: 1. Pornește stația și conectează cablul USB la mufa [USB] din spate (driverul Icom „USB Driver” instalat).\n2. În stație: MENU › SET › Connectors › CI-V › „CI-V USB Port” = Unlink from [REMOTE], „CI-V USB Baud Rate” = 115200; „ACC/USB Output Select” = AF.\n3. {0} găsește singur portul COM și placa de sunet „USB Audio CODEC”.\n4. Pentru macro-urile CW pune break-in (BK-IN) pe SEMI sau FULL.\n\n
+
+EN: 73 and good DX, Ivan IZ0JNY
+TR: 73 și DX-uri bune, Ivan IZ0JNY
+
+EN: A single USB cable between the radio and the PC (Silicon Labs "CP210x" driver installed): the radio shows two COM ports (Enhanced and Standard) and the "USB Audio CODEC" sound card. {0} finds the CAT port by itself and takes the audio from the radio. The speed of the radio menu "CAT RATE" must be the same as in ⚙ › Radio (38400 unless you change it). CW macros are sent by the radio keyer: keep break-in on.
+TR: Un singur cablu USB între stație și PC (driverul Silicon Labs „CP210x” instalat): stația arată două porturi COM (Enhanced și Standard) și placa de sunet „USB Audio CODEC”. {0} găsește singur portul CAT și ia audio de la stație. Viteza din meniul stației „CAT RATE” trebuie să fie aceeași ca în ⚙ › Stație (38400 dacă nu o schimbi). Macro-urile CW sunt transmise de keyer-ul stației: ține break-in pornit.
+
+EN: A single USB cable on the [USB] socket on the back of the radio (Icom "USB Driver" installed): {0} finds the COM port and the "USB Audio CODEC" sound card by itself. In the radio: MENU › SET › Connectors › CI-V › "CI-V USB Port" = Unlink from [REMOTE] and "CI-V USB Baud Rate" = 115200; "ACC/USB Output Select" = AF.
+TR: Un singur cablu USB la mufa [USB] din spatele stației (driverul Icom „USB Driver” instalat): {0} găsește singur portul COM și placa de sunet „USB Audio CODEC”. În stație: MENU › SET › Connectors › CI-V › „CI-V USB Port” = Unlink from [REMOTE] și „CI-V USB Baud Rate” = 115200; „ACC/USB Output Select” = AF.
+
+EN: Audio from "{0}"
+TR: Audio de la „{0}”
+
+EN: CAT not connected
+TR: CAT neconectat
+
+EN: CAT {0} not reachable: {1}
+TR: CAT {0} inaccesibil: {1}
+
+EN: CAT {0}: connected
+TR: CAT {0}: conectat
+
+EN: CAT {0}: opening the port
+TR: CAT {0}: deschid portul
+
+EN: CAT: keyer memory {0} cannot be read: its message will not be put back after transmitting
+TR: CAT: memoria keyer-ului {0} nu se poate citi: mesajul ei nu va fi pus la loc după transmisie
+
+EN: CAT: the radio did not understand a command ("?;")
+TR: CAT: stația nu a înțeles o comandă („?;”)
+
+EN: CAT: with the radio keyer the PTT → CW delay is the FTDX10 break-in delay (radio menu)
+TR: CAT: cu keyer-ul stației, întârzierea PTT → CW este întârzierea break-in a FTDX10 (meniul stației)
+
+EN: CAT: write failed ({0})
+TR: CAT: scriere eșuată ({0})
+
+EN: CW keyed with DTR/RTS (on the radio: PC KEYING)
+TR: CW manipulat cu DTR/RTS (în stație: PC KEYING)
+
+EN: CW transmission
+TR: Transmisie CW
+
+EN: CWKey development stops here
+TR: Dezvoltarea CWKey se oprește aici
+
+EN: Colour of the decoded callsigns on the {0} panorama. Font and size are set by {1}
+TR: Culoarea indicativelor decodate pe panorama {0}. Fontul și mărimea le stabilește {1}
+
+EN: Contest mode. On: Enter in the callsign box sends the right macro (empty → CQ with F1; with a callsign → the exchange with Shift + F2; Enter again → TU with Shift + F3 and the QSO is logged by itself). The serial {NR} goes up only after logging. Off: everything as before
+TR: Modul Contest. Pornit: Enter în caseta indicativului trimite macro-ul potrivit (gol → CQ cu F1; cu un indicativ → schimbul cu Shift + F2; încă un Enter → TU cu Shift + F3 și QSO-ul se înregistrează singur). Numărul {NR} crește doar după înregistrare. Oprit: totul ca înainte
+
+EN: DTR/RTS of a COM port
+TR: DTR/RTS de la un port COM
+
+EN: FTDX10 not found: USB cable connected and same "CAT RATE"? (hover for help)
+TR: FTDX10 negăsit: cablul USB conectat și același „CAT RATE”? (treci cu mouse-ul pentru ajutor)
+
+EN: FTDX10: no I/Q from the radio, skimmer not available
+TR: FTDX10: fără I/Q de la stație, skimmer indisponibil
+
+EN: Heartfelt thanks to the donors who contributed:
+TR: Mulțumiri din suflet donatorilor care au contribuit:
+
+EN: IC-7300 not found: USB cable on the radio [USB] socket? (hover for help)
+TR: IC-7300 negăsit: cablul USB în mufa [USB] a stației? (treci cu mouse-ul pentru ajutor)
+
+EN: Icom IC-7300 connection (USB)
+TR: Conexiune Icom IC-7300 (USB)
+
+EN: Icom IQ driver not installed
+TR: Driverul IQ Icom nu este instalat
+
+EN: KEY and PTT cannot share the same line
+TR: KEY și PTT nu pot folosi aceeași linie
+
+EN: KEY line
+TR: Linia KEY
+
+EN: KEY port
+TR: Portul KEY
+
+EN: Keyer memory
+TR: Memoria keyer-ului
+
+EN: Keying port not opened ({0}): using the radio keyer
+TR: Portul de manipulare nu s-a deschis ({0}): folosesc keyer-ul stației
+
+EN: Keying stopped: {0}
+TR: Manipulare oprită: {0}
+
+EN: No radio sound card found: no decoding
+TR: Nu am găsit placa de sunet a stației: fără decodare
+
+EN: None (radio break-in)
+TR: Niciunul (break-in-ul stației)
+
+EN: Note: the FTDX10 sends only audio to the PC, not I/Q. Decoding works on the stations inside the radio filter; there is no full-band skimmer.
+TR: Atenție: FTDX10 trimite la PC doar audio, nu I/Q. Decodarea funcționează pe stațiile din filtrul stației; nu există skimmer pe toată banda.
+
+EN: Note: the IC-7300 sends only audio to the PC, not I/Q. The decoder and the skimmer see only the stations inside the radio filter (about 3 kHz). The panorama at the top is the image of the radio scope: stations outside the filter are visible but are not decoded until you tune onto them. Without an external SDR you cannot see and decode the whole band.
+TR: Atenție: IC-7300 trimite la PC doar audio, nu I/Q. Decodorul și skimmer-ul văd doar stațiile din filtrul stației (circa 3 kHz). Panorama de sus este imaginea scope-ului stației: stațiile din afara filtrului se văd, dar nu se decodează până nu te acorzi pe ele. Fără un SDR extern nu se poate vedea și decoda toată banda.
+
+EN: Only for {NR} with the Contest button on; the 599 report becomes 5NN only if you write it that way in the macro
+TR: Doar pentru {NR} cu butonul Contest pornit; raportul 599 devine 5NN doar dacă îl scrii așa în macro
+
+EN: Open the Icom page
+TR: Deschide pagina Icom
+
+EN: Panorama width (radio scope). Decoding stays inside the radio filter, about 3 kHz
+TR: Lățimea panoramei (scope-ul stației). Decodarea rămâne în filtrul stației, circa 3 kHz
+
+EN: Radio keyer (via CAT)
+TR: Keyer-ul stației (prin CAT)
+
+EN: Radio switched to CW
+TR: Stația trecută pe CW
+
+EN: Radio: {0}
+TR: Stație: {0}
+
+EN: Sound card not opened: {0}
+TR: Placa de sunet nu s-a deschis: {0}
+
+EN: Source code on GitHub
+TR: Codul sursă pe GitHub
+
+EN: Speed (CAT RATE)
+TR: Viteză (CAT RATE)
+
+EN: Split off
+TR: Split oprit
+
+EN: Split on
+TR: Split pornit
+
+EN: Split on / off. On: you transmit on the TX frequency shown under the frequency (if none, 1 kHz up). It also turns on with a right-click on the skimmer
+TR: Split pornit / oprit. Pornit: transmiți pe frecvența TX scrisă sub frecvență (dacă nu există, cu 1 kHz mai sus). Se pornește și cu clic dreapta pe skimmer
+
+EN: Switch on the Flex and open SmartSDR: {0} finds the radio on the network by itself. On Windows, if asked, allow {1} through the firewall for private and public networks.
+TR: Pornește Flex-ul și deschide SmartSDR: {0} găsește singur stația în rețea. Pe Windows, dacă ți se cere, permite {1} în firewall pentru rețelele private și publice.
+
+EN: The FTDX10 sends no IQ to the PC: the full-band skimmer is not available, decoding works on the radio audio
+TR: FTDX10 nu trimite IQ la PC: skimmer-ul pe toată banda nu este disponibil, decodarea funcționează pe audio de la stație
+
+EN: The Icom IQ driver is missing
+TR: Lipsește driverul IQ de la Icom
+
+EN: The "Enhanced COM Port" of the radio USB cable. Automatic: CWKey tries the ports and uses the one where the FTDX10 answers
+TR: „Enhanced COM Port” al cablului USB al stației. Automat: CWKey încearcă porturile și îl folosește pe cel la care răspunde FTDX10
+
+EN: The radio text memory (1–5) where {0} writes the macros. The message that was there is read first and put back unchanged after transmitting
+TR: Memoria de text a stației (1–5) în care {0} scrie macro-urile. Mesajul care era acolo este citit înainte și pus la loc neschimbat după transmisie
+
+EN: The radio was in {0}: switched to CW
+TR: Stația era pe {0}: trecută pe CW
+
+EN: The same as the radio menu "CAT RATE"
+TR: Aceeași ca în meniul stației „CAT RATE”
+
+EN: This PC does not have the Icom driver for the {0} IQ socket of the {1}. {2} still connects (frequency, macros and transmit), but the skimmer and the decoder get no signal.
+TR: Acest PC nu are driverul Icom pentru mufa IQ {0} a {1}. {2} se conectează totuși (frecvență, macro-uri și transmisie), dar skimmer-ul și decodorul rămân fără semnal.
+
+EN: Usually the "Standard COM Port" of the USB cable. On the radio set the same lines in the USB port menus (PC KEYING)
+TR: De obicei „Standard COM Port” al cablului USB. În stație setează aceleași linii în meniurile portului USB (PC KEYING)
+
+EN: With version 1.2, CWKey development stops here. There have been many requests, but time and contributions are scarce.\n\nCWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development.\n\nFrom now on no further support will be given and no new versions will be released.
+TR: Cu versiunea 1.2, dezvoltarea CWKey se oprește aici. Cererile au fost multe, dar timpul și contribuțiile sunt puține.\n\nCWKey este deja complet și funcțional și va continua să funcționeze așa cum este. Codul sursă este liber (GNU GPL 3.0) pe GitHub: cine dorește îl poate prelua și poate continua dezvoltarea.\n\nDe acum înainte nu se mai oferă asistență și nu vor mai apărea versiuni noi.
+
+EN: Yaesu FTDX10 connection (USB, CAT)
+TR: Conexiune Yaesu FTDX10 (USB, CAT)
+
+
+EN: audio from the radio USB sound card not available yet on this system
+TR: audio de la placa de sunet USB a stației nu este încă disponibil pe acest sistem
+
+EN: cannot open the sound card "{0}" (error {1})
+TR: nu pot deschide placa de sunet „{0}” (eroare {1})
+
+EN: check the port and "CAT RATE"
+TR: verifică portul și „CAT RATE”
+
+EN: no port answers like a Yaesu radio (radio on, USB cable, CP210x driver?)
+TR: niciun port nu răspunde ca o stație Yaesu (stația pornită, cablul USB, driverul CP210x?)
+
+EN: radio "USB Audio CODEC" sound card not found (cards: {0})
+TR: placa de sunet „USB Audio CODEC” a stației negăsită (plăci: {0})
+
+EN: radio audio from "{0}" (48 kHz)
+TR: audio de la stație din „{0}” (48 kHz)
+
+EN: radio audio from {0}
+TR: audio de la stație din {0}
+
+EN: sound card {0} not available {1}
+TR: placa de sunet {0} indisponibilă {1}
+
+EN: test audio from {0}
+TR: audio de probă din {0}
+
+EN: the radio does not answer ({0})
+TR: stația nu răspunde ({0})
+
+EN: the sound card "{0}" does not start
+TR: placa de sunet „{0}” nu pornește
+
+EN: the sound card "{0}" stopped sending audio
+TR: placa de sunet „{0}” nu mai trimite audio
+
+EN: {0} is connected to the radio but is waiting for a SmartSDR or Maestro station to bind to.\n1. Open SmartSDR (or switch on Maestro) and connect it to the radio.\n2. Check there is a slice in CW.\n3. If audio or the skimmer do not arrive: on Windows add {1} to the apps allowed through the firewall, for both private and public networks.
+TR: {0} este conectat la stație, dar așteaptă să se lege o stație SmartSDR sau Maestro.\n1. Deschide SmartSDR (sau pornește Maestro) și conectează-l la stație.\n2. Verifică să existe un slice pe CW.\n3. Dacă nu sosesc audio sau skimmer-ul: pe Windows adaugă {1} la aplicațiile permise prin firewall, pentru rețelele private și publice.
+
+EN: {0} stations · decoding in the filter (~3 kHz)
+TR: {0} stații · decodare în filtru (~3 kHz)
+
+EN: {0}: IQ on via "{1}" ({2})
+TR: {0}: IQ pornit prin „{1}” ({2})
+
+EN: {0}: for the panorama set in the radio MENU › SET › Connectors › CI-V › "CI-V USB Port" = Unlink from [REMOTE] and "CI-V USB Baud Rate" = 115200 (now {1} baud)
+TR: {0}: pentru panoramă setează în stație MENU › SET › Connectors › CI-V › „CI-V USB Port” = Unlink from [REMOTE] și „CI-V USB Baud Rate” = 115200 (acum {1} baud)
+
+EN: {0}: {1} socket (IQ) not found: USB 3.0 cable connected and "{2} USB I/Q Package" driver installed?
+TR: {0}: mufa {1} (IQ) negăsită: cablul USB 3.0 conectat și driverul „{2} USB I/Q Package” instalat?

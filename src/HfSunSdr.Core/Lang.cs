@@ -202,10 +202,10 @@ namespace HfSunSdr
                 if (l.Length == 0 || l.StartsWith('#')) continue;
                 if (l.StartsWith("@code ", StringComparison.Ordinal)) { f.Code = l[6..].Trim().ToLowerInvariant(); continue; }
                 if (l.StartsWith("@name ", StringComparison.Ordinal)) { f.Name = l[6..].Trim(); continue; }
-                if (l.StartsWith("EN:", StringComparison.Ordinal)) { en = Unescape(l[3..].TrimStart(' ')); continue; }
+                if (l.StartsWith("EN:", StringComparison.Ordinal)) { en = Unescape(OneSpace(l[3..])); continue; }
                 if (l.StartsWith("TR:", StringComparison.Ordinal) && en != null)
                 {
-                    string tr = Unescape(l[3..].TrimStart(' '));
+                    string tr = Unescape(OneSpace(l[3..]));
                     if (Hole.IsMatch(en)) templates.Add((en, tr));
                     else f._exact[en.Replace("{{", "{").Replace("}}", "}")] = tr.Replace("{{", "{").Replace("}}", "}");
                     en = null;
@@ -256,6 +256,9 @@ namespace HfSunSdr
             sb.Append(Regex.Escape(en[pos..].Replace("{{", "{").Replace("}}", "}")));
             return sb.ToString();
         }
+
+        /// <summary>Toglie solo lo spazio dopo «EN:»/«TR:»: così restano gli spazi iniziali dei testi (« · TX su …»).</summary>
+        private static string OneSpace(string s) => s.StartsWith(' ') ? s[1..] : s;
 
         private static string Unescape(string s)
         {

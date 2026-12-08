@@ -1,0 +1,112 @@
+name: Prova 1.2 (temporaneo)
+on:
+  push:
+    branches: [claude/project-thread-174lh4]
+    paths: ['.github/workflows/prova-12.yml']
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet publish src/HfSunSdr.App -c Release -r win-x64 -o publish
+      - run: dotnet publish src/HfSunSdr.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o cli
+      - name: Prove sull'exe con foto dello schermo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force prova12 | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
+          $d = Join-Path $env:APPDATA "HF-Sun-SDR"
+          New-Item -ItemType Directory -Force $d | Out-Null
+          $set = Join-Path $d "settings.json"
+          function Shot($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("prova12/$n.png"); "foto $n" }
+          function Click($name) {
+            $root = [System.Windows.Automation.AutomationElement]::RootElement
+            $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+            $e = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
+            if ($e -eq $null) { "tasto «$name» NON trovato"; return }
+            try { $p = $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $p.Invoke(); "clic «$name» (invoke)" }
+            catch { try { $p = $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern); $p.Toggle(); "clic «$name» (toggle)" } catch { "tasto «$name» senza pattern: $_" } }
+          }
+          function Run($json, $secs, $name) {
+            Remove-Item -Force -ErrorAction SilentlyContinue $set
+            if ($json) { $json | Set-Content $set }
+            $p = Start-Process publish\CWKey.exe -PassThru
+            Start-Sleep $secs
+            Shot $name
+            return $p
+          }
+          # 1. aggiornamento dalla 1.1: compare l'avviso di fine sviluppo (italiano), OK lo chiude, al secondo avvio non c'è più
+          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false}' 20 "1-avviso-fine-it"
+          Click "OK"; Start-Sleep 3; Shot "2-dopo-ok"
+          Stop-Process $p -Force; Start-Sleep 2
+          "settings dopo OK: " + (Get-Content $set -Raw | Select-String -Pattern '"EndNoticeShownFor":\s*"[^"]*"' | ForEach-Object { $_.Matches[0].Value }) | Tee-Object -Append prova12/esito.txt
+          $p = Start-Process publish\CWKey.exe -PassThru; Start-Sleep 15; Shot "3-secondo-avvio-niente-avviso"; Stop-Process $p -Force; Start-Sleep 2
+          # 2. romeno e inglese: l'avviso nelle altre lingue
+          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"ro","MyCall":"YO7SY","CheckUpdates":false}' 20 "4-avviso-fine-ro"; Stop-Process $p -Force; Start-Sleep 2
+          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"en","MyCall":"JI0VIF","CheckUpdates":false}' 20 "5-avviso-fine-en"; Stop-Process $p -Force; Start-Sleep 2
+          # 3. SunSDR simulata in USB: forza CW, poi tasto SPLIT acceso e spento
+          $sim = Start-Process cli\HfSunSdr.Cli.exe -ArgumentList "simulate","--port","40001","--mode","usb" -PassThru -RedirectStandardOutput prova12/sim.txt
+          Start-Sleep 3
+          $p = Run '{"Radio":"sunsdr","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}' 9 "6-sunsdr-forza-cw"
+          Start-Sleep 4
+          Click "SPLIT"; Start-Sleep 3; Shot "7-split-acceso"
+          Click "SPLIT"; Start-Sleep 3; Shot "8-split-spento"
+          Stop-Process $p -Force; Stop-Process $sim -Force; Start-Sleep 2
+          # 4. le altre radio senza radio collegata: avviso nella riga di stato / finestre
+          foreach ($r in "ftdx10","ic7300","icom","thetis","tci","flex") {
+            $p = Run ('{"Radio":"' + $r + '","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}') 25 ("9-radio-" + $r)
+            Stop-Process $p -Force; Start-Sleep 2
+          }
+          # 5. impostazioni: elenco delle radio
+          $p = Run '{"Radio":"ftdx10","FirstRunDone":true,"SupportHidden":true,"Language":"it","MyCall":"IZ0JNY","CheckUpdates":false,"EndNoticeShownFor":"1.2.0.0"}' 12 "10-prima"
+          Click "⚙"; Start-Sleep 4; Shot "11-impostazioni"
+          Stop-Process $p -Force
+          Get-ChildItem -Recurse ([Environment]::GetFolderPath("MyDocuments")) -Filter "cwkey-log*.txt" -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName prova12/ }
+          (Get-Item publish\CWKey.exe).VersionInfo.FileVersion | Tee-Object -Append prova12/esito.txt
+          New-Item -ItemType Directory -Force test | Out-Null
+          Compress-Archive -Path publish\CWKey.exe -DestinationPath test\CWKey-1.2-prova.zip -Force
+      - name: Salva nel ramo
+        shell: bash
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -f prova12 test/CWKey-1.2-prova.zip
+          git commit -m "Prova 1.2: foto, registri e zip Windows dalla macchina Windows [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
+  mac:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Zip Mac (come nel flusso normale)
+        run: |
+          VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          curl -fsSL -o rcodesign.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          tar xzf rcodesign.tgz
+          SIGN="$(find "$PWD" -name rcodesign -type f | head -1)"
+          python3 -m pip install --quiet pillow
+          for a in arm64 x64; do
+            dotnet publish src/HfSunSdr.App -c Release -r osx-$a -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -o pub-$a
+            rm -f pub-$a/*.pdb
+            cp LICENSE pub-$a/LICENSE.txt; cp THIRD-PARTY-NOTICES.txt pub-$a/
+            cp packaging/ftdi/libftd3xx.dylib pub-$a/
+          done
+          sh packaging/macos/build-app-linux.sh "$PWD/pub-arm64" "$VER" "$SIGN" "$PWD/CWKey-macOS-AppleSilicon.zip"
+          sh packaging/macos/build-app-linux.sh "$PWD/pub-x64" "$VER" "$SIGN" "$PWD/CWKey-macOS-Intel.zip"
+          mkdir -p test
+          cp CWKey-macOS-AppleSilicon.zip test/CWKey-1.2-macOS-AppleSilicon-prova.zip
+          cp CWKey-macOS-Intel.zip test/CWKey-1.2-macOS-Intel-prova.zip
+          unzip -l test/CWKey-1.2-macOS-AppleSilicon-prova.zip | grep -i 'ftd3xx\|MacOS/CWKey'
+      - name: Salva nel ramo
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -f test/CWKey-1.2-macOS-*-prova.zip
+          git commit -m "Prova 1.2: zip Mac [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin claude/project-thread-174lh4 && git push origin HEAD:claude/project-thread-174lh4 && break; sleep 5; done
