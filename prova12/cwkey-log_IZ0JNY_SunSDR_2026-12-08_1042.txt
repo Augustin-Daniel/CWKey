@@ -1,0 +1,67 @@
+2026-12-08 10:42:23 Avvio · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34
+2026-12-08 10:42:24 [D] PORTA SPOT 7300 aperta su 127.0.0.1 (solo questo PC)
+2026-12-08 10:42:24 Log per i colori: C:\Users\runneradmin\Documents\CWKey\cwkey.adi (0 QSO, 0 nominativi)
+2026-12-08 10:42:24 TCI collegato a 127.0.0.1:40001
+2026-12-08 10:42:24 TCI pronto: SunSDR2DX ExpertSDR3 2.1
+2026-12-08 10:42:24 TCI audio di ricezione avviato (chiesti 8000 Hz mono float32)
+2026-12-08 10:42:24 TCI: arriva l'audio (8000 Hz, 1 can., formato 3)
+2026-12-08 10:42:25 [D] REGISTRO DETTAGLIATO acceso · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34 · SunSDR TCI 127.0.0.1:40001 · sessione «principale» · porta spot 7300 · skimmer spento 96 kHz
+2026-12-08 10:42:25 [D] RADIO collegata=True pronta=True radio=«SunSDR2DX» modo=cw split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 · SunSDR2DX pronta» skimmer=off
+2026-12-08 10:42:25 [D] FREQ A=7025000 B=0 Hz
+2026-12-08 10:42:37 [D] RADIO collegata=True pronta=True radio=«SunSDR2DX» modo=cw split=True xit=False tx=False stato=«TCI 127.0.0.1:40001 · SunSDR2DX pronta» skimmer=off
+2026-12-08 10:42:37 [D] FREQ A=7025000 B=7026000 Hz
+2026-12-08 10:42:40 [D] RADIO collegata=True pronta=True radio=«SunSDR2DX» modo=cw split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 · SunSDR2DX pronta» skimmer=off
+2026-12-08 10:42:47 Avvio · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34
+2026-12-08 10:42:48 [D] PORTA SPOT 7300 aperta su 0.0.0.0 (anche dalla rete)
+2026-12-08 10:42:48 Log per i colori: C:\Users\runneradmin\Documents\CWKey\cwkey.adi (0 QSO, 0 nominativi)
+2026-12-08 10:42:48 TCI flusso IQ avviato (chiesti 48000 Hz)
+2026-12-08 10:42:48 TCI collegato a 127.0.0.1:40001
+2026-12-08 10:42:48 TCI pronto: SunSDR2DX ExpertSDR3 2.1
+2026-12-08 10:42:48 TCI audio di ricezione avviato (chiesti 8000 Hz mono float32)
+2026-12-08 10:42:48 TCI flusso IQ avviato (chiesti 48000 Hz)
+2026-12-08 10:42:48 TCI: arriva l'audio (8000 Hz, 1 can., formato 3)
+2026-12-08 10:42:49 TCI: arriva il flusso IQ (48000 Hz, formato 3)
+2026-12-08 10:42:49 [D] REGISTRO DETTAGLIATO acceso · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34 · SunSDR TCI 127.0.0.1:40001 · sessione «principale» · porta spot 7300 dalla rete · skimmer acceso 48 kHz
+2026-12-08 10:42:49 [D] RADIO collegata=True pronta=True radio=«SunSDR2DX» modo=cw split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 · SunSDR2DX pronta» skimmer=on
+2026-12-08 10:42:49 [D] FREQ A=7025000 B=0 Hz
+2026-12-08 10:42:54 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7033.0  ET3AA        CW  21 dB 21 WPM               1042Z
+2026-12-08 10:42:54 [D] SKIMMER 7033.0 kHz ET3AA 21 dB 21 WPM | T3AA
+2026-12-08 10:42:54 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7040.5  SE5T         CW  23 dB 37 WPM               1042Z
+2026-12-08 10:42:54 [D] SKIMMER 7040.5 kHz SE5T 23 dB 37 WPM | S5T
+2026-12-08 10:42:55 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7035.4  B0A          CW  23 dB 24 WPM               1042Z
+2026-12-08 10:42:55 [D] SKIMMER 7035.4 kHz B0A 23 dB 24 WPM | S0A
+2026-12-08 10:42:55 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7023.5  OH1B         CW  22 dB 32 WPM               1042Z
+2026-12-08 10:42:55 [D] SKIMMER 7023.5 kHz OH1B 22 dB 32 WPM | EST OH2B
+2026-12-08 10:42:57 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7023.5  OH2BH        CW  22 dB 32 WPM               1042Z
+2026-12-08 10:42:57 [D] SKIMMER 7023.5 kHz OH2BH 22 dB 32 WPM | EST OH2BH
+2026-12-08 10:42:58 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7033.2  EA4Z         CW  22 dB 28 WPM               1042Z
+2026-12-08 10:42:58 [D] SKIMMER 7033.2 kHz EA4Z 22 dB 28 WPM | FQ DE EA4Z
+2026-12-08 10:42:58 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7040.5  F5XX         CW  22 dB 37 WPM               1042Z
+2026-12-08 10:42:58 [D] SKIMMER 7040.5 kHz F5XX 22 dB 37 WPM | FQ TEST F5XX F
+2026-12-08 10:42:58 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7033.2  AA4ZZ        CW  22 dB 28 WPM               1042Z
+2026-12-08 10:42:58 [D] SKIMMER 7033.2 kHz AA4ZZ 22 dB 28 WPM | FQ DE EA4ZZ E
+2026-12-08 10:43:01 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7033.2  EA4ZZ        CW  22 dB 28 WPM               1043Z
+2026-12-08 10:43:01 [D] SKIMMER 7033.2 kHz EA4ZZ 22 dB 28 WPM | FQ DE EA4ZZ EA4ZZ
+2026-12-08 10:43:01 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7011.0  IO0A         CW  23 dB 18 WPM CQ            1043Z
+2026-12-08 10:43:01 [D] SKIMMER 7011.0 kHz IO0A 23 dB 18 WPM | FQ CQ DE IK0A
+2026-12-08 10:43:03 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7027.3  I0JX         CW  23 dB 14 WPM CQ            1043Z
+2026-12-08 10:43:03 [D] SKIMMER 7027.3 kHz I0JX 23 dB 14 WPM | CQ DE I0JX
+2026-12-08 10:43:03 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7018.8  DL1XYZ       CW  23 dB 26 WPM               1043Z
+2026-12-08 10:43:03 [D] SKIMMER 7018.8 kHz DL1XYZ 23 dB 26 WPM | FQ TEST DL1XYZ DL1XYZ
+2026-12-08 10:43:06 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7033.0  VA3AAA       CW  22 dB 22 WPM               1043Z
+2026-12-08 10:43:06 [D] SKIMMER 7033.0 kHz VA3AAA 22 dB 22 WPM | AA3AAA 5NN 001 UA3AAA 5
+2026-12-08 10:43:08 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7011.0  IK0ABC       CW  23 dB 18 WPM CQ            1043Z
+2026-12-08 10:43:08 [D] SKIMMER 7011.0 kHz IK0ABC 23 dB 18 WPM | FQ CQ DE IK0ABC IK0ABC
+2026-12-08 10:43:09 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7034.3  DL1XYZ       CW  22 dB 27 WPM               1043Z
+2026-12-08 10:43:09 [D] SKIMMER 7034.3 kHz DL1XYZ 22 dB 27 WPM | SL1XYZ DL1XYZ R TU 5NN DL1XYZ
+2026-12-08 10:43:15 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7034.3  DL1A         CW  23 dB 27 WPM               1043Z
+2026-12-08 10:43:15 [D] SKIMMER 7034.3 kHz DL1A 23 dB 27 WPM | SL1XYZ DL1XYZ R TU 5NN DL1XYZ DL1E DL
+2026-12-08 10:43:17 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7033.0  UA3AAA       CW  21 dB 22 WPM               1043Z
+2026-12-08 10:43:17 [D] SKIMMER 7033.0 kHz UA3AAA 21 dB 22 WPM | AA3AAA 5NN 001 UA3AAA 5NN 001 UA3AAA 5
+2026-12-08 10:43:18 [D] SKIMMER 7034.3 kHz DL1XYZ 23 dB 27 WPM | SL1XYZ DL1XYZ R TU 5NN DL1XYZ DL1E DL1XYZ
+2026-12-08 10:43:18 [D] SPOT 7300 → 0/0: DX de IZ0JNY-#:   7035.4  IZ0ABC       CW  22 dB 25 WPM               1043Z
+2026-12-08 10:43:18 [D] SKIMMER 7035.4 kHz IZ0ABC 22 dB 25 WPM | EZ0ABC IZ0ABC TU 599 599 IZ0AE IZ0ABC I
+2026-12-08 10:43:24 [D] TELNET 7300: collegato 127.0.0.1:59494 (login «IT9EQO»), programmi collegati 1
+2026-12-08 10:43:48 [D] IQ ultimo minuto: 2962 blocchi, 47329 coppie/s (atteso 48000), centro 7025000 Hz, canali skimmer 9
+2026-12-08 10:43:48 [D] PORTA SPOT 7300: programmi collegati 1
+2026-12-08 10:44:05 [D] TELNET 7300: scollegato 127.0.0.1:59494, programmi collegati 0

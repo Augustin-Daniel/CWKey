@@ -1,0 +1,18 @@
+porta 7300
+
+Hello, IZ0JNY-# CW skimmer here.
+IZ0JNY-#>
+
+porta 7301
+
+Hello, IZ0JNY-# CW skimmer here.
+IZ0JNY-#>
+DX de IZ0JNY-#:   7027.3  I0JX         CW  23 dB 14 WPM CQ            1043Z
+DX de IZ0JNY-#:   7018.8  DL1XYZ       CW  23 dB 26 WPM               1043Z
+DX de IZ0JNY-#:   7033.0  VA3AAA       CW  22 dB 22 WPM               1043Z
+DX de IZ0JNY-#:   7011.0  IK0ABC       CW  23 dB 18 WPM CQ            1043Z
+DX de IZ0JNY-#:   7034.3  DL1XYZ       CW  22 dB 27 WPM               1043Z
+DX de IZ0JNY-#:   7034.3  DL1A         CW  23 dB 27 WPM               1043Z
+DX de IZ0JNY-#:   7033.0  UA3AAA       CW  21 dB 22 WPM               1043Z
+DX de IZ0JNY-#:   7035.4  IZ0ABC       CW  22 dB 25 WPM               1043Z
+

@@ -1,0 +1,12 @@
+2026-12-08 10:41:19 Avvio · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34
+2026-12-08 10:41:20 [D] PORTA SPOT 7300 aperta su 127.0.0.1 (solo questo PC)
+2026-12-08 10:41:20 Log per i colori: C:\Users\runneradmin\Documents\CWKey\cwkey.adi (0 QSO, 0 nominativi)
+2026-12-08 10:41:20 [D] REGISTRO DETTAGLIATO acceso · CWKey 1.2.0 · Microsoft Windows 10.0.26100 · X64 · .NET 8.0.34 · SunSDR TCI 127.0.0.1:40001 · sessione «principale» · porta spot 7300 · skimmer spento 96 kHz
+2026-12-08 10:41:20 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: collegamento in corso» skimmer=off
+2026-12-08 10:41:20 [D] FREQ A=0 B=0 Hz
+2026-12-08 10:41:22 TCI 127.0.0.1:40001 non raggiungibile: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)
+2026-12-08 10:41:22 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 non raggiungibile: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off
+2026-12-08 10:41:25 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: collegamento in corso» skimmer=off
+2026-12-08 10:41:27 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 non raggiungibile: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off
+2026-12-08 10:41:30 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001: collegamento in corso» skimmer=off
+2026-12-08 10:41:32 [D] RADIO collegata=False pronta=False radio=«» modo= split=False xit=False tx=False stato=«TCI 127.0.0.1:40001 non raggiungibile: No connection could be made because the target machine actively refused it. (127.0.0.1:40001)» skimmer=off
