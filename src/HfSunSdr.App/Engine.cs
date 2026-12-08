@@ -143,6 +143,8 @@ namespace HfSunSdr.App
             Settings = s;
             HfSunSdr.Brand.Flex = s.IsFlex;
             HfSunSdr.Brand.Icom = s.IsIcom;
+            HfSunSdr.Brand.Thetis = s.IsThetis;
+            HfSunSdr.Brand.OtherTci = s.IsOtherTci;
             try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found", "Modelo DeepCW no encontrado", "Modèle DeepCW introuvable", "Модель DeepCW не найдена", "DeepCW-Modell nicht gefunden"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
@@ -272,6 +274,8 @@ namespace HfSunSdr.App
             Tci?.Dispose();
             HfSunSdr.Brand.Flex = Settings.IsFlex;
             HfSunSdr.Brand.Icom = Settings.IsIcom;
+            HfSunSdr.Brand.Thetis = Settings.IsThetis;
+            HfSunSdr.Brand.OtherTci = Settings.IsOtherTci;
             IRadio t = Settings.IsIcom
                 ? new IcomClient(Settings.IcomPort) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
                 : Settings.IsFlex
