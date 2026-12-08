@@ -2,7 +2,7 @@
 
 **Décodeur CW, skimmer et manipulateur pour SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 (USB) et Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Version 1.1.1 · Développé par IZ0JNY avec IC8TEM · Décodage DeepCW par e04 · Version roumaine et prise en charge de l'Hermes Lite 2 / Thetis : YO7SY avec Claude (Anthropic) · Licence GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Version 1.1.2 · Développé par IZ0JNY avec IC8TEM · Décodage DeepCW par e04 · Version roumaine et prise en charge de l'Hermes Lite 2 / Thetis : YO7SY avec Claude (Anthropic) · Licence GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey en mode Décodage](manual/fr/v07-decode.png)
 
@@ -76,7 +76,7 @@ Pas de câbles audio, de cartes son virtuelles ni de programmes intermédiaires.
 
 CWKey **ne change jamais de lui-même votre fréquence de réception** : la radio ne bouge que quand vous le demandez (clic sur la cascade ou le skimmer, XIT, AFC).
 
-### Nouveautés de la 1.1.1
+### Nouveautés de la 1.1.2
 
 - **Roumain** comme septième langue de l'interface, avec le manuel en roumain (CWKey-Manual-Romana.pdf) et le roumain dans l'installateur Windows.
 - **Hermes Lite 2, ANAN et Red Pitaya** via le serveur TCI de **Thetis** (Thetis 2.10.3.13 ou plus récent), et **autres programmes avec serveur TCI** (deskHPSDR, piHPSDR, Quisk…) : chapitre 8. Essayé sur un Hermes Lite 2 avec Thetis.

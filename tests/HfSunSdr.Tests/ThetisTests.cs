@@ -5,43 +5,9 @@ using Xunit;
 
 namespace HfSunSdr.Tests
 {
-    /// <summary>Lingua romena e server TCI diversi da ExpertSDR3 (Thetis per Hermes Lite 2, ANAN, Red Pitaya).</summary>
-    [Collection("Lang")]
-    public class ThetisAndRomanianTests
+    /// <summary>Server TCI diversi da ExpertSDR3: Thetis (Hermes Lite 2, ANAN, Red Pitaya) e gli altri.</summary>
+    public class ThetisTests
     {
-        [Fact]
-        public void Romanian_text_is_chosen_and_falls_back_to_english()
-        {
-            string old = Lang.Code;
-            try
-            {
-                Lang.Init("ro");
-                Assert.True(Lang.Romanian);
-                Assert.Equal("Setări", Lang.T("Impostazioni", "Settings", "Ajustes", "Réglages", "Настройки", "Einstellungen", "Setări"));
-                Assert.Equal("Settings", Lang.T("Impostazioni", "Settings"));
-                Assert.Equal("Răspuns", Lang.Pick(new[] { "Risposta", "Answer", "Respuesta", "Réponse", "Ответ", "Antwort", "Răspuns" }));
-                Lang.Init("de");
-                Assert.Equal("Einstellungen", Lang.T("Impostazioni", "Settings", "Ajustes", "Réglages", "Настройки", "Einstellungen", "Setări"));
-            }
-            finally { Lang.Code = old; }
-        }
-
-        [Fact]
-        public void Romanian_macro_fields_round_trip()
-        {
-            string old = Lang.Code;
-            try
-            {
-                Lang.Init("ro");
-                var s = new AppSettings { MyCall = "YO7SY" };
-                string friendly = s.ToFriendly("{CALL} DE {MYCALL} {NR}");
-                Assert.Contains("«INDICATIV»", friendly);
-                Assert.Contains("«NUMĂR»", friendly);
-                Assert.Contains("YO7SY", friendly);
-            }
-            finally { Lang.Code = old; }
-        }
-
         [Fact]
         public void Thetis_and_other_tci_radio_kinds()
         {

@@ -1,29 +1,30 @@
-## 🇷🇴 CWKey 1.1.1 — limba română · Hermes Lite 2 / Thetis
+## 🇷🇴 CWKey 1.1.2 — limba română · Hermes Lite 2 / Thetis
 
 **CWKey** este un program gratuit pentru telegrafie (CW): decodează stația pe care o asculți, are skimmer (decodează toate stațiile CW din bandă deodată), keyer cu macro-uri și modurile Pile Up, Contest și DX Alert. Lucrează fără cabluri audio, direct cu programul stației.
 
-**Ce aduce 1.1.1** (pornind de la CWKey 1.1 al lui IZ0JNY):
+**Ce aduce 1.1.2** (pornind de la CWKey 1.1 al lui IZ0JNY):
 - **Limba română**, a șaptea limbă a interfeței, cu manualul complet în română și româna în installerul Windows.
 - **Hermes Lite 2, ANAN și Red Pitaya** prin serverul TCI din **Thetis** (2.10.3.13 sau mai nou): în ⚙ › Conexiune alegi „Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)”, portul trece singur pe 50001. Merge și cu alte programe cu server TCI (deskHPSDR, piHPSDR, Quisk…).
 - Legătură TCI mai tolerantă, cu mesaje clare în jurnal despre audio și IQ.
+- Româna vine acum dintr-un **fișier de limbă** separat (`Lang/ro.txt`), propus și autorilor originali: versiunile noi ale programului pot fi aduse în română mult mai repede.
 - **Probat pe un Hermes Lite 2 cu Thetis**: conectare, decodare, skimmer și emisie (verificată pe un WebSDR).
 
 ### Ce descarci
 
 | Fișier | Pentru cine |
 |---|---|
-| **CWKey-1.1.1-Setup.exe** | **Windows 10/11** — installerul. La pornire alegi limba: **Română**, Italiano sau English. |
-| **CWKey-1.1.1-x86_64.AppImage** | **Linux** (64 de biți). Fă-l executabil și pornește-l cu dublu-clic. |
-| **CWKey-1.1.1-macOS-AppleSilicon.zip** | **Mac cu cip Apple** (M1, M2, M3, M4). |
-| **CWKey-1.1.1-macOS-Intel.zip** | **Mac cu procesor Intel**. |
+| **CWKey-1.1.2-Setup.exe** | **Windows 10/11** — installerul. La pornire alegi limba: **Română**, Italiano sau English. |
+| **CWKey-1.1.2-x86_64.AppImage** | **Linux** (64 de biți). Fă-l executabil și pornește-l cu dublu-clic. |
+| **CWKey-1.1.2-macOS-AppleSilicon.zip** | **Mac cu cip Apple** (M1, M2, M3, M4). |
+| **CWKey-1.1.2-macOS-Intel.zip** | **Mac cu procesor Intel**. |
 | **CWKey-Manual-Romana.pdf** | **Manualul în limba română**. |
 | CWKey-Manual.pdf / Manuale / ES / FR / DE / RU | Manualul în engleză, italiană, spaniolă, franceză, germană și rusă (cu noul capitol 8 despre Thetis). |
 
 Programul a fost creat de **IZ0JNY** cu **IC8TEM** (Italia). Versiunea în limba română și suportul Hermes Lite 2 / Thetis: **YO7SY cu Claude (Anthropic)**. Software liber, licența GNU GPL 3.0.
 
-**English:** CWKey 1.1.1 adds **Romanian** (interface, manual, installer) and **Hermes Lite 2 / ANAN / Red Pitaya via the Thetis TCI server** (Thetis 2.10.3.13+) on top of IZ0JNY's CWKey 1.1. Tested on a Hermes Lite 2 with Thetis: connection, decoding, skimmer and transmit.
+**English:** CWKey 1.1.2 adds **Romanian** (interface, manual, installer) and **Hermes Lite 2 / ANAN / Red Pitaya via the Thetis TCI server** (Thetis 2.10.3.13+) on top of IZ0JNY's CWKey 1.1. Tested on a Hermes Lite 2 with Thetis: connection, decoding, skimmer and transmit.
 
-**Italiano:** CWKey 1.1.1 aggiunge il **romeno** (interfaccia, manuale, installer) e **Hermes Lite 2 / ANAN / Red Pitaya tramite il server TCI di Thetis** (Thetis 2.10.3.13 o più recente) alla CWKey 1.1 di IZ0JNY. Provata su un Hermes Lite 2 con Thetis: collegamento, decodifica, skimmer e trasmissione.
+**Italiano:** CWKey 1.1.2 aggiunge il **romeno** (interfaccia, manuale, installer) e **Hermes Lite 2 / ANAN / Red Pitaya tramite il server TCI di Thetis** (Thetis 2.10.3.13 o più recente) alla CWKey 1.1 di IZ0JNY. Provata su un Hermes Lite 2 con Thetis: collegamento, decodifica, skimmer e trasmissione.
 
 ---
 

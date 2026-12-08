@@ -2,7 +2,7 @@
 
 **Decodor, skimmer și keyer CW pentru SunSDR (TCI), SunSDR MB1, FlexRadio (SmartSDR), Icom IC-7610 / IC-7760 (USB) și Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)**
 
-Versiunea 1.1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Versiunea în limba română și suportul Hermes Lite 2 / Thetis: YO7SY cu Claude (Anthropic) · Licență GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
+Versiunea 1.1.2 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Versiunea în limba română și suportul Hermes Lite 2 / Thetis: YO7SY cu Claude (Anthropic) · Licență GNU GPL 3.0 · <https://www.iz0jny.it/cwkey/> · <https://github.com/IZ0JNY/CWKey>
 
 ![CWKey în modul Decodare](manual/en/v07-decode.png)
 
@@ -14,7 +14,7 @@ Versiunea 1.1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Ve
 
 **Partea 1 — Primii pași**
 
-1. Ce este CWKey și ce e nou în 1.1.1
+1. Ce este CWKey și ce e nou în 1.1.2
 2. Instalare
 3. Prima pornire: bun venit, limbă, contribuție
 4. Conectarea unui SunSDR cu ExpertSDR3 (TCI)
@@ -55,7 +55,7 @@ Versiunea 1.1.1 · Dezvoltat de IZ0JNY cu IC8TEM · Decodare DeepCW de e04 · Ve
 
 # Partea 1 — Primii pași
 
-## 1. Ce este CWKey și ce e nou în 1.1.1
+## 1. Ce este CWKey și ce e nou în 1.1.2
 
 CWKey este un program CW ușor. De la versiunea 0.8 este **un singur program pentru mai multe tipuri de stații**:
 
@@ -79,9 +79,9 @@ Fără cabluri audio, plăci de sunet virtuale sau programe intermediare. Într-
 
 CWKey **nu îți schimbă niciodată singur frecvența de recepție**: stația se mută doar când îi ceri (clic pe cascadă sau în skimmer, XIT, AFC).
 
-### Ce e nou în 1.1.1
+### Ce e nou în 1.1.2
 
-- **Limba română**, a șaptea limbă a interfeței, cu acest manual în română (CWKey-Manual-Romana.pdf) și româna în installerul Windows.
+- **Limba română**, a șaptea limbă a interfeței, cu acest manual în română (CWKey-Manual-Romana.pdf) și româna în installerul Windows. Româna vine acum dintr-un **fișier de limbă** separat (`Lang/ro.txt`): la o versiune nouă a programului, textele noi apar în engleză până sunt traduse în fișier, iar restul rămâne în română.
 - **Hermes Lite 2, ANAN și Red Pitaya** prin serverul TCI din **Thetis** (Thetis 2.10.3.13 sau mai nou), plus **alte programe cu server TCI** (deskHPSDR, piHPSDR, Quisk…): capitolul 8.
 - Legătură TCI mai tolerantă: pornește și fără „ready”, citește audio int16/stereo, folosește VFO A drept centru IQ dacă serverul nu trimite DDS și scrie în jurnal dacă sosesc audio și IQ.
 - Probat pe un Hermes Lite 2 cu Thetis: conectare, decodare, skimmer și emisie.

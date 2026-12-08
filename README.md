@@ -2,11 +2,11 @@
 
 **[⬇ Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
 
-## 🇷🇴 CWKey 1.1.1 — versiunea în limba română · Hermes Lite 2 / Thetis
+## 🇷🇴 CWKey 1.1.2 — versiunea în limba română · Hermes Lite 2 / Thetis
 
-**[⬇ Descarcă CWKey 1.1.1 în limba română](https://github.com/Augustin-Daniel/CWKey/releases)** — Windows, Linux, macOS și [manualul în limba română](docs/MANUAL-RO.md).
+**[⬇ Descarcă CWKey 1.1.2 în limba română](https://github.com/Augustin-Daniel/CWKey/releases)** — Windows, Linux, macOS și [manualul în limba română](docs/MANUAL-RO.md).
 
-CWKey este un program gratuit pentru telegrafie (CW): decodează stația pe care o asculți (cu rețeaua neurală DeepCW), are skimmer care decodează toate stațiile CW din bandă deodată, keyer cu macro-uri și modurile Pile Up, Contest și DX Alert, fără cabluri audio. Versiunea 1.1.1 pornește de la **CWKey 1.1** al lui IZ0JNY și adaugă:
+CWKey este un program gratuit pentru telegrafie (CW): decodează stația pe care o asculți (cu rețeaua neurală DeepCW), are skimmer care decodează toate stațiile CW din bandă deodată, keyer cu macro-uri și modurile Pile Up, Contest și DX Alert, fără cabluri audio. Versiunea 1.1.2 pornește de la **CWKey 1.1** al lui IZ0JNY și adaugă:
 
 - **limba română**, a șaptea limbă a interfeței, cu manualul complet în română și româna în installerul Windows;
 - **Hermes Lite 2, ANAN și Red Pitaya** prin serverul TCI din **Thetis** (2.10.3.13 sau mai nou), plus alte programe cu server TCI (deskHPSDR, piHPSDR, Quisk…), pe lângă SunSDR, MB1, FlexRadio și Icom.

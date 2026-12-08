@@ -44,7 +44,7 @@ namespace HfSunSdr.Settings
         public bool CatActive => IsMb1 && CatEnabled;
         /// <summary>Le radio nell'ordine dei menu (prima apertura e ⚙ › Connessione).</summary>
         public static readonly string[] RadioKeys = { "sunsdr", "mb1", "flex", "icom", "thetis", "tci" };
-        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)", "SunSDR cu ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)", "SunSDR MB1 (TCI + CAT pentru amplificator)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)", "Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)", Lang.T("Altro programma con server TCI", "Other program with a TCI server", "Otro programa con servidor TCI", "Autre programme avec serveur TCI", "Другая программа с сервером TCI", "Anderes Programm mit TCI-Server", "Alt program cu server TCI") };
+        public static string[] RadioNames => new[] { Lang.T("SunSDR con ExpertSDR3 (TCI)", "SunSDR with ExpertSDR3 (TCI)", "SunSDR con ExpertSDR3 (TCI)", "SunSDR avec ExpertSDR3 (TCI)", "SunSDR с ExpertSDR3 (TCI)", "SunSDR mit ExpertSDR3 (TCI)"), Lang.T("SunSDR MB1 (TCI + CAT per l'amplificatore)", "SunSDR MB1 (TCI + CAT for the amplifier)", "SunSDR MB1 (TCI + CAT para el amplificador)", "SunSDR MB1 (TCI + CAT pour l'amplificateur)", "SunSDR MB1 (TCI + CAT для усилителя)", "SunSDR MB1 (TCI + CAT für die Endstufe)"), "FlexRadio (SmartSDR)", "Icom IC-7610 / IC-7760 (USB)", "Hermes Lite 2 / ANAN / Red Pitaya (Thetis, TCI)", Lang.T("Altro programma con server TCI", "Other program with a TCI server", "Otro programa con servidor TCI", "Autre programme avec serveur TCI", "Другая программа с сервером TCI", "Anderes Programm mit TCI-Server") };
         public int RadioIndex => Math.Max(0, Array.IndexOf(RadioKeys, (Radio ?? "").ToLowerInvariant()));
 
         public string TciHost { get; set; } = "127.0.0.1";
@@ -255,18 +255,18 @@ namespace HfSunSdr.Settings
         /// <summary>Nomi di partenza delle macro nella lingua scelta (quelli cambiati dall'utente restano com'erano).</summary>
         public void LocalizeMacroNames()
         {
-            // nome in it, en, es, fr, ru, de, ro
+            // nome in it, en, es, fr, ru, de
             var names = new[]
             {
-                new[] { "Risposta", "Answer", "Respuesta", "Réponse", "Ответ", "Antwort", "Răspuns" },
-                new[] { "Rapporto", "Report", "Reporte", "Report", "Рапорт", "Rapport", "Raport" },
-                new[] { "Scambio", "Exchange", "Intercambio", "Échange", "Номер", "Austausch", "Schimb" },
-                new[] { "Nome/QTH", "Name/QTH", "Nombre/QTH", "Nom/QTH", "Имя/QTH", "Name/QTH", "Nume/QTH" },
-                new[] { "Suo call", "His call", "Su indicativo", "Son indicatif", "Его позывной", "Sein Call", "Indicativul lui" },
+                new[] { "Risposta", "Answer", "Respuesta", "Réponse", "Ответ", "Antwort" },
+                new[] { "Rapporto", "Report", "Reporte", "Report", "Рапорт", "Rapport" },
+                new[] { "Scambio", "Exchange", "Intercambio", "Échange", "Номер", "Austausch" },
+                new[] { "Nome/QTH", "Name/QTH", "Nombre/QTH", "Nom/QTH", "Имя/QTH", "Name/QTH" },
+                new[] { "Suo call", "His call", "Su indicativo", "Son indicatif", "Его позывной", "Sein Call" },
             };
             foreach (var m in Macros.Concat(ContestMacros))
                 foreach (var n in names)
-                    if (Array.IndexOf(n, m.Name) >= 0) m.Name = Lang.Pick(n);
+                    if (Array.IndexOf(n, m.Name) >= 0 || Lang.FileTranslations(n[1]).Contains(m.Name)) m.Name = Lang.T(n[0], n[1], n[2], n[3], n[4], n[5]);
         }
 
         /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>
@@ -287,20 +287,20 @@ namespace HfSunSdr.Settings
         }
 
         // campi delle macro: (segnaposto interno, nome italiano, nome inglese, cambia a ogni QSO)
-        // (segnaposto interno, nomi in it, en, es, fr, ru, de, ro, cambia a ogni QSO)
+        // (segnaposto interno, nomi in it, en, es, fr, ru, de, cambia a ogni QSO)
         private static readonly (string token, string[] names, bool perQso)[] MacroFields =
         {
-            ("{CALL}", new[] { "«NOMINATIVO»", "«CALL»", "«INDICATIVO»", "«INDICATIF»", "«ПОЗЫВНОЙ»", "«RUFZEICHEN»", "«INDICATIV»" }, true),
-            ("{NR}", new[] { "«NUMERO»", "«SERIAL»", "«NÚMERO»", "«NUMÉRO»", "«НОМЕР»", "«NUMMER»", "«NUMĂR»" }, true),
-            ("{MYCALL}", new[] { "«MIO NOMINATIVO»", "«MY CALL»", "«MI INDICATIVO»", "«MON INDICATIF»", "«МОЙ ПОЗЫВНОЙ»", "«MEIN RUFZEICHEN»", "«INDICATIVUL MEU»" }, false),
-            ("{NAME}", new[] { "«MIO NOME»", "«MY NAME»", "«MI NOMBRE»", "«MON NOM»", "«МОЁ ИМЯ»", "«MEIN NAME»", "«NUMELE MEU»" }, false),
-            ("{RST}", new[] { "«RAPPORTO»", "«REPORT»", "«REPORTE»", "«REPORT»", "«РАПОРТ»", "«RAPPORT»", "«RAPORT»" }, false),
-            ("{CQZ}", new[] { "«ZONA CQ»", "«CQ ZONE»", "«ZONA CQ»", "«ZONE CQ»", "«ЗОНА CQ»", "«CQ-ZONE»", "«ZONA CQ»" }, false),
-            ("{ITUZ}", new[] { "«ZONA ITU»", "«ITU ZONE»", "«ZONA ITU»", "«ZONE ITU»", "«ЗОНА ITU»", "«ITU-ZONE»", "«ZONA ITU»" }, false),
+            ("{CALL}", new[] { "«NOMINATIVO»", "«CALL»", "«INDICATIVO»", "«INDICATIF»", "«ПОЗЫВНОЙ»", "«RUFZEICHEN»" }, true),
+            ("{NR}", new[] { "«NUMERO»", "«SERIAL»", "«NÚMERO»", "«NUMÉRO»", "«НОМЕР»", "«NUMMER»" }, true),
+            ("{MYCALL}", new[] { "«MIO NOMINATIVO»", "«MY CALL»", "«MI INDICATIVO»", "«MON INDICATIF»", "«МОЙ ПОЗЫВНОЙ»", "«MEIN RUFZEICHEN»" }, false),
+            ("{NAME}", new[] { "«MIO NOME»", "«MY NAME»", "«MI NOMBRE»", "«MON NOM»", "«МОЁ ИМЯ»", "«MEIN NAME»" }, false),
+            ("{RST}", new[] { "«RAPPORTO»", "«REPORT»", "«REPORTE»", "«REPORT»", "«РАПОРТ»", "«RAPPORT»" }, false),
+            ("{CQZ}", new[] { "«ZONA CQ»", "«CQ ZONE»", "«ZONA CQ»", "«ZONE CQ»", "«ЗОНА CQ»", "«CQ-ZONE»" }, false),
+            ("{ITUZ}", new[] { "«ZONA ITU»", "«ITU ZONE»", "«ZONA ITU»", "«ZONE ITU»", "«ЗОНА ITU»", "«ITU-ZONE»" }, false),
         };
         /// <summary>I due campi che cambiano a ogni QSO, come si vedono nell'editor delle macro (per i tasti «inserisci»).</summary>
-        public static string CallField => Lang.T("«NOMINATIVO»", "«CALL»", "«INDICATIVO»", "«INDICATIF»", "«ПОЗЫВНОЙ»", "«RUFZEICHEN»", "«INDICATIV»");
-        public static string SerialField => Lang.T("«NUMERO»", "«SERIAL»", "«NÚMERO»", "«NUMÉRO»", "«НОМЕР»", "«NUMMER»", "«NUMĂR»");
+        public static string CallField => Lang.T("«NOMINATIVO»", "«CALL»", "«INDICATIVO»", "«INDICATIF»", "«ПОЗЫВНОЙ»", "«RUFZEICHEN»");
+        public static string SerialField => Lang.T("«NUMERO»", "«SERIAL»", "«NÚMERO»", "«NUMÉRO»", "«НОМЕР»", "«NUMMER»");
 
         private string FieldValue(string token) => token switch
         {
@@ -317,7 +317,7 @@ namespace HfSunSdr.Settings
             foreach (var (token, n, perQso) in MacroFields)
             {
                 string v = perQso ? "" : FieldValue(token);
-                text = text.Replace(token, v.Length > 0 ? v : Lang.Pick(n), StringComparison.OrdinalIgnoreCase);
+                text = text.Replace(token, v.Length > 0 ? v : Lang.T(n[0], n[1], n[2], n[3], n[4], n[5]), StringComparison.OrdinalIgnoreCase);
             }
             return text;
         }
@@ -327,7 +327,7 @@ namespace HfSunSdr.Settings
         {
             text = (text ?? "").ToUpperInvariant();
             // prima i nomi lunghi («MIO NOMINATIVO» prima di «NOMINATIVO»)
-            foreach (var (token, name) in MacroFields.SelectMany(f => f.names.Select(n => (f.token, n))).OrderByDescending(x => x.n.Length))
+            foreach (var (token, name) in MacroFields.SelectMany(f => f.names.Concat(Lang.FileTranslations(f.names[1])).Select(n => (f.token, n))).OrderByDescending(x => x.n.Length))
                 text = text.Replace(name.ToUpperInvariant(), token, StringComparison.OrdinalIgnoreCase);
             if (MyCall.Length >= 3)
                 text = System.Text.RegularExpressions.Regex.Replace(text, $@"(?<![A-Z0-9/]){System.Text.RegularExpressions.Regex.Escape(MyCall)}(?![A-Z0-9/])", "{MYCALL}");
