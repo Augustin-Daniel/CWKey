@@ -1601,8 +1601,8 @@ TR: Acest PC nu are driverul Icom pentru mufa IQ {0} a {1}. {2} se conectează t
 EN: Usually the "Standard COM Port" of the USB cable. On the radio set the same lines in the USB port menus (PC KEYING)
 TR: De obicei „Standard COM Port” al cablului USB. În stație setează aceleași linii în meniurile portului USB (PC KEYING)
 
-EN: With version 1.2, CWKey development stops here. There have been many requests, but time and contributions are scarce.\n\nCWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development.\n\nFrom now on no further support will be given and no new versions will be released.
-TR: Cu versiunea 1.2, dezvoltarea CWKey se oprește aici. Cererile au fost multe, dar timpul și contribuțiile sunt puține.\n\nCWKey este deja complet și funcțional și va continua să funcționeze așa cum este. Codul sursă este liber (GNU GPL 3.0) pe GitHub: cine dorește îl poate prelua și poate continua dezvoltarea.\n\nDe acum înainte nu se mai oferă asistență și nu vor mai apărea versiuni noi.
+EN: With version 1.2, public development of CWKey stops here. There have been many requests, but time and contributions are scarce.\n\nCWKey is already complete and working, and it will keep working as it is. The source code is free (GNU GPL 3.0) on GitHub: anyone who wishes can take it and carry on the development.\n\nIf you are interested in new developments and support, please write to the author: ivan@iz0jny.it
+TR: Cu versiunea 1.2, dezvoltarea publică a CWKey se oprește aici. Cererile au fost multe, dar timpul și contribuțiile sunt puține.\n\nCWKey este deja complet și funcțional și va continua să funcționeze așa cum este. Codul sursă este liber (GNU GPL 3.0) pe GitHub: cine dorește îl poate prelua și poate continua dezvoltarea.\n\nCine este interesat de dezvoltări noi și de asistență poate scrie autorului: ivan@iz0jny.it
 
 EN: Yaesu FTDX10 connection (USB, CAT)
 TR: Conexiune Yaesu FTDX10 (USB, CAT)
