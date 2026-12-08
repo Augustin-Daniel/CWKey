@@ -251,6 +251,26 @@ namespace HfSunSdr.App
     /// Prima apertura: il proprio nominativo, il nome e la radio, con le parole più semplici possibili. Si può cambiare
     /// tutto dopo in ⚙.
     /// </summary>
+    /// <summary>Testi per chi sceglie l'IC-7300: come collegarlo e il suo limite (solo audio, niente I/Q).</summary>
+    public static class Ic7300Text
+    {
+        public static string Help => Lang.T(
+            $"Un solo cavo USB sulla presa [USB] dietro la radio (driver «USB Driver» di Icom installato): {HfSunSdr.Brand.Name} trova da solo la porta COM e la scheda audio «USB Audio CODEC». Nella radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] e «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.",
+            $"A single USB cable on the [USB] socket on the back of the radio (Icom \"USB Driver\" installed): {HfSunSdr.Brand.Name} finds the COM port and the \"USB Audio CODEC\" sound card by itself. In the radio: MENU › SET › Connectors › CI-V › \"CI-V USB Port\" = Unlink from [REMOTE] and \"CI-V USB Baud Rate\" = 115200; \"ACC/USB Output Select\" = AF.",
+            $"Un solo cable USB en la toma [USB] de detrás de la radio (controlador «USB Driver» de Icom instalado): {HfSunSdr.Brand.Name} encuentra por sí solo el puerto COM y la tarjeta de sonido «USB Audio CODEC». En la radio: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] y «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.",
+            $"Un seul câble USB sur la prise [USB] à l'arrière de la radio (pilote Icom «USB Driver» installé) : {HfSunSdr.Brand.Name} trouve tout seul le port COM et la carte son «USB Audio CODEC». Dans la radio : MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] et «CI-V USB Baud Rate» = 115200 ; «ACC/USB Output Select» = AF.",
+            $"Один USB-кабель в разъём [USB] на задней панели трансивера (установлен драйвер Icom «USB Driver»): {HfSunSdr.Brand.Name} сам найдёт COM-порт и звуковую карту «USB Audio CODEC». В трансивере: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] и «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.",
+            $"Ein einziges USB-Kabel an der Buchse [USB] auf der Rückseite des Funkgeräts (Icom-Treiber «USB Driver» installiert): {HfSunSdr.Brand.Name} findet den COM-Port und die Soundkarte «USB Audio CODEC» selbst. Im Funkgerät: MENU › SET › Connectors › CI-V › «CI-V USB Port» = Unlink from [REMOTE] und «CI-V USB Baud Rate» = 115200; «ACC/USB Output Select» = AF.");
+        public static string Limit => Lang.T(
+            "Attenzione: l'IC-7300 manda al PC solo l'audio, non l'I/Q. Decodifica e skimmer vedono solo le stazioni dentro il filtro della radio (circa 3 kHz). Il panorama in alto è l'immagine dello scope della radio: le stazioni fuori dal filtro si vedono ma non si decodificano finché non ci vai sopra. Senza un SDR esterno non si può vedere e decodificare tutta la banda.",
+            "Note: the IC-7300 sends only audio to the PC, not I/Q. The decoder and the skimmer see only the stations inside the radio filter (about 3 kHz). The panorama at the top is the image of the radio scope: stations outside the filter are visible but are not decoded until you tune onto them. Without an external SDR you cannot see and decode the whole band.",
+            "Atención: el IC-7300 envía al PC solo el audio, no el I/Q. El decodificador y el skimmer ven solo las estaciones dentro del filtro de la radio (unos 3 kHz). El panorama de arriba es la imagen del scope de la radio: las estaciones fuera del filtro se ven, pero no se decodifican hasta que sintonizas encima. Sin un SDR externo no se puede ver y decodificar toda la banda.",
+            "Attention : l'IC-7300 n'envoie au PC que l'audio, pas l'I/Q. Le décodeur et le skimmer ne voient que les stations dans le filtre de la radio (environ 3 kHz). Le panorama en haut est l'image du scope de la radio : les stations hors du filtre sont visibles mais ne sont décodées que si vous vous accordez dessus. Sans SDR externe, on ne peut pas voir et décoder toute la bande.",
+            "Внимание: IC-7300 передаёт на ПК только звук, без I/Q. Декодер и скиммер видят только станции внутри фильтра трансивера (около 3 кГц). Панорама вверху — это изображение спектроскопа трансивера: станции вне фильтра видны, но не декодируются, пока вы на них не настроитесь. Без внешнего SDR нельзя увидеть и декодировать весь диапазон.",
+            "Achtung: der IC-7300 sendet nur Audio an den PC, kein I/Q. Decoder und Skimmer sehen nur die Stationen innerhalb des Filters des Funkgeräts (etwa 3 kHz). Das Panorama oben ist das Bild des Scopes des Funkgeräts: Stationen außerhalb des Filters sind sichtbar, werden aber erst dekodiert, wenn du darauf abstimmst. Ohne externes SDR kann man nicht das ganze Band sehen und dekodieren.");
+        public static string Head => Lang.T("Collegamento Icom IC-7300 (USB)", "Icom IC-7300 connection (USB)", "Conexión Icom IC-7300 (USB)", "Connexion Icom IC-7300 (USB)", "Подключение Icom IC-7300 (USB)", "Icom IC-7300 Verbindung (USB)");
+    }
+
     public sealed class FirstRunWindow : Window
     {
         private static HfSunSdr.Morse.CtyDat? _cty;
@@ -292,6 +312,8 @@ namespace HfSunSdr.App
             p.Children.Add(radio);
             var help = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray, FontSize = 14 };
             p.Children.Add(help);
+            var limit = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, FontSize = 14, Text = Ic7300Text.Limit, IsVisible = false };
+            p.Children.Add(limit);
             var portRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             portRow.Children.Add(new TextBlock { Text = Lang.T("Porta TCI", "TCI port", "Puerto TCI", "Port TCI", "Порт TCI", "TCI-Port"), VerticalAlignment = VerticalAlignment.Center });
             var port = new NumericUpDown { Value = s.TciPort, Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 130 };
@@ -299,9 +321,12 @@ namespace HfSunSdr.App
             p.Children.Add(portRow);
             void Help()
             {
-                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3;
-                portRow.IsVisible = !flex && !icom;
-                help.Text = icom
+                bool flex = radio.SelectedIndex == 2, mb1 = radio.SelectedIndex == 1, icom = radio.SelectedIndex == 3, ic7300 = radio.SelectedIndex == 4;
+                portRow.IsVisible = !flex && !icom && !ic7300;
+                limit.IsVisible = ic7300;
+                help.Text = ic7300
+                    ? Ic7300Text.Help
+                    : icom
                     ? Lang.T($"Collega il cavo USB alla presa [USB 1] dell'IC-7610 (sull'IC-7760: presa [USB B] del controller): {HfSunSdr.Brand.Name} trova da solo la porta e prende tutto dalla radio. Per lo skimmer collega anche il cavo USB 3.0 alla presa [USB 2] (IC-7760: presa [USB] del deck RF) e installa il driver Icom «USB I/Q Package» della tua radio.", $"Connect the USB cable to the IC-7610 [USB 1] socket (on the IC-7760: the controller [USB B] socket): {HfSunSdr.Brand.Name} finds the port by itself and takes everything from the radio. For the skimmer also connect the USB 3.0 cable to the [USB 2] socket (IC-7760: the RF deck [USB] socket) and install the Icom \"USB I/Q Package\" driver for your radio.", $"Conecta el cable USB a la toma [USB 1] del IC-7610 (en el IC-7760: la toma [USB B] del controlador): {HfSunSdr.Brand.Name} encuentra el puerto por sí solo y lo toma todo de la radio. Para el skimmer conecta también el cable USB 3.0 a la toma [USB 2] (IC-7760: la toma [USB] del módulo RF) e instala el controlador Icom «USB I/Q Package» de tu radio.", $"Branchez le câble USB sur la prise [USB 1] de l'IC-7610 (sur l'IC-7760 : la prise [USB B] du contrôleur) : {HfSunSdr.Brand.Name} trouve le port tout seul et prend tout de la radio. Pour le skimmer branchez aussi le câble USB 3.0 sur la prise [USB 2] (IC-7760 : la prise [USB] du module RF) et installez le pilote Icom «USB I/Q Package» de votre radio.", $"Подключите USB-кабель к разъёму [USB 1] IC-7610 (на IC-7760 — к разъёму [USB B] контроллера): {HfSunSdr.Brand.Name} сам найдёт порт и всё возьмёт у трансивера. Для скиммера подключите также кабель USB 3.0 к разъёму [USB 2] (IC-7760 — к разъёму [USB] RF-блока) и установите драйвер Icom «USB I/Q Package» для вашего трансивера.", $"Verbinde das USB-Kabel mit der Buchse [USB 1] des IC-7610 (beim IC-7760: Buchse [USB B] des Controllers): {HfSunSdr.Brand.Name} findet den Port selbst und holt alles vom Funkgerät. Für den Skimmer verbinde auch das USB-3.0-Kabel mit der Buchse [USB 2] (IC-7760: Buchse [USB] des HF-Teils) und installiere den Icom-Treiber «USB I/Q Package» für dein Funkgerät.")
                     : mb1
                     ? Lang.T($"Come per la SunSDR: in ExpertSDR3 vai in Opzioni › TCI e metti la spunta su «Enable» (porta di solito 40001). In più {HfSunSdr.Brand.Name} manda la frequenza all'amplificatore (per esempio SPE Expert) come una radio Kenwood, sulla COM1 a 4800 baud: porta e velocità si cambiano in ⚙ › Connessione.", $"As for the SunSDR: in ExpertSDR3 go to Options › TCI and tick \"Enable\" (port usually 40001). In addition {HfSunSdr.Brand.Name} sends the frequency to the amplifier (for example SPE Expert) like a Kenwood radio, on COM1 at 4800 baud: port and speed can be changed in ⚙ › Connection.", $"Como con la SunSDR: en ExpertSDR3 ve a Opciones › TCI y marca «Enable» (puerto normalmente 40001). Además {HfSunSdr.Brand.Name} envía la frecuencia al amplificador (por ejemplo SPE Expert) como una radio Kenwood, por COM1 a 4800 baudios: puerto y velocidad se cambian en ⚙ › Conexión.", $"Comme pour la SunSDR : dans ExpertSDR3 allez dans Options › TCI et cochez «Enable» (port habituel 40001). En plus {HfSunSdr.Brand.Name} envoie la fréquence à l'amplificateur (par exemple SPE Expert) comme une radio Kenwood, sur COM1 à 4800 bauds : port et vitesse se changent dans ⚙ › Connexion.", $"Как для SunSDR: в ExpertSDR3 откройте Options › TCI и отметьте «Enable» (порт обычно 40001). Кроме того, {HfSunSdr.Brand.Name} передаёт частоту усилителю (например SPE Expert) как трансивер Kenwood, по COM1 на 4800 бод: порт и скорость меняются в ⚙ › Подключение.", $"Wie bei der SunSDR: in ExpertSDR3 unter Options › TCI «Enable» anhaken (Port meist 40001). Zusätzlich sendet {HfSunSdr.Brand.Name} die Frequenz wie ein Kenwood-Funkgerät an die Endstufe (zum Beispiel SPE Expert), über COM1 mit 4800 Baud: Port und Geschwindigkeit lassen sich in ⚙ › Verbindung ändern.")
@@ -553,23 +578,26 @@ namespace HfSunSdr.App
             if (!string.IsNullOrWhiteSpace(s.IcomPort) && !System.Linq.Enumerable.Contains(icomPorts, s.IcomPort, StringComparer.OrdinalIgnoreCase)) icomPorts.Add(s.IcomPort);
             var icomPort = Add(Lang.T("Porta USB", "USB port", "Puerto USB", "Port USB", "USB-порт", "USB-Port"), new ComboBox { ItemsSource = icomPorts, SelectedIndex = string.IsNullOrWhiteSpace(s.IcomPort) ? 0 : Math.Max(0, icomPorts.FindIndex(x => string.Equals(x, s.IcomPort, StringComparison.OrdinalIgnoreCase))) });
             ToolTip.SetTip(icomPort, Lang.T("La porta COM del cavo USB della radio. Automatica: CWKey prova le porte e usa quella dove risponde la radio (indirizzo e velocità li prende dalla radio)", "The COM port of the radio's USB cable. Automatic: CWKey tries the ports and uses the one where the radio answers (address and speed are taken from the radio)", "El puerto COM del cable USB de la radio. Automático: CWKey prueba los puertos y usa aquel en el que responde la radio (dirección y velocidad se toman de la radio)", "Le port COM du câble USB de la radio. Automatique : CWKey essaie les ports et utilise celui où la radio répond (adresse et vitesse sont prises de la radio)", "COM-порт USB-кабеля трансивера. Автоматически: CWKey перебирает порты и использует тот, где отвечает трансивер (адрес и скорость берутся у трансивера)", "Der COM-Port des USB-Kabels des Funkgeräts. Automatisch: CWKey probiert die Ports und nimmt den, an dem das Funkgerät antwortet (Adresse und Geschwindigkeit kommen vom Funkgerät)"));
-            var icomNote = new TextBlock
-            {
-                Text = Lang.T("Cavo USB normale sulla presa [USB 1] (IC-7760: [USB B] del controller): frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] (IC-7760: [USB] del deck RF) e driver Icom «USB I/Q Package».",
-                              "Normal USB cable on the [USB 1] socket (IC-7760: controller [USB B]): frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket (IC-7760: RF deck [USB]) and the Icom \"USB I/Q Package\" driver.", "Cable USB normal en la toma [USB 1] (IC-7760: [USB B] del controlador): frecuencia, modo y macros CW.\nPara el skimmer: cable USB 3.0 en la toma [USB 2] (IC-7760: [USB] del módulo RF) y controlador Icom «USB I/Q Package».", "Câble USB normal sur la prise [USB 1] (IC-7760 : [USB B] du contrôleur) : fréquence, mode et macros CW.\nPour le skimmer : câble USB 3.0 sur la prise [USB 2] (IC-7760 : [USB] du module RF) et pilote Icom «USB I/Q Package».", "Обычный USB-кабель в разъём [USB 1] (IC-7760: [USB B] контроллера): частота, вид излучения и CW-макросы.\nДля скиммера: кабель USB 3.0 в разъём [USB 2] (IC-7760: [USB] RF-блока) и драйвер Icom «USB I/Q Package».", "Normales USB-Kabel an Buchse [USB 1] (IC-7760: [USB B] des Controllers): Frequenz, Betriebsart und CW-Makros.\nFür den Skimmer: USB-3.0-Kabel an Buchse [USB 2] (IC-7760: [USB] des HF-Teils) und Icom-Treiber «USB I/Q Package»."),
-                Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap,
-            };
+            string icom7610Note = Lang.T("Cavo USB normale sulla presa [USB 1] (IC-7760: [USB B] del controller): frequenza, modo e macro CW.\nPer lo skimmer: cavo USB 3.0 sulla presa [USB 2] (IC-7760: [USB] del deck RF) e driver Icom «USB I/Q Package».",
+                              "Normal USB cable on the [USB 1] socket (IC-7760: controller [USB B]): frequency, mode and CW macros.\nFor the skimmer: USB 3.0 cable on the [USB 2] socket (IC-7760: RF deck [USB]) and the Icom \"USB I/Q Package\" driver.", "Cable USB normal en la toma [USB 1] (IC-7760: [USB B] del controlador): frecuencia, modo y macros CW.\nPara el skimmer: cable USB 3.0 en la toma [USB 2] (IC-7760: [USB] del módulo RF) y controlador Icom «USB I/Q Package».", "Câble USB normal sur la prise [USB 1] (IC-7760 : [USB B] du contrôleur) : fréquence, mode et macros CW.\nPour le skimmer : câble USB 3.0 sur la prise [USB 2] (IC-7760 : [USB] du module RF) et pilote Icom «USB I/Q Package».", "Обычный USB-кабель в разъём [USB 1] (IC-7760: [USB B] контроллера): частота, вид излучения и CW-макросы.\nДля скиммера: кабель USB 3.0 в разъём [USB 2] (IC-7760: [USB] RF-блока) и драйвер Icom «USB I/Q Package».", "Normales USB-Kabel an Buchse [USB 1] (IC-7760: [USB B] des Controllers): Frequenz, Betriebsart und CW-Makros.\nFür den Skimmer: USB-3.0-Kabel an Buchse [USB 2] (IC-7760: [USB] des HF-Teils) und Icom-Treiber «USB I/Q Package».");
+            var icomNote = new TextBlock { Text = icom7610Note, Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap };
             Add("", icomNote);
+            var icomLimit = new TextBlock { Text = Ic7300Text.Limit, Foreground = Brushes.Orange, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            Add("", icomLimit);
+            string icom7610Head = (string)(icomHead.Text ?? "");
 
             var tciRows = new Control[] { tciHead, host, port, rx };
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
             var icomRows = new Control[] { icomHead, icomPort, icomNote };
             void ShowRadio()
             {
-                bool flex = radio.SelectedIndex == 2, icom = radio.SelectedIndex == 3;
+                bool flex = radio.SelectedIndex == 2, ic7300 = radio.SelectedIndex == 4, icom = radio.SelectedIndex == 3 || ic7300;
                 foreach (var c in tciRows) SetRowVisible(c, !flex && !icom);
                 foreach (var c in flexRows) SetRowVisible(c, flex);
                 foreach (var c in icomRows) SetRowVisible(c, icom);
+                SetRowVisible(icomLimit, ic7300);
+                icomHead.Text = ic7300 ? Ic7300Text.Head : icom7610Head;
+                icomNote.Text = ic7300 ? Ic7300Text.Help : icom7610Note;
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             ShowRadio();

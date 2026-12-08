@@ -476,4 +476,69 @@ public static class Manual
         Console.WriteLine("ok icomsim");
         Environment.Exit(0);
     }
+
+    /// <summary>Prova dell'IC-7300 con una radio finta (porta COM pty) e audio da un file (CWKEY_TEST_AUDIO): UiShot ic7300sim cartella porta</summary>
+    public static void SimIc7300(string dir, string port)
+    {
+        Directory.CreateDirectory(dir);
+        Lang.English = false;
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        // impostazioni e prima apertura con l'IC-7300 scelto (la nota sul limite)
+        {
+            var s0 = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ic7300", CheckUpdates = false, UiScale = 1 };
+            var set = new SettingsWindow(s0);
+            set.Show();
+            Run(0.5);
+            set.Height = 600; Run(0.3);
+            var tc = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            tc.SelectedIndex = 1; Run(0.4);
+            Save(set, dir, "ic7300-impostazioni");
+            var cbs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OfType<ComboBox>(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(set)));
+            cbs[0].IsDropDownOpen = true; Run(0.4);
+            Save(set, dir, "ic7300-elenco-radio");
+            cbs[0].IsDropDownOpen = false;
+            set.Close();
+            var fr = new FirstRunWindow(new AppSettings { MyCall = "IZ0JNY", Radio = "ic7300" });
+            fr.Show();
+            Run(0.5);
+            Save(fr, dir, "ic7300-prima-apertura");
+            fr.Close();
+        }
+        var s = new AppSettings { MyCall = "IZ0JNY", FirstRunDone = true, Radio = "ic7300", IcomPort = port, IqRate = 96000, CheckUpdates = false, UiScale = 1, WinW = 900, WinH = 600, ClusterOn = false, ContestMode = false };
+        s.LocalizeMacroNames();
+        var w = new MainWindow(s);
+        w.Show();
+        Run(3);
+        var eng = F<Engine>(w, "_engine");
+        void Info(string when)
+        {
+            var t = eng.Tci as IcomClient;
+            Console.WriteLine($"[{when}] status=«{t?.Status}» device={t?.Device} ready={t?.Ready} freqA={t?.FreqA} mode={t?.Modulation} pitch={t?.CwPitchHz} wpm={t?.CwMacrosSpeed} audio={t?.AudioActive} scope={(t?.Scope is { } sc ? $"{sc.row.Length} punti {sc.lo}-{sc.hi}" : "no")} skimmerCh={eng.Skimmer?.ChannelCount}");
+            while (eng.LogLines.TryDequeue(out var l)) Console.WriteLine("   log: " + l);
+        }
+        Info("3 s");
+        Run(25);
+        Info("28 s");
+        Save(w, dir, "ic7300-decodifica");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 1 });
+        Run(30);
+        Info("58 s");
+        if (eng.Skimmer != null) foreach (var ch in eng.Skimmer.Channels) Console.WriteLine($"   skimmer {ch.FrequencyHz} «{ch.Text}»");
+        Save(w, dir, "ic7300-skimmer");
+        // tasto ±50 kHz: lo scope della radio si allarga
+        foreach (var (b, h) in F<System.Collections.Generic.List<(Avalonia.Controls.Primitives.ToggleButton b, int half)>>(w, "_spanButtons"))
+            if (h == 50000) b.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Run(3);
+        Info("span 50");
+        Save(w, dir, "ic7300-skimmer-50k");
+        typeof(MainWindow).GetMethod("ShowTab", Bf)!.Invoke(w, new object[] { 0 });
+        typeof(MainWindow).GetMethod("SendText", Bf)!.Invoke(w, new object[] { "CQ TEST DE IZ0JNY |SK|" });
+        Run(1);
+        Save(w, dir, "ic7300-trasmissione");
+        _ = eng.Tci!.SetFreqAAsync(14_030_000);
+        Run(1.5);
+        Info("freq 14030");
+        Console.WriteLine("ok ic7300sim");
+        Environment.Exit(0);
+    }
 }
